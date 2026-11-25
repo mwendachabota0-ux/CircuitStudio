@@ -299,6 +299,27 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiError"
+  /circuit-builder/memories/shared-review-insights:
+    get:
+      operationId: listCircuitBuilderSharedReviewInsights
+      tags: [account]
+      summary: List shared Circuit Studio review guidance
+      description: Returns generalized, repeated AI review commendations and drawing lessons available to signed-in users.
+      responses:
+        "200":
+          description: Shared review guidance available to all users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CircuitBuilderSharedReviewInsight"
+        "401":
+          description: Authentication is required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
     delete:
       operationId: clearCircuitBuilderMemories
       tags: [account]
@@ -443,6 +464,49 @@ paths:
                 $ref: "#/components/schemas/ApiError"
         "503":
           description: Feedback could not be saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /circuit-builder/memories/proposal-review:
+    post:
+      operationId: saveCircuitBuilderProposalReviewLearning
+      tags: [account]
+      summary: Save completed AI proposal review learning
+      description: Saves account-private review feedback and records only generalized, non-identifying shared insight candidates.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CircuitBuilderProposalReviewLearningInput"
+      responses:
+        "200":
+          description: Review feedback was saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CircuitBuilderProposalReviewLearningResponse"
+        "400":
+          description: Review token is invalid or expired
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "401":
+          description: Authentication is required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "429":
+          description: Review-learning rate limit reached
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "503":
+          description: Review feedback could not be saved
           content:
             application/json:
               schema:
@@ -1059,6 +1123,43 @@ components:
           type: boolean
       required: [saved]
       additionalProperties: false
+    CircuitBuilderSharedReviewInsight:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum: [commendation, lesson]
+        content:
+          type: string
+          minLength: 1
+          maxLength: 220
+        reviewCount:
+          type: integer
+          minimum: 3
+      required: [kind, content, reviewCount]
+      additionalProperties: false
+    CircuitBuilderProposalReviewLearningInput:
+      type: object
+      properties:
+        token:
+          type: string
+          minLength: 1
+          maxLength: 20000
+      required: [token]
+      additionalProperties: false
+    CircuitBuilderProposalReviewLearningResponse:
+      type: object
+      properties:
+        saved:
+          type: boolean
+        recordedSharedInsights:
+          type: integer
+          minimum: 0
+        publishedSharedInsights:
+          type: integer
+          minimum: 0
+      required: [saved, recordedSharedInsights, publishedSharedInsights]
+      additionalProperties: false
     CircuitBuilderMemory:
       type: object
       properties:
@@ -1531,6 +1632,13 @@ components:
     CircuitProposalReview:
       type: object
       properties:
+        commendations:
+          type: array
+          maxItems: 5
+          items:
+            type: string
+            minLength: 1
+            maxLength: 500
         intentConcerns:
           type: array
           maxItems: 5
@@ -1552,7 +1660,12 @@ components:
             type: string
             minLength: 1
             maxLength: 500
-      required: [intentConcerns, readabilityWarnings, unknowns]
+        learningToken:
+          type: string
+          minLength: 1
+          maxLength: 20000
+          description: Short-lived signed token used to save learning only after this review becomes final.
+      required: [commendations, intentConcerns, readabilityWarnings, unknowns]
       additionalProperties: false
     AiUsage:
       type: object

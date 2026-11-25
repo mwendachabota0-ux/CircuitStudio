@@ -3917,6 +3917,38 @@ export declare const ListCircuitBuilderMemoriesResponse: zod.ZodArray<zod.ZodObj
     updatedAt: Date;
 }>, "many">;
 /**
+ * Returns generalized, repeated AI review commendations and drawing lessons available to signed-in users.
+ * @summary List shared Circuit Studio review guidance
+ */
+export declare const listCircuitBuilderSharedReviewInsightsResponseContentMax = 220;
+export declare const listCircuitBuilderSharedReviewInsightsResponseReviewCountMin = 3;
+export declare const ListCircuitBuilderSharedReviewInsightsResponseItem: zod.ZodObject<{
+    kind: zod.ZodEnum<["commendation", "lesson"]>;
+    content: zod.ZodString;
+    reviewCount: zod.ZodNumber;
+}, "strip", zod.ZodTypeAny, {
+    content: string;
+    kind: "commendation" | "lesson";
+    reviewCount: number;
+}, {
+    content: string;
+    kind: "commendation" | "lesson";
+    reviewCount: number;
+}>;
+export declare const ListCircuitBuilderSharedReviewInsightsResponse: zod.ZodArray<zod.ZodObject<{
+    kind: zod.ZodEnum<["commendation", "lesson"]>;
+    content: zod.ZodString;
+    reviewCount: zod.ZodNumber;
+}, "strip", zod.ZodTypeAny, {
+    content: string;
+    kind: "commendation" | "lesson";
+    reviewCount: number;
+}, {
+    content: string;
+    kind: "commendation" | "lesson";
+    reviewCount: number;
+}>, "many">;
+/**
  * @summary Delete all saved Circuit Studio assumptions
  */
 export declare const ClearCircuitBuilderMemoriesResponse: zod.ZodVoid;
@@ -5208,13 +5240,13 @@ export declare const SaveCircuitBuilderRepairLessonResponse: zod.ZodObject<{
     shared: zod.ZodBoolean;
     lesson: zod.ZodNullable<zod.ZodString>;
 }, "strip", zod.ZodTypeAny, {
+    lesson: string | null;
     saved: boolean;
     shared: boolean;
-    lesson: string | null;
 }, {
+    lesson: string | null;
     saved: boolean;
     shared: boolean;
-    lesson: string | null;
 }>;
 /**
  * Saves concise, account-owned feedback that can guide future similar circuit requests. The user can edit or remove it with saved memories.
@@ -5248,6 +5280,33 @@ export declare const SaveCircuitBuilderFeedbackResponse: zod.ZodObject<{
     saved: boolean;
 }, {
     saved: boolean;
+}>;
+/**
+ * Saves account-private review feedback and records only generalized, non-identifying shared insight candidates.
+ * @summary Save completed AI proposal review learning
+ */
+export declare const saveCircuitBuilderProposalReviewLearningBodyTokenMax = 20000;
+export declare const SaveCircuitBuilderProposalReviewLearningBody: zod.ZodObject<{
+    token: zod.ZodString;
+}, "strip", zod.ZodTypeAny, {
+    token: string;
+}, {
+    token: string;
+}>;
+export declare const saveCircuitBuilderProposalReviewLearningResponseRecordedSharedInsightsMin = 0;
+export declare const saveCircuitBuilderProposalReviewLearningResponsePublishedSharedInsightsMin = 0;
+export declare const SaveCircuitBuilderProposalReviewLearningResponse: zod.ZodObject<{
+    saved: zod.ZodBoolean;
+    recordedSharedInsights: zod.ZodNumber;
+    publishedSharedInsights: zod.ZodNumber;
+}, "strip", zod.ZodTypeAny, {
+    saved: boolean;
+    recordedSharedInsights: number;
+    publishedSharedInsights: number;
+}, {
+    saved: boolean;
+    recordedSharedInsights: number;
+    publishedSharedInsights: number;
 }>;
 /**
  * Returns the signed-in user's complete chat and build history.
@@ -28690,24 +28749,33 @@ export declare const ReviewCircuitProposalBody: zod.ZodObject<{
     };
     originalRequest: string;
 }>;
+export declare const reviewCircuitProposalResponseCommendationsItemMax = 500;
+export declare const reviewCircuitProposalResponseCommendationsMax = 5;
 export declare const reviewCircuitProposalResponseIntentConcernsItemMax = 500;
 export declare const reviewCircuitProposalResponseIntentConcernsMax = 5;
 export declare const reviewCircuitProposalResponseReadabilityWarningsItemMax = 500;
 export declare const reviewCircuitProposalResponseReadabilityWarningsMax = 5;
 export declare const reviewCircuitProposalResponseUnknownsItemMax = 500;
 export declare const reviewCircuitProposalResponseUnknownsMax = 5;
+export declare const reviewCircuitProposalResponseLearningTokenMax = 20000;
 export declare const ReviewCircuitProposalResponse: zod.ZodObject<{
+    commendations: zod.ZodArray<zod.ZodString, "many">;
     intentConcerns: zod.ZodArray<zod.ZodString, "many">;
     readabilityWarnings: zod.ZodArray<zod.ZodString, "many">;
     unknowns: zod.ZodArray<zod.ZodString, "many">;
+    learningToken: zod.ZodOptional<zod.ZodString>;
 }, "strip", zod.ZodTypeAny, {
     unknowns: string[];
+    commendations: string[];
     intentConcerns: string[];
     readabilityWarnings: string[];
+    learningToken?: string | undefined;
 }, {
     unknowns: string[];
+    commendations: string[];
     intentConcerns: string[];
     readabilityWarnings: string[];
+    learningToken?: string | undefined;
 }>;
 /**
  * @summary Read the signed-in account's AI usage and selected key

@@ -12,6 +12,12 @@ export interface CircuitProposalReview {
      * @items.minLength 1
      * @items.maxLength 500
      */
+  commendations: string[];
+  /**
+     * @maxItems 5
+     * @items.minLength 1
+     * @items.maxLength 500
+     */
   intentConcerns: string[];
   /**
      * @maxItems 5
@@ -25,4 +31,10 @@ export interface CircuitProposalReview {
      * @items.maxLength 500
      */
   unknowns: string[];
+  /**
+     * Short-lived signed token used to save learning only after this review becomes final.
+     * @minLength 1
+     * @maxLength 20000
+     */
+  learningToken?: string;
 }

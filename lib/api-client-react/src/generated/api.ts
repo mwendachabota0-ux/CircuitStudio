@@ -36,8 +36,11 @@ import type {
   CircuitBuilderHistorySyncResponse,
   CircuitBuilderMemory,
   CircuitBuilderMemoryInput,
+  CircuitBuilderProposalReviewLearningInput,
+  CircuitBuilderProposalReviewLearningResponse,
   CircuitBuilderRepairLessonInput,
   CircuitBuilderRepairLessonResult,
+  CircuitBuilderSharedReviewInsight,
   CircuitPrompt,
   CircuitProposalReview,
   CircuitProposalReviewInput,
@@ -670,12 +673,90 @@ export function useListCircuitBuilderMemories<TData = Awaited<ReturnType<typeof 
 
 
 
+export const getListCircuitBuilderSharedReviewInsightsUrl = () => {
+
+
+
+
+  return `/api/circuit-builder/memories/shared-review-insights`
+}
+
+/**
+ * Returns generalized, repeated AI review commendations and drawing lessons available to signed-in users.
+ * @summary List shared Circuit Studio review guidance
+ */
+export const listCircuitBuilderSharedReviewInsights = async ( options?: Parameters<typeof customFetch>[1]): Promise<CircuitBuilderSharedReviewInsight[]> => {
+
+  return customFetch<CircuitBuilderSharedReviewInsight[]>(getListCircuitBuilderSharedReviewInsightsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListCircuitBuilderSharedReviewInsightsQueryKey = () => {
+    return [
+    `/api/circuit-builder/memories/shared-review-insights`
+    ] as const;
+    }
+
+
+export const getListCircuitBuilderSharedReviewInsightsQueryOptions = <TData = Awaited<ReturnType<typeof listCircuitBuilderSharedReviewInsights>>, TError = ErrorType<ApiError>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listCircuitBuilderSharedReviewInsights>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListCircuitBuilderSharedReviewInsightsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listCircuitBuilderSharedReviewInsights>>> = ({ signal }) => listCircuitBuilderSharedReviewInsights({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listCircuitBuilderSharedReviewInsights>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListCircuitBuilderSharedReviewInsightsQueryResult = NonNullable<Awaited<ReturnType<typeof listCircuitBuilderSharedReviewInsights>>>
+export type ListCircuitBuilderSharedReviewInsightsQueryError = ErrorType<ApiError>
+
+
+/**
+ * @summary List shared Circuit Studio review guidance
+ */
+
+export function useListCircuitBuilderSharedReviewInsights<TData = Awaited<ReturnType<typeof listCircuitBuilderSharedReviewInsights>>, TError = ErrorType<ApiError>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listCircuitBuilderSharedReviewInsights>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListCircuitBuilderSharedReviewInsightsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export const getClearCircuitBuilderMemoriesUrl = () => {
 
 
 
 
-  return `/api/circuit-builder/memories`
+  return `/api/circuit-builder/memories/shared-review-insights`
 }
 
 /**
@@ -1009,6 +1090,95 @@ export const useSaveCircuitBuilderFeedback = <TError = ErrorType<ApiError>,
         TContext
       > => {
       return useMutation(getSaveCircuitBuilderFeedbackMutationOptions(options));
+    }
+
+export const getSaveCircuitBuilderProposalReviewLearningUrl = () => {
+
+
+
+
+  return `/api/circuit-builder/memories/proposal-review`
+}
+
+/**
+ * Saves account-private review feedback and records only generalized, non-identifying shared insight candidates.
+ * @summary Save completed AI proposal review learning
+ */
+export const saveCircuitBuilderProposalReviewLearning = async (circuitBuilderProposalReviewLearningInput: CircuitBuilderProposalReviewLearningInput, options?: Parameters<typeof customFetch>[1]): Promise<CircuitBuilderProposalReviewLearningResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<CircuitBuilderProposalReviewLearningResponse>(getSaveCircuitBuilderProposalReviewLearningUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(circuitBuilderProposalReviewLearningInput)
+  }
+);}
+
+
+
+
+
+export const getSaveCircuitBuilderProposalReviewLearningMutationKey = () => ['saveCircuitBuilderProposalReviewLearning'] as const;
+
+export const getSaveCircuitBuilderProposalReviewLearningMutationOptions = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveCircuitBuilderProposalReviewLearning>>, TError,SaveCircuitBuilderProposalReviewLearningMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveCircuitBuilderProposalReviewLearning>>, TError,SaveCircuitBuilderProposalReviewLearningMutationVariables, TContext> => {
+
+const mutationKey = getSaveCircuitBuilderProposalReviewLearningMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveCircuitBuilderProposalReviewLearning>>, SaveCircuitBuilderProposalReviewLearningMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  saveCircuitBuilderProposalReviewLearning(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveCircuitBuilderProposalReviewLearningMutationResult = NonNullable<Awaited<ReturnType<typeof saveCircuitBuilderProposalReviewLearning>>>
+    export type SaveCircuitBuilderProposalReviewLearningMutationBody = BodyType<CircuitBuilderProposalReviewLearningInput>
+    export type SaveCircuitBuilderProposalReviewLearningMutationError = ErrorType<ApiError>
+    export type SaveCircuitBuilderProposalReviewLearningMutationVariables = {data: BodyType<CircuitBuilderProposalReviewLearningInput>}
+
+    /**
+ * @summary Save completed AI proposal review learning
+ */
+export const useSaveCircuitBuilderProposalReviewLearning = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveCircuitBuilderProposalReviewLearning>>, TError,SaveCircuitBuilderProposalReviewLearningMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof saveCircuitBuilderProposalReviewLearning>>,
+        TError,
+        SaveCircuitBuilderProposalReviewLearningMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSaveCircuitBuilderProposalReviewLearningMutationOptions(options));
     }
 
 export const getListCircuitBuilderHistoryUrl = () => {

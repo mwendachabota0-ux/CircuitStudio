@@ -888,6 +888,24 @@ export const ListCircuitBuilderMemoriesResponse = zod.array(ListCircuitBuilderMe
 
 
 /**
+ * Returns generalized, repeated AI review commendations and drawing lessons available to signed-in users.
+ * @summary List shared Circuit Studio review guidance
+ */
+export const listCircuitBuilderSharedReviewInsightsResponseContentMax = 220;
+
+export const listCircuitBuilderSharedReviewInsightsResponseReviewCountMin = 3;
+
+
+
+export const ListCircuitBuilderSharedReviewInsightsResponseItem = zod.object({
+  "kind": zod.enum(['commendation', 'lesson']),
+  "content": zod.string().min(1).max(listCircuitBuilderSharedReviewInsightsResponseContentMax),
+  "reviewCount": zod.number().int().min(listCircuitBuilderSharedReviewInsightsResponseReviewCountMin)
+})
+export const ListCircuitBuilderSharedReviewInsightsResponse = zod.array(ListCircuitBuilderSharedReviewInsightsResponseItem)
+
+
+/**
  * @summary Delete all saved Circuit Studio assumptions
  */
 export const ClearCircuitBuilderMemoriesResponse = zod.void()
@@ -1198,6 +1216,31 @@ export const SaveCircuitBuilderFeedbackBody = zod.object({
 
 export const SaveCircuitBuilderFeedbackResponse = zod.object({
   "saved": zod.boolean()
+})
+
+
+/**
+ * Saves account-private review feedback and records only generalized, non-identifying shared insight candidates.
+ * @summary Save completed AI proposal review learning
+ */
+export const saveCircuitBuilderProposalReviewLearningBodyTokenMax = 20000;
+
+
+
+export const SaveCircuitBuilderProposalReviewLearningBody = zod.object({
+  "token": zod.string().min(1).max(saveCircuitBuilderProposalReviewLearningBodyTokenMax)
+})
+
+export const saveCircuitBuilderProposalReviewLearningResponseRecordedSharedInsightsMin = 0;
+
+export const saveCircuitBuilderProposalReviewLearningResponsePublishedSharedInsightsMin = 0;
+
+
+
+export const SaveCircuitBuilderProposalReviewLearningResponse = zod.object({
+  "saved": zod.boolean(),
+  "recordedSharedInsights": zod.number().int().min(saveCircuitBuilderProposalReviewLearningResponseRecordedSharedInsightsMin),
+  "publishedSharedInsights": zod.number().int().min(saveCircuitBuilderProposalReviewLearningResponsePublishedSharedInsightsMin)
 })
 
 
@@ -3537,6 +3580,10 @@ export const ReviewCircuitProposalBody = zod.object({
 })
 })
 
+export const reviewCircuitProposalResponseCommendationsItemMax = 500;
+
+export const reviewCircuitProposalResponseCommendationsMax = 5;
+
 export const reviewCircuitProposalResponseIntentConcernsItemMax = 500;
 
 export const reviewCircuitProposalResponseIntentConcernsMax = 5;
@@ -3549,12 +3596,16 @@ export const reviewCircuitProposalResponseUnknownsItemMax = 500;
 
 export const reviewCircuitProposalResponseUnknownsMax = 5;
 
+export const reviewCircuitProposalResponseLearningTokenMax = 20000;
+
 
 
 export const ReviewCircuitProposalResponse = zod.object({
+  "commendations": zod.array(zod.string().min(1).max(reviewCircuitProposalResponseCommendationsItemMax)).max(reviewCircuitProposalResponseCommendationsMax),
   "intentConcerns": zod.array(zod.string().min(1).max(reviewCircuitProposalResponseIntentConcernsItemMax)).max(reviewCircuitProposalResponseIntentConcernsMax),
   "readabilityWarnings": zod.array(zod.string().min(1).max(reviewCircuitProposalResponseReadabilityWarningsItemMax)).max(reviewCircuitProposalResponseReadabilityWarningsMax),
-  "unknowns": zod.array(zod.string().min(1).max(reviewCircuitProposalResponseUnknownsItemMax)).max(reviewCircuitProposalResponseUnknownsMax)
+  "unknowns": zod.array(zod.string().min(1).max(reviewCircuitProposalResponseUnknownsItemMax)).max(reviewCircuitProposalResponseUnknownsMax),
+  "learningToken": zod.string().min(1).max(reviewCircuitProposalResponseLearningTokenMax).optional().describe('Short-lived signed token used to save learning only after this review becomes final.')
 })
 
 

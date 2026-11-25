@@ -1,5 +1,5 @@
 import type { QueryKey, UseMutationOptions, UseMutationResult, UseQueryOptions, UseQueryResult } from '@tanstack/react-query';
-import type { AiKeySelectionRequest, AiStatus, AiUsage, ApiError, CircuitBuildChatInput, CircuitBuildChatResponse, CircuitBuilderFeedbackInput, CircuitBuilderFeedbackResponse, CircuitBuilderHistoryDeletion, CircuitBuilderHistoryImportInput, CircuitBuilderHistoryImportResponse, CircuitBuilderHistorySession, CircuitBuilderHistorySyncInput, CircuitBuilderHistorySyncResponse, CircuitBuilderMemory, CircuitBuilderMemoryInput, CircuitBuilderRepairLessonInput, CircuitBuilderRepairLessonResult, CircuitPrompt, CircuitProposalReview, CircuitProposalReviewInput, CircuitReviewRequest, CircuitReviewResponse, CircuitSpec, CircuitSymbolSearchResponse, GetCircuitSymbolDataParams, HealthStatus, KicadSymbolData, SearchCircuitSymbolsParams, TutorRequest, TutorResponse } from './api.schemas';
+import type { AiKeySelectionRequest, AiStatus, AiUsage, ApiError, CircuitBuildChatInput, CircuitBuildChatResponse, CircuitBuilderFeedbackInput, CircuitBuilderFeedbackResponse, CircuitBuilderHistoryDeletion, CircuitBuilderHistoryImportInput, CircuitBuilderHistoryImportResponse, CircuitBuilderHistorySession, CircuitBuilderHistorySyncInput, CircuitBuilderHistorySyncResponse, CircuitBuilderMemory, CircuitBuilderMemoryInput, CircuitBuilderProposalReviewLearningInput, CircuitBuilderProposalReviewLearningResponse, CircuitBuilderRepairLessonInput, CircuitBuilderRepairLessonResult, CircuitBuilderSharedReviewInsight, CircuitPrompt, CircuitProposalReview, CircuitProposalReviewInput, CircuitReviewRequest, CircuitReviewResponse, CircuitSpec, CircuitSymbolSearchResponse, GetCircuitSymbolDataParams, HealthStatus, KicadSymbolData, SearchCircuitSymbolsParams, TutorRequest, TutorResponse } from './api.schemas';
 import { customFetch } from '../custom-fetch';
 import type { ErrorType, BodyType } from '../custom-fetch';
 type AwaitedInput<T> = PromiseLike<T> | T;
@@ -170,6 +170,30 @@ export declare function useListCircuitBuilderMemories<TData = Awaited<ReturnType
 }): UseQueryResult<TData, TError> & {
     queryKey: QueryKey;
 };
+export declare const getListCircuitBuilderSharedReviewInsightsUrl: () => string;
+/**
+ * Returns generalized, repeated AI review commendations and drawing lessons available to signed-in users.
+ * @summary List shared Circuit Studio review guidance
+ */
+export declare const listCircuitBuilderSharedReviewInsights: (options?: Parameters<typeof customFetch>[1]) => Promise<CircuitBuilderSharedReviewInsight[]>;
+export declare const getListCircuitBuilderSharedReviewInsightsQueryKey: () => readonly ["/api/circuit-builder/memories/shared-review-insights"];
+export declare const getListCircuitBuilderSharedReviewInsightsQueryOptions: <TData = Awaited<ReturnType<typeof listCircuitBuilderSharedReviewInsights>>, TError = ErrorType<ApiError>>(options?: {
+    query?: UseQueryOptions<Awaited<ReturnType<typeof listCircuitBuilderSharedReviewInsights>>, TError, TData>;
+    request?: SecondParameter<typeof customFetch>;
+}) => UseQueryOptions<Awaited<ReturnType<typeof listCircuitBuilderSharedReviewInsights>>, TError, TData> & {
+    queryKey: QueryKey;
+};
+export type ListCircuitBuilderSharedReviewInsightsQueryResult = NonNullable<Awaited<ReturnType<typeof listCircuitBuilderSharedReviewInsights>>>;
+export type ListCircuitBuilderSharedReviewInsightsQueryError = ErrorType<ApiError>;
+/**
+ * @summary List shared Circuit Studio review guidance
+ */
+export declare function useListCircuitBuilderSharedReviewInsights<TData = Awaited<ReturnType<typeof listCircuitBuilderSharedReviewInsights>>, TError = ErrorType<ApiError>>(options?: {
+    query?: UseQueryOptions<Awaited<ReturnType<typeof listCircuitBuilderSharedReviewInsights>>, TError, TData>;
+    request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+};
 export declare const getClearCircuitBuilderMemoriesUrl: () => string;
 /**
  * @summary Delete all saved Circuit Studio assumptions
@@ -261,6 +285,30 @@ export declare const useSaveCircuitBuilderFeedback: <TError = ErrorType<ApiError
     mutation?: UseMutationOptions<Awaited<ReturnType<typeof saveCircuitBuilderFeedback>>, TError, SaveCircuitBuilderFeedbackMutationVariables, TContext>;
     request?: SecondParameter<typeof customFetch>;
 }) => UseMutationResult<Awaited<ReturnType<typeof saveCircuitBuilderFeedback>>, TError, SaveCircuitBuilderFeedbackMutationVariables, TContext>;
+export declare const getSaveCircuitBuilderProposalReviewLearningUrl: () => string;
+/**
+ * Saves account-private review feedback and records only generalized, non-identifying shared insight candidates.
+ * @summary Save completed AI proposal review learning
+ */
+export declare const saveCircuitBuilderProposalReviewLearning: (circuitBuilderProposalReviewLearningInput: CircuitBuilderProposalReviewLearningInput, options?: Parameters<typeof customFetch>[1]) => Promise<CircuitBuilderProposalReviewLearningResponse>;
+export declare const getSaveCircuitBuilderProposalReviewLearningMutationKey: () => readonly ["saveCircuitBuilderProposalReviewLearning"];
+export declare const getSaveCircuitBuilderProposalReviewLearningMutationOptions: <TError = ErrorType<ApiError>, TContext = unknown>(options?: {
+    mutation?: UseMutationOptions<Awaited<ReturnType<typeof saveCircuitBuilderProposalReviewLearning>>, TError, SaveCircuitBuilderProposalReviewLearningMutationVariables, TContext>;
+    request?: SecondParameter<typeof customFetch>;
+}) => UseMutationOptions<Awaited<ReturnType<typeof saveCircuitBuilderProposalReviewLearning>>, TError, SaveCircuitBuilderProposalReviewLearningMutationVariables, TContext>;
+export type SaveCircuitBuilderProposalReviewLearningMutationResult = NonNullable<Awaited<ReturnType<typeof saveCircuitBuilderProposalReviewLearning>>>;
+export type SaveCircuitBuilderProposalReviewLearningMutationBody = BodyType<CircuitBuilderProposalReviewLearningInput>;
+export type SaveCircuitBuilderProposalReviewLearningMutationError = ErrorType<ApiError>;
+export type SaveCircuitBuilderProposalReviewLearningMutationVariables = {
+    data: BodyType<CircuitBuilderProposalReviewLearningInput>;
+};
+/**
+* @summary Save completed AI proposal review learning
+*/
+export declare const useSaveCircuitBuilderProposalReviewLearning: <TError = ErrorType<ApiError>, TContext = unknown>(options?: {
+    mutation?: UseMutationOptions<Awaited<ReturnType<typeof saveCircuitBuilderProposalReviewLearning>>, TError, SaveCircuitBuilderProposalReviewLearningMutationVariables, TContext>;
+    request?: SecondParameter<typeof customFetch>;
+}) => UseMutationResult<Awaited<ReturnType<typeof saveCircuitBuilderProposalReviewLearning>>, TError, SaveCircuitBuilderProposalReviewLearningMutationVariables, TContext>;
 export declare const getListCircuitBuilderHistoryUrl: () => string;
 /**
  * Returns the signed-in user's complete chat and build history.

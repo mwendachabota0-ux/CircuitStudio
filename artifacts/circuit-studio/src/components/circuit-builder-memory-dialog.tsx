@@ -2,12 +2,17 @@ import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   getListCircuitBuilderMemoriesQueryKey,
+  getListCircuitBuilderSharedReviewInsightsQueryKey,
   useClearCircuitBuilderMemories,
   useDeleteCircuitBuilderMemory,
   useListCircuitBuilderMemories,
+  useListCircuitBuilderSharedReviewInsights,
   useUpdateCircuitBuilderMemory,
 } from '@workspace/api-client-react';
-import type { CircuitBuilderMemory } from '@workspace/api-client-react';
+import type {
+  CircuitBuilderMemory,
+  CircuitBuilderSharedReviewInsight,
+} from '@workspace/api-client-react';
 import {
   Dialog,
   DialogContent,
@@ -49,6 +54,13 @@ export function CircuitBuilderMemoryDialog({
     query: {
       queryKey: getListCircuitBuilderMemoriesQueryKey(),
       enabled: open,
+    },
+  });
+  const sharedInsightsQuery = useListCircuitBuilderSharedReviewInsights({
+    query: {
+      queryKey: getListCircuitBuilderSharedReviewInsightsQueryKey(),
+      enabled: open,
+      refetchOnMount: 'always',
     },
   });
   const updateMutation = useUpdateCircuitBuilderMemory();
@@ -171,7 +183,8 @@ export function CircuitBuilderMemoryDialog({
               data-testid="memory-help"
             >
               <p>Memories save separately from chats. Checked repairs can save a lesson.</p>
-              <p>Proposal feedback is private to this account and may guide similar future requests. Edit or remove it here.</p>
+              <p>Proposal feedback and AI review notes are private to this account and may guide similar future requests. Edit or remove them here.</p>
+              <p>Generalized review guidance is shared with everyone only after it appears across at least three reviews. It excludes raw circuits and requests.</p>
               <p>
                 First import scans up to 12 recent sessions for reusable assumptions.
                 Chats are not saved or used to train Gemini.
@@ -264,6 +277,44 @@ export function CircuitBuilderMemoryDialog({
             })}
           </div>
         )}
+
+        <section className="builder-memory-dialog__shared" aria-labelledby="shared-review-insights-title">
+          <div className="builder-memory-dialog__shared-heading">
+            <h3 id="shared-review-insights-title">Shared AI review guidance</h3>
+            <p>Generalized lessons and commendations available to every user.</p>
+          </div>
+          {sharedInsightsQuery.isLoading && (
+            <p className="builder-memory-dialog__empty" role="status">
+              Loading shared guidance…
+            </p>
+          )}
+          {sharedInsightsQuery.isError && (
+            <p className="builder-memory-dialog__error" role="alert">
+              Could not load shared guidance. Reopen to try again.
+            </p>
+          )}
+          {sharedInsightsQuery.data?.length === 0 && !sharedInsightsQuery.isLoading && (
+            <p className="builder-memory-dialog__empty">
+              No shared insights have reached the three-review threshold yet.
+            </p>
+          )}
+          {!!sharedInsightsQuery.data?.length && (
+            <div className="builder-memory-dialog__shared-list">
+              {sharedInsightsQuery.data.map((insight: CircuitBuilderSharedReviewInsight) => (
+                <article
+                  className="builder-memory-dialog__shared-item"
+                  key={`${insight.kind}:${insight.content}`}
+                >
+                  <div className="builder-memory-dialog__shared-meta">
+                    <span>{insight.kind === 'commendation' ? 'Commendation' : 'Drawing lesson'}</span>
+                    <span>Seen in {insight.reviewCount} reviews</span>
+                  </div>
+                  <p>{insight.content}</p>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
 
         <DialogFooter className="builder-memory-dialog__footer">
           {memoriesQuery.data && memoriesQuery.data.length > 0 && (

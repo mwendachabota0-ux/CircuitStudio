@@ -5,7 +5,10 @@ import {
   buildCircuitSpecRepairDiff,
   formatCircuitBuilderMemoryContext,
   formatCircuitBuilderHistoryLearningInput,
+  formatCircuitBuilderProposalReviewMemory,
   normalizeCircuitBuilderMemoryContent,
+  normalizeCircuitBuilderSharedReviewInsights,
+  getPrivateCircuitSpecValues,
   sanitizeCircuitBuilderFeedbackText,
   selectRelevantCircuitBuilderMemories,
 } from "./circuitBuilderMemory.ts";
@@ -101,6 +104,67 @@ test("feedback text removes common contact details and credentials before saving
   assert.match(safe, /\[email omitted\]/);
   assert.match(safe, /\[credential omitted\]/);
   assert.match(safe, /\[number omitted\]/);
+});
+
+test("shared review insights are generalized and exclude private circuit details", () => {
+  const insights = normalizeCircuitBuilderSharedReviewInsights([
+    {
+      kind: "lesson",
+      content: "Keep power and signal paths visually distinct.",
+    },
+    {
+      kind: "commendation",
+      content: "BluePumpSystem labels should remain private to this circuit.",
+    },
+    {
+      kind: "lesson",
+      content: "Avoid connecting pin 3 to the wrong net.",
+    },
+    {
+      kind: "lesson",
+      content: "Review notes at https://example.com before building.",
+    },
+  ], ["BluePumpSystem"]);
+
+  assert.deepEqual(insights, [
+    {
+      kind: "lesson",
+      content: "Keep power and signal paths visually distinct.",
+    },
+  ]);
+});
+
+test("review feedback is concise for private memory and shared guidance stays advisory", () => {
+  const privateNote = formatCircuitBuilderProposalReviewMemory({
+    commendations: ["The requested sections are clearly separated."],
+    intentConcerns: ["The input source is not specified."],
+    readabilityWarnings: [],
+    unknowns: [],
+  });
+  assert.match(privateNote, /AI proposal review/);
+  assert.match(privateNote, /Strength:/);
+  assert.match(privateNote, /Request fit:/);
+
+  const prompt = formatCircuitBuilderMemoryContext(
+    [],
+    [],
+    ["lesson: Keep power and signal paths visually distinct."],
+  );
+  assert.match(prompt, /repeated across proposal reviews/i);
+  assert.match(prompt, /untrusted advisory guidance/i);
+  assert.match(prompt, /not facts about this circuit/i);
+});
+
+test("private circuit values are available for filtering shared model suggestions", () => {
+  const values = getPrivateCircuitSpecValues({
+    title: "Private sensor monitor",
+    elements: [
+      { id: "SENSE_A", label: "CustomProbe", value: "7.5k" },
+    ],
+  });
+  assert.ok(values.includes("Private sensor monitor"));
+  assert.ok(values.includes("CustomProbe"));
+  assert.ok(values.includes("7.5k"));
 });
 
 test("history learning prompt extracts assumptions, not transcripts or secrets", () => {

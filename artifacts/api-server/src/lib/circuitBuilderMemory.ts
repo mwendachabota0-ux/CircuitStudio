@@ -166,6 +166,27 @@ export function parseCircuitBuilderSharedReviewInsight(
   };
 }
 
+export function aggregateCircuitBuilderSharedReviewInsights(
+  rows: Array<{ content: string; occurrenceCount: number }>,
+): CircuitBuilderSharedReviewInsight[] {
+  const grouped = new Map<string, CircuitBuilderSharedReviewInsight>();
+  for (const row of rows) {
+    const insight = parseCircuitBuilderSharedReviewInsight(row.content);
+    if (!insight) continue;
+    const key = `${insight.kind}:${insight.content.toLocaleLowerCase()}`;
+    const existing = grouped.get(key);
+    if (existing) {
+      existing.reviewCount += row.occurrenceCount;
+    } else {
+      grouped.set(key, { ...insight, reviewCount: row.occurrenceCount });
+    }
+  }
+  return [...grouped.values()]
+    .filter((insight) => insight.reviewCount >= MIN_SHARED_REVIEW_INSIGHT_COUNT)
+    .sort((left, right) => right.reviewCount - left.reviewCount)
+    .slice(0, 50);
+}
+
 export function formatCircuitBuilderProposalReviewMemory(review: {
   commendations: string[];
   intentConcerns: string[];

@@ -1433,6 +1433,60 @@
   padding: 2px;
 }
 
+.builder-memory-dialog__shared {
+  display: grid;
+  gap: 8px;
+  max-height: 220px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px 2px 2px;
+  border-top: 1px solid #e7e4da;
+}
+
+.builder-memory-dialog__shared-heading h3 {
+  margin: 0;
+  color: #263b40;
+  font-size: 12px;
+}
+
+.builder-memory-dialog__shared-heading p {
+  margin: 3px 0 0;
+  color: #697871;
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.builder-memory-dialog__shared-list {
+  display: grid;
+  gap: 7px;
+}
+
+.builder-memory-dialog__shared-item {
+  display: grid;
+  gap: 5px;
+  padding: 9px;
+  border: 1px solid #e7e4da;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.builder-memory-dialog__shared-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 8px;
+  color: #748078;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.builder-memory-dialog__shared-item p {
+  margin: 0;
+  color: #354b4e;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
 .builder-memory-dialog__item {
   display: grid;
   gap: 7px;

@@ -19,6 +19,13 @@ export type BuildProposalInspection = {
   validation: BuildValidation;
   canRepair: boolean;
 };
+export type CircuitProposalCheckMode = 'ai-build' | 'user-authored';
+
+export function shouldRunCircuitProposalStructureChecks(
+  mode: CircuitProposalCheckMode,
+): boolean {
+  return mode === 'ai-build';
+}
 
 export function classifyProposalValidation(validation: BuildValidation): BuildValidation {
   const requiresLayoutRepair = (warning: string) =>

@@ -20,6 +20,7 @@ import {
   getLayoutInvariantChanges,
   getLayoutInvariantSignature,
   makeProposalFindingsAdvisory,
+  shouldRunCircuitProposalStructureChecks,
   getCircuitNetlistSignature,
   getPinToNetSignature,
   hasStablePinConnectivitySignature,
@@ -96,6 +97,11 @@ test('keeps structural and topology findings visible without blocking proposals'
     'An optional IC pin is unused.',
     'The routed net is disconnected.',
   ]);
+});
+
+test('structural pass/fail checks are scoped to AI Build proposals', () => {
+  assert.equal(shouldRunCircuitProposalStructureChecks('ai-build'), true);
+  assert.equal(shouldRunCircuitProposalStructureChecks('user-authored'), false);
 });
 
 test('compacts oversized history before retrying and repairs the rejected proposal in place', () => {

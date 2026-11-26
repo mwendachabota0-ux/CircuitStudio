@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { and, desc, eq, inArray, notInArray, sql } from "drizzle-orm";
 import {
   circuitBuilderMemories,
@@ -5,7 +6,12 @@ import {
   db,
 } from "@workspace/db";
 import {
+  aggregateCircuitBuilderSharedReviewInsights,
+  formatCircuitBuilderSharedReviewInsight,
   normalizeCircuitBuilderMemoryContent,
+  parseCircuitBuilderSharedReviewInsight,
+  type CircuitBuilderReviewInsightCandidate,
+  type CircuitBuilderSharedReviewInsight,
   type CircuitBuilderMemoryRecord,
   type CircuitBuilderMemorySuggestion,
 } from "./circuitBuilderMemory";
@@ -42,7 +48,81 @@ export async function listSharedCircuitBuilderRepairLessons(): Promise<string[]>
       desc(circuitBuilderSharedRepairLessons.updatedAt),
     )
     .limit(MAX_SHARED_REPAIR_LESSONS);
-  return rows.map((row) => row.content);
+  return rows
+    .map((row) => row.content)
+    .filter((content) => !parseCircuitBuilderSharedReviewInsight(content));
+}
+
+export async function listSharedCircuitBuilderReviewInsights():
+Promise<CircuitBuilderSharedReviewInsight[]> {
+  const rows = await db
+    .select({
+      content: circuitBuilderSharedRepairLessons.content,
+      occurrenceCount: circuitBuilderSharedRepairLessons.occurrenceCount,
+    })
+    .from(circuitBuilderSharedRepairLessons)
+    .orderBy(
+      desc(circuitBuilderSharedRepairLessons.occurrenceCount),
+      desc(circuitBuilderSharedRepairLessons.updatedAt),
+    )
+    .limit(MAX_SHARED_REPAIR_LESSONS);
+  return aggregateCircuitBuilderSharedReviewInsights(rows);
+}
+
+export async function saveSharedCircuitBuilderReviewInsights(
+  eventId: string,
+  insights: CircuitBuilderReviewInsightCandidate[],
+): Promise<number> {
+  const normalizedInsights = insights
+    .map((insight) => ({
+      insight,
+      content: normalizeCircuitBuilderMemoryContent(
+        formatCircuitBuilderSharedReviewInsight(insight),
+      ),
+    }))
+    .filter((entry) => entry.content);
+  if (!normalizedInsights.length) return 0;
+
+  const insertedCount = await db.transaction(async (tx) => {
+    let inserted = 0;
+    for (const entry of normalizedInsights) {
+      const contentKey = createHash("sha256")
+        .update(`${eventId}:${entry.insight.kind}:${entry.insight.content.toLocaleLowerCase()}`)
+        .digest("hex");
+      const rows = await tx
+        .insert(circuitBuilderSharedRepairLessons)
+        .values({
+          content: entry.content,
+          contentKey,
+          occurrenceCount: 1,
+        })
+        .onConflictDoNothing({
+          target: circuitBuilderSharedRepairLessons.contentKey,
+        })
+        .returning({ id: circuitBuilderSharedRepairLessons.id });
+      inserted += rows.length;
+    }
+
+    const retained = await tx
+      .select({ id: circuitBuilderSharedRepairLessons.id })
+      .from(circuitBuilderSharedRepairLessons)
+      .orderBy(
+        desc(circuitBuilderSharedRepairLessons.occurrenceCount),
+        desc(circuitBuilderSharedRepairLessons.updatedAt),
+      )
+      .limit(MAX_SHARED_REPAIR_LESSONS);
+    if (retained.length) {
+      await tx
+        .delete(circuitBuilderSharedRepairLessons)
+        .where(notInArray(
+          circuitBuilderSharedRepairLessons.id,
+          retained.map((lesson) => lesson.id),
+        ));
+    }
+    return inserted;
+  });
+
+  return insertedCount;
 }
 
 export async function saveSharedCircuitBuilderRepairLesson(

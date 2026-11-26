@@ -44,6 +44,7 @@ import {
 import {
   applyGeneratedCircuitBuilderMemoryChanges,
   listSharedCircuitBuilderRepairLessons,
+  listSharedCircuitBuilderReviewInsights,
   listUserCircuitBuilderMemories,
 } from "../lib/circuitBuilderMemoryStore";
 
@@ -238,22 +239,31 @@ router.post(
       memoryMatchContext,
     );
     let relevantSharedRepairLessons: string[] = [];
+    let relevantSharedReviewInsights: string[] = [];
     if (parsed.data.mode === "build") {
       try {
         relevantSharedRepairLessons = selectRelevantSharedCircuitBuilderRepairLessons(
           await listSharedCircuitBuilderRepairLessons(),
           memoryMatchContext,
         );
+        relevantSharedReviewInsights = selectRelevantSharedCircuitBuilderRepairLessons(
+          (await listSharedCircuitBuilderReviewInsights()).map(
+            (insight) => `${insight.kind}: ${insight.content}`,
+          ),
+          memoryMatchContext,
+          3,
+        );
       } catch (error) {
         req.log.warn(
           { errorType: getSafeErrorType(error) },
-          "Shared Circuit Studio repair lessons could not be loaded",
+          "Shared Circuit Studio guidance could not be loaded",
         );
       }
     }
     const savedMemoryContext = formatCircuitBuilderMemoryContext(
       relevantMemories,
       relevantSharedRepairLessons,
+      relevantSharedReviewInsights,
     );
     let kicadDefinitions = "";
     let studioComponentResearchContext = "";

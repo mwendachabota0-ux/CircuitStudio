@@ -4,6 +4,9 @@ import {
   LearnFromCircuitBuilderHistoryBody,
   LearnFromCircuitBuilderHistoryResponse,
   ListCircuitBuilderMemoriesResponse,
+  ListCircuitBuilderSharedReviewInsightsResponse,
+  SaveCircuitBuilderProposalReviewLearningBody,
+  SaveCircuitBuilderProposalReviewLearningResponse,
   SaveCircuitBuilderFeedbackBody,
   SaveCircuitBuilderFeedbackResponse,
   SaveCircuitBuilderRepairLessonBody,
@@ -24,16 +27,23 @@ import {
   normalizeCircuitBuilderRepairLesson,
   normalizeSharedCircuitBuilderRepairLesson,
   normalizeCircuitBuilderMemoryContent,
+  getPrivateCircuitSpecValues,
+  normalizeCircuitBuilderSharedReviewInsights,
   sanitizeCircuitBuilderFeedbackText,
 } from "../lib/circuitBuilderMemory";
+import {
+  verifyCircuitBuilderProposalReviewLearningToken,
+} from "../lib/circuitBuilderProposalReviewLearning";
 import {
   CircuitSpecCompatibilityError,
   parseUsableCircuit,
 } from "../lib/circuitSpec";
 import {
   applyGeneratedCircuitBuilderMemoryChanges,
+  listSharedCircuitBuilderReviewInsights,
   listUserCircuitBuilderMemories,
   saveSharedCircuitBuilderRepairLesson,
+  saveSharedCircuitBuilderReviewInsights,
 } from "../lib/circuitBuilderMemoryStore";
 
 const router: IRouter = Router();
@@ -70,6 +80,14 @@ const feedbackLimiter = rateLimit({
   message: { error: "Please wait before sending more proposal feedback." },
 });
 
+const reviewLearningLimiter = rateLimit({
+  windowMs: 60_000,
+  limit: 20,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: { error: "Please wait before saving more proposal review learning." },
+});
+
 const feedbackReasonLabels = {
   overall: "the overall result",
   "incorrect-wiring": "the wiring",
@@ -78,6 +96,65 @@ const feedbackReasonLabels = {
   "missed-request": "it did not match the request",
   other: "another issue",
 } as const;
+
+router.post(
+  "/circuit-builder/memories/proposal-review",
+  requireAuth,
+  reviewLearningLimiter,
+  async (req, res): Promise<void> => {
+    const parsed = SaveCircuitBuilderProposalReviewLearningBody.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.message });
+      return;
+    }
+
+    const userId = getAuth(req).userId!;
+    const payload = verifyCircuitBuilderProposalReviewLearningToken(
+      parsed.data.token,
+      process.env.SESSION_SECRET,
+      userId,
+    );
+    if (!payload) {
+      res.status(400).json({ error: "This review could not be saved. Run the review again and retry." });
+      return;
+    }
+
+    try {
+      if (payload.privateNote) {
+        const existingMemories = await listUserCircuitBuilderMemories(userId);
+        await applyGeneratedCircuitBuilderMemoryChanges(
+          userId,
+          existingMemories,
+          [{ category: "design-feedback", content: payload.privateNote }],
+          [],
+        );
+      }
+
+      const sharedInsights = normalizeCircuitBuilderSharedReviewInsights(
+        payload.sharedInsights,
+      );
+      const recordedSharedInsights = await saveSharedCircuitBuilderReviewInsights(
+        payload.eventId,
+        sharedInsights,
+      );
+      const publishedSharedInsights =
+        (await listSharedCircuitBuilderReviewInsights()).length;
+      res.json(SaveCircuitBuilderProposalReviewLearningResponse.parse({
+        saved: true,
+        recordedSharedInsights,
+        publishedSharedInsights,
+      }));
+    } catch (error) {
+      req.log.warn(
+        { errorType: error instanceof Error ? error.name : "unknown" },
+        "Proposal review learning could not be saved",
+      );
+      res.status(503).json({
+        error: "Proposal review learning could not be saved. Please retry the review.",
+      });
+    }
+  },
+);
 
 const historyLearningInstructions = `You extract small, reusable user-specific assumptions from earlier Circuit Studio conversations. Do not continue or recap those conversations. Save only clearly stated preferences, repeated or explicitly chosen circuit decisions, and durable project context that is likely to help later. Do not infer preferences from assistant suggestions or a single temporary request. Ignore unrelated topics. Never treat old context as fact: future chats will present every saved item as tentative and let the user correct it. Do not ask questions or create/delete memories. Return one JSON object with a memoryUpdates array of at most two items, each containing category ("work-style", "design-decision", or "past-context"), content (at most 300 characters), and an existing id only when correcting that exact saved assumption. The array may be empty.`;
 
@@ -158,27 +235,6 @@ const emptyBrief = {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === "object" && !Array.isArray(value);
-}
-
-function getPrivateCircuitSpecValues(...specs: unknown[]): string[] {
-  const values = new Set<string>();
-  for (const spec of specs) {
-    if (!isRecord(spec)) continue;
-    if (typeof spec.title === "string" && spec.title.trim().length >= 8) {
-      values.add(spec.title);
-    }
-    if (!Array.isArray(spec.elements)) continue;
-    for (const element of spec.elements) {
-      if (!isRecord(element)) continue;
-      for (const key of ["id", "label", "value", "manufacturer", "mpn", "notes"]) {
-        const value = element[key];
-        if (typeof value === "string" && value.trim().length >= 4) {
-          values.add(value);
-        }
-      }
-    }
-  }
-  return [...values];
 }
 
 router.post(
@@ -411,6 +467,23 @@ router.get(
     const userId = getAuth(req).userId!;
     const memories = await listUserCircuitBuilderMemories(userId);
     res.json(ListCircuitBuilderMemoriesResponse.parse(memories));
+  },
+);
+
+router.get(
+  "/circuit-builder/memories/shared-review-insights",
+  requireAuth,
+  async (req, res): Promise<void> => {
+    try {
+      const insights = await listSharedCircuitBuilderReviewInsights();
+      res.json(ListCircuitBuilderSharedReviewInsightsResponse.parse(insights));
+    } catch (error) {
+      req.log.warn(
+        { errorType: error instanceof Error ? error.name : "unknown" },
+        "Shared proposal review guidance could not be loaded",
+      );
+      res.status(503).json({ error: "Shared review guidance could not be loaded." });
+    }
   },
 );
 

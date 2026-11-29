@@ -8,3 +8,9 @@ Keep the CircuitStudio main app at `/` and the standalone CircuitDraw Playground
 **Why:** Running both web artifacts at `/` obscures the playground; the configured nested service route alone did not deliver its page through the shared preview.
 
 **How to apply:** Keep the unique prefix, artifact base path, frontend API URLs, and both Vite proxies in sync when restarting or changing preview paths. Verify both through the preview, not only by checking their local ports. For a missing playground install, run `pnpm install --filter @workspace/circuit-draw-playground... --lockfile=false` from `independent-engine`; this workspace's lockfile can be stale for an unrelated package, so a filtered frozen install may fail.
+
+If the playground workflow reports Vite's duplicate-process lock, check whether its previous Vite child is still alive even though the workflow is marked failed. A managed restart may leave that child running; terminate only that stale artifact process, then restart the artifact workflow.
+
+**Why:** A lingering server can keep serving the preview while every attempted restart fails, making workflow status and the actual process state disagree.
+
+**How to apply:** Confirm the process belongs to the failed playground artifact before stopping it. Do not stop the separate main CircuitStudio or API services.

@@ -1,0 +1,679 @@
+:root {
+  color-scheme: light;
+  --cs-page: #f4f1e9;
+  --cs-surface: #fbfaf6;
+  --cs-raised: #fffefa;
+  --cs-input: #fffefa;
+  --cs-ink: #263b40;
+  --cs-body: #52635e;
+  --cs-muted: #82908b;
+  --cs-rule: #dedbd1;
+  --cs-soft: #f0eee7;
+  --cs-soft-green: #e8efe8;
+  --cs-primary: #176b55;
+  --cs-primary-hover: #105643;
+  --cs-canvas: #f8f7f1;
+  --cs-canvas-dot: #dcd9ce;
+  --cs-success-bg: #eaf2ec;
+  --cs-success-text: #3b6b52;
+  --cs-warning-bg: #f8eee4;
+  --cs-warning-text: #865936;
+}
+
+html.dark {
+  color-scheme: dark;
+  --cs-page: #141c1a;
+  --cs-surface: #1b2522;
+  --cs-raised: #222d29;
+  --cs-input: #151e1b;
+  --cs-ink: #e5ede8;
+  --cs-body: #c1cec6;
+  --cs-muted: #98a89f;
+  --cs-rule: #394740;
+  --cs-soft: #2a3630;
+  --cs-soft-green: #263b31;
+  --cs-primary: #79c39f;
+  --cs-primary-hover: #9ad6b8;
+  --cs-canvas: #18211e;
+  --cs-canvas-dot: #34423b;
+  --cs-success-bg: #263a2d;
+  --cs-success-text: #a5d3ad;
+  --cs-warning-bg: #3a2e24;
+  --cs-warning-text: #e8bd8e;
+}
+
+.appearance-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  color: var(--cs-muted);
+  white-space: nowrap;
+}
+
+.appearance-control > svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+.appearance-control__label {
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.appearance-control select {
+  max-width: 112px;
+  min-height: 29px;
+  padding: 3px 19px 3px 6px;
+  border: 1px solid var(--cs-rule);
+  border-radius: 6px;
+  background: var(--cs-surface);
+  color: var(--cs-ink);
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.appearance-control select:focus-visible {
+  outline: 2px solid var(--cs-primary);
+  outline-offset: 2px;
+}
+
+html.dark body,
+html.dark .studio-shell,
+html.dark .landing,
+html.dark .auth-shell,
+html.dark .auth-wait,
+html.dark .not-found {
+  background: var(--cs-page);
+  color: var(--cs-ink);
+}
+
+html.dark .topbar,
+html.dark .landing-strip {
+  border-color: var(--cs-rule);
+  background: var(--cs-surface);
+}
+
+html.dark .panel,
+html.dark .builder-chat,
+html.dark .easyeda-sheet-dialog,
+html.dark .download-popover,
+html.dark .notification-feedback {
+  border-color: var(--cs-rule);
+  background: var(--cs-surface);
+  color: var(--cs-ink);
+}
+
+html.dark .canvas-toolbar,
+html.dark .canvas-foot,
+html.dark .panel-heading,
+html.dark .easyeda-sheet-header,
+html.dark .easyeda-sheet-footer,
+html.dark .editor-footer {
+  border-color: var(--cs-rule);
+}
+
+html.dark :is(
+  .page-heading h1,
+  .section-title,
+  .canvas-name strong,
+  .canvas-empty h3,
+  .export-copy strong,
+  .easyeda-sheet-title,
+  .easyeda-markdown h1,
+  .easyeda-markdown h2,
+  .tutor-intro h2,
+  .answer-heading h2,
+  .response-empty h2,
+  .step h3,
+  .section-intro h2,
+  .not-found h1
+) {
+  color: var(--cs-ink);
+}
+
+html.dark :is(
+  .top-user,
+  .top-meta,
+  .eyebrow,
+  .subheading,
+  .save-state,
+  .section-note,
+  .field-label,
+  .prompt-hint,
+  .quota-note,
+  .canvas-name span,
+  .canvas-foot,
+  .bom-summary,
+  .bom-description,
+  .bom-table,
+  .bom-footnote,
+  .export-copy span,
+  .easyeda-sheet-description,
+  .easyeda-markdown,
+  .easyeda-markdown p,
+  .easyeda-markdown td,
+  .nav-actions,
+  .hero-copy > p:not(.hero-kicker),
+  .hero-secondary,
+  .hero-note,
+  .bench-caption,
+  .bench-foot,
+  .strip-item,
+  .section-intro p,
+  .step p,
+  .footer,
+  .auth-back,
+  .not-found p,
+  .download-popover button,
+  .review-content,
+  .review-prompt,
+  .review-loading,
+  .tutor-upload > span,
+  .tutor-input-hint,
+  .usage-key-row,
+  .usage-select-label,
+  .usage-detail,
+  .usage-footnote,
+  .usage-fallback,
+  .response-empty p,
+  .answer-category ul,
+  .answer-disclaimer,
+  .bom-table th,
+  .bom-input
+) {
+  color: var(--cs-body);
+}
+
+html.dark :is(.workspace, .landing-section, .tutor-workspace) {
+  color: var(--cs-ink);
+}
+
+html.dark :is(
+  .prompt-input,
+  .json-editor,
+  .bom-input,
+  .usage-content select,
+  .easyeda-sheet-body,
+  .easyeda-markdown table
+) {
+  border-color: var(--cs-rule);
+  background-color: var(--cs-input);
+  color: var(--cs-ink);
+}
+
+html.dark :is(.prompt-input, .json-editor, .bom-input, .usage-content select)::placeholder {
+  color: var(--cs-muted);
+}
+
+html.dark :is(.toolbar-link-button, .icon-button, .quiet-button, .download-popover button) {
+  color: var(--cs-body);
+}
+
+html.dark :is(.quiet-button, .count-badge, .schematic-controls, .download-popover) {
+  border-color: var(--cs-rule);
+  background-color: var(--cs-soft);
+  color: var(--cs-ink);
+}
+
+html.dark :is(.schematic-stage, .proposal-preview-svg) {
+  background-color: var(--cs-canvas);
+  background-image: radial-gradient(var(--cs-canvas-dot) .75px, transparent .75px);
+}
+
+html.dark .schematic-controls {
+  background: rgba(34, 45, 41, .96);
+  border-color: var(--cs-rule);
+}
+
+html.dark :is(.schematic-controls .zoom-control-button, .schematic-controls .zoom-value) {
+  color: var(--cs-body);
+}
+
+html.dark .schematic-controls .zoom-divider {
+  background: var(--cs-rule);
+}
+
+html.dark :is(.section-icon, .empty-icon, .tutor-emblem, .answer-mark, .response-empty-icon) {
+  background: var(--cs-soft-green);
+  color: var(--cs-primary);
+}
+
+html.dark :is(.section-icon, .empty-icon, .tutor-emblem, .answer-mark, .response-empty-icon) svg {
+  color: inherit;
+}
+
+html.dark :is(.validation-banner.good, .proposal-applied) {
+  background: var(--cs-success-bg);
+  color: var(--cs-success-text);
+}
+
+html.dark :is(
+  .validation-banner.warn,
+  .review-error,
+  .usage-error,
+  .tutor-error,
+  .ai-unavailable,
+  .proposal-preview-errors,
+  .builder-chat__error,
+  .builder-chat__unavailable,
+  .builder-chat__usage-error
+) {
+  border-color: #674b35;
+  background: var(--cs-warning-bg);
+  color: var(--cs-warning-text);
+}
+
+html.dark :is(.validation-banner.neutral, .count-badge, .export-bar) {
+  background: var(--cs-soft);
+  color: var(--cs-body);
+}
+
+html.dark :is(.validation-list li, .bom-table th, .bom-table td, .easyeda-markdown th, .easyeda-markdown td) {
+  border-color: var(--cs-rule);
+}
+
+html.dark .validation-list li {
+  color: var(--cs-body);
+}
+
+html.dark .json-editor,
+html.dark .builder-chat__rejected pre,
+html.dark .builder-chat__external-fix textarea,
+html.dark .builder-chat__rating-note textarea {
+  background: var(--cs-input);
+  color: var(--cs-ink);
+}
+
+html.dark :is(
+  .landing-hero,
+  .landing-section,
+  .landing-strip,
+  .footer
+) {
+  color: var(--cs-ink);
+}
+
+html.dark :is(.hero-copy h1, .section-intro h2, .step h3, .close-cta h2) {
+  color: var(--cs-ink);
+}
+
+html.dark .bench-card {
+  border-color: var(--cs-rule);
+  background: #26312d;
+}
+
+html.dark .floating-tag {
+  border-color: var(--cs-rule);
+  background: var(--cs-raised);
+  color: var(--cs-body);
+}
+
+html.dark :is(.landing-strip, .steps-line, .step + .step) {
+  border-color: var(--cs-rule);
+}
+
+html.dark .close-cta {
+  background: #202f2a;
+  color: var(--cs-ink);
+}
+
+html.dark .close-cta .hero-cta {
+  background: #d89b70;
+  color: #1a2420;
+}
+
+html.dark .auth-aside {
+  background: #202f2a;
+}
+
+html.dark .auth-main {
+  color: var(--cs-ink);
+}
+
+html.dark .auth-main > .appearance-control {
+  position: absolute;
+  top: 24px;
+  left: 30px;
+}
+
+html.dark .tutor-nav-link,
+html.dark .tutor-back-link,
+html.dark .top-user button,
+html.dark .nav-actions a:hover,
+html.dark .hero-secondary:hover,
+html.dark .auth-back:hover,
+html.dark .not-found a {
+  color: var(--cs-primary);
+}
+
+html.dark .status-toast {
+  background: #263b33;
+  color: var(--cs-ink);
+}
+
+html.dark :is(.prompt-error, .validation-list li.error, .builder-chat__repair-lesson-status[data-kind="error"], .builder-chat__rating-error) {
+  color: #f0a69b;
+}
+
+html.dark .attached-file,
+html.dark .proposal-toggle,
+html.dark .answer-category,
+html.dark .answer-prose,
+html.dark .proposal-preview,
+html.dark .spec-details,
+html.dark .easyeda-sheet-body,
+html.dark .easyeda-markdown table,
+html.dark .builder-chat__message,
+html.dark .builder-chat__composer,
+html.dark .builder-chat__quality-review,
+html.dark .builder-chat__rating,
+html.dark .builder-chat__proposal-preview-modal-body {
+  border-color: var(--cs-rule);
+  background-color: var(--cs-raised);
+  color: var(--cs-ink);
+}
+
+html.dark .builder-chat {
+  --chat-ink: var(--cs-ink);
+  --chat-muted: var(--cs-muted);
+  --chat-rule: var(--cs-rule);
+  --chat-paper: var(--cs-raised);
+  --chat-green: var(--cs-primary);
+  background: var(--cs-surface);
+}
+
+html.dark :is(
+  .builder-chat__header,
+  .builder-chat__composer,
+  .builder-chat__message,
+  .builder-chat__external-fix-feedback,
+  .builder-chat__quality-review,
+  .builder-chat__rating,
+  .builder-chat__rating-votes button,
+  .builder-chat__rejected-preview-toggle,
+  .builder-chat__proposal-preview-modal-body
+) {
+  border-color: var(--cs-rule);
+  background-color: var(--cs-raised);
+}
+
+html.dark :is(.builder-chat__mode-row, .builder-chat__brief, .builder-chat__thread) {
+  background-color: var(--cs-input);
+}
+
+html.dark .builder-chat__thread,
+html.dark .builder-chat__proposal-preview-modal-body {
+  background-image: radial-gradient(rgba(148, 168, 155, .15) .65px, transparent .65px);
+}
+
+html.dark :is(
+  .builder-chat__identity h2,
+  .builder-chat__message p,
+  .builder-chat__brief-heading h3,
+  .builder-chat__brief-block p,
+  .builder-chat__brief-block li,
+  .builder-chat__proposal-head h3,
+  .builder-chat__quality-review,
+  .builder-chat__rating,
+  .builder-chat__rejected-preview-head,
+  .builder-chat__rejected pre,
+  .builder-chat__composer textarea,
+  .builder-chat__brief-editor textarea,
+  .builder-chat__external-fix textarea
+) {
+  color: var(--cs-ink);
+}
+
+html.dark :is(
+  .builder-chat__eyebrow,
+  .builder-chat__usage,
+  .builder-chat__message-label,
+  .builder-chat__brief-help,
+  .builder-chat__brief-block > span,
+  .builder-chat__composer-foot > span,
+  .builder-chat__preview-toolbar,
+  .builder-chat__proposal-note,
+  .builder-chat__rating-heading span,
+  .builder-chat__rating-saved
+) {
+  color: var(--cs-muted);
+}
+
+html.dark :is(
+  .builder-chat__repair-notice strong,
+  .builder-chat__repair-notice p,
+  .builder-chat__repair-action,
+  .builder-chat__repair-dismiss,
+  .builder-chat__repair-lesson-status,
+  .builder-chat__thinking,
+  .builder-chat__thinking small,
+  .builder-chat__brief-empty,
+  .builder-chat__proposal-head .builder-chat__eyebrow,
+  .builder-chat__preview-expand,
+  .builder-chat__preview-empty,
+  .builder-chat__validation,
+  .builder-chat__validation-group > strong,
+  .builder-chat__validation-disclaimer,
+  .builder-chat__quality-review-group > strong,
+  .builder-chat__quality-review-note,
+  .builder-chat__rating-heading strong,
+  .builder-chat__rating-form legend,
+  .builder-chat__rating-form fieldset label,
+  .builder-chat__rating-note,
+  .builder-chat__rejected-preview-toggle
+) {
+  color: var(--cs-body);
+}
+
+html.dark :is(
+  .builder-chat__mode-tabs,
+  .builder-chat__mode-tabs button.is-active,
+  .builder-chat__active-key,
+  .builder-chat__external-fix,
+  .builder-chat__external-fix-feedback,
+  .builder-chat__quality-review,
+  .builder-chat__rating,
+  .builder-chat__proposal,
+  .builder-chat__preview,
+  .builder-chat__rejected-preview,
+  .builder-chat__rejected-preview-modal-body,
+  .builder-chat__proposal-preview-modal-body
+) {
+  border-color: var(--cs-rule);
+  background-color: var(--cs-surface);
+}
+
+html.dark .builder-chat__message.is-user {
+  border-color: #3c5b48;
+  background: #263b31;
+}
+
+html.dark .builder-chat__playground-output,
+html.dark .builder-chat__playground-output-head,
+html.dark .builder-chat__playground-copy,
+html.dark .builder-chat__playground-confirmation-preview {
+  border-color: var(--cs-rule);
+  background: var(--cs-raised);
+  color: var(--cs-ink);
+}
+
+html.dark .builder-chat__playground-output pre {
+  border-color: var(--cs-rule);
+  background: var(--cs-input);
+  color: var(--cs-ink);
+}
+
+html.dark .builder-chat__playground-reply,
+html.dark .builder-chat__playground-confirmation-preview p {
+  color: var(--cs-ink) !important;
+}
+
+html.dark .builder-chat__playground-confirmation-preview strong,
+html.dark .builder-chat__playground-disclaimer {
+  color: var(--cs-muted);
+}
+
+html.dark .builder-chat__playground-error {
+  border-color: #674b35;
+  background: var(--cs-warning-bg);
+  color: var(--cs-warning-text);
+}
+
+html.dark .builder-chat__playground-send {
+  background: var(--cs-primary);
+  color: #10231b;
+}
+
+html.dark .builder-chat__playground-send:hover:not(:disabled) {
+  background: var(--cs-primary-hover);
+}
+
+html.dark :is(
+  .builder-chat__suggested-actions button,
+  .builder-chat__thinking-mark,
+  .builder-chat__active-key,
+  .builder-chat__rating-votes button.is-selected
+) {
+  border-color: #3e624d;
+  background: #263b31;
+  color: #a5d3ad;
+}
+
+html.dark :is(.builder-chat__composer textarea, .builder-chat__brief-editor textarea, .builder-chat__external-fix textarea, .builder-chat__rating-note textarea) {
+  border-color: var(--cs-rule);
+  background: var(--cs-input);
+}
+
+html.dark .builder-chat__repair-notice,
+html.dark .builder-chat__validation-findings,
+html.dark .builder-chat__rejected,
+html.dark .builder-chat__repair-notice-actions {
+  border-color: #674b35;
+  background: var(--cs-warning-bg);
+  color: var(--cs-warning-text);
+}
+
+html.dark .builder-chat__proposal {
+  background: #2b2a24;
+  border-color: #5c4b38;
+}
+
+html.dark .builder-chat__proposal-preview-modal-body,
+html.dark .builder-chat__preview {
+  background-color: var(--cs-canvas);
+}
+
+html.dark .builder-chat__preview svg,
+html.dark .builder-chat__proposal-preview-modal-body svg {
+  color-scheme: light;
+}
+
+html.dark .component-library-dialog {
+  --library-ink: var(--cs-ink);
+  --library-muted: var(--cs-muted);
+  --library-rule: var(--cs-rule);
+  --library-paper: var(--cs-surface);
+  --library-green: var(--cs-primary);
+  border-color: var(--cs-rule) !important;
+  background: var(--cs-surface) !important;
+  color: var(--cs-ink) !important;
+}
+
+html.dark .component-library-dialog__header,
+html.dark .component-library-dialog__catalog-bar,
+html.dark .component-library-dialog__tools,
+html.dark .component-library-dialog__item,
+html.dark .component-library-dialog__search,
+html.dark .component-library-dialog__category select {
+  border-color: var(--cs-rule);
+  background: var(--cs-raised);
+  color: var(--cs-ink);
+}
+
+html.dark .component-library-dialog__sources,
+html.dark .component-library-dialog__sources button.is-active,
+html.dark .component-library-dialog__sources button span,
+html.dark .component-library-dialog__clear-search:hover {
+  border-color: var(--cs-rule);
+  background: var(--cs-soft);
+  color: var(--cs-ink);
+}
+
+html.dark :is(
+  .component-library-dialog__title,
+  .component-library-dialog__item-title h3,
+  .component-library-dialog__results-heading strong,
+  .component-library-dialog__item-meta span:last-child,
+  .component-library-dialog__empty h3
+) {
+  color: var(--cs-ink) !important;
+}
+
+html.dark :is(
+  .component-library-dialog__description,
+  .component-library-dialog__catalog-hint,
+  .component-library-dialog__category,
+  .component-library-dialog__results-heading,
+  .component-library-dialog__item-description,
+  .component-library-dialog__item-meta,
+  .component-library-dialog__note,
+  .component-library-dialog__empty p
+) {
+  color: var(--cs-muted);
+}
+
+html.dark :is(.component-library-dialog__search input, .component-library-dialog__category select) {
+  color: var(--cs-ink);
+}
+
+html.dark .component-library-dialog__search input::placeholder {
+  color: var(--cs-muted);
+}
+
+html.dark .component-library-dialog__select,
+html.dark .component-library-dialog__empty button {
+  color: var(--cs-primary);
+}
+
+html.dark :is(
+  .component-library-dialog__mark,
+  .component-library-dialog__annotation-tag,
+  .component-library-dialog__type,
+  .component-library-dialog__item-meta span:last-child,
+  .component-library-dialog__empty h3
+) {
+  color: var(--cs-body);
+}
+
+html.dark .component-library-dialog__sources button:hover,
+html.dark .component-library-dialog .component-library-dialog__close:hover {
+  background: var(--cs-soft);
+  color: var(--cs-primary);
+}
+
+@media (max-width: 760px) {
+  .appearance-control__label {
+    display: none;
+  }
+
+  .appearance-control {
+    gap: 4px;
+  }
+
+  .appearance-control select {
+    max-width: 92px;
+    padding-left: 4px;
+    font-size: 9px;
+  }
+
+  .nav-actions {
+    gap: 10px;
+  }
+
+  .auth-main > .appearance-control {
+    top: 20px;
+    left: 20px;
+  }
+}

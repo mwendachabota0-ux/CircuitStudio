@@ -4,6 +4,15 @@
   "files": [],
   "references": [
     {
+      "path": "./independent-engine/independent-engine/circuit-geometry"
+    },
+    {
+      "path": "./independent-engine/independent-engine/circuit-spec-generator"
+    },
+    {
+      "path": "./lib/circuit-document"
+    },
+    {
       "path": "./lib/db"
     },
     {

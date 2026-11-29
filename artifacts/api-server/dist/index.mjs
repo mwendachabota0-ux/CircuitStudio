@@ -39731,17 +39731,17 @@ var defaultOptions = {
 };
 var RETRY_IMMEDIATELY_DELAY = 100;
 var sleep = async (ms) => new Promise((s2) => setTimeout(s2, ms));
-var applyJitter = (delay, jitter) => {
-  return jitter ? delay * (1 + Math.random()) : delay;
+var applyJitter = (delay2, jitter) => {
+  return jitter ? delay2 * (1 + Math.random()) : delay2;
 };
 var createExponentialDelayAsyncFn = (opts) => {
   let timesCalled = 0;
   const calculateDelayInMs = () => {
     const constant = opts.initialDelay;
     const base = opts.factor;
-    let delay = constant * Math.pow(base, timesCalled);
-    delay = applyJitter(delay, opts.jitter);
-    return Math.min(opts.maxDelayBetweenRetries || delay, delay);
+    let delay2 = constant * Math.pow(base, timesCalled);
+    delay2 = applyJitter(delay2, opts.jitter);
+    return Math.min(opts.maxDelayBetweenRetries || delay2, delay2);
   };
   return async () => {
     await sleep(calculateDelayInMs());
@@ -39754,7 +39754,7 @@ var retry = async (callback, options = {}) => {
     ...defaultOptions,
     ...options
   };
-  const delay = createExponentialDelayAsyncFn({
+  const delay2 = createExponentialDelayAsyncFn({
     initialDelay,
     maxDelayBetweenRetries,
     factor,
@@ -39767,7 +39767,7 @@ var retry = async (callback, options = {}) => {
     if (!shouldRetry(e, iterations)) throw e;
     if (onBeforeRetry) await onBeforeRetry(iterations);
     if (retryImmediately && iterations === 1) await sleep(applyJitter(RETRY_IMMEDIATELY_DELAY, jitter));
-    else await delay();
+    else await delay2();
   }
 };
 
@@ -79660,7 +79660,7 @@ var tutor_default = router4;
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 
-// ../../independent-engine/node_modules/.pnpm/@workspace+circuit-draw@file+independent-engine+circuit-draw/node_modules/@workspace/circuit-draw/src/index.js
+// ../../node_modules/.pnpm/@workspace+circuit-draw@file+independent-engine+independent-engine+circuit-draw/node_modules/@workspace/circuit-draw/src/index.js
 if (!src_exports || typeof getCircuitPins !== "function") {
   throw new Error("CircuitGeometry must be loaded before CircuitDraw.");
 }
@@ -83172,6 +83172,227 @@ async function generateWithThinkingBudgetFallback(options) {
   };
 }
 
+// src/lib/circuitBuilderBreakdown.ts
+var GROQ_MODEL = "openai/gpt-oss-20b";
+var GROQ_CHAT_COMPLETIONS_URL = "https://api.groq.com/openai/v1/chat/completions";
+var MAX_GROQ_ATTEMPTS = 3;
+var GROQ_REQUEST_TIMEOUT_MS = 45e3;
+var CIRCUIT_BUILD_BREAKDOWN_THRESHOLD_CHARS = 4e3;
+var MAX_CIRCUIT_BUILD_BREAKDOWN_STEPS = 4;
+var CircuitBuildBreakdownUnavailableError = class extends Error {
+  constructor() {
+    super("The long circuit request could not be organized.");
+    this.name = "CircuitBuildBreakdownUnavailableError";
+  }
+};
+function isRecord5(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+function splitCircuitBuildDescription(description) {
+  const currentSpecMarker = "\n\nCurrent CircuitSpec to edit:\n";
+  const currentSpecIndex = description.lastIndexOf(currentSpecMarker);
+  if (currentSpecIndex < 0) {
+    return { planningText: description.trim() };
+  }
+  const planningText = description.slice(0, currentSpecIndex).trim();
+  const currentSpecText = description.slice(currentSpecIndex + currentSpecMarker.length).trim();
+  return {
+    planningText,
+    ...currentSpecText ? { currentSpecText } : {}
+  };
+}
+function shouldBreakDownCircuitRequest(description) {
+  return splitCircuitBuildDescription(description).planningText.length >= CIRCUIT_BUILD_BREAKDOWN_THRESHOLD_CHARS;
+}
+function parseResponseText(text3) {
+  const trimmed = text3.trim();
+  const fenced = trimmed.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
+  return JSON.parse(fenced?.[1] ?? trimmed);
+}
+function parseCircuitBuildBreakdown(value) {
+  if (!isRecord5(value)) {
+    throw new Error("The Groq plan must be an object.");
+  }
+  const summary = value.summary;
+  const requirementsValue = value.requirements;
+  const stepsValue = value.steps;
+  if (typeof summary !== "string" || summary.trim().length === 0 || summary.length > 2e3 || !Array.isArray(requirementsValue) || requirementsValue.length === 0 || requirementsValue.length > 24 || !Array.isArray(stepsValue) || stepsValue.length < 2 || stepsValue.length > MAX_CIRCUIT_BUILD_BREAKDOWN_STEPS) {
+    throw new Error("The Groq plan is incomplete or too large.");
+  }
+  const requirements = [];
+  const requirementIds = /* @__PURE__ */ new Set();
+  for (const entry of requirementsValue) {
+    if (!isRecord5(entry) || typeof entry.id !== "string" || !/^R[1-9]\d*$/.test(entry.id) || requirementIds.has(entry.id) || typeof entry.text !== "string" || entry.text.trim().length === 0 || entry.text.length > 700) {
+      throw new Error("The Groq plan contains an invalid requirement.");
+    }
+    requirementIds.add(entry.id);
+    requirements.push({ id: entry.id, text: entry.text.trim() });
+  }
+  const steps = [];
+  const coveredRequirementIds = /* @__PURE__ */ new Set();
+  for (const entry of stepsValue) {
+    if (!isRecord5(entry) || typeof entry.title !== "string" || entry.title.trim().length === 0 || entry.title.length > 120 || typeof entry.task !== "string" || entry.task.trim().length === 0 || entry.task.length > 1200 || !Array.isArray(entry.requirementIds) || entry.requirementIds.length === 0 || entry.requirementIds.length > requirements.length) {
+      throw new Error("The Groq plan contains an invalid build step.");
+    }
+    const stepRequirementIds = [];
+    for (const id of entry.requirementIds) {
+      if (typeof id !== "string" || !requirementIds.has(id)) {
+        throw new Error("A Groq build step refers to an unknown requirement.");
+      }
+      coveredRequirementIds.add(id);
+      stepRequirementIds.push(id);
+    }
+    steps.push({
+      title: entry.title.trim(),
+      task: entry.task.trim(),
+      requirementIds: [...new Set(stepRequirementIds)]
+    });
+  }
+  if (coveredRequirementIds.size !== requirementIds.size) {
+    throw new Error("The Groq plan left one or more requirements unassigned.");
+  }
+  return { summary: summary.trim(), requirements, steps };
+}
+function buildCircuitBuildStepPrompt(plan, stepIndex, currentSpecText) {
+  const step = plan.steps[stepIndex];
+  if (!step) {
+    throw new Error("The requested circuit-build step does not exist.");
+  }
+  const requirements = plan.requirements.map(({ id, text: text3 }) => `- ${id}: ${text3}`).join("\n");
+  const steps = plan.steps.map(({ title }, index2) => `${index2 + 1}. ${title}`).join("\n");
+  const isFinalStep = stepIndex === plan.steps.length - 1;
+  return [
+    "This is one ordered phase of a single approved circuit build. The plan is a condensed reading of the user's request, not permission to invent or relax requirements.",
+    `Overall request:
+${plan.summary}`,
+    `User requirements that must remain true:
+${requirements}`,
+    `Ordered phases:
+${steps}`,
+    `Current phase: ${stepIndex + 1} of ${plan.steps.length} \u2014 ${step.title}`,
+    `Phase instructions:
+${step.task}`,
+    currentSpecText ? `Current complete CircuitSpec to extend. Preserve unrelated parts, component identities, values, symbol sources, and connections:
+${currentSpecText}` : "No existing CircuitSpec was supplied. Create the first complete working draft for this phase.",
+    isFinalStep ? "This is the final phase. Recheck the complete resulting design against every listed user requirement and the complete intended topology. Use CircuitDraw validation before returning it." : "This phase must leave a complete renderable draft. Later phases will extend this exact CircuitSpec; do not implement their requirements early.",
+    "If any listed requirement is unclear or the phases conflict, stop and ask one focused question instead of guessing. Do not claim electrical simulation or safety verification."
+  ].join("\n\n");
+}
+function getConfiguredGroqKeys() {
+  const names = [
+    "GROQ_API_KEY",
+    ...Array.from({ length: 10 }, (_2, index2) => `GROQ_API_KEY_${index2 + 1}`)
+  ];
+  const seen = /* @__PURE__ */ new Set();
+  const keys = [];
+  for (const name of names) {
+    const apiKey = process.env[name]?.trim();
+    if (!apiKey || seen.has(apiKey)) continue;
+    seen.add(apiKey);
+    const suffix = name.match(/_(\d+)$/)?.[1];
+    keys.push({ keyNumber: suffix ? Number(suffix) : 0, apiKey });
+  }
+  return keys;
+}
+function delay(milliseconds) {
+  return new Promise((resolve2) => setTimeout(resolve2, milliseconds));
+}
+function retryDelay(response, attempt) {
+  const retryAfter = Number(response.headers.get("retry-after"));
+  const requestedDelay = Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1e3 : 200 * 2 ** attempt;
+  return Math.min(3e3, Math.max(200, requestedDelay));
+}
+async function createCircuitBuildBreakdown(description, signal) {
+  const { planningText } = splitCircuitBuildDescription(description);
+  const keys = getConfiguredGroqKeys();
+  if (keys.length === 0) {
+    throw new CircuitBuildBreakdownUnavailableError();
+  }
+  const attempts = Math.min(MAX_GROQ_ATTEMPTS, keys.length);
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    signal?.throwIfAborted();
+    const key2 = keys[attempt];
+    let response;
+    try {
+      response = await fetch(GROQ_CHAT_COMPLETIONS_URL, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${key2.apiKey}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          model: GROQ_MODEL,
+          messages: [
+            {
+              role: "system",
+              content: [
+                "You are a planning helper for a circuit-building assistant.",
+                "Turn a long circuit request into a faithful, dependency-ordered plan for another model to execute in stages.",
+                "Do not design the circuit, choose unspecified values, change constraints, infer ratings, or decide electrical safety.",
+                "Extract every explicit requirement, preserving component names, pin names, values, units, quantities, connections, exclusions, and requested output exactly. Assign stable IDs R1, R2, and so on.",
+                "Create 2 to 4 cumulative phases for one evolving circuit. Each phase must extend the same complete draft, not create an unrelated circuit. Assign every requirement ID to at least one phase. Put full-circuit checks in the final phase.",
+                "If a critical detail is missing, preserve it as an explicit unresolved requirement; do not fill it with a guess.",
+                'Return only one JSON object: {"summary":"...","requirements":[{"id":"R1","text":"..."}],"steps":[{"title":"...","task":"...","requirementIds":["R1"]}]}.'
+              ].join(" ")
+            },
+            {
+              role: "user",
+              content: `Organize this request without dropping any details:
+
+${planningText}`
+            }
+          ],
+          temperature: 0.1,
+          max_completion_tokens: 4096,
+          reasoning_effort: "low",
+          reasoning_format: "hidden",
+          response_format: { type: "json_object" }
+        }),
+        signal: AbortSignal.any([
+          ...signal ? [signal] : [],
+          AbortSignal.timeout(GROQ_REQUEST_TIMEOUT_MS)
+        ])
+      });
+    } catch (error40) {
+      if (signal?.aborted) throw error40;
+      if (attempt + 1 < attempts) {
+        await delay(200 * 2 ** attempt);
+        continue;
+      }
+      break;
+    }
+    if (!response.ok) {
+      const canRetry = response.status === 401 || response.status === 403 || response.status === 408 || response.status === 425 || response.status === 429 || response.status >= 500;
+      if (canRetry && attempt + 1 < attempts) {
+        await delay(retryDelay(response, attempt));
+        continue;
+      }
+      break;
+    }
+    try {
+      const payload = await response.json();
+      if (!isRecord5(payload) || !Array.isArray(payload.choices)) {
+        throw new Error("Groq returned an invalid response.");
+      }
+      const firstChoice = payload.choices[0];
+      const message = isRecord5(firstChoice) && isRecord5(firstChoice.message) ? firstChoice.message : void 0;
+      if (typeof message?.content !== "string") {
+        throw new Error("Groq returned no plan.");
+      }
+      const plan = parseCircuitBuildBreakdown(
+        parseResponseText(message.content)
+      );
+      return { plan, plannerKeyNumber: key2.keyNumber };
+    } catch {
+      if (attempt + 1 < attempts) {
+        await delay(200 * 2 ** attempt);
+        continue;
+      }
+    }
+  }
+  throw new CircuitBuildBreakdownUnavailableError();
+}
+
 // src/lib/circuitBuilderKicadDefaults.ts
 var CONTEXTUAL_KICAD_SYMBOLS = [
   { pattern: /\bNE555P?\b/i, ids: ["Timer:NE555P"] },
@@ -83261,7 +83482,7 @@ function isMainsChargerBuildRequest(message) {
 }
 
 // src/lib/circuitBuilderResponse.ts
-function isRecord5(value) {
+function isRecord6(value) {
   return !!value && typeof value === "object" && !Array.isArray(value);
 }
 function normalizeBriefList(value, fallback) {
@@ -83287,7 +83508,7 @@ function normalizeQuestion(value) {
 }
 function normalizeSuggestedActions(value, finalQuestion) {
   if (!Array.isArray(value)) return [];
-  return value.filter((item) => isRecord5(item)).filter(
+  return value.filter((item) => isRecord6(item)).filter(
     (item) => typeof item.label === "string" && item.label.trim().length > 0 && typeof item.prompt === "string" && item.prompt.trim().length > 0 && (!finalQuestion || typeof item.replyTo === "string" && normalizeQuestion(item.replyTo) === normalizeQuestion(finalQuestion))
   ).slice(0, 2).map((item) => ({
     label: item.label.trim().slice(0, 90),
@@ -83297,7 +83518,7 @@ function normalizeSuggestedActions(value, finalQuestion) {
 }
 function normalizeMemoryUpdates(value) {
   if (!Array.isArray(value)) return [];
-  return value.filter((item) => isRecord5(item)).filter(
+  return value.filter((item) => isRecord6(item)).filter(
     (item) => (item.category === "work-style" || item.category === "design-decision" || item.category === "past-context") && typeof item.content === "string" && item.content.trim().length > 0
   ).slice(0, 2).map((item) => ({
     ...Number.isInteger(item.id) && item.id > 0 ? { id: item.id } : {},
@@ -83312,10 +83533,10 @@ function normalizeMemoryRemovals(value) {
   ))].slice(0, 10);
 }
 function normalizeCircuitBuilderResponse(value, fallbackBrief) {
-  if (!isRecord5(value)) return value;
+  if (!isRecord6(value)) return value;
   const response = { ...value };
   delete response.buildApprovalRequested;
-  const modelBrief = isRecord5(response.brief) ? response.brief : {};
+  const modelBrief = isRecord6(response.brief) ? response.brief : {};
   response.brief = {
     goal: typeof modelBrief.goal === "string" ? modelBrief.goal.slice(0, 1e3) : fallbackBrief.goal,
     requirements: normalizeBriefList(modelBrief.requirements, fallbackBrief.requirements),
@@ -83596,6 +83817,9 @@ var builderLimiter = rate_limit_default({
   message: { error: "Please wait before sending another builder message." }
 });
 var CIRCUIT_DRAW_GEMINI_MODEL = "gemini-3.5-flash-lite";
+var PLAYGROUND_GEMINI_MAX_ROUNDS_PER_STAGE = 10;
+var PLAYGROUND_GEMINI_MAX_ROUNDS_PER_LONG_BUILD = 40;
+var PLAYGROUND_GEMINI_MAX_TOOL_CALLS_PER_LONG_BUILD = 48;
 var PLAYGROUND_CIRCUIT_SYSTEM_PROMPT = [
   "You are CircuitDraw Playground's Gemini circuit builder.",
   "This request has been explicitly approved for Build. Use CircuitDraw tools to produce a complete CircuitSpec from the supplied circuit description.",
@@ -83603,6 +83827,65 @@ var PLAYGROUND_CIRCUIT_SYSTEM_PROMPT = [
   "Do not claim to have simulated the circuit or verified electrical safety.",
   CIRCUIT_ENGINE_PROMPT
 ].join("\n\n");
+var CircuitBuildStageValidationError = class extends Error {
+  constructor() {
+    super("The staged circuit did not pass final topology validation.");
+    this.name = "CircuitBuildStageValidationError";
+  }
+};
+function isRecord7(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+function getSuccessfulMaterializedSpec(toolResults) {
+  for (let index2 = toolResults.length - 1; index2 >= 0; index2 -= 1) {
+    const toolResult = toolResults[index2];
+    if (toolResult.name !== "materialize_circuit_topology" || !isRecord7(toolResult.result) || toolResult.result.ok !== true || !isRecord7(toolResult.result.spec) || !Array.isArray(toolResult.result.spec.elements)) {
+      continue;
+    }
+    return toolResult.result.spec;
+  }
+  return void 0;
+}
+function getTopologyValidatedSpec(toolResults) {
+  for (let index2 = toolResults.length - 1; index2 >= 0; index2 -= 1) {
+    const toolResult = toolResults[index2];
+    if (toolResult.name !== "validate_circuit_spec" || !isRecord7(toolResult.result) || toolResult.result.ok !== true || toolResult.result.topologyChecked !== true || toolResult.result.topologyMatches !== true || !isRecord7(toolResult.arguments) || !isRecord7(toolResult.arguments.spec) || !Array.isArray(toolResult.arguments.spec.elements)) {
+      continue;
+    }
+    return toolResult.arguments.spec;
+  }
+  return void 0;
+}
+function parseCircuitSpecBlock(reply) {
+  const fencedBlocks = /```(?:json)?\s*([\s\S]*?)```/gi;
+  let match2;
+  while ((match2 = fencedBlocks.exec(reply)) !== null) {
+    try {
+      const parsed = JSON.parse(match2[1]);
+      if (isRecord7(parsed) && Array.isArray(parsed.elements) && typeof parsed.title === "string") {
+        return {
+          start: match2.index,
+          end: match2.index + match2[0].length,
+          spec: parsed
+        };
+      }
+    } catch {
+    }
+  }
+  return void 0;
+}
+function includeValidatedCircuitSpec(reply, spec) {
+  const code = `\`\`\`json
+${JSON.stringify(spec, null, 2)}
+\`\`\``;
+  const existing = parseCircuitSpecBlock(reply);
+  if (!existing) {
+    return `${reply.trim()}
+
+${code}`.trim();
+  }
+  return `${reply.slice(0, existing.start)}${code}${reply.slice(existing.end)}`.trim();
+}
 var builderInstructions = `You are Circuit Studio's conversational circuit-building assistant. Help the user clarify a circuit idea and turn it into a proposed editable schematic. Be concise and collaborative; teach only when it helps the user make a decision.
 
 Return exactly one JSON object with these fields: nextMode ("chat" or "build"), answer (string), brief ({goal:string, requirements:string[], assumptions:string[], openQuestions:string[]}), optional proposal ({summary:string, spec:CircuitSpec, topology:CircuitTopology}), suggestedActions (up to two {label:string, prompt:string, replyTo?:string} items), memoryUpdates (up to two {id?:number, category:"work-style"|"design-decision"|"past-context", content:string} items), memoryRemovals (an array of saved assumption IDs to delete), and optional repairLesson (string or null). If nothing should be remembered or removed, return empty arrays. Do not include Markdown fences or extra fields.
@@ -84084,59 +84367,182 @@ router5.post(
       }));
       return;
     }
+    let usedBreakdown = false;
     try {
-      const generated = await runGeminiToolLoop({
-        contents: [{ role: "user", parts: [{ text: description }] }],
-        tools: toGeminiFunctionDeclarations(CIRCUIT_DRAWING_TOOLS),
-        executeTool: executeCircuitDrawingTool,
-        complete: async (contents, options) => {
-          const maxOutputTokens = options.maxOutputTokens ?? 4096;
-          const response = await generateWithAccountUsage(
-            userId,
-            {
-              inputText: `${PLAYGROUND_CIRCUIT_SYSTEM_PROMPT}
+      const descriptionParts = splitCircuitBuildDescription(description);
+      let breakdown;
+      if (shouldBreakDownCircuitRequest(description)) {
+        usedBreakdown = true;
+        const planned = await createCircuitBuildBreakdown(
+          description,
+          abortController.signal
+        );
+        breakdown = planned.plan;
+        req.log.info(
+          {
+            requestCharacters: descriptionParts.planningText.length,
+            stepCount: breakdown.steps.length,
+            plannerKeyNumber: planned.plannerKeyNumber
+          },
+          "Long circuit build request was organized into Gemini steps"
+        );
+      }
+      const complete = async (contents, options) => {
+        const maxOutputTokens = options.maxOutputTokens ?? 4096;
+        const response = await generateWithAccountUsage(
+          userId,
+          {
+            inputText: `${PLAYGROUND_CIRCUIT_SYSTEM_PROMPT}
 
 ${JSON.stringify(contents)}
 
 ${JSON.stringify(options.tools)}`,
+            maxOutputTokens,
+            signal: abortController.signal
+          },
+          (client) => client.models.generateContent({
+            model: CIRCUIT_DRAW_GEMINI_MODEL,
+            contents,
+            config: {
+              systemInstruction: PLAYGROUND_CIRCUIT_SYSTEM_PROMPT,
               maxOutputTokens,
-              signal: abortController.signal
-            },
-            (client) => client.models.generateContent({
-              model: CIRCUIT_DRAW_GEMINI_MODEL,
-              contents,
-              config: {
-                systemInstruction: PLAYGROUND_CIRCUIT_SYSTEM_PROMPT,
-                maxOutputTokens,
-                temperature: 0.2,
-                abortSignal: abortController.signal,
-                tools: [{
-                  functionDeclarations: options.tools.map(
-                    ({ name, description: toolDescription, parameters }) => ({
-                      name,
-                      description: toolDescription,
-                      parameters
-                    })
-                  )
-                }],
-                toolConfig: {
-                  functionCallingConfig: {
-                    mode: options.functionCallingMode,
-                    ...options.allowedFunctionNames ? { allowedFunctionNames: options.allowedFunctionNames } : {}
-                  }
+              temperature: 0.2,
+              abortSignal: abortController.signal,
+              tools: [{
+                functionDeclarations: options.tools.map(
+                  ({ name, description: toolDescription, parameters }) => ({
+                    name,
+                    description: toolDescription,
+                    parameters
+                  })
+                )
+              }],
+              toolConfig: {
+                functionCallingConfig: {
+                  mode: options.functionCallingMode,
+                  ...options.allowedFunctionNames ? { allowedFunctionNames: options.allowedFunctionNames } : {}
                 }
               }
-            })
+            }
+          })
+        );
+        return {
+          parts: response.candidates?.[0]?.content?.parts ?? []
+        };
+      };
+      const tools = toGeminiFunctionDeclarations(CIRCUIT_DRAWING_TOOLS);
+      if (!breakdown) {
+        const generated = await runGeminiToolLoop({
+          contents: [{ role: "user", parts: [{ text: description }] }],
+          tools,
+          executeTool: executeCircuitDrawingTool,
+          complete
+        });
+        if (abortController.signal.aborted) return;
+        res.json(
+          PlaygroundCircuitBuildResponse.parse({ reply: generated.content })
+        );
+        return;
+      }
+      let workingSpecText = descriptionParts.currentSpecText;
+      let totalRounds = 0;
+      let totalToolCalls = 0;
+      let finalReply = "";
+      let finalValidatedSpec;
+      for (let stepIndex = 0; stepIndex < breakdown.steps.length; stepIndex += 1) {
+        const remainingRounds = PLAYGROUND_GEMINI_MAX_ROUNDS_PER_LONG_BUILD - totalRounds;
+        const remainingToolCalls = PLAYGROUND_GEMINI_MAX_TOOL_CALLS_PER_LONG_BUILD - totalToolCalls;
+        if (remainingRounds < 1) {
+          throw new GeminiCircuitToolLimitError(
+            "rounds",
+            PLAYGROUND_GEMINI_MAX_ROUNDS_PER_LONG_BUILD
           );
-          return {
-            parts: response.candidates?.[0]?.content?.parts ?? []
-          };
         }
-      });
+        if (remainingToolCalls < 1) {
+          throw new GeminiCircuitToolLimitError(
+            "calls",
+            PLAYGROUND_GEMINI_MAX_TOOL_CALLS_PER_LONG_BUILD
+          );
+        }
+        const generated = await runGeminiToolLoop({
+          contents: [{
+            role: "user",
+            parts: [{
+              text: buildCircuitBuildStepPrompt(
+                breakdown,
+                stepIndex,
+                workingSpecText
+              )
+            }]
+          }],
+          tools,
+          executeTool: executeCircuitDrawingTool,
+          complete,
+          maxRounds: Math.min(
+            PLAYGROUND_GEMINI_MAX_ROUNDS_PER_STAGE,
+            remainingRounds
+          ),
+          maxToolCalls: remainingToolCalls
+        });
+        if (abortController.signal.aborted) return;
+        totalRounds += generated.rounds;
+        totalToolCalls += generated.toolResults.length;
+        finalReply = generated.content;
+        const validatedSpec = getTopologyValidatedSpec(generated.toolResults);
+        const materializedSpec = getSuccessfulMaterializedSpec(
+          generated.toolResults
+        );
+        if (!validatedSpec) {
+          if (!materializedSpec && !parseCircuitSpecBlock(finalReply)) {
+            res.json(
+              PlaygroundCircuitBuildResponse.parse({ reply: finalReply })
+            );
+            return;
+          }
+          throw new CircuitBuildStageValidationError();
+        }
+        workingSpecText = JSON.stringify(validatedSpec, null, 2);
+        finalValidatedSpec = validatedSpec;
+      }
       if (abortController.signal.aborted) return;
-      res.json(PlaygroundCircuitBuildResponse.parse({ reply: generated.content }));
+      if (!finalValidatedSpec) {
+        throw new CircuitBuildStageValidationError();
+      }
+      req.log.info(
+        {
+          stepCount: breakdown.steps.length,
+          rounds: totalRounds,
+          toolCalls: totalToolCalls
+        },
+        "Staged Gemini circuit build completed"
+      );
+      const reply = includeValidatedCircuitSpec(finalReply, finalValidatedSpec);
+      res.json(PlaygroundCircuitBuildResponse.parse({ reply }));
     } catch (error40) {
       if (abortController.signal.aborted) return;
+      if (error40 instanceof CircuitBuildBreakdownUnavailableError) {
+        req.log.warn(
+          {
+            failureStage: "groq_breakdown",
+            requestCharacters: splitCircuitBuildDescription(description).planningText.length
+          },
+          "Long circuit build request could not be organized"
+        );
+        res.status(503).json({
+          error: "Circuit Studio could not organize this long build request right now. Your request is still saved; try again shortly."
+        });
+        return;
+      }
+      if (error40 instanceof CircuitBuildStageValidationError) {
+        req.log.warn(
+          { stagedBuild: usedBreakdown },
+          "Circuit build did not pass final topology validation"
+        );
+        res.status(422).json({
+          error: "The staged circuit did not pass final topology validation. Your request is still saved; try again or split out one feature."
+        });
+        return;
+      }
       if (error40 instanceof CircuitAiError) {
         if (error40.statusCode >= 500) {
           req.log.error(
@@ -84160,11 +84566,15 @@ ${JSON.stringify(options.tools)}`,
       }
       if (error40 instanceof GeminiCircuitToolLimitError) {
         req.log.warn(
-          { limitKind: error40.limitKind, limit: error40.limit },
+          {
+            limitKind: error40.limitKind,
+            limit: error40.limit,
+            stagedBuild: usedBreakdown
+          },
           "Playground circuit build reached its tool-loop safety limit"
         );
         res.status(422).json({
-          error: "This circuit request needs more generation steps than the safety limit. Split it into smaller requests and try again."
+          error: usedBreakdown ? "Gemini reached the safety limit on one stage of this long request. Your build is still saved; try separating one major circuit feature." : "This circuit request needs more generation steps than the safety limit. Split it into smaller requests and try again."
         });
         return;
       }
@@ -84464,7 +84874,7 @@ var emptyBrief2 = {
   assumptions: [],
   openQuestions: []
 };
-function isRecord6(value) {
+function isRecord8(value) {
   return !!value && typeof value === "object" && !Array.isArray(value);
 }
 router7.post(
@@ -84525,7 +84935,7 @@ ${learningInput}`,
         const text3 = response.text?.trim();
         if (!text3) throw new Error("Empty repair lesson response.");
         const decoded = JSON.parse(text3);
-        if (!isRecord6(decoded) || decoded.lesson !== null && typeof decoded.lesson !== "string" || decoded.sharedLesson !== null && typeof decoded.sharedLesson !== "string") {
+        if (!isRecord8(decoded) || decoded.lesson !== null && typeof decoded.lesson !== "string" || decoded.sharedLesson !== null && typeof decoded.sharedLesson !== "string") {
           throw new Error("Repair lesson response is not valid.");
         }
         lesson = typeof decoded.lesson === "string" ? normalizeCircuitBuilderRepairLesson(decoded.lesson) : "";
@@ -84625,7 +85035,7 @@ ${learningInput}`,
       const text3 = response.text?.trim();
       if (!text3) throw new Error("Empty memory-learning response.");
       const decoded = JSON.parse(text3);
-      if (!isRecord6(decoded) || !Array.isArray(decoded.memoryUpdates)) {
+      if (!isRecord8(decoded) || !Array.isArray(decoded.memoryUpdates)) {
         throw new Error("Memory-learning response has no memoryUpdates array.");
       }
       const validated = ChatWithCircuitBuilderResponse.parse({

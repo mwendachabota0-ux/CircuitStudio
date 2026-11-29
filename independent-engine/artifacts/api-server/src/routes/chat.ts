@@ -22,6 +22,7 @@ import {
 import {
   compactChatMessages,
   formatConversationSummary,
+  MAX_CHAT_MESSAGE_LENGTH,
   MAX_CONVERSATION_SUMMARY_LENGTH,
   shouldDropConversationContext,
   shouldUseCircuitTools,
@@ -1207,7 +1208,7 @@ router.post("/chat/:provider", async (req, res): Promise<void> => {
   const body = SendChatMessageBody.safeParse(req.body);
   if (!body.success) {
     res.status(400).json({
-      error: "Send between 1 and 40 messages, each no longer than 12,000 characters.",
+      error: `Send between 1 and 40 messages, each no longer than ${MAX_CHAT_MESSAGE_LENGTH.toLocaleString()} characters.`,
     });
     return;
   }

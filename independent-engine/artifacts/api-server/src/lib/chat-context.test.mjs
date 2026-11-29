@@ -51,6 +51,19 @@ test("preserves a long latest user request intact", () => {
   assert.equal(compacted.at(-1)?.content, latest);
 });
 
+test("preserves a latest request above the normal context budget", () => {
+  const latest = "Detailed circuit requirement. ".repeat(1_000);
+  const compacted = compactChatMessages([
+    { role: "user", content: "Earlier requirement. ".repeat(1_000) },
+    { role: "assistant", content: "Earlier response. ".repeat(1_000) },
+    { role: "user", content: latest },
+  ]);
+
+  assert.equal(compacted.at(-1)?.content, latest);
+  assert.ok(compacted.reduce((total, message) => total + message.content.length, 0) > latest.length);
+  assert.ok(compacted.reduce((total, message) => total + message.content.length, 0) <= latest.length + 4_000);
+});
+
 test("formats and bounds stored conversation memory", () => {
   assert.equal(formatConversationSummary(" "), "");
   const result = formatConversationSummary("x".repeat(3_000));

@@ -105,8 +105,8 @@ export async function runGeminiToolLoop({
   tools,
   complete,
   executeTool,
-  maxRounds = 10,
-  maxToolCalls = 14,
+  maxRounds = 24,
+  maxToolCalls = 48,
 }: GeminiToolLoopOptions): Promise<{
   content: string;
   contents: GeminiContent[];

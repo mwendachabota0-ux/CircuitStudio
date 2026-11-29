@@ -1,6 +1,6 @@
 import type { ChatMessage } from "@workspace/api-zod";
 
-export const MAX_PROVIDER_MESSAGE_CHUNK_LENGTH = 1_800;
+export const MAX_PROVIDER_MESSAGE_CHUNK_LENGTH = 12_000;
 
 function findPreferredBoundary(
   content: string,

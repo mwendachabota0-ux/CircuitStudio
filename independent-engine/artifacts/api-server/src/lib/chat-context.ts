@@ -1,6 +1,7 @@
 import type { ChatMessage } from "@workspace/api-zod";
 
 export const MAX_CONVERSATION_SUMMARY_LENGTH = 2_200;
+export const MAX_CHAT_MESSAGE_LENGTH = 250_000;
 
 const CIRCUIT_LANGUAGE =
   /\b(circuit|schematic|circuitspec|circuitdraw|netlist|wire|wiring|resistor|potentiometer|capacitor|diode|transistor|battery|led|voltage|current|ground|component pin)\b/i;
@@ -21,6 +22,7 @@ const GREETING =
 
 const MAX_CONTEXT_MESSAGES = 10;
 const MAX_CONTEXT_CHARACTERS = 16_000;
+const LONG_MESSAGE_HISTORY_CHARACTERS = 4_000;
 const MAX_OLDER_MESSAGE_CHARACTERS = 1_000;
 const OMITTED_TEXT = "\n[Earlier message content omitted to fit the context limit.]\n";
 
@@ -38,7 +40,13 @@ function excerpt(content: string, limit: number): string {
 export function compactChatMessages(messages: ChatMessage[]): ChatMessage[] {
   const recent = messages.slice(-MAX_CONTEXT_MESSAGES);
   const compacted: ChatMessage[] = [];
-  let remainingCharacters = MAX_CONTEXT_CHARACTERS;
+  const latest = recent.at(-1);
+  const latestUserMessageLength =
+    latest?.role === "user" ? latest.content.length : 0;
+  let remainingCharacters = Math.max(
+    MAX_CONTEXT_CHARACTERS,
+    latestUserMessageLength + LONG_MESSAGE_HISTORY_CHARACTERS,
+  );
 
   for (let index = recent.length - 1; index >= 0; index -= 1) {
     const message = recent[index];

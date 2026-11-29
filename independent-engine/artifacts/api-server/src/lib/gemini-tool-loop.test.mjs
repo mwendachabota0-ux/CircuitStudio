@@ -137,6 +137,30 @@ test("executes Gemini function calls and returns results for the next turn", asy
   assert.equal(result.rounds, 2);
 });
 
+test("continues past ten rounds for complex circuit requests", async () => {
+  let requests = 0;
+  const result = await runGeminiToolLoop({
+    contents: [{ role: "user", parts: [{ text: "Build a complex circuit." }] }],
+    tools: [],
+    executeTool: () => ({ ok: true }),
+    async complete() {
+      requests += 1;
+      if (requests <= 12) {
+        return {
+          parts: [
+            { functionCall: { name: "check_circuit", args: { step: requests } } },
+          ],
+        };
+      }
+      return { parts: [{ text: "Circuit specification complete." }] };
+    },
+  });
+
+  assert.equal(result.rounds, 13);
+  assert.equal(result.toolResults.length, 12);
+  assert.equal(result.content, "Circuit specification complete.");
+});
+
 test("stops when Gemini exceeds its configured tool-call limit", async () => {
   await assert.rejects(
     runGeminiToolLoop({

@@ -38,6 +38,7 @@ type SavedChatState = {
 
 const CHAT_STORAGE_KEY = "circuitstudio-chat-history-v1";
 const MAX_CONVERSATION_SUMMARY_LENGTH = 2_200;
+const MAX_CHAT_MESSAGE_LENGTH = 250_000;
 const RECENT_CONTEXT_MESSAGE_COUNT = 8;
 
 const histories: Record<ChatProvider, ChatEntry[]> = {
@@ -63,7 +64,7 @@ function isChatEntry(value: unknown): value is ChatEntry {
   return (
     (entry.role === "user" || entry.role === "assistant") &&
     typeof entry.content === "string" &&
-    entry.content.length <= 12_000 &&
+    entry.content.length <= MAX_CHAT_MESSAGE_LENGTH &&
     (entry.contextCheck === undefined ||
       (typeof entry.contextCheck === "string" && entry.contextCheck.length <= 1_000)) &&
     (entry.clarifyingQuestion === undefined ||
@@ -512,6 +513,12 @@ export function initializeChatbots({
     const provider = activeProvider;
     const content = chatInput.value.trim();
     if (!provider || !content || isSending) {
+      return;
+    }
+    if (content.length > MAX_CHAT_MESSAGE_LENGTH) {
+      chatStatus.textContent =
+        `This message has ${content.length.toLocaleString()} characters. ` +
+        `The current limit is ${MAX_CHAT_MESSAGE_LENGTH.toLocaleString()}; your text is still in the box.`;
       return;
     }
 

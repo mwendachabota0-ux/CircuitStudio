@@ -27,6 +27,7 @@ app.use(
 );
 app.use(cors());
 app.use("/api/groq/vision-review", express.json({ limit: "12mb" }));
+app.use("/api/chat", express.json({ limit: "8mb" }));
 app.use(express.json({ limit: "512kb" }));
 app.use(express.urlencoded({ extended: true }));
 

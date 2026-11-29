@@ -9,6 +9,11 @@
 - **The main-app engine migration has not started. No main-app code was changed for it.**
 - The user previously said not to code while discussing the approach. Do not treat this handoff as permission to implement; wait for the user to say they are ready.
 - The user is concerned about limited usage in Free mode. Keep the continuation focused and avoid unnecessary model calls or long explorations.
+- The user asked that all project work be documented going forward. Keep this handoff or the relevant project document updated as discussions, decisions, edits, and verification progress.
+
+## Immediate next step
+
+Before implementation, define Phase 1's acceptance criteria for description-to-spec generation. Agree on what context the generator receives, what the returned `CircuitSpec` must preserve, and how drawing quality will be judged. A small set of representative circuit requests with intended parts, connections, and layout expectations will make the quality bar concrete. No such examples have been provided yet. This is a discussion step, not permission to edit code.
 
 ## Original goal
 

@@ -31,9 +31,9 @@ var __export = (target, all) => {
 };
 var __copyProps = (to, from, except2, desc2) => {
   if (from && typeof from === "object" || typeof from === "function") {
-    for (let key of __getOwnPropNames(from))
-      if (!__hasOwnProp.call(to, key) && key !== except2)
-        __defProp(to, key, { get: () => from[key], enumerable: !(desc2 = __getOwnPropDesc(from, key)) || desc2.enumerable });
+    for (let key2 of __getOwnPropNames(from))
+      if (!__hasOwnProp.call(to, key2) && key2 !== except2)
+        __defProp(to, key2, { get: () => from[key2], enumerable: !(desc2 = __getOwnPropDesc(from, key2)) || desc2.enumerable });
   }
   return to;
 };
@@ -174,8 +174,8 @@ var require_common = __commonJS({
       createDebug3.enabled = enabled;
       createDebug3.humanize = require_ms();
       createDebug3.destroy = destroy;
-      Object.keys(env).forEach((key) => {
-        createDebug3[key] = env[key];
+      Object.keys(env).forEach((key2) => {
+        createDebug3[key2] = env[key2];
       });
       createDebug3.names = [];
       createDebug3.skips = [];
@@ -610,13 +610,13 @@ var require_node = __commonJS({
       }
     } catch (error40) {
     }
-    exports.inspectOpts = Object.keys(process.env).filter((key) => {
-      return /^debug_/i.test(key);
-    }).reduce((obj, key) => {
-      const prop = key.substring(6).toLowerCase().replace(/_([a-z])/g, (_2, k) => {
+    exports.inspectOpts = Object.keys(process.env).filter((key2) => {
+      return /^debug_/i.test(key2);
+    }).reduce((obj, key2) => {
+      const prop = key2.substring(6).toLowerCase().replace(/_([a-z])/g, (_2, k) => {
         return k.toUpperCase();
       });
-      let val = process.env[key];
+      let val = process.env[key2];
       if (/^(yes|on|true|enabled)$/i.test(val)) {
         val = true;
       } else if (/^(no|off|false|disabled)$/i.test(val)) {
@@ -815,11 +815,11 @@ var require_depd = __commonJS({
           break;
         }
       }
-      var key = caller ? depSite.join(":") + "__" + caller.join(":") : void 0;
-      if (key !== void 0 && key in this._warned) {
+      var key2 = caller ? depSite.join(":") + "__" + caller.join(":") : void 0;
+      if (key2 !== void 0 && key2 in this._warned) {
         return;
       }
-      this._warned[key] = true;
+      this._warned[key2] = true;
       var msg = message;
       if (!msg) {
         msg = callSite === depSite || !callSite.name ? defaultMessage(depSite) : defaultMessage(callSite);
@@ -1273,9 +1273,9 @@ var require_http_errors = __commonJS({
         err.expose = status < 500;
         err.status = err.statusCode = status;
       }
-      for (var key in props) {
-        if (key !== "status" && key !== "statusCode") {
-          err[key] = props[key];
+      for (var key2 in props) {
+        if (key2 !== "status" && key2 !== "statusCode") {
+          err[key2] = props[key2];
         }
       }
       return err;
@@ -1481,17 +1481,17 @@ var require_safer = __commonJS({
     var buffer = __require("buffer");
     var Buffer3 = buffer.Buffer;
     var safer = {};
-    var key;
-    for (key in buffer) {
-      if (!buffer.hasOwnProperty(key)) continue;
-      if (key === "SlowBuffer" || key === "Buffer") continue;
-      safer[key] = buffer[key];
+    var key2;
+    for (key2 in buffer) {
+      if (!buffer.hasOwnProperty(key2)) continue;
+      if (key2 === "SlowBuffer" || key2 === "Buffer") continue;
+      safer[key2] = buffer[key2];
     }
     var Safer = safer.Buffer = {};
-    for (key in Buffer3) {
-      if (!Buffer3.hasOwnProperty(key)) continue;
-      if (key === "allocUnsafe" || key === "allocUnsafeSlow") continue;
-      Safer[key] = Buffer3[key];
+    for (key2 in Buffer3) {
+      if (!Buffer3.hasOwnProperty(key2)) continue;
+      if (key2 === "allocUnsafe" || key2 === "allocUnsafeSlow") continue;
+      Safer[key2] = Buffer3[key2];
     }
     safer.Buffer.prototype = Buffer3.prototype;
     if (!Safer.from || Safer.from === Uint8Array.from) {
@@ -1594,9 +1594,9 @@ var require_merge_exports = __commonJS({
     "use strict";
     var hasOwn = typeof Object.hasOwn === "undefined" ? Function.call.bind(Object.prototype.hasOwnProperty) : Object.hasOwn;
     function mergeModules(target, module2) {
-      for (var key in module2) {
-        if (hasOwn(module2, key)) {
-          target[key] = module2[key];
+      for (var key2 in module2) {
+        if (hasOwn(module2, key2)) {
+          target[key2] = module2[key2];
         }
       }
     }
@@ -5190,8 +5190,8 @@ var require_lib = __commonJS({
             enc = codecDef;
             break;
           case "object":
-            for (var key in codecDef) {
-              codecOptions[key] = codecDef[key];
+            for (var key2 in codecDef) {
+              codecOptions[key2] = codecDef[key2];
             }
             if (!codecOptions.encodingName) {
               codecOptions.encodingName = enc;
@@ -5352,10 +5352,10 @@ var require_raw_body = __commonJS({
       if (done) {
         return readStream(stream, encoding, length, limit, wrap(done));
       }
-      return new Promise(function executor(resolve, reject) {
+      return new Promise(function executor(resolve2, reject) {
         readStream(stream, encoding, length, limit, function onRead(err, buf) {
           if (err) return reject(err);
-          resolve(buf);
+          resolve2(buf);
         });
       });
     }
@@ -5717,7 +5717,7 @@ var require_dist = __commonJS({
             continue parameter;
           if (code === EQ) {
             const keyEnd = trailingOWS(header, keyStart, index2);
-            const key = header.slice(keyStart, keyEnd).toLowerCase();
+            const key2 = header.slice(keyStart, keyEnd).toLowerCase();
             index2 = skipOWS(header, index2 + 1, len);
             if (index2 < len && header.charCodeAt(index2) === DQUOTE) {
               index2++;
@@ -5726,8 +5726,8 @@ var require_dist = __commonJS({
                 const code2 = header.charCodeAt(index2++);
                 if (code2 === DQUOTE) {
                   index2 = skipValue(header, index2, len, stopChar);
-                  if (parameters[key] === void 0)
-                    parameters[key] = value;
+                  if (parameters[key2] === void 0)
+                    parameters[key2] = value;
                   break;
                 }
                 if (code2 === BSLASH && index2 < len) {
@@ -5740,9 +5740,9 @@ var require_dist = __commonJS({
             }
             const valueStart = index2;
             index2 = skipValue(header, index2, len, stopChar);
-            if (parameters[key] === void 0) {
+            if (parameters[key2] === void 0) {
               const valueEnd = trailingOWS(header, valueStart, index2);
-              parameters[key] = header.slice(valueStart, valueEnd);
+              parameters[key2] = header.slice(valueStart, valueEnd);
             }
             continue parameter;
           }
@@ -15745,9 +15745,9 @@ var require_json = __commonJS({
     function normalizeJsonSyntaxError(error40, obj) {
       const keys = Object.getOwnPropertyNames(error40);
       for (let i = 0; i < keys.length; i++) {
-        const key = keys[i];
-        if (key !== "stack" && key !== "message") {
-          delete error40[key];
+        const key2 = keys[i];
+        if (key2 !== "stack" && key2 !== "message") {
+          delete error40[key2];
         }
       }
       error40.stack = obj.stack.replace(error40.message, obj.message);
@@ -16001,8 +16001,8 @@ var require_object_inspect = __commonJS({
       if (isMap(obj)) {
         var mapParts = [];
         if (mapForEach) {
-          mapForEach.call(obj, function(value, key) {
-            mapParts.push(inspect(key, obj, true) + " => " + inspect(value, obj));
+          mapForEach.call(obj, function(value, key2) {
+            mapParts.push(inspect(key2, obj, true) + " => " + inspect(value, obj));
           });
         }
         return collectionOf("Map", mapSize.call(obj), mapParts, indent);
@@ -16120,20 +16120,20 @@ var require_object_inspect = __commonJS({
       }
       return false;
     }
-    var hasOwn = Object.prototype.hasOwnProperty || function(key) {
-      return key in this;
+    var hasOwn = Object.prototype.hasOwnProperty || function(key2) {
+      return key2 in this;
     };
-    function has(obj, key) {
-      return hasOwn.call(obj, key);
+    function has(obj, key2) {
+      return hasOwn.call(obj, key2);
     }
     function toStr(obj) {
       return objectToString.call(obj);
     }
-    function nameOf(f) {
-      if (f.name) {
-        return f.name;
+    function nameOf(f2) {
+      if (f2.name) {
+        return f2.name;
       }
-      var m = $match.call(functionToString.call(f), /^function\s*([\w$]+)/);
+      var m = $match.call(functionToString.call(f2), /^function\s*([\w$]+)/);
       if (m) {
         return m[1];
       }
@@ -16315,19 +16315,19 @@ var require_object_inspect = __commonJS({
           symMap["$" + syms[k]] = syms[k];
         }
       }
-      for (var key in obj) {
-        if (!has(obj, key)) {
+      for (var key2 in obj) {
+        if (!has(obj, key2)) {
           continue;
         }
-        if (isArr && String(Number(key)) === key && key < obj.length) {
+        if (isArr && String(Number(key2)) === key2 && key2 < obj.length) {
           continue;
         }
-        if (hasShammedSymbols && symMap["$" + key] instanceof Symbol) {
+        if (hasShammedSymbols && symMap["$" + key2] instanceof Symbol) {
           continue;
-        } else if ($test.call(/[^\w$]/, key)) {
-          xs.push(inspect(key, obj) + ": " + inspect(obj[key], obj));
+        } else if ($test.call(/[^\w$]/, key2)) {
+          xs.push(inspect(key2, obj) + ": " + inspect(obj[key2], obj));
         } else {
-          xs.push(key + ": " + inspect(obj[key], obj));
+          xs.push(key2 + ": " + inspect(obj[key2], obj));
         }
       }
       if (typeof gOPS === "function") {
@@ -16348,11 +16348,11 @@ var require_side_channel_list = __commonJS({
     "use strict";
     var inspect = require_object_inspect();
     var $TypeError = require_type();
-    var listGetNode = function(list, key, isDelete) {
+    var listGetNode = function(list, key2, isDelete) {
       var prev = list;
       var curr;
       for (; (curr = prev.next) != null; prev = curr) {
-        if (curr.key === key) {
+        if (curr.key === key2) {
           prev.next = curr.next;
           if (!isDelete) {
             curr.next = /** @type {NonNullable<typeof list.next>} */
@@ -16363,60 +16363,60 @@ var require_side_channel_list = __commonJS({
         }
       }
     };
-    var listGet = function(objects, key) {
+    var listGet = function(objects, key2) {
       if (!objects) {
         return void 0;
       }
-      var node = listGetNode(objects, key);
+      var node = listGetNode(objects, key2);
       return node && node.value;
     };
-    var listSet = function(objects, key, value) {
-      var node = listGetNode(objects, key);
+    var listSet = function(objects, key2, value) {
+      var node = listGetNode(objects, key2);
       if (node) {
         node.value = value;
       } else {
         objects.next = /** @type {import('./list.d.ts').ListNode<typeof value, typeof key>} */
         {
           // eslint-disable-line no-param-reassign, no-extra-parens
-          key,
+          key: key2,
           next: objects.next,
           value
         };
       }
     };
-    var listHas = function(objects, key) {
+    var listHas = function(objects, key2) {
       if (!objects) {
         return false;
       }
-      return !!listGetNode(objects, key);
+      return !!listGetNode(objects, key2);
     };
-    var listDelete = function(objects, key) {
+    var listDelete = function(objects, key2) {
       if (objects) {
-        return listGetNode(objects, key, true);
+        return listGetNode(objects, key2, true);
       }
     };
     module.exports = function getSideChannelList() {
       var $o;
       var channel = {
-        assert: function(key) {
-          if (!channel.has(key)) {
-            throw new $TypeError("Side channel does not contain " + inspect(key));
+        assert: function(key2) {
+          if (!channel.has(key2)) {
+            throw new $TypeError("Side channel does not contain " + inspect(key2));
           }
         },
-        "delete": function(key) {
-          var deletedNode = listDelete($o, key);
+        "delete": function(key2) {
+          var deletedNode = listDelete($o, key2);
           if (deletedNode && $o && !$o.next) {
             $o = void 0;
           }
           return !!deletedNode;
         },
-        get: function(key) {
-          return listGet($o, key);
+        get: function(key2) {
+          return listGet($o, key2);
         },
-        has: function(key) {
-          return listHas($o, key);
+        has: function(key2) {
+          return listHas($o, key2);
         },
-        set: function(key, value) {
+        set: function(key2, value) {
           if (!$o) {
             $o = {
               next: void 0
@@ -16425,7 +16425,7 @@ var require_side_channel_list = __commonJS({
           listSet(
             /** @type {NonNullable<typeof $o>} */
             $o,
-            key,
+            key2,
             value
           );
         }
@@ -17271,14 +17271,14 @@ var require_side_channel_map = __commonJS({
     function getSideChannelMap() {
       var $m;
       var channel = {
-        assert: function(key) {
-          if (!channel.has(key)) {
-            throw new $TypeError("Side channel does not contain " + inspect(key));
+        assert: function(key2) {
+          if (!channel.has(key2)) {
+            throw new $TypeError("Side channel does not contain " + inspect(key2));
           }
         },
-        "delete": function(key) {
+        "delete": function(key2) {
           if ($m) {
-            var result = $mapDelete($m, key);
+            var result = $mapDelete($m, key2);
             if ($mapSize($m) === 0) {
               $m = void 0;
             }
@@ -17286,22 +17286,22 @@ var require_side_channel_map = __commonJS({
           }
           return false;
         },
-        get: function(key) {
+        get: function(key2) {
           if ($m) {
-            return $mapGet($m, key);
+            return $mapGet($m, key2);
           }
         },
-        has: function(key) {
+        has: function(key2) {
           if ($m) {
-            return $mapHas($m, key);
+            return $mapHas($m, key2);
           }
           return false;
         },
-        set: function(key, value) {
+        set: function(key2, value) {
           if (!$m) {
             $m = new $Map();
           }
-          $mapSet($m, key, value);
+          $mapSet($m, key2, value);
         }
       };
       return channel;
@@ -17329,50 +17329,50 @@ var require_side_channel_weakmap = __commonJS({
         var $wm;
         var $m;
         var channel = {
-          assert: function(key) {
-            if (!channel.has(key)) {
-              throw new $TypeError("Side channel does not contain " + inspect(key));
+          assert: function(key2) {
+            if (!channel.has(key2)) {
+              throw new $TypeError("Side channel does not contain " + inspect(key2));
             }
           },
-          "delete": function(key) {
-            if ($WeakMap && key && (typeof key === "object" || typeof key === "function")) {
+          "delete": function(key2) {
+            if ($WeakMap && key2 && (typeof key2 === "object" || typeof key2 === "function")) {
               if ($wm) {
-                return $weakMapDelete($wm, key);
+                return $weakMapDelete($wm, key2);
               }
             } else if (getSideChannelMap) {
               if ($m) {
-                return $m["delete"](key);
+                return $m["delete"](key2);
               }
             }
             return false;
           },
-          get: function(key) {
-            if ($WeakMap && key && (typeof key === "object" || typeof key === "function")) {
+          get: function(key2) {
+            if ($WeakMap && key2 && (typeof key2 === "object" || typeof key2 === "function")) {
               if ($wm) {
-                return $weakMapGet($wm, key);
+                return $weakMapGet($wm, key2);
               }
             }
-            return $m && $m.get(key);
+            return $m && $m.get(key2);
           },
-          has: function(key) {
-            if ($WeakMap && key && (typeof key === "object" || typeof key === "function")) {
+          has: function(key2) {
+            if ($WeakMap && key2 && (typeof key2 === "object" || typeof key2 === "function")) {
               if ($wm) {
-                return $weakMapHas($wm, key);
+                return $weakMapHas($wm, key2);
               }
             }
-            return !!$m && $m.has(key);
+            return !!$m && $m.has(key2);
           },
-          set: function(key, value) {
-            if ($WeakMap && key && (typeof key === "object" || typeof key === "function")) {
+          set: function(key2, value) {
+            if ($WeakMap && key2 && (typeof key2 === "object" || typeof key2 === "function")) {
               if (!$wm) {
                 $wm = new $WeakMap();
               }
-              $weakMapSet($wm, key, value);
+              $weakMapSet($wm, key2, value);
             } else if (getSideChannelMap) {
               if (!$m) {
                 $m = getSideChannelMap();
               }
-              $m.set(key, value);
+              $m.set(key2, value);
             }
           }
         };
@@ -17395,26 +17395,26 @@ var require_side_channel = __commonJS({
     module.exports = function getSideChannel() {
       var $channelData;
       var channel = {
-        assert: function(key) {
-          if (!channel.has(key)) {
-            var keyDesc = key && Object(key) === key ? "the given object key" : inspect(key);
+        assert: function(key2) {
+          if (!channel.has(key2)) {
+            var keyDesc = key2 && Object(key2) === key2 ? "the given object key" : inspect(key2);
             throw new $TypeError("Side channel does not contain " + keyDesc);
           }
         },
-        "delete": function(key) {
-          return !!$channelData && $channelData["delete"](key);
+        "delete": function(key2) {
+          return !!$channelData && $channelData["delete"](key2);
         },
-        get: function(key) {
-          return $channelData && $channelData.get(key);
+        get: function(key2) {
+          return $channelData && $channelData.get(key2);
         },
-        has: function(key) {
-          return !!$channelData && $channelData.has(key);
+        has: function(key2) {
+          return !!$channelData && $channelData.has(key2);
         },
-        set: function(key, value) {
+        set: function(key2, value) {
           if (!$channelData) {
             $channelData = makeChannel();
           }
-          $channelData.set(key, value);
+          $channelData.set(key2, value);
         }
       };
       return channel;
@@ -17502,16 +17502,16 @@ var require_utils2 = __commonJS({
       }
       return obj;
     };
-    var setProperty = function setProperty2(obj, key, value) {
-      if (key === "__proto__" && defineProperty) {
-        defineProperty(obj, key, {
+    var setProperty = function setProperty2(obj, key2, value) {
+      if (key2 === "__proto__" && defineProperty) {
+        defineProperty(obj, key2, {
           configurable: true,
           enumerable: true,
           value,
           writable: true
         });
       } else {
-        obj[key] = value;
+        obj[key2] = value;
       }
     };
     var merge2 = function merge3(target, source, options) {
@@ -17587,19 +17587,19 @@ var require_utils2 = __commonJS({
         }
         return target;
       }
-      return Object.keys(source).reduce(function(acc, key) {
-        var value = source[key];
-        if (has.call(acc, key)) {
-          setProperty(acc, key, merge3(acc[key], value, options));
+      return Object.keys(source).reduce(function(acc, key2) {
+        var value = source[key2];
+        if (has.call(acc, key2)) {
+          setProperty(acc, key2, merge3(acc[key2], value, options));
         } else {
-          setProperty(acc, key, value);
+          setProperty(acc, key2, value);
         }
         if (isOverflow(source) && !isOverflow(acc)) {
           markOverflow(acc, getMaxIndex(source));
         }
         if (isOverflow(acc)) {
-          var keyNum = parseInt(key, 10);
-          if (String(keyNum) === key && keyNum >= 0 && keyNum > getMaxIndex(acc)) {
+          var keyNum = parseInt(key2, 10);
+          if (String(keyNum) === key2 && keyNum >= 0 && keyNum > getMaxIndex(acc)) {
             setMaxIndex(acc, keyNum);
           }
         }
@@ -17607,8 +17607,8 @@ var require_utils2 = __commonJS({
       }, mergeTarget);
     };
     var assign = function assignSingleSource(target, source) {
-      return Object.keys(source).reduce(function(acc, key) {
-        setProperty(acc, key, source[key]);
+      return Object.keys(source).reduce(function(acc, key2) {
+        setProperty(acc, key2, source[key2]);
         return acc;
       }, target);
     };
@@ -17684,10 +17684,10 @@ var require_utils2 = __commonJS({
         var obj = item.obj[item.prop];
         var keys = Object.keys(obj);
         for (var j = 0; j < keys.length; ++j) {
-          var key = keys[j];
-          var val = obj[key];
+          var key2 = keys[j];
+          var val = obj[key2];
           if (typeof val === "object" && val !== null && !refs.has(val)) {
-            queue[queue.length] = { obj, prop: key };
+            queue[queue.length] = { obj, prop: key2 };
             refs.set(val, true);
           }
         }
@@ -17767,8 +17767,8 @@ var require_stringify = __commonJS({
         return prefix + "[]";
       },
       comma: "comma",
-      indices: function indices(prefix, key) {
-        return prefix + "[" + key + "]";
+      indices: function indices(prefix, key2) {
+        return prefix + "[" + key2 + "]";
       },
       repeat: function repeat(prefix) {
         return prefix;
@@ -17880,12 +17880,12 @@ var require_stringify = __commonJS({
         return adjustedPrefix + "[]";
       }
       for (var j = 0; j < objKeys.length; ++j) {
-        var key = objKeys[j];
-        var value = typeof key === "object" && key && typeof key.value !== "undefined" ? key.value : obj[key];
+        var key2 = objKeys[j];
+        var value = typeof key2 === "object" && key2 && typeof key2.value !== "undefined" ? key2.value : obj[key2];
         if (skipNulls && value === null) {
           continue;
         }
-        var encodedKey = allowDots && encodeDotInKeys ? String(key).replace(/\./g, "%2E") : String(key);
+        var encodedKey = allowDots && encodeDotInKeys ? String(key2).replace(/\./g, "%2E") : String(key2);
         var keyPrefix = isArray(obj) ? typeof generateArrayPrefix === "function" ? generateArrayPrefix(adjustedPrefix, encodedKey) : adjustedPrefix : adjustedPrefix + (allowDots ? "." + encodedKey : "[" + encodedKey + "]");
         sideChannel.set(object2, step);
         var valueSideChannel = getSideChannel();
@@ -18005,15 +18005,15 @@ var require_stringify = __commonJS({
       }
       var sideChannel = getSideChannel();
       for (var i = 0; i < objKeys.length; ++i) {
-        var key = objKeys[i];
-        if (typeof key === "undefined" || key === null) {
+        var key2 = objKeys[i];
+        if (typeof key2 === "undefined" || key2 === null) {
           continue;
         }
-        var value = obj[key];
+        var value = obj[key2];
         if (options.skipNulls && value === null) {
           continue;
         }
-        var encodedKey = options.encodeDotInKeys ? String(key).replace(/\./g, "%2E") : String(key);
+        var encodedKey = options.encodeDotInKeys ? String(key2).replace(/\./g, "%2E") : String(key2);
         pushToArray(keys, stringify2(
           value,
           encodedKey,
@@ -18144,19 +18144,19 @@ var require_parse = __commonJS({
         var part = parts[i];
         var bracketEqualsPos = part.indexOf("]=");
         var pos = bracketEqualsPos === -1 ? part.indexOf("=") : bracketEqualsPos + 1;
-        var key;
+        var key2;
         var val;
         if (pos === -1) {
-          key = options.decoder(part, defaults2.decoder, charset, "key");
+          key2 = options.decoder(part, defaults2.decoder, charset, "key");
           val = options.strictNullHandling ? null : "";
         } else {
-          key = options.decoder(part.slice(0, pos), defaults2.decoder, charset, "key");
-          if (key !== null) {
+          key2 = options.decoder(part.slice(0, pos), defaults2.decoder, charset, "key");
+          if (key2 !== null) {
             val = utils.maybeMap(
               parseArrayValue(
                 part.slice(pos + 1),
                 options,
-                isArray(obj[key]) ? obj[key].length : 0
+                isArray(obj[key2]) ? obj[key2].length : 0
               ),
               function(encodedVal) {
                 return options.decoder(encodedVal, defaults2.decoder, charset, "value");
@@ -18173,18 +18173,18 @@ var require_parse = __commonJS({
         if (options.comma && isArray(val) && val.length > options.arrayLimit) {
           val = utils.combine([], val, options.arrayLimit, options.plainObjects, options.throwOnLimitExceeded);
         }
-        if (key !== null) {
-          var existing = has.call(obj, key);
+        if (key2 !== null) {
+          var existing = has.call(obj, key2);
           if (existing && (options.duplicates === "combine" || part.indexOf("[]=") > -1)) {
-            obj[key] = utils.combine(
-              obj[key],
+            obj[key2] = utils.combine(
+              obj[key2],
               val,
               options.arrayLimit,
               options.plainObjects,
               options.throwOnLimitExceeded
             );
           } else if (!existing || options.duplicates === "last") {
-            obj[key] = val;
+            obj[key2] = val;
           }
         }
       }
@@ -18237,18 +18237,18 @@ var require_parse = __commonJS({
       return leaf;
     };
     var splitKeyIntoSegments = function splitKeyIntoSegments2(originalKey, options) {
-      var key = options.allowDots ? originalKey.replace(/\.([^.[]+)/g, "[$1]") : originalKey;
+      var key2 = options.allowDots ? originalKey.replace(/\.([^.[]+)/g, "[$1]") : originalKey;
       if (options.depth <= 0) {
-        if (!options.plainObjects && has.call(Object.prototype, key)) {
+        if (!options.plainObjects && has.call(Object.prototype, key2)) {
           if (!options.allowPrototypes) {
             return;
           }
         }
-        return [key];
+        return [key2];
       }
       var segments = [];
-      var first = key.indexOf("[");
-      var parent = first >= 0 ? key.slice(0, first) : key;
+      var first = key2.indexOf("[");
+      var parent = first >= 0 ? key2.slice(0, first) : key2;
       if (parent) {
         if (!options.plainObjects && has.call(Object.prototype, parent)) {
           if (!options.allowPrototypes) {
@@ -18257,7 +18257,7 @@ var require_parse = __commonJS({
         }
         segments[segments.length] = parent;
       }
-      var n = key.length;
+      var n = key2.length;
       var open = first;
       var collected = 0;
       while (open >= 0 && collected < options.depth) {
@@ -18265,7 +18265,7 @@ var require_parse = __commonJS({
         var i = open + 1;
         var close = -1;
         while (i < n && close < 0) {
-          var cu = key.charCodeAt(i);
+          var cu = key2.charCodeAt(i);
           if (cu === 91) {
             level += 1;
           } else if (cu === 93) {
@@ -18277,23 +18277,23 @@ var require_parse = __commonJS({
           i += 1;
         }
         if (close < 0) {
-          segments[segments.length] = "[" + key.slice(open) + "]";
+          segments[segments.length] = "[" + key2.slice(open) + "]";
           return segments;
         }
-        var seg = key.slice(open, close + 1);
+        var seg = key2.slice(open, close + 1);
         var content = seg.slice(1, -1);
         if (!options.plainObjects && has.call(Object.prototype, content) && !options.allowPrototypes) {
           return;
         }
         segments[segments.length] = seg;
         collected += 1;
-        open = key.indexOf("[", close + 1);
+        open = key2.indexOf("[", close + 1);
       }
       if (open >= 0) {
         if (options.strictDepth === true) {
           throw new RangeError("Input depth exceeded depth option of " + options.depth + " and strictDepth is true");
         }
-        segments[segments.length] = "[" + key.slice(open) + "]";
+        segments[segments.length] = "[" + key2.slice(open) + "]";
       }
       return segments;
     };
@@ -18367,8 +18367,8 @@ var require_parse = __commonJS({
       var obj = options.plainObjects ? { __proto__: null } : {};
       var keys = Object.keys(tempObj);
       for (var i = 0; i < keys.length; ++i) {
-        var key = keys[i];
-        var newObj = parseKeys(key, tempObj[key], options, typeof str === "string");
+        var key2 = keys[i];
+        var newObj = parseKeys(key2, tempObj[key2], options, typeof str === "string");
         obj = utils.merge(obj, newObj, options);
       }
       if (options.allowSparse === true) {
@@ -18767,8 +18767,8 @@ var require_finalhandler = __commonJS({
         res.removeHeader("Content-Encoding");
         res.removeHeader("Content-Language");
         res.removeHeader("Content-Range");
-        for (const [key, value] of Object.entries(headers ?? {})) {
-          res.setHeader(key, value);
+        for (const [key2, value] of Object.entries(headers ?? {})) {
+          res.setHeader(key2, value);
         }
         res.setHeader("Content-Security-Policy", "default-src 'none'");
         res.setHeader("X-Content-Type-Options", "nosniff");
@@ -18802,7 +18802,7 @@ var require_view = __commonJS({
     var basename = path2.basename;
     var extname = path2.extname;
     var join = path2.join;
-    var resolve = path2.resolve;
+    var resolve2 = path2.resolve;
     module.exports = View2;
     function View2(name, options) {
       var opts = options || {};
@@ -18836,14 +18836,14 @@ var require_view = __commonJS({
       debug7('lookup "%s"', name);
       for (var i = 0; i < roots.length && !path3; i++) {
         var root = roots[i];
-        var loc = resolve(root, name);
+        var loc = resolve2(root, name);
         var dir = dirname(loc);
         var file2 = basename(loc);
         path3 = this.resolve(dir, file2);
       }
       return path3;
     };
-    View2.prototype.render = function render(options, callback) {
+    View2.prototype.render = function render2(options, callback) {
       var sync = true;
       debug7('render "%s"', this.path);
       this.engine(this.path, options, function onRender() {
@@ -18861,7 +18861,7 @@ var require_view = __commonJS({
       });
       sync = false;
     };
-    View2.prototype.resolve = function resolve2(dir, file2) {
+    View2.prototype.resolve = function resolve3(dir, file2) {
       var ext = this.ext;
       var path3 = join(dir, file2);
       var stat = tryStat(path3);
@@ -19806,12 +19806,12 @@ var require_utils3 = __commonJS({
           index2 = str.lastIndexOf(";", splitIndex - 1) + 1;
           continue;
         }
-        var key = str.slice(index2, splitIndex).trim();
+        var key2 = str.slice(index2, splitIndex).trim();
         var value = str.slice(splitIndex + 1, endIndex).trim();
-        if (key === "q") {
+        if (key2 === "q") {
           ret.quality = parseFloat(value);
         } else {
-          ret.params[key] = value;
+          ret.params[key2] = value;
         }
         index2 = endIndex + 1;
       }
@@ -19949,25 +19949,25 @@ var require_once = __commonJS({
       });
     });
     function once(fn) {
-      var f = function() {
-        if (f.called) return f.value;
-        f.called = true;
-        return f.value = fn.apply(this, arguments);
+      var f2 = function() {
+        if (f2.called) return f2.value;
+        f2.called = true;
+        return f2.value = fn.apply(this, arguments);
       };
-      f.called = false;
-      return f;
+      f2.called = false;
+      return f2;
     }
     function onceStrict(fn) {
-      var f = function() {
-        if (f.called)
-          throw new Error(f.onceError);
-        f.called = true;
-        return f.value = fn.apply(this, arguments);
+      var f2 = function() {
+        if (f2.called)
+          throw new Error(f2.onceError);
+        f2.called = true;
+        return f2.value = fn.apply(this, arguments);
       };
       var name = fn.name || "Function wrapped with `once`";
-      f.onceError = name + " shouldn't be called more than once";
-      f.called = false;
-      return f;
+      f2.onceError = name + " shouldn't be called more than once";
+      f2.called = false;
+      return f2;
     }
   }
 });
@@ -20006,8 +20006,8 @@ var require_dist2 = __commonJS({
       return str.replace(/[.+*?^${}()[\]|/\\]/g, "\\$&");
     }
     var TokenData = class {
-      constructor(tokens, originalPath) {
-        this.tokens = tokens;
+      constructor(tokens2, originalPath) {
+        this.tokens = tokens2;
         this.originalPath = originalPath;
       }
     };
@@ -20116,8 +20116,8 @@ var require_dist2 = __commonJS({
         return path4;
       };
     }
-    function tokensToFunction(tokens, delimiter, encode) {
-      const encoders = tokens.map((token) => tokenToFunction(token, delimiter, encode));
+    function tokensToFunction(tokens2, delimiter, encode) {
+      const encoders = tokens2.map((token) => tokenToFunction(token, delimiter, encode));
       return (data, missing) => {
         let result = "";
         for (const encoder of encoders) {
@@ -20178,10 +20178,10 @@ var require_dist2 = __commonJS({
     function match2(path2, options = {}) {
       const { decode = decodeURIComponent, delimiter = DEFAULT_DELIMITER } = options;
       const { regexp, keys } = pathToRegexp2(path2, options);
-      const decoders = keys.map((key) => {
+      const decoders = keys.map((key2) => {
         if (decode === false)
           return NOOP_VALUE;
-        if (key.type === "param")
+        if (key2.type === "param")
           return decode;
         return (value) => value.split(delimiter).map(decode);
       });
@@ -20194,9 +20194,9 @@ var require_dist2 = __commonJS({
         for (let i = 1; i < m.length; i++) {
           if (m[i] === void 0)
             continue;
-          const key = keys[i - 1];
+          const key2 = keys[i - 1];
           const decoder = decoders[i - 1];
-          params[key.name] = decoder(m[i]);
+          params[key2.name] = decoder(m[i]);
         }
         return { path: path3, params };
       };
@@ -20213,13 +20213,13 @@ var require_dist2 = __commonJS({
           return;
         }
         const data = typeof path3 === "object" ? path3 : parse4(path3, options);
-        flatten(data.tokens, 0, [], (tokens) => {
+        flatten(data.tokens, 0, [], (tokens2) => {
           if (combinations >= 256) {
             throw new PathError("Too many path combinations", data.originalPath);
           }
           if (combinations > 0)
             source += "|";
-          source += toRegExpSource(tokens, delimiter, keys, data.originalPath);
+          source += toRegExpSource(tokens2, delimiter, keys, data.originalPath);
           combinations++;
         });
       }
@@ -20230,12 +20230,12 @@ var require_dist2 = __commonJS({
       pattern += end ? "$" : "(?=" + escape2(delimiter) + "|$)";
       return { regexp: new RegExp(pattern, sensitive ? "" : "i"), keys };
     }
-    function flatten(tokens, index2, result, callback) {
-      while (index2 < tokens.length) {
-        const token = tokens[index2++];
+    function flatten(tokens2, index2, result, callback) {
+      while (index2 < tokens2.length) {
+        const token = tokens2[index2++];
         if (token.type === "group") {
           const len = result.length;
-          flatten(token.tokens, 0, result, (seq) => flatten(tokens, index2, seq, callback));
+          flatten(token.tokens, 0, result, (seq) => flatten(tokens2, index2, seq, callback));
           result.length = len;
           continue;
         }
@@ -20243,7 +20243,7 @@ var require_dist2 = __commonJS({
       }
       callback(result);
     }
-    function toRegExpSource(tokens, delimiter, keys, originalPath) {
+    function toRegExpSource(tokens2, delimiter, keys, originalPath) {
       let result = "";
       let backtrack = "";
       let wildcardBacktrack = "";
@@ -20251,8 +20251,8 @@ var require_dist2 = __commonJS({
       let hasSegmentCapture = 0;
       let index2 = 0;
       function hasInSegment(index3, type) {
-        while (index3 < tokens.length) {
-          const token = tokens[index3++];
+        while (index3 < tokens2.length) {
+          const token = tokens2[index3++];
           if (token.type === type)
             return true;
           if (token.type === "text") {
@@ -20264,16 +20264,16 @@ var require_dist2 = __commonJS({
       }
       function peekText(index3) {
         let result2 = "";
-        while (index3 < tokens.length) {
-          const token = tokens[index3++];
+        while (index3 < tokens2.length) {
+          const token = tokens2[index3++];
           if (token.type !== "text")
             break;
           result2 += token.value;
         }
         return result2;
       }
-      while (index2 < tokens.length) {
-        const token = tokens[index2++];
+      while (index2 < tokens2.length) {
+        const token = tokens2[index2++];
         if (token.type === "text") {
           result += escape2(token.value);
           backtrack += token.value;
@@ -20314,10 +20314,10 @@ var require_dist2 = __commonJS({
         return `(?:(?!${escape2(a)})[^${escape2(b)}])`;
       return `[^${escape2(a + b)}]`;
     }
-    function stringifyTokens(tokens, index2) {
+    function stringifyTokens(tokens2, index2) {
       let value = "";
-      while (index2 < tokens.length) {
-        const token = tokens[index2++];
+      while (index2 < tokens2.length) {
+        const token = tokens2[index2++];
         if (token.type === "text") {
           value += escapeText(token.value);
           continue;
@@ -20327,11 +20327,11 @@ var require_dist2 = __commonJS({
           continue;
         }
         if (token.type === "param") {
-          value += ":" + stringifyName(token.name, tokens[index2]);
+          value += ":" + stringifyName(token.name, tokens2[index2]);
           continue;
         }
         if (token.type === "wildcard") {
-          value += "*" + stringifyName(token.name, tokens[index2]);
+          value += "*" + stringifyName(token.name, tokens2[index2]);
           continue;
         }
         throw new TypeError(`Unknown token type: ${token.type}`);
@@ -20393,8 +20393,8 @@ var require_layer = __commonJS({
             }
             const params = {};
             for (let i = 1; i < match2.length; i++) {
-              const key = keys[i - 1];
-              const prop = key.name;
+              const key2 = keys[i - 1];
+              const prop = key2.name;
               const val = decodeParam(match2[i]);
               if (val !== void 0) {
                 params[prop] = val;
@@ -20919,7 +20919,7 @@ var require_router = __commonJS({
       }
       let i = 0;
       let paramIndex = 0;
-      let key;
+      let key2;
       let paramVal;
       let paramCallbacks;
       let paramCalled;
@@ -20931,18 +20931,18 @@ var require_router = __commonJS({
           return done();
         }
         paramIndex = 0;
-        key = keys[i++];
-        paramVal = req.params[key];
-        paramCallbacks = params[key];
-        paramCalled = called[key];
+        key2 = keys[i++];
+        paramVal = req.params[key2];
+        paramCallbacks = params[key2];
+        paramCalled = called[key2];
         if (paramVal === void 0 || !paramCallbacks) {
           return param();
         }
         if (paramCalled && (paramCalled.match === paramVal || paramCalled.error && paramCalled.error !== "route")) {
-          req.params[key] = paramCalled.value;
+          req.params[key2] = paramCalled.value;
           return param(paramCalled.error);
         }
-        called[key] = paramCalled = {
+        called[key2] = paramCalled = {
           error: null,
           match: paramVal,
           value: paramVal
@@ -20951,7 +20951,7 @@ var require_router = __commonJS({
       }
       function paramCallback(err) {
         const fn = paramCallbacks[paramIndex++];
-        paramCalled.value = req.params[key];
+        paramCalled.value = req.params[key2];
         if (err) {
           paramCalled.error = err;
           param(err);
@@ -20959,7 +20959,7 @@ var require_router = __commonJS({
         }
         if (!fn) return param();
         try {
-          const ret = fn(req, res, paramCallback, paramVal, key);
+          const ret = fn(req, res, paramCallback, paramVal, key2);
           if (isPromise(ret)) {
             if (!(ret instanceof Promise)) {
               deprecate("parameters that are Promise-like are deprecated, use a native Promise instead");
@@ -21032,7 +21032,7 @@ var require_application = __commonJS({
     var compileETag = require_utils3().compileETag;
     var compileQueryParser = require_utils3().compileQueryParser;
     var compileTrust = require_utils3().compileTrust;
-    var resolve = __require("node:path").resolve;
+    var resolve2 = __require("node:path").resolve;
     var once = require_once();
     var Router10 = require_router();
     var slice = Array.prototype.slice;
@@ -21086,7 +21086,7 @@ var require_application = __commonJS({
       this.mountpath = "/";
       this.locals.settings = this.settings;
       this.set("view", View2);
-      this.set("views", resolve("views"));
+      this.set("views", resolve2("views"));
       this.set("jsonp callback name", "callback");
       if (env === "production") {
         this.enable("view cache");
@@ -21223,7 +21223,7 @@ var require_application = __commonJS({
       }
       return this;
     };
-    app2.render = function render(name, options, callback) {
+    app2.render = function render2(name, options, callback) {
       var cache = this.cache;
       var done = callback;
       var engines = this.engines;
@@ -22159,7 +22159,7 @@ var require_dist3 = __commonJS({
             continue parameter;
           if (char2 === EQ) {
             const keyEnd = trailingOWS(header, keyStart, index2);
-            const key = header.slice(keyStart, keyEnd).toLowerCase();
+            const key2 = header.slice(keyStart, keyEnd).toLowerCase();
             index2 = skipOWS(header, index2 + 1, len);
             if (index2 < len && header.charCodeAt(index2) === DQUOTE) {
               index2++;
@@ -22169,8 +22169,8 @@ var require_dist3 = __commonJS({
                   const code = header.charCodeAt(index2++);
                   if (code === DQUOTE) {
                     index2 = parseToken(header, index2, len);
-                    if (parameters[key] === void 0)
-                      parameters[key] = value2;
+                    if (parameters[key2] === void 0)
+                      parameters[key2] = value2;
                     break;
                   }
                   if (code === /* % */
@@ -22202,8 +22202,8 @@ var require_dist3 = __commonJS({
                   const code = header.charCodeAt(index2++);
                   if (code === DQUOTE) {
                     index2 = parseToken(header, index2, len);
-                    if (parameters[key] === void 0)
-                      parameters[key] = value2;
+                    if (parameters[key2] === void 0)
+                      parameters[key2] = value2;
                     break;
                   }
                   if (code === BSLASH && index2 < len) {
@@ -22219,10 +22219,10 @@ var require_dist3 = __commonJS({
             index2 = parseToken(header, index2, len);
             const valueEnd = trailingOWS(header, valueStart, index2);
             const value = header.slice(valueStart, valueEnd);
-            if (parameters[key] === void 0) {
-              parameters[key] = value;
-              if (extended && key.charCodeAt(key.length - 1) === ASTERISK) {
-                const normalizedKey = key.slice(0, -1);
+            if (parameters[key2] === void 0) {
+              parameters[key2] = value;
+              if (extended && key2.charCodeAt(key2.length - 1) === ASTERISK) {
+                const normalizedKey = key2.slice(0, -1);
                 const decoded = decodeExtended(value);
                 if (decoded !== void 0)
                   parameters[normalizedKey] = decoded;
@@ -22454,8 +22454,8 @@ var require_cookie = __commonJS({
         }
         var keyStartIdx = startIndex(str, index2, eqIdx);
         var keyEndIdx = endIndex(str, eqIdx, keyStartIdx);
-        var key = str.slice(keyStartIdx, keyEndIdx);
-        if (!__hasOwnProperty.call(obj, key)) {
+        var key2 = str.slice(keyStartIdx, keyEndIdx);
+        if (!__hasOwnProperty.call(obj, key2)) {
           var valStartIdx = startIndex(str, eqIdx + 1, endIdx);
           var valEndIdx = endIndex(str, endIdx, valStartIdx);
           if (str.charCodeAt(valStartIdx) === 34 && str.charCodeAt(valEndIdx - 1) === 34) {
@@ -22463,7 +22463,7 @@ var require_cookie = __commonJS({
             valEndIdx--;
           }
           var val = str.slice(valStartIdx, valEndIdx);
-          obj[key] = tryDecode(val, dec);
+          obj[key2] = tryDecode(val, dec);
         }
         index2 = endIdx + 1;
       } while (index2 < len);
@@ -22607,7 +22607,7 @@ var require_send = __commonJS({
     var extname = path2.extname;
     var join = path2.join;
     var normalize = path2.normalize;
-    var resolve = path2.resolve;
+    var resolve2 = path2.resolve;
     var sep = path2.sep;
     var BYTES_RANGE_REGEXP = /^ *bytes=/;
     var MAX_MAXAGE = 60 * 60 * 24 * 365 * 1e3;
@@ -22636,7 +22636,7 @@ var require_send = __commonJS({
       this._maxage = opts.maxAge || opts.maxage;
       this._maxage = typeof this._maxage === "string" ? ms(this._maxage) : Number(this._maxage);
       this._maxage = !isNaN(this._maxage) ? Math.min(Math.max(0, this._maxage), MAX_MAXAGE) : 0;
-      this._root = opts.root ? resolve(opts.root) : null;
+      this._root = opts.root ? resolve2(opts.root) : null;
     }
     util2.inherits(SendStream, Stream);
     SendStream.prototype.error = function error40(status, err) {
@@ -22785,7 +22785,7 @@ var require_send = __commonJS({
           return res;
         }
         parts = normalize(path3).split(sep);
-        path3 = resolve(path3);
+        path3 = resolve2(path3);
       }
       if (containsDotFile(parts)) {
         debug7('%s dotfile "%s"', this._dotfiles, path3);
@@ -23061,8 +23061,8 @@ var require_send = __commonJS({
     function setHeaders(res, headers) {
       var keys = Object.keys(headers);
       for (var i = 0; i < keys.length; i++) {
-        var key = keys[i];
-        res.setHeader(key, headers[key]);
+        var key2 = keys[i];
+        res.setHeader(key2, headers[key2]);
       }
     }
   }
@@ -23163,7 +23163,7 @@ var require_response = __commonJS({
     var cookie = require_cookie();
     var send = require_send();
     var extname = path2.extname;
-    var resolve = path2.resolve;
+    var resolve2 = path2.resolve;
     var basename = path2.basename;
     var vary = require_vary();
     var { Buffer: Buffer3 } = __require("node:buffer");
@@ -23360,15 +23360,15 @@ var require_response = __commonJS({
       if (opts && opts.headers) {
         var keys = Object.keys(opts.headers);
         for (var i = 0; i < keys.length; i++) {
-          var key = keys[i];
-          if (key.toLowerCase() !== "content-disposition") {
-            headers[key] = opts.headers[key];
+          var key2 = keys[i];
+          if (key2.toLowerCase() !== "content-disposition") {
+            headers[key2] = opts.headers[key2];
           }
         }
       }
       opts = Object.create(opts);
       opts.headers = headers;
-      var fullPath = !opts.root ? resolve(path3) : path3;
+      var fullPath = !opts.root ? resolve2(path3) : path3;
       return this.sendFile(fullPath, opts, done);
     };
     res.contentType = res.type = function contentType(type) {
@@ -23381,11 +23381,11 @@ var require_response = __commonJS({
       var keys = Object.keys(obj).filter(function(v) {
         return v !== "default";
       });
-      var key = keys.length > 0 ? req.accepts(keys) : false;
+      var key2 = keys.length > 0 ? req.accepts(keys) : false;
       this.vary("Accept");
-      if (key) {
-        this.set("Content-Type", normalizeType(key).value);
-        obj[key](req, this, next);
+      if (key2) {
+        this.set("Content-Type", normalizeType(key2).value);
+        obj[key2](req, this, next);
       } else if (obj.default) {
         obj.default(req, this, next);
       } else {
@@ -23424,8 +23424,8 @@ var require_response = __commonJS({
         }
         this.setHeader(field, value);
       } else {
-        for (var key in field) {
-          this.set(key, field[key]);
+        for (var key2 in field) {
+          this.set(key2, field[key2]);
         }
       }
       return this;
@@ -23507,7 +23507,7 @@ var require_response = __commonJS({
       vary(this, field);
       return this;
     };
-    res.render = function render(view, options, callback) {
+    res.render = function render2(view, options, callback) {
       var app2 = this.req.app;
       var done = callback;
       var opts = options || {};
@@ -23618,7 +23618,7 @@ var require_serve_static = __commonJS({
     var encodeUrl = require_encodeurl();
     var escapeHtml = require_escape_html();
     var parseUrl = require_parseurl();
-    var resolve = __require("path").resolve;
+    var resolve2 = __require("path").resolve;
     var send = require_send();
     var url2 = __require("url");
     module.exports = serveStatic;
@@ -23637,7 +23637,7 @@ var require_serve_static = __commonJS({
         throw new TypeError("option setHeaders must be function");
       }
       opts.maxage = opts.maxage || opts.maxAge || 0;
-      opts.root = resolve(root);
+      opts.root = resolve2(root);
       var onDirectory = redirect ? createRedirectDirectoryListener() : createNotFoundDirectoryListener();
       return function serveStatic2(req, res, next) {
         if (req.method !== "GET" && req.method !== "HEAD") {
@@ -23814,9 +23814,9 @@ var require_object_assign = __commonJS({
       var symbols;
       for (var s2 = 1; s2 < arguments.length; s2++) {
         from = Object(arguments[s2]);
-        for (var key in from) {
-          if (hasOwnProperty.call(from, key)) {
-            to[key] = from[key];
+        for (var key2 in from) {
+          if (hasOwnProperty.call(from, key2)) {
+            to[key2] = from[key2];
           }
         }
         if (getOwnPropertySymbols) {
@@ -24170,15 +24170,15 @@ var require_err = __commonJS({
       if (Array.isArray(err.errors)) {
         _err.aggregateErrors = err.errors.map((err2) => errSerializer(err2));
       }
-      for (const key in err) {
-        if (_err[key] === void 0) {
-          const val = err[key];
+      for (const key2 in err) {
+        if (_err[key2] === void 0) {
+          const val = err[key2];
           if (isErrorLike(val)) {
-            if (key !== "cause" && !Object.prototype.hasOwnProperty.call(val, seen)) {
-              _err[key] = errSerializer(val);
+            if (key2 !== "cause" && !Object.prototype.hasOwnProperty.call(val, seen)) {
+              _err[key2] = errSerializer(val);
             }
           } else {
-            _err[key] = val;
+            _err[key2] = val;
           }
         }
       }
@@ -24213,15 +24213,15 @@ var require_err_with_cause = __commonJS({
       if (isErrorLike(err.cause) && !Object.prototype.hasOwnProperty.call(err.cause, seen)) {
         _err.cause = errWithCauseSerializer(err.cause);
       }
-      for (const key in err) {
-        if (_err[key] === void 0) {
-          const val = err[key];
+      for (const key2 in err) {
+        if (_err[key2] === void 0) {
+          const val = err[key2];
           if (isErrorLike(val)) {
             if (!Object.prototype.hasOwnProperty.call(val, seen)) {
-              _err[key] = errWithCauseSerializer(val);
+              _err[key2] = errWithCauseSerializer(val);
             }
           } else {
-            _err[key] = val;
+            _err[key2] = val;
           }
         }
       }
@@ -24461,9 +24461,9 @@ var require_redact = __commonJS({
       }
       if (typeof obj === "object") {
         const cloned = Object.create(Object.getPrototypeOf(obj));
-        for (const key in obj) {
-          if (Object.prototype.hasOwnProperty.call(obj, key)) {
-            cloned[key] = deepClone(obj[key]);
+        for (const key2 in obj) {
+          if (Object.prototype.hasOwnProperty.call(obj, key2)) {
+            cloned[key2] = deepClone(obj[key2]);
           }
         }
         return cloned;
@@ -24516,14 +24516,14 @@ var require_redact = __commonJS({
     function setValue(obj, parts, value) {
       let current = obj;
       for (let i = 0; i < parts.length - 1; i++) {
-        const key = parts[i];
-        if (typeof current !== "object" || current === null || !(key in current)) {
+        const key2 = parts[i];
+        if (typeof current !== "object" || current === null || !(key2 in current)) {
           return false;
         }
-        if (typeof current[key] !== "object" || current[key] === null) {
+        if (typeof current[key2] !== "object" || current[key2] === null) {
           return false;
         }
-        current = current[key];
+        current = current[key2];
       }
       const lastKey = parts[parts.length - 1];
       if (lastKey === "*") {
@@ -24532,9 +24532,9 @@ var require_redact = __commonJS({
             current[i] = value;
           }
         } else if (typeof current === "object" && current !== null) {
-          for (const key in current) {
-            if (Object.prototype.hasOwnProperty.call(current, key)) {
-              current[key] = value;
+          for (const key2 in current) {
+            if (Object.prototype.hasOwnProperty.call(current, key2)) {
+              current[key2] = value;
             }
           }
         }
@@ -24548,14 +24548,14 @@ var require_redact = __commonJS({
     function removeKey(obj, parts) {
       let current = obj;
       for (let i = 0; i < parts.length - 1; i++) {
-        const key = parts[i];
-        if (typeof current !== "object" || current === null || !(key in current)) {
+        const key2 = parts[i];
+        if (typeof current !== "object" || current === null || !(key2 in current)) {
           return false;
         }
-        if (typeof current[key] !== "object" || current[key] === null) {
+        if (typeof current[key2] !== "object" || current[key2] === null) {
           return false;
         }
-        current = current[key];
+        current = current[key2];
       }
       const lastKey = parts[parts.length - 1];
       if (lastKey === "*") {
@@ -24564,9 +24564,9 @@ var require_redact = __commonJS({
             current[i] = void 0;
           }
         } else if (typeof current === "object" && current !== null) {
-          for (const key in current) {
-            if (Object.prototype.hasOwnProperty.call(current, key)) {
-              delete current[key];
+          for (const key2 in current) {
+            if (Object.prototype.hasOwnProperty.call(current, key2)) {
+              delete current[key2];
             }
           }
         }
@@ -24651,19 +24651,19 @@ var require_redact = __commonJS({
         } else if (typeof current === "object" && current !== null) {
           if (remove) {
             const keysToDelete = [];
-            for (const key in current) {
-              if (Object.prototype.hasOwnProperty.call(current, key)) {
-                keysToDelete.push(key);
+            for (const key2 in current) {
+              if (Object.prototype.hasOwnProperty.call(current, key2)) {
+                keysToDelete.push(key2);
               }
             }
-            for (const key of keysToDelete) {
-              delete current[key];
+            for (const key2 of keysToDelete) {
+              delete current[key2];
             }
           } else {
-            for (const key in current) {
-              const keyPath = [...parentParts, key];
-              const actualCensor = typeof censor === "function" ? censor(current[key], keyPath) : censor;
-              current[key] = actualCensor;
+            for (const key2 in current) {
+              const keyPath = [...parentParts, key2];
+              const actualCensor = typeof censor === "function" ? censor(current[key2], keyPath) : censor;
+              current[key2] = actualCensor;
             }
           }
         }
@@ -24683,9 +24683,9 @@ var require_redact = __commonJS({
               traverse(current[i], pathLength + 1);
             }
           } else if (typeof current === "object" && current !== null) {
-            for (const key in current) {
-              pathArray[pathLength] = key;
-              traverse(current[key], pathLength + 1);
+            for (const key2 in current) {
+              pathArray[pathLength] = key2;
+              traverse(current[key2], pathLength + 1);
             }
           }
         } else if (pathLength < beforeWildcard.length) {
@@ -24772,12 +24772,12 @@ var require_redact = __commonJS({
           return cloned2;
         }
         const cloned = Object.create(Object.getPrototypeOf(source));
-        for (const key in source) {
-          if (Object.prototype.hasOwnProperty.call(source, key)) {
-            if (pathMap.has(key) || pathMap.has("*")) {
-              cloned[key] = cloneSelectively(source[key], pathMap.get(key) || pathMap.get("*"));
+        for (const key2 in source) {
+          if (Object.prototype.hasOwnProperty.call(source, key2)) {
+            if (pathMap.has(key2) || pathMap.has("*")) {
+              cloned[key2] = cloneSelectively(source[key2], pathMap.get(key2) || pathMap.get("*"));
             } else {
-              cloned[key] = source[key];
+              cloned[key2] = source[key2];
             }
           }
         }
@@ -25070,32 +25070,32 @@ var require_quick_format_unescaped = __commonJS({
       }
     }
     module.exports = format;
-    function format(f, args, opts) {
+    function format(f2, args, opts) {
       var ss = opts && opts.stringify || tryStringify;
       var offset = 1;
-      if (typeof f === "object" && f !== null) {
+      if (typeof f2 === "object" && f2 !== null) {
         var len = args.length + offset;
-        if (len === 1) return f;
+        if (len === 1) return f2;
         var objects = new Array(len);
-        objects[0] = ss(f);
+        objects[0] = ss(f2);
         for (var index2 = 1; index2 < len; index2++) {
           objects[index2] = ss(args[index2]);
         }
         return objects.join(" ");
       }
-      if (typeof f !== "string") {
-        return f;
+      if (typeof f2 !== "string") {
+        return f2;
       }
       var argLen = args.length;
-      if (argLen === 0) return f;
+      if (argLen === 0) return f2;
       var str = "";
       var a = 1 - offset;
       var lastPos = -1;
-      var flen = f && f.length || 0;
+      var flen = f2 && f2.length || 0;
       for (var i = 0; i < flen; ) {
-        if (f.charCodeAt(i) === 37 && i + 1 < flen) {
+        if (f2.charCodeAt(i) === 37 && i + 1 < flen) {
           lastPos = lastPos > -1 ? lastPos : 0;
-          switch (f.charCodeAt(i + 1)) {
+          switch (f2.charCodeAt(i + 1)) {
             case 100:
             // 'd'
             case 102:
@@ -25103,7 +25103,7 @@ var require_quick_format_unescaped = __commonJS({
                 break;
               if (args[a] == null) break;
               if (lastPos < i)
-                str += f.slice(lastPos, i);
+                str += f2.slice(lastPos, i);
               str += Number(args[a]);
               lastPos = i + 2;
               i++;
@@ -25113,7 +25113,7 @@ var require_quick_format_unescaped = __commonJS({
                 break;
               if (args[a] == null) break;
               if (lastPos < i)
-                str += f.slice(lastPos, i);
+                str += f2.slice(lastPos, i);
               str += Math.floor(Number(args[a]));
               lastPos = i + 2;
               i++;
@@ -25127,7 +25127,7 @@ var require_quick_format_unescaped = __commonJS({
                 break;
               if (args[a] === void 0) break;
               if (lastPos < i)
-                str += f.slice(lastPos, i);
+                str += f2.slice(lastPos, i);
               var type = typeof args[a];
               if (type === "string") {
                 str += "'" + args[a] + "'";
@@ -25149,14 +25149,14 @@ var require_quick_format_unescaped = __commonJS({
               if (a >= argLen)
                 break;
               if (lastPos < i)
-                str += f.slice(lastPos, i);
+                str += f2.slice(lastPos, i);
               str += String(args[a]);
               lastPos = i + 2;
               i++;
               break;
             case 37:
               if (lastPos < i)
-                str += f.slice(lastPos, i);
+                str += f2.slice(lastPos, i);
               str += "%";
               lastPos = i + 2;
               i++;
@@ -25168,9 +25168,9 @@ var require_quick_format_unescaped = __commonJS({
         ++i;
       }
       if (lastPos === -1)
-        return f;
+        return f2;
       else if (lastPos < flen) {
-        str += f.slice(lastPos);
+        str += f2.slice(lastPos);
       }
       return str;
     }
@@ -26707,15 +26707,15 @@ var require_tools = __commonJS({
       }
       const wildcardStringifier = stringifiers[wildcardFirstSym];
       let propStr = "";
-      for (const key in obj) {
-        value = obj[key];
-        if (Object.prototype.hasOwnProperty.call(obj, key) && value !== void 0) {
-          if (serializers[key]) {
-            value = serializers[key](value);
-          } else if (key === errorKey && serializers.err) {
+      for (const key2 in obj) {
+        value = obj[key2];
+        if (Object.prototype.hasOwnProperty.call(obj, key2) && value !== void 0) {
+          if (serializers[key2]) {
+            value = serializers[key2](value);
+          } else if (key2 === errorKey && serializers.err) {
             value = serializers.err(value);
           }
-          const stringifier = stringifiers[key] || wildcardStringifier;
+          const stringifier = stringifiers[key2] || wildcardStringifier;
           switch (typeof value) {
             case "undefined":
             case "function":
@@ -26735,7 +26735,7 @@ var require_tools = __commonJS({
               value = (stringifier || stringify3)(value, stringifySafe);
           }
           if (value === void 0) continue;
-          const strKey = asString(key);
+          const strKey = asString(key2);
           propStr += "," + strKey + ":" + value;
         }
       }
@@ -26780,14 +26780,14 @@ var require_tools = __commonJS({
       const serializers = instance[serializersSym];
       const formatter = instance[formattersSym].bindings;
       bindings = formatter(bindings);
-      for (const key in bindings) {
-        value = bindings[key];
-        const valid = (key.length < 5 || key !== "level" && key !== "serializers" && key !== "formatters" && key !== "customLevels") && bindings.hasOwnProperty(key) && value !== void 0;
+      for (const key2 in bindings) {
+        value = bindings[key2];
+        const valid = (key2.length < 5 || key2 !== "level" && key2 !== "serializers" && key2 !== "formatters" && key2 !== "customLevels") && bindings.hasOwnProperty(key2) && value !== void 0;
         if (valid === true) {
-          value = serializers[key] ? serializers[key](value) : value;
-          value = (stringifiers[key] || wildcardStringifier || stringify3)(value, stringifySafe);
+          value = serializers[key2] ? serializers[key2](value) : value;
+          value = (stringifiers[key2] || wildcardStringifier || stringify3)(value, stringifySafe);
           if (value === void 0) continue;
-          data += ',"' + key + '":' + value;
+          data += ',"' + key2 + '":' + value;
         }
       }
       return data;
@@ -27022,12 +27022,12 @@ var require_levels = __commonJS({
       const useOnlyCustomLevelsVal = this[useOnlyCustomLevelsSym];
       const levelComparison = this[levelCompSym];
       const hook = this[hooksSym].logMethod;
-      for (const key in values) {
-        if (levelComparison(values[key], levelVal) === false) {
-          this[key] = noop2;
+      for (const key2 in values) {
+        if (levelComparison(values[key2], levelVal) === false) {
+          this[key2] = noop2;
           continue;
         }
-        this[key] = isStandardLevel(key, useOnlyCustomLevelsVal) ? levelMethods[key](hook) : genLog(values[key], hook);
+        this[key2] = isStandardLevel(key2, useOnlyCustomLevelsVal) ? levelMethods[key2](hook) : genLog(values[key2], hook);
       }
       this.emit(
         "level-change",
@@ -27079,7 +27079,7 @@ var require_levels = __commonJS({
     function assertDefaultLevelFound(defaultLevel, customLevels, useOnlyCustomLevels) {
       if (typeof defaultLevel === "number") {
         const values = [].concat(
-          Object.keys(customLevels || {}).map((key) => customLevels[key]),
+          Object.keys(customLevels || {}).map((key2) => customLevels[key2]),
           useOnlyCustomLevels ? [] : Object.keys(nums).map((level) => +level),
           Infinity
         );
@@ -27458,28 +27458,28 @@ var require_safe_stable_stringify = __commonJS({
       }
       return value === void 0 ? true : value;
     }
-    function getBooleanOption(options, key) {
+    function getBooleanOption(options, key2) {
       let value;
-      if (hasOwnProperty.call(options, key)) {
-        value = options[key];
+      if (hasOwnProperty.call(options, key2)) {
+        value = options[key2];
         if (typeof value !== "boolean") {
-          throw new TypeError(`The "${key}" argument must be of type boolean`);
+          throw new TypeError(`The "${key2}" argument must be of type boolean`);
         }
       }
       return value === void 0 ? true : value;
     }
-    function getPositiveIntegerOption(options, key) {
+    function getPositiveIntegerOption(options, key2) {
       let value;
-      if (hasOwnProperty.call(options, key)) {
-        value = options[key];
+      if (hasOwnProperty.call(options, key2)) {
+        value = options[key2];
         if (typeof value !== "number") {
-          throw new TypeError(`The "${key}" argument must be of type number`);
+          throw new TypeError(`The "${key2}" argument must be of type number`);
         }
         if (!Number.isInteger(value)) {
-          throw new TypeError(`The "${key}" argument must be an integer`);
+          throw new TypeError(`The "${key2}" argument must be an integer`);
         }
         if (value < 1) {
-          throw new RangeError(`The "${key}" argument must be >= 1`);
+          throw new RangeError(`The "${key2}" argument must be >= 1`);
         }
       }
       return value === void 0 ? Infinity : value;
@@ -27531,12 +27531,12 @@ var require_safe_stable_stringify = __commonJS({
       const comparator = typeof deterministic === "function" ? deterministic : void 0;
       const maximumDepth = getPositiveIntegerOption(options, "maximumDepth");
       const maximumBreadth = getPositiveIntegerOption(options, "maximumBreadth");
-      function stringifyFnReplacer(key, parent, stack, replacer, spacer, indentation) {
-        let value = parent[key];
+      function stringifyFnReplacer(key2, parent, stack, replacer, spacer, indentation) {
+        let value = parent[key2];
         if (typeof value === "object" && value !== null && typeof value.toJSON === "function") {
-          value = value.toJSON(key);
+          value = value.toJSON(key2);
         }
-        value = replacer.call(parent, key, value);
+        value = replacer.call(parent, key2, value);
         switch (typeof value) {
           case "string":
             return strEscape(value);
@@ -27607,10 +27607,10 @@ ${indentation}`;
             }
             stack.push(value);
             for (let i = 0; i < maximumPropertiesToStringify; i++) {
-              const key2 = keys[i];
-              const tmp = stringifyFnReplacer(key2, value, stack, replacer, spacer, indentation);
+              const key3 = keys[i];
+              const tmp = stringifyFnReplacer(key3, value, stack, replacer, spacer, indentation);
               if (tmp !== void 0) {
-                res += `${separator}${strEscape(key2)}:${whitespace}${tmp}`;
+                res += `${separator}${strEscape(key3)}:${whitespace}${tmp}`;
                 separator = join;
               }
             }
@@ -27642,9 +27642,9 @@ ${originalIndentation}`;
             return fail ? fail(value) : void 0;
         }
       }
-      function stringifyArrayReplacer(key, value, stack, replacer, spacer, indentation) {
+      function stringifyArrayReplacer(key2, value, stack, replacer, spacer, indentation) {
         if (typeof value === "object" && value !== null && typeof value.toJSON === "function") {
-          value = value.toJSON(key);
+          value = value.toJSON(key2);
         }
         switch (typeof value) {
           case "string":
@@ -27703,10 +27703,10 @@ ${indentation}`;
               whitespace = " ";
             }
             let separator = "";
-            for (const key2 of replacer) {
-              const tmp = stringifyArrayReplacer(key2, value[key2], stack, replacer, spacer, indentation);
+            for (const key3 of replacer) {
+              const tmp = stringifyArrayReplacer(key3, value[key3], stack, replacer, spacer, indentation);
               if (tmp !== void 0) {
-                res += `${separator}${strEscape(key2)}:${whitespace}${tmp}`;
+                res += `${separator}${strEscape(key3)}:${whitespace}${tmp}`;
                 separator = join;
               }
             }
@@ -27733,7 +27733,7 @@ ${originalIndentation}`;
             return fail ? fail(value) : void 0;
         }
       }
-      function stringifyIndent(key, value, stack, spacer, indentation) {
+      function stringifyIndent(key2, value, stack, spacer, indentation) {
         switch (typeof value) {
           case "string":
             return strEscape(value);
@@ -27742,9 +27742,9 @@ ${originalIndentation}`;
               return "null";
             }
             if (typeof value.toJSON === "function") {
-              value = value.toJSON(key);
+              value = value.toJSON(key2);
               if (typeof value !== "object") {
-                return stringifyIndent(key, value, stack, spacer, indentation);
+                return stringifyIndent(key2, value, stack, spacer, indentation);
               }
               if (value === null) {
                 return "null";
@@ -27810,10 +27810,10 @@ ${indentation}`;
             }
             stack.push(value);
             for (let i = 0; i < maximumPropertiesToStringify; i++) {
-              const key2 = keys[i];
-              const tmp = stringifyIndent(key2, value[key2], stack, spacer, indentation);
+              const key3 = keys[i];
+              const tmp = stringifyIndent(key3, value[key3], stack, spacer, indentation);
               if (tmp !== void 0) {
-                res += `${separator}${strEscape(key2)}: ${tmp}`;
+                res += `${separator}${strEscape(key3)}: ${tmp}`;
                 separator = join;
               }
             }
@@ -27845,7 +27845,7 @@ ${originalIndentation}`;
             return fail ? fail(value) : void 0;
         }
       }
-      function stringifySimple(key, value, stack) {
+      function stringifySimple(key2, value, stack) {
         switch (typeof value) {
           case "string":
             return strEscape(value);
@@ -27854,9 +27854,9 @@ ${originalIndentation}`;
               return "null";
             }
             if (typeof value.toJSON === "function") {
-              value = value.toJSON(key);
+              value = value.toJSON(key2);
               if (typeof value !== "object") {
-                return stringifySimple(key, value, stack);
+                return stringifySimple(key2, value, stack);
               }
               if (value === null) {
                 return "null";
@@ -27912,10 +27912,10 @@ ${originalIndentation}`;
             }
             stack.push(value);
             for (let i = 0; i < maximumPropertiesToStringify; i++) {
-              const key2 = keys[i];
-              const tmp = stringifySimple(key2, value[key2], stack);
+              const key3 = keys[i];
+              const tmp = stringifySimple(key3, value[key3], stack);
               if (tmp !== void 0) {
-                res += `${separator}${strEscape(key2)}:${tmp}`;
+                res += `${separator}${strEscape(key3)}:${tmp}`;
                 separator = ",";
               }
             }
@@ -28145,8 +28145,8 @@ var require_pino = __commonJS({
         const outputDir = "/home/runner/workspace/artifacts/api-server/dist";
         return path2.resolve(outputDir, p.replace(/^\.\//, ""));
       } catch (e) {
-        const f = new Function("p", "return new URL(p, import.meta.url).pathname");
-        return f(p);
+        const f2 = new Function("p", "return new URL(p, import.meta.url).pathname");
+        return f2(p);
       }
     }
     globalThis.__bundlerPathsOverrides = { ...globalThis.__bundlerPathsOverrides || {}, "thread-stream-worker": pinoBundlerAbsolutePath("./thread-stream-worker.mjs"), "pino-worker": pinoBundlerAbsolutePath("./pino-worker.mjs"), "pino/file": pinoBundlerAbsolutePath("./pino-file.mjs"), "pino-pretty": pinoBundlerAbsolutePath("./pino-pretty.mjs") };
@@ -31143,9 +31143,9 @@ var require_mutable = __commonJS({
     function extend2(target) {
       for (var i = 1; i < arguments.length; i++) {
         var source = arguments[i];
-        for (var key in source) {
-          if (hasOwnProperty.call(source, key)) {
-            target[key] = source[key];
+        for (var key2 in source) {
+          if (hasOwnProperty.call(source, key2)) {
+            target[key2] = source[key2];
           }
         }
       }
@@ -32143,13 +32143,13 @@ var require_utils5 = __commonJS({
       return await subtleCrypto.digest(hashName, text3);
     }
     async function hmacSha256(keyBuffer, msg) {
-      const key = await subtleCrypto.importKey("raw", keyBuffer, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-      return await subtleCrypto.sign("HMAC", key, textEncoder.encode(msg));
+      const key2 = await subtleCrypto.importKey("raw", keyBuffer, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+      return await subtleCrypto.sign("HMAC", key2, textEncoder.encode(msg));
     }
     async function deriveKey(password, salt, iterations) {
-      const key = await subtleCrypto.importKey("raw", textEncoder.encode(password), "PBKDF2", false, ["deriveBits"]);
+      const key2 = await subtleCrypto.importKey("raw", textEncoder.encode(password), "PBKDF2", false, ["deriveBits"]);
       const params = { name: "PBKDF2", hash: "SHA-256", salt, iterations };
-      return await subtleCrypto.deriveBits(params, key, 32 * 8, ["deriveBits"]);
+      return await subtleCrypto.deriveBits(params, key2, 32 * 8, ["deriveBits"]);
     }
   }
 });
@@ -32617,35 +32617,35 @@ var require_pg_connection_string = __commonJS({
       return config2;
     }
     function toConnectionOptions(sslConfig) {
-      const connectionOptions = Object.entries(sslConfig).reduce((c, [key, value]) => {
+      const connectionOptions = Object.entries(sslConfig).reduce((c, [key2, value]) => {
         if (value !== void 0 && value !== null) {
-          c[key] = value;
+          c[key2] = value;
         }
         return c;
       }, /* @__PURE__ */ Object.create(null));
       return connectionOptions;
     }
     function toClientConfig(config2) {
-      const poolConfig = Object.entries(config2).reduce((c, [key, value]) => {
-        if (key === "ssl") {
+      const poolConfig = Object.entries(config2).reduce((c, [key2, value]) => {
+        if (key2 === "ssl") {
           const sslConfig = value;
           if (typeof sslConfig === "boolean") {
-            c[key] = sslConfig;
+            c[key2] = sslConfig;
           }
           if (typeof sslConfig === "object") {
-            c[key] = toConnectionOptions(sslConfig);
+            c[key2] = toConnectionOptions(sslConfig);
           }
         } else if (value !== void 0 && value !== null) {
-          if (key === "port") {
+          if (key2 === "port") {
             if (value !== "") {
               const v = parseInt(value, 10);
               if (isNaN(v)) {
-                throw new Error(`Invalid ${key}: ${value}`);
+                throw new Error(`Invalid ${key2}: ${value}`);
               }
-              c[key] = v;
+              c[key2] = v;
             }
           } else {
-            c[key] = value;
+            c[key2] = value;
           }
         }
         return c;
@@ -32682,17 +32682,17 @@ var require_connection_parameters = __commonJS({
     var dns = __require("dns");
     var defaults2 = require_defaults();
     var parse4 = require_pg_connection_string().parse;
-    var val = function(key, config2, envVar) {
-      if (config2[key]) {
-        return config2[key];
+    var val = function(key2, config2, envVar) {
+      if (config2[key2]) {
+        return config2[key2];
       }
       if (envVar === void 0) {
-        envVar = process.env["PG" + key.toUpperCase()];
+        envVar = process.env["PG" + key2.toUpperCase()];
       } else if (envVar === false) {
       } else {
         envVar = process.env[envVar];
       }
-      return envVar || defaults2[key];
+      return envVar || defaults2[key2];
     };
     var readSSLConfigFromEnvironment = function() {
       switch (process.env.PGSSLMODE) {
@@ -33407,8 +33407,8 @@ var require_serializer = __commonJS({
     var writer = new buffer_writer_1.Writer();
     var startup = (opts) => {
       writer.addInt16(3).addInt16(0);
-      for (const key of Object.keys(opts)) {
-        writer.addCString(key).addCString(opts[key]);
+      for (const key2 of Object.keys(opts)) {
+        writer.addCString(key2).addCString(opts[key2]);
       }
       writer.addCString("client_encoding").addCString("UTF8");
       const bodyBuffer = writer.addCString("").flush();
@@ -33996,7 +33996,7 @@ var require_dist5 = __commonJS({
     function parse4(stream, callback) {
       const parser = new parser_1.Parser();
       stream.on("data", (buffer) => parser.parse(buffer, callback));
-      return new Promise((resolve) => stream.on("end", () => resolve()));
+      return new Promise((resolve2) => stream.on("end", () => resolve2()));
     }
   }
 });
@@ -34765,12 +34765,12 @@ var require_client = __commonJS({
           this._connect(callback);
           return;
         }
-        return new this._Promise((resolve, reject) => {
+        return new this._Promise((resolve2, reject) => {
           this._connect((error40) => {
             if (error40) {
               reject(error40);
             } else {
-              resolve(this);
+              resolve2(this);
             }
           });
         });
@@ -35152,8 +35152,8 @@ var require_client = __commonJS({
         } else {
           query = new Query2(config2, values, callback);
           if (!query.callback) {
-            result = new this._Promise((resolve, reject) => {
-              query.callback = (err, res) => err ? reject(err) : resolve(res);
+            result = new this._Promise((resolve2, reject) => {
+              query.callback = (err, res) => err ? reject(err) : resolve2(res);
             }).catch((err) => {
               Error.captureStackTrace(err);
               throw err;
@@ -35253,8 +35253,8 @@ var require_client = __commonJS({
         if (cb) {
           this.connection.once("end", cb);
         } else {
-          return new this._Promise((resolve) => {
-            this.connection.once("end", resolve);
+          return new this._Promise((resolve2) => {
+            this.connection.once("end", resolve2);
           });
         }
       }
@@ -35303,8 +35303,8 @@ var require_pg_pool = __commonJS({
       const cb = function(err, client) {
         err ? rej(err) : res(client);
       };
-      const result = new Promise2(function(resolve, reject) {
-        res = resolve;
+      const result = new Promise2(function(resolve2, reject) {
+        res = resolve2;
         rej = reject;
       }).catch((err) => {
         Error.captureStackTrace(err);
@@ -35360,12 +35360,12 @@ var require_pg_pool = __commonJS({
         this.ending = false;
         this.ended = false;
       }
-      _promiseTry(f) {
+      _promiseTry(f2) {
         const Promise2 = this.Promise;
         if (typeof Promise2.try === "function") {
-          return Promise2.try(f);
+          return Promise2.try(f2);
         }
-        return new Promise2((resolve) => resolve(f()));
+        return new Promise2((resolve2) => resolve2(f2()));
       }
       _isFull() {
         return this._clients.length >= this.options.max;
@@ -35739,9 +35739,9 @@ var require_query2 = __commonJS({
     NativeQuery.prototype.handleError = function(err) {
       const fields = this.native && this.native.pq.resultErrorFields();
       if (fields) {
-        for (const key in fields) {
-          const normalizedFieldName = errorFieldMap[key] || key;
-          err[normalizedFieldName] = fields[key];
+        for (const key2 in fields) {
+          const normalizedFieldName = errorFieldMap[key2] || key2;
+          err[normalizedFieldName] = fields[key2];
         }
       }
       if (this.callback) {
@@ -35760,8 +35760,8 @@ var require_query2 = __commonJS({
     NativeQuery.prototype._getPromise = function() {
       if (this._promise) return this._promise;
       this._promise = new Promise(
-        function(resolve, reject) {
-          this._once("end", resolve);
+        function(resolve2, reject) {
+          this._once("end", resolve2);
           this._once("error", reject);
         }.bind(this)
       );
@@ -35940,12 +35940,12 @@ var require_client2 = __commonJS({
         this._connect(callback);
         return;
       }
-      return new this._Promise((resolve, reject) => {
+      return new this._Promise((resolve2, reject) => {
         this._connect((error40) => {
           if (error40) {
             reject(error40);
           } else {
-            resolve(this);
+            resolve2(this);
           }
         });
       });
@@ -35969,8 +35969,8 @@ var require_client2 = __commonJS({
         query = new NativeQuery(config2, values, callback);
         if (!query.callback) {
           let resolveOut, rejectOut;
-          result = new this._Promise((resolve, reject) => {
-            resolveOut = resolve;
+          result = new this._Promise((resolve2, reject) => {
+            resolveOut = resolve2;
             rejectOut = reject;
           }).catch((err) => {
             Error.captureStackTrace(err);
@@ -36033,8 +36033,8 @@ var require_client2 = __commonJS({
       }
       let result;
       if (!cb) {
-        result = new this._Promise(function(resolve, reject) {
-          cb = (err) => err ? reject(err) : resolve();
+        result = new this._Promise(function(resolve2, reject) {
+          cb = (err) => err ? reject(err) : resolve2();
         });
       }
       const doEnd = function() {
@@ -36644,7 +36644,7 @@ var require_to_regex_range = __commonJS({
     }
     function splitToPatterns(min, max, tok, options) {
       let ranges = splitToRanges(min, max);
-      let tokens = [];
+      let tokens2 = [];
       let start = min;
       let prev;
       for (let i = 0; i < ranges.length; i++) {
@@ -36664,11 +36664,11 @@ var require_to_regex_range = __commonJS({
           zeros = padZeros(max2, tok, options);
         }
         obj.string = zeros + obj.pattern + toQuantifier(obj.count);
-        tokens.push(obj);
+        tokens2.push(obj);
         start = max2 + 1;
         prev = obj;
       }
-      return tokens;
+      return tokens2;
     }
     function filterPatterns(arr, comparison, prefix, intersection2, options) {
       let result = [];
@@ -36691,8 +36691,8 @@ var require_to_regex_range = __commonJS({
     function compare(a, b) {
       return a > b ? 1 : b > a ? -1 : 0;
     }
-    function contains(arr, key, val) {
-      return arr.some((ele) => ele[key] === val);
+    function contains(arr, key2, val) {
+      return arr.some((ele) => ele[key2] === val);
     }
     function countNines(min, len) {
       return Number(String(min).slice(0, -len) + "9".repeat(len));
@@ -37791,7 +37791,7 @@ var require_scan = __commonJS({
       const length = input.length - 1;
       const scanToEnd = opts.parts === true || opts.scanToEnd === true;
       const slashes = [];
-      const tokens = [];
+      const tokens2 = [];
       const parts = [];
       let str = input;
       let index2 = -1;
@@ -37875,7 +37875,7 @@ var require_scan = __commonJS({
         }
         if (code === CHAR_FORWARD_SLASH) {
           slashes.push(index2);
-          tokens.push(token);
+          tokens2.push(token);
           token = { value: "", depth: 0, isGlob: false };
           if (finished === true) continue;
           if (prev === CHAR_DOT && index2 === start + 1) {
@@ -38028,9 +38028,9 @@ var require_scan = __commonJS({
       if (opts.tokens === true) {
         state.maxDepth = 0;
         if (!isPathSeparator(code)) {
-          tokens.push(token);
+          tokens2.push(token);
         }
-        state.tokens = tokens;
+        state.tokens = tokens2;
       }
       if (opts.parts === true || opts.tokens === true) {
         let prevIndex;
@@ -38040,13 +38040,13 @@ var require_scan = __commonJS({
           const value = input.slice(n, i);
           if (opts.tokens) {
             if (idx === 0 && start !== 0) {
-              tokens[idx].isPrefix = true;
-              tokens[idx].value = prefix;
+              tokens2[idx].isPrefix = true;
+              tokens2[idx].value = prefix;
             } else {
-              tokens[idx].value = value;
+              tokens2[idx].value = value;
             }
-            depth(tokens[idx]);
-            state.maxDepth += tokens[idx].depth;
+            depth(tokens2[idx]);
+            state.maxDepth += tokens2[idx].depth;
           }
           if (idx !== 0 || value !== "") {
             parts.push(value);
@@ -38057,9 +38057,9 @@ var require_scan = __commonJS({
           const value = input.slice(prevIndex + 1);
           parts.push(value);
           if (opts.tokens) {
-            tokens[tokens.length - 1].value = value;
-            depth(tokens[tokens.length - 1]);
-            state.maxDepth += tokens[tokens.length - 1].depth;
+            tokens2[tokens2.length - 1].value = value;
+            depth(tokens2[tokens2.length - 1]);
+            state.maxDepth += tokens2[tokens2.length - 1].depth;
           }
         }
         state.slashes = slashes;
@@ -38319,7 +38319,7 @@ var require_parse3 = __commonJS({
         throw new SyntaxError(`Input length: ${len}, exceeds maximum allowed length: ${max}`);
       }
       const bos = { type: "bos", value: "", output: opts.prepend || "" };
-      const tokens = [bos];
+      const tokens2 = [bos];
       const capture = opts.capture ? "" : "?:";
       const win32 = utils.isWindows(options);
       const PLATFORM_CHARS = constants2.globChars(win32);
@@ -38365,7 +38365,7 @@ var require_parse3 = __commonJS({
         parens: 0,
         quotes: 0,
         globstar: false,
-        tokens
+        tokens: tokens2
       };
       input = utils.removePrefix(input, state);
       len = input.length;
@@ -38430,7 +38430,7 @@ var require_parse3 = __commonJS({
           return;
         }
         tok.prev = prev;
-        tokens.push(tok);
+        tokens2.push(tok);
         prev = tok;
       };
       const extglobOpen = (type, value2) => {
@@ -38439,7 +38439,7 @@ var require_parse3 = __commonJS({
         token.parens = state.parens;
         token.output = state.output;
         token.startIndex = state.index;
-        token.tokensIndex = tokens.length;
+        token.tokensIndex = tokens2.length;
         const output = (opts.capture ? "(" : "") + token.open;
         increment("parens");
         push({ type, value: value2, output: state.output ? "" : ONE_CHAR });
@@ -38452,14 +38452,14 @@ var require_parse3 = __commonJS({
         const analysis = analyzeRepeatedExtglob(body, opts);
         if ((token.type === "plus" || token.type === "star") && analysis.risky) {
           const safeOutput = analysis.safeOutput ? (token.output ? "" : ONE_CHAR) + (opts.capture ? `(${analysis.safeOutput})` : analysis.safeOutput) : void 0;
-          const open = tokens[token.tokensIndex];
+          const open = tokens2[token.tokensIndex];
           open.type = "text";
           open.value = literal2;
           open.output = safeOutput || utils.escapeRegex(literal2);
-          for (let i = token.tokensIndex + 1; i < tokens.length; i++) {
-            tokens[i].value = "";
-            tokens[i].output = "";
-            delete tokens[i].suffix;
+          for (let i = token.tokensIndex + 1; i < tokens2.length; i++) {
+            tokens2[i].value = "";
+            tokens2[i].output = "";
+            delete tokens2[i].suffix;
           }
           state.output = token.output + open.output;
           state.backtrack = true;
@@ -38490,14 +38490,14 @@ var require_parse3 = __commonJS({
       };
       if (opts.fastpaths !== false && !/(^[*!]|[/()[\]{}"])/.test(input)) {
         let backslashes = false;
-        let output = input.replace(REGEX_SPECIAL_CHARS_BACKREF, (m, esc2, chars, first, rest, index2) => {
+        let output = input.replace(REGEX_SPECIAL_CHARS_BACKREF, (m, esc3, chars, first, rest, index2) => {
           if (first === "\\") {
             backslashes = true;
             return m;
           }
           if (first === "?") {
-            if (esc2) {
-              return esc2 + first + (rest ? QMARK.repeat(rest.length) : "");
+            if (esc3) {
+              return esc3 + first + (rest ? QMARK.repeat(rest.length) : "");
             }
             if (index2 === 0) {
               return qmarkNoDot + (rest ? QMARK.repeat(rest.length) : "");
@@ -38508,12 +38508,12 @@ var require_parse3 = __commonJS({
             return DOT_LITERAL.repeat(chars.length);
           }
           if (first === "*") {
-            if (esc2) {
-              return esc2 + first + (rest ? star : "");
+            if (esc3) {
+              return esc3 + first + (rest ? star : "");
             }
             return star;
           }
-          return esc2 ? m : `\\${m}`;
+          return esc3 ? m : `\\${m}`;
         });
         if (backslashes === true) {
           if (opts.unescape === true) {
@@ -38582,7 +38582,7 @@ var require_parse3 = __commonJS({
                   prev.value = pre + posix;
                   state.backtrack = true;
                   advance();
-                  if (!bos.output && tokens.indexOf(prev) === 1) {
+                  if (!bos.output && tokens2.indexOf(prev) === 1) {
                     bos.output = ONE_CHAR;
                   }
                   continue;
@@ -38700,10 +38700,10 @@ var require_parse3 = __commonJS({
           }
           let output = ")";
           if (brace.dots === true) {
-            const arr = tokens.slice();
+            const arr = tokens2.slice();
             const range = [];
             for (let i = arr.length - 1; i >= 0; i--) {
-              tokens.pop();
+              tokens2.pop();
               if (arr[i].type === "brace") {
                 break;
               }
@@ -38751,7 +38751,7 @@ var require_parse3 = __commonJS({
             state.start = state.index + 1;
             state.consumed = "";
             state.output = "";
-            tokens.pop();
+            tokens2.pop();
             prev = bos;
             continue;
           }
@@ -39319,7 +39319,7 @@ var require_micromatch = __commonJS({
       }
       let keys = micromatch2(Object.keys(obj), patterns, options);
       let res = {};
-      for (let key of keys) res[key] = obj[key];
+      for (let key2 of keys) res[key2] = obj[key2];
       return res;
     };
     micromatch2.some = (list, patterns, options) => {
@@ -39472,7 +39472,7 @@ var loadApiEnv = () => {
   };
 };
 var incomingMessageToRequest = (req) => {
-  const headers = Object.keys(req.headers).reduce((acc, key) => Object.assign(acc, { [key]: req?.headers[key] }), {});
+  const headers = Object.keys(req.headers).reduce((acc, key2) => Object.assign(acc, { [key2]: req?.headers[key2] }), {});
   const protocol = req.connection?.encrypted ? "https" : "http";
   const dummyOriginReqUrl = new URL(req.originalUrl || req.url || "", `${protocol}://clerk-dummy`);
   return new Request(dummyOriginReqUrl, {
@@ -39482,8 +39482,8 @@ var incomingMessageToRequest = (req) => {
 };
 var requestToProxyRequest = (req) => {
   const headers = new Headers();
-  Object.entries(req.headers).forEach(([key, value]) => {
-    if (value) headers.set(key, Array.isArray(value) ? value.join(", ") : value);
+  Object.entries(req.headers).forEach(([key2, value]) => {
+    if (value) headers.set(key2, Array.isArray(value) ? value.join(", ") : value);
   });
   const protocol = req.protocol || (req.secure ? "https" : "http");
   const host = req.get("host") || "localhost";
@@ -39537,9 +39537,9 @@ var isProductionEnvironment = () => {
 
 // ../../node_modules/.pnpm/@clerk+shared@4.46.0_react-dom@19.1.4_react@19.1.4__react@19.1.4/node_modules/@clerk/shared/dist/deprecated.mjs
 var displayedWarnings = /* @__PURE__ */ new Set();
-var deprecated = (fnName, warning, key) => {
+var deprecated = (fnName, warning, key2) => {
   const hideWarning = isTestEnvironment() || isProductionEnvironment();
-  const messageId = key ?? fnName;
+  const messageId = key2 ?? fnName;
   if (displayedWarnings.has(messageId) || hideWarning) return;
   displayedWarnings.add(messageId);
   console.warn(`Clerk - DEPRECATION WARNING: "${fnName}" is deprecated and will be removed in the next major release.
@@ -39634,21 +39634,21 @@ function isValidDecodedPublishableKey(decoded) {
   if (withoutTrailing.includes("$")) return false;
   return withoutTrailing.includes(".");
 }
-function parsePublishableKey(key, options = {}) {
-  key = key || "";
-  if (!key || !isPublishableKey(key)) {
-    if (options.fatal && !key) throw new Error(`Publishable key is missing.
+function parsePublishableKey(key2, options = {}) {
+  key2 = key2 || "";
+  if (!key2 || !isPublishableKey(key2)) {
+    if (options.fatal && !key2) throw new Error(`Publishable key is missing.
 
 ${keySetupGuidance}`);
-    if (options.fatal && !isPublishableKey(key)) throw new Error(`Publishable key not valid (expected format: pk_test_... or pk_live_...).
+    if (options.fatal && !isPublishableKey(key2)) throw new Error(`Publishable key not valid (expected format: pk_test_... or pk_live_...).
 
 ${keySetupGuidance}`);
     return null;
   }
-  const instanceType = key.startsWith(PUBLISHABLE_KEY_LIVE_PREFIX) ? "production" : "development";
+  const instanceType = key2.startsWith(PUBLISHABLE_KEY_LIVE_PREFIX) ? "production" : "development";
   let decodedFrontendApi;
   try {
-    decodedFrontendApi = isomorphicAtob(key.split("_")[2]);
+    decodedFrontendApi = isomorphicAtob(key2.split("_")[2]);
   } catch {
     if (options.fatal) throw new Error(`Publishable key not valid: Failed to decode key.
 
@@ -39669,10 +39669,10 @@ ${keySetupGuidance}`);
     frontendApi
   };
 }
-function isPublishableKey(key = "") {
+function isPublishableKey(key2 = "") {
   try {
-    if (!(key.startsWith(PUBLISHABLE_KEY_LIVE_PREFIX) || key.startsWith(PUBLISHABLE_KEY_TEST_PREFIX))) return false;
-    const parts = key.split("_");
+    if (!(key2.startsWith(PUBLISHABLE_KEY_LIVE_PREFIX) || key2.startsWith(PUBLISHABLE_KEY_TEST_PREFIX))) return false;
+    const parts = key2.split("_");
     if (parts.length !== 3) return false;
     const encodedPart = parts[2];
     if (!encodedPart) return false;
@@ -39785,9 +39785,9 @@ function isCurrentDevAccountPortalOrigin(host) {
 var createDynamicParamParser = ({ regex }) => ({ urlWithParam, entity }) => {
   const match2 = regex.exec(urlWithParam);
   if (match2) {
-    const key = match2[1];
-    if (key in entity) {
-      const value = entity[key];
+    const key2 = match2[1];
+    if (key2 in entity) {
+      const value = entity[key2];
       return urlWithParam.replace(match2[0], value);
     }
   }
@@ -40384,22 +40384,22 @@ function pemToBuffer(secret) {
   }
   return bufView;
 }
-function importKey(key, algorithm, keyUsage) {
-  if (typeof key === "object") {
-    return runtime.crypto.subtle.importKey("jwk", key, algorithm, false, [keyUsage]);
+function importKey(key2, algorithm, keyUsage) {
+  if (typeof key2 === "object") {
+    return runtime.crypto.subtle.importKey("jwk", key2, algorithm, false, [keyUsage]);
   }
-  const keyData = pemToBuffer(key);
+  const keyData = pemToBuffer(key2);
   const format = keyUsage === "sign" ? "pkcs8" : "spki";
   return runtime.crypto.subtle.importKey(format, keyData, algorithm, false, [keyUsage]);
 }
 var DEFAULT_CLOCK_SKEW_IN_MS = 5 * 1e3;
-async function hasValidSignature(jwt2, key) {
+async function hasValidSignature(jwt2, key2) {
   const { header, signature: signature2, raw } = jwt2;
   const encoder = new TextEncoder();
   const data = encoder.encode([raw.header, raw.payload].join("."));
   const algorithm = getCryptoAlgorithm(header.alg);
   try {
-    const cryptoKey = await importKey(key, algorithm, "verify");
+    const cryptoKey = await importKey(key2, algorithm, "verify");
     const verified = await runtime.crypto.subtle.verify(
       algorithm.name,
       cryptoKey,
@@ -40461,7 +40461,7 @@ function decodeJwt(token) {
   return { data };
 }
 async function verifyJwt(token, options) {
-  const { audience, authorizedParties, clockSkewInMs, issuer, key, headerType } = options;
+  const { audience, authorizedParties, clockSkewInMs, issuer, key: key2, headerType } = options;
   const clockSkew = typeof clockSkewInMs === "number" && Number.isFinite(clockSkewInMs) ? clockSkewInMs : DEFAULT_CLOCK_SKEW_IN_MS;
   const { data: decoded, errors } = decodeJwt(token);
   if (errors) {
@@ -40475,7 +40475,7 @@ async function verifyJwt(token, options) {
   } catch (err) {
     return { errors: [err] };
   }
-  const { data: signatureValid, errors: signatureErrors } = await hasValidSignature(decoded, key);
+  const { data: signatureValid, errors: signatureErrors } = await hasValidSignature(decoded, key2);
   if (signatureErrors) {
     return {
       errors: [
@@ -40527,9 +40527,9 @@ var __commonJS2 = (cb, mod) => function __require2() {
 };
 var __copyProps2 = (to, from, except2, desc2) => {
   if (from && typeof from === "object" || typeof from === "function") {
-    for (let key of __getOwnPropNames2(from))
-      if (!__hasOwnProp2.call(to, key) && key !== except2)
-        __defProp2(to, key, { get: () => from[key], enumerable: !(desc2 = __getOwnPropDesc2(from, key)) || desc2.enumerable });
+    for (let key2 of __getOwnPropNames2(from))
+      if (!__hasOwnProp2.call(to, key2) && key2 !== except2)
+        __defProp2(to, key2, { get: () => from[key2], enumerable: !(desc2 = __getOwnPropDesc2(from, key2)) || desc2.enumerable });
   }
   return to;
 };
@@ -40573,15 +40573,15 @@ var logger = {
 };
 
 // ../../node_modules/.pnpm/@clerk+shared@4.46.0_react-dom@19.1.4_react@19.1.4__react@19.1.4/node_modules/@clerk/shared/dist/proxy.mjs
-function isValidProxyUrl(key) {
-  if (!key) return true;
-  return isHttpOrHttps(key) || isProxyUrlRelative(key);
+function isValidProxyUrl(key2) {
+  if (!key2) return true;
+  return isHttpOrHttps(key2) || isProxyUrlRelative(key2);
 }
-function isHttpOrHttps(key) {
-  return /^http(s)?:\/\//.test(key || "");
+function isHttpOrHttps(key2) {
+  return /^http(s)?:\/\//.test(key2 || "");
 }
-function isProxyUrlRelative(key) {
-  return key.startsWith("/");
+function isProxyUrlRelative(key2) {
+  return key2.startsWith("/");
 }
 var AUTO_PROXY_HOST_SUFFIXES = [".vercel.app"];
 var AUTO_PROXY_PATH = "/__clerk";
@@ -40963,15 +40963,15 @@ function _(r) {
 }
 function F(r, n) {
   n === void 0 && (n = {});
-  for (var e = _(r), a = n.prefixes, u = a === void 0 ? "./" : a, t = n.delimiter, c = t === void 0 ? "/#?" : t, o = [], m = 0, h = 0, p = "", f = function(l) {
+  for (var e = _(r), a = n.prefixes, u = a === void 0 ? "./" : a, t = n.delimiter, c = t === void 0 ? "/#?" : t, o = [], m = 0, h = 0, p = "", f2 = function(l) {
     if (h < e.length && e[h].type === l) return e[h++].value;
   }, w = function(l) {
-    var v = f(l);
+    var v = f2(l);
     if (v !== void 0) return v;
     var E = e[h], N = E.type, S = E.index;
     throw new TypeError("Unexpected ".concat(N, " at ").concat(S, ", expected ").concat(l));
   }, d = function() {
-    for (var l = "", v; v = f("CHAR") || f("ESCAPED_CHAR"); ) l += v;
+    for (var l = "", v; v = f2("CHAR") || f2("ESCAPED_CHAR"); ) l += v;
     return l;
   }, M = function(l) {
     for (var v = 0, E = c; v < E.length; v++) {
@@ -40984,32 +40984,32 @@ function F(r, n) {
     if (v && !E) throw new TypeError('Must have text between two parameters, missing text after "'.concat(v.name, '"'));
     return !E || M(E) ? "[^".concat(s(c), "]+?") : "(?:(?!".concat(s(E), ")[^").concat(s(c), "])+?");
   }; h < e.length; ) {
-    var T = f("CHAR"), x = f("NAME"), C = f("PATTERN");
+    var T2 = f2("CHAR"), x = f2("NAME"), C = f2("PATTERN");
     if (x || C) {
-      var g = T || "";
+      var g = T2 || "";
       u.indexOf(g) === -1 && (p += g, g = ""), p && (o.push(p), p = ""), o.push({
         name: x || m++,
         prefix: g,
         suffix: "",
         pattern: C || A(g),
-        modifier: f("MODIFIER") || ""
+        modifier: f2("MODIFIER") || ""
       });
       continue;
     }
-    var i = T || f("ESCAPED_CHAR");
+    var i = T2 || f2("ESCAPED_CHAR");
     if (i) {
       p += i;
       continue;
     }
     p && (o.push(p), p = "");
-    if (f("OPEN")) {
-      var g = d(), y = f("NAME") || "", O = f("PATTERN") || "", b = d();
+    if (f2("OPEN")) {
+      var g = d(), y = f2("NAME") || "", O = f2("PATTERN") || "", b = d();
       w("CLOSE"), o.push({
         name: y || (O ? m++ : ""),
         pattern: y && !O ? A(g) : O,
         prefix: g,
         suffix: b,
-        modifier: f("MODIFIER") || ""
+        modifier: f2("MODIFIER") || ""
       });
       continue;
     }
@@ -41035,7 +41035,7 @@ function I(r, n, e) {
       d.modifier === "*" || d.modifier === "+" ? h[d.name] = c[w].split(d.prefix + d.suffix).map(function(M) {
         return u(M, d);
       }) : h[d.name] = u(c[w], d);
-    }, f = 1; f < c.length; f++) p(f);
+    }, f2 = 1; f2 < c.length; f2++) p(f2);
     return {
       path: o,
       index: m,
@@ -41073,7 +41073,7 @@ function U(r, n, e) {
   e === void 0 && (e = {});
   for (var a = e.strict, u = a === void 0 ? false : a, t = e.start, c = t === void 0 ? true : t, o = e.end, m = o === void 0 ? true : o, h = e.encode, p = h === void 0 ? function(v) {
     return v;
-  } : h, f = e.delimiter, w = f === void 0 ? "/#?" : f, d = e.endsWith, M = d === void 0 ? "" : d, A = "[".concat(s(M), "]|$"), T = "[".concat(s(w), "]"), x = c ? "^" : "", C = 0, g = r; C < g.length; C++) {
+  } : h, f2 = e.delimiter, w = f2 === void 0 ? "/#?" : f2, d = e.endsWith, M = d === void 0 ? "" : d, A = "[".concat(s(M), "]|$"), T2 = "[".concat(s(w), "]"), x = c ? "^" : "", C = 0, g = r; C < g.length; C++) {
     var i = g[C];
     if (typeof i == "string") x += s(p(i));
     else {
@@ -41089,10 +41089,10 @@ function U(r, n, e) {
       else x += "(?:".concat(R).concat(y, ")").concat(i.modifier);
     }
   }
-  if (m) u || (x += "".concat(T, "?")), x += e.endsWith ? "(?=".concat(A, ")") : "$";
+  if (m) u || (x += "".concat(T2, "?")), x += e.endsWith ? "(?=".concat(A, ")") : "$";
   else {
-    var b = r[r.length - 1], l = typeof b == "string" ? T.indexOf(b[b.length - 1]) > -1 : b === void 0;
-    u || (x += "(?:".concat(T, "(?=").concat(A, "))?")), l || (x += "(?=".concat(T, "|").concat(A, ")"));
+    var b = r[r.length - 1], l = typeof b == "string" ? T2.indexOf(b[b.length - 1]) > -1 : b === void 0;
+    u || (x += "(?:".concat(T2, "(?=").concat(A, "))?")), l || (x += "(?=".concat(T2, "|").concat(A, ")"));
   }
   return new RegExp(x, D(e));
 }
@@ -41149,9 +41149,9 @@ var require_dist4 = __commonJS2({
           index2 = str.lastIndexOf(";", eqIdx - 1) + 1;
           continue;
         }
-        const key = valueSlice(str, index2, eqIdx);
-        if (obj[key] === void 0) {
-          obj[key] = dec(valueSlice(str, eqIdx + 1, endIdx));
+        const key2 = valueSlice(str, index2, eqIdx);
+        if (obj[key2] === void 0) {
+          obj[key2] = dec(valueSlice(str, eqIdx + 1, endIdx));
         }
         index2 = endIdx + 1;
       } while (index2 < len);
@@ -41441,8 +41441,8 @@ var constants = {
 };
 function mergePreDefinedOptions(preDefinedOptions, options) {
   return Object.keys(preDefinedOptions).reduce(
-    (obj, key) => {
-      return { ...obj, [key]: options[key] || obj[key] };
+    (obj, key2) => {
+      return { ...obj, [key2]: options[key2] || obj[key2] };
     },
     { ...preDefinedOptions }
   );
@@ -42729,9 +42729,9 @@ var IdPOAuthAccessToken = class _IdPOAuthAccessToken {
 var M2M_RESERVED_JWT_CLAIMS = /* @__PURE__ */ new Set(["iss", "sub", "exp", "nbf", "iat", "jti"]);
 function extractCustomClaims(payload) {
   const claims = {};
-  for (const key of Object.keys(payload)) {
-    if (!M2M_RESERVED_JWT_CLAIMS.has(key)) {
-      claims[key] = payload[key];
+  for (const key2 of Object.keys(payload)) {
+    if (!M2M_RESERVED_JWT_CLAIMS.has(key2)) {
+      claims[key2] = payload[key2];
     }
   }
   return Object.keys(claims).length > 0 ? claims : null;
@@ -42798,9 +42798,9 @@ var remoteCaches = /* @__PURE__ */ new Map();
 function getRemoteCache(scope) {
   let cache = remoteCaches.get(scope);
   if (!cache) {
-    for (const [key, entry] of remoteCaches) {
+    for (const [key2, entry] of remoteCaches) {
       if (cacheHasExpired(entry)) {
-        remoteCaches.delete(key);
+        remoteCaches.delete(key2);
       }
     }
     cache = { keys: {}, lastUpdatedAt: 0 };
@@ -42845,8 +42845,8 @@ async function loadClerkJWKFromRemote(params) {
         reason: TokenVerificationErrorReason.RemoteJWKFailedToLoad
       });
     }
-    keys.forEach((key) => {
-      cache.keys[key.kid] = key;
+    keys.forEach((key2) => {
+      cache.keys[key2.kid] = key2;
     });
     cache.lastUpdatedAt = Date.now();
   }
@@ -42860,8 +42860,8 @@ async function loadClerkJWKFromRemote(params) {
   }
   return jwk;
 }
-async function fetchJWKSFromBAPI(apiUrl, key, apiVersion) {
-  if (!key) {
+async function fetchJWKSFromBAPI(apiUrl, key2, apiVersion) {
+  if (!key2) {
     throw new TokenVerificationError({
       action: TokenVerificationErrorAction.SetClerkSecretKey,
       message: "Missing Clerk Secret Key or API Key. Go to https://dashboard.clerk.com and get your key for your instance.",
@@ -42872,7 +42872,7 @@ async function fetchJWKSFromBAPI(apiUrl, key, apiVersion) {
   url2.pathname = joinPaths(url2.pathname, apiVersion, "/jwks");
   const response = await runtime.fetch(url2.href, {
     headers: {
-      Authorization: `Bearer ${key}`,
+      Authorization: `Bearer ${key2}`,
       "Clerk-API-Version": SUPPORTED_BAPI_VERSION,
       "Content-Type": "application/json",
       "User-Agent": USER_AGENT
@@ -42990,11 +42990,11 @@ function getOAuthAudienceVerificationError(aud, audience) {
 }
 async function resolveKeyAndVerifyJwt(token, kid, options, headerType) {
   try {
-    let key;
+    let key2;
     if (options.jwtKey) {
-      key = loadClerkJwkFromPem({ kid, pem: options.jwtKey });
+      key2 = loadClerkJwkFromPem({ kid, pem: options.jwtKey });
     } else if (options.secretKey) {
-      key = await loadClerkJWKFromRemote({ ...options, kid });
+      key2 = await loadClerkJWKFromRemote({ ...options, kid });
     } else {
       return {
         error: new MachineTokenVerificationError({
@@ -43005,7 +43005,7 @@ async function resolveKeyAndVerifyJwt(token, kid, options, headerType) {
       };
     }
     const { data: payload, errors: verifyErrors } = await verifyJwt(token, {
-      key,
+      key: key2,
       audience: options.audience,
       clockSkewInMs: options.clockSkewInMs,
       ...headerType ? { headerType } : {}
@@ -43769,8 +43769,8 @@ function tokenExchangeBody(params) {
 function isRecord(value) {
   return typeof value === "object" && value !== null;
 }
-function isAbsentOr(value, key, check2) {
-  return !(key in value) || check2(value[key]);
+function isAbsentOr(value, key2, check2) {
+  return !(key2 in value) || check2(value[key2]);
 }
 function isString(value) {
   return typeof value === "string";
@@ -45253,8 +45253,8 @@ var _mapObject = (object2, mapper, options, isSeen = /* @__PURE__ */ new WeakMap
   if (Array.isArray(object2)) {
     return mapArray(object2);
   }
-  for (const [key, value] of Object.entries(object2)) {
-    const mapResult = mapper(key, value, object2);
+  for (const [key2, value] of Object.entries(object2)) {
+    const mapResult = mapper(key2, value, object2);
     if (mapResult === mapObjectSkip) {
       continue;
     }
@@ -45352,13 +45352,13 @@ function snakecaseKeys(obj, options) {
       throw new Error("obj must be array of plain objects");
     }
     options = { deep: true, exclude: [], parsingOptions: {}, ...options };
-    const convertCase2 = options.snakeCase || ((key) => snakeCase(key, options.parsingOptions));
+    const convertCase2 = options.snakeCase || ((key2) => snakeCase(key2, options.parsingOptions));
     return obj.map((item) => {
-      return mapObject(item, (key, val) => {
+      return mapObject(item, (key2, val) => {
         return [
-          matches(options.exclude, key) ? key : convertCase2(key),
+          matches(options.exclude, key2) ? key2 : convertCase2(key2),
           val,
-          mapperOptions(key, val, options)
+          mapperOptions(key2, val, options)
         ];
       }, options);
     });
@@ -45368,12 +45368,12 @@ function snakecaseKeys(obj, options) {
     }
   }
   options = { deep: true, exclude: [], parsingOptions: {}, ...options };
-  const convertCase = options.snakeCase || ((key) => snakeCase(key, options.parsingOptions));
-  return mapObject(obj, (key, val) => {
+  const convertCase = options.snakeCase || ((key2) => snakeCase(key2, options.parsingOptions));
+  return mapObject(obj, (key2, val) => {
     return [
-      matches(options.exclude, key) ? key : convertCase(key),
+      matches(options.exclude, key2) ? key2 : convertCase(key2),
       val,
-      mapperOptions(key, val, options)
+      mapperOptions(key2, val, options)
     ];
   }, options);
 }
@@ -45382,8 +45382,8 @@ function matches(patterns, value) {
     return typeof pattern === "string" ? pattern === value : pattern.test(value);
   });
 }
-function mapperOptions(key, val, options) {
-  return options.shouldRecurse ? { shouldRecurse: options.shouldRecurse(key, val) } : void 0;
+function mapperOptions(key2, val, options) {
+  return options.shouldRecurse ? { shouldRecurse: options.shouldRecurse(key2, val) } : void 0;
 }
 var snakecase_keys_default = snakecaseKeys;
 var AccountlessApplication = class _AccountlessApplication {
@@ -45905,9 +45905,9 @@ var EnterpriseConnectionSamlConnectionLoginHint = class _EnterpriseConnectionSam
   }
 };
 var EnterpriseConnectionCustomAttribute = class _EnterpriseConnectionCustomAttribute {
-  constructor(name, key, ssoPath, scimPath, multiValued) {
+  constructor(name, key2, ssoPath, scimPath, multiValued) {
     this.name = name;
-    this.key = key;
+    this.key = key2;
     this.ssoPath = ssoPath;
     this.scimPath = scimPath;
     this.multiValued = multiValued;
@@ -46498,10 +46498,10 @@ var OrganizationSettings = class _OrganizationSettings {
   }
 };
 var Permission = class _Permission {
-  constructor(id, name, key, description, createdAt, updatedAt) {
+  constructor(id, name, key2, description, createdAt, updatedAt) {
     this.id = id;
     this.name = name;
-    this.key = key;
+    this.key = key2;
     this.description = description;
     this.createdAt = createdAt;
     this.updatedAt = updatedAt;
@@ -46544,10 +46544,10 @@ var RedirectUrl = class _RedirectUrl {
   }
 };
 var Role = class _Role {
-  constructor(id, name, key, description, permissions, isCreatorEligible, createdAt, updatedAt) {
+  constructor(id, name, key2, description, permissions, isCreatorEligible, createdAt, updatedAt) {
     this.id = id;
     this.name = name;
-    this.key = key;
+    this.key = key2;
     this.description = description;
     this.permissions = permissions;
     this.isCreatorEligible = isCreatorEligible;
@@ -46568,10 +46568,10 @@ var Role = class _Role {
   }
 };
 var RoleSetItem = class _RoleSetItem {
-  constructor(id, name, key, description, createdAt, updatedAt, membersCount, hasMembers) {
+  constructor(id, name, key2, description, createdAt, updatedAt, membersCount, hasMembers) {
     this.id = id;
     this.name = name;
-    this.key = key;
+    this.key = key2;
     this.description = description;
     this.createdAt = createdAt;
     this.updatedAt = updatedAt;
@@ -46626,10 +46626,10 @@ var RoleSetMigration = class _RoleSetMigration {
   }
 };
 var RoleSet = class _RoleSet {
-  constructor(id, name, key, description, roles, defaultRole, creatorRole, type, roleSetMigration, createdAt, updatedAt) {
+  constructor(id, name, key2, description, roles, defaultRole, creatorRole, type, roleSetMigration, createdAt, updatedAt) {
     this.id = id;
     this.name = name;
-    this.key = key;
+    this.key = key2;
     this.description = description;
     this.roles = roles;
     this.defaultRole = defaultRole;
@@ -47023,9 +47023,9 @@ function buildRequest(options) {
     const finalUrl = new URL(url2);
     if (queryParams) {
       const snakecasedQueryParams = snakecase_keys_default({ ...queryParams });
-      for (const [key, val] of Object.entries(snakecasedQueryParams)) {
+      for (const [key2, val] of Object.entries(snakecasedQueryParams)) {
         if (val) {
-          [val].flat().forEach((v) => finalUrl.searchParams.append(key, v));
+          [val].flat().forEach((v) => finalUrl.searchParams.append(key2, v));
         }
       }
     }
@@ -47699,11 +47699,11 @@ async function verifyToken(token, options) {
     };
   }
   try {
-    let key;
+    let key2;
     if (options.jwtKey) {
-      key = loadClerkJwkFromPem({ kid, pem: options.jwtKey });
+      key2 = loadClerkJwkFromPem({ kid, pem: options.jwtKey });
     } else if (options.secretKey) {
-      key = await loadClerkJWKFromRemote({ ...options, kid });
+      key2 = await loadClerkJWKFromRemote({ ...options, kid });
     } else {
       return {
         errors: [
@@ -47715,7 +47715,7 @@ async function verifyToken(token, options) {
         ]
       };
     }
-    return await verifyJwt(token, { ...options, key });
+    return await verifyJwt(token, { ...options, key: key2 });
   } catch (error40) {
     return { errors: [error40] };
   }
@@ -47849,7 +47849,7 @@ async function verifyMachineAuthToken(token, options) {
   }
   throw new Error("Unknown machine token type");
 }
-async function verifyHandshakeJwt(token, { key }) {
+async function verifyHandshakeJwt(token, { key: key2 }) {
   const { data: decoded, errors } = decodeJwt(token);
   if (errors) {
     throw errors[0];
@@ -47865,7 +47865,7 @@ async function verifyHandshakeJwt(token, { key }) {
       message: "Invalid handshake token category."
     });
   }
-  const { data: signatureValid, errors: signatureErrors } = await hasValidSignature(decoded, key);
+  const { data: signatureValid, errors: signatureErrors } = await hasValidSignature(decoded, key2);
   if (signatureErrors) {
     throw new TokenVerificationError({
       reason: TokenVerificationErrorReason.TokenVerificationFailed,
@@ -47887,11 +47887,11 @@ async function verifyHandshakeToken(token, options) {
     throw errors[0];
   }
   const { kid } = data.header;
-  let key;
+  let key2;
   if (jwtKey) {
-    key = loadClerkJwkFromPem({ kid, pem: jwtKey });
+    key2 = loadClerkJwkFromPem({ kid, pem: jwtKey });
   } else if (secretKey) {
-    key = await loadClerkJWKFromRemote({ secretKey, apiUrl, apiVersion, kid, jwksCacheTtlInMs, skipJwksCache });
+    key2 = await loadClerkJWKFromRemote({ secretKey, apiUrl, apiVersion, kid, jwksCacheTtlInMs, skipJwksCache });
   } else {
     throw new TokenVerificationError({
       action: TokenVerificationErrorAction.SetClerkJWTKey,
@@ -47899,7 +47899,7 @@ async function verifyHandshakeToken(token, options) {
       reason: TokenVerificationErrorReason.JWKFailedToResolve
     });
   }
-  return verifyHandshakeJwt(token, { key });
+  return verifyHandshakeJwt(token, { key: key2 });
 }
 var HandshakeService = class {
   constructor(authenticateContext, options, organizationMatcher) {
@@ -47959,8 +47959,8 @@ var HandshakeService = class {
     const toActivate = this.getOrganizationSyncTarget(this.authenticateContext.clerkUrl, this.organizationMatcher);
     if (toActivate) {
       const params = this.getOrganizationSyncQueryParams(toActivate);
-      params.forEach((value, key) => {
-        url2.searchParams.append(key, value);
+      params.forEach((value, key2) => {
+        url2.searchParams.append(key2, value);
       });
     }
     return new Headers({ [constants.Headers.Location]: url2.href });
@@ -48193,8 +48193,8 @@ var RefreshTokenErrorReason = {
   UnexpectedSDKError: "unexpected-sdk-error",
   UnexpectedBAPIError: "unexpected-bapi-error"
 };
-function assertSignInUrlExists(signInUrl, key) {
-  if (!signInUrl && isDevelopmentFromSecretKey(key)) {
+function assertSignInUrlExists(signInUrl, key2) {
+  if (!signInUrl && isDevelopmentFromSecretKey(key2)) {
     throw new Error(`Missing signInUrl. Pass a signInUrl for dev instances if an app is satellite`);
   }
 }
@@ -48912,14 +48912,14 @@ var TelemetryEventThrottler = class {
   }
   isEventThrottled(payload) {
     const now = Date.now();
-    const key = this.#generateKey(payload);
-    const entry = this.#cache.getItem(key);
+    const key2 = this.#generateKey(payload);
+    const entry = this.#cache.getItem(key2);
     if (!entry) {
-      this.#cache.setItem(key, now);
+      this.#cache.setItem(key2, now);
       return false;
     }
     if (now - entry > this.#cacheTtl) {
-      this.#cache.setItem(key, now);
+      this.#cache.setItem(key2, now);
       return false;
     }
     return true;
@@ -48937,27 +48937,27 @@ var TelemetryEventThrottler = class {
     return JSON.stringify(Object.keys({
       ...payload,
       ...rest
-    }).sort().map((key) => sanitizedEvent[key]));
+    }).sort().map((key2) => sanitizedEvent[key2]));
   }
 };
 var LocalStorageThrottlerCache = class {
   #storageKey = "clerk_telemetry_throttler";
-  getItem(key) {
-    return this.#getCache()[key];
+  getItem(key2) {
+    return this.#getCache()[key2];
   }
-  setItem(key, value) {
+  setItem(key2, value) {
     try {
       const cache = this.#getCache();
-      cache[key] = value;
+      cache[key2] = value;
       localStorage.setItem(this.#storageKey, JSON.stringify(cache));
     } catch (err) {
       if (err instanceof DOMException && (err.name === "QuotaExceededError" || err.name === "NS_ERROR_DOM_QUOTA_REACHED") && localStorage.length > 0) localStorage.removeItem(this.#storageKey);
     }
   }
-  removeItem(key) {
+  removeItem(key2) {
     try {
       const cache = this.#getCache();
-      delete cache[key];
+      delete cache[key2];
       localStorage.setItem(this.#storageKey, JSON.stringify(cache));
     } catch {
     }
@@ -48978,18 +48978,18 @@ var LocalStorageThrottlerCache = class {
 var InMemoryThrottlerCache = class {
   #cache = /* @__PURE__ */ new Map();
   #maxSize = 1e4;
-  getItem(key) {
+  getItem(key2) {
     if (this.#cache.size > this.#maxSize) {
       this.#cache.clear();
       return;
     }
-    return this.#cache.get(key);
+    return this.#cache.get(key2);
   }
-  setItem(key, value) {
-    this.#cache.set(key, value);
+  setItem(key2, value) {
+    this.#cache.set(key2, value);
   }
-  removeItem(key) {
-    this.#cache.delete(key);
+  removeItem(key2) {
+    this.#cache.delete(key2);
   }
 };
 function isWindowClerkWithMetadata(clerk) {
@@ -49380,10 +49380,10 @@ async function clerkFrontendApiProxy(request2, options) {
   }
   const headers = new Headers();
   const dynamicHopByHop = getDynamicHopByHopHeaders(request2.headers);
-  request2.headers.forEach((value, key) => {
-    const lower = key.toLowerCase();
+  request2.headers.forEach((value, key2) => {
+    const lower = key2.toLowerCase();
     if (!HOP_BY_HOP_HEADERS.has(lower) && !dynamicHopByHop.has(lower)) {
-      headers.set(key, value);
+      headers.set(key2, value);
     }
   });
   const publicOrigin = derivePublicOrigin(request2, requestUrl);
@@ -49416,13 +49416,13 @@ async function clerkFrontendApiProxy(request2, options) {
     const response = await fetch(targetUrl.toString(), fetchOptions);
     const responseDynamicHopByHop = getDynamicHopByHopHeaders(response.headers);
     const responseHeaders = new Headers();
-    response.headers.forEach((value, key) => {
-      const lower = key.toLowerCase();
+    response.headers.forEach((value, key2) => {
+      const lower = key2.toLowerCase();
       if (!HOP_BY_HOP_HEADERS.has(lower) && !RESPONSE_HEADERS_TO_STRIP.has(lower) && !responseDynamicHopByHop.has(lower)) {
         if (lower === "set-cookie") {
-          responseHeaders.append(key, value);
+          responseHeaders.append(key2, value);
         } else {
-          responseHeaders.set(key, value);
+          responseHeaders.set(key2, value);
         }
       }
     });
@@ -49528,7 +49528,7 @@ var authenticateRequest2 = (opts) => {
   });
 };
 var setResponseHeaders = (requestState, res) => {
-  if (requestState.headers) requestState.headers.forEach((value, key) => res.appendHeader(key, value));
+  if (requestState.headers) requestState.headers.forEach((value, key2) => res.appendHeader(key2, value));
   return setResponseForHandshake(requestState, res);
 };
 var setResponseForHandshake = (requestState, res) => {
@@ -49594,8 +49594,8 @@ var authenticateAndDecorateRequest = (options = {}) => {
           secretKey
         });
         response.status(proxyResponse.status);
-        proxyResponse.headers.forEach((value, key) => {
-          response.setHeader(key, value);
+        proxyResponse.headers.forEach((value, key2) => {
+          response.setHeader(key2, value);
         });
         if (proxyResponse.body) {
           const reader = proxyResponse.body.getReader();
@@ -49711,9 +49711,9 @@ var util;
   };
   util2.objectKeys = typeof Object.keys === "function" ? (obj) => Object.keys(obj) : (object2) => {
     const keys = [];
-    for (const key in object2) {
-      if (Object.prototype.hasOwnProperty.call(object2, key)) {
-        keys.push(key);
+    for (const key2 in object2) {
+      if (Object.prototype.hasOwnProperty.call(object2, key2)) {
+        keys.push(key2);
       }
     }
     return keys;
@@ -50105,10 +50105,10 @@ var ParseStatus = class _ParseStatus {
   static async mergeObjectAsync(status, pairs) {
     const syncPairs = [];
     for (const pair of pairs) {
-      const key = await pair.key;
+      const key2 = await pair.key;
       const value = await pair.value;
       syncPairs.push({
-        key,
+        key: key2,
         value
       });
     }
@@ -50117,17 +50117,17 @@ var ParseStatus = class _ParseStatus {
   static mergeObjectSync(status, pairs) {
     const finalObject = {};
     for (const pair of pairs) {
-      const { key, value } = pair;
-      if (key.status === "aborted")
+      const { key: key2, value } = pair;
+      if (key2.status === "aborted")
         return INVALID;
       if (value.status === "aborted")
         return INVALID;
-      if (key.status === "dirty")
+      if (key2.status === "dirty")
         status.dirty();
       if (value.status === "dirty")
         status.dirty();
-      if (key.value !== "__proto__" && (typeof value.value !== "undefined" || pair.alwaysSet)) {
-        finalObject[key.value] = value.value;
+      if (key2.value !== "__proto__" && (typeof value.value !== "undefined" || pair.alwaysSet)) {
+        finalObject[key2.value] = value.value;
       }
     }
     return { status: status.value, value: finalObject };
@@ -50152,12 +50152,12 @@ var errorUtil;
 
 // ../../node_modules/.pnpm/zod@3.25.76/node_modules/zod/v3/types.js
 var ParseInputLazyPath = class {
-  constructor(parent, value, path2, key) {
+  constructor(parent, value, path2, key2) {
     this._cachedPath = [];
     this.parent = parent;
     this.data = value;
     this._path = path2;
-    this._key = key;
+    this._key = key2;
   }
   get path() {
     if (!this._cachedPath.length) {
@@ -51902,9 +51902,9 @@ ZodArray.create = (schema, params) => {
 function deepPartialify(schema) {
   if (schema instanceof ZodObject) {
     const newShape = {};
-    for (const key in schema.shape) {
-      const fieldSchema = schema.shape[key];
-      newShape[key] = ZodOptional.create(deepPartialify(fieldSchema));
+    for (const key2 in schema.shape) {
+      const fieldSchema = schema.shape[key2];
+      newShape[key2] = ZodOptional.create(deepPartialify(fieldSchema));
     }
     return new ZodObject({
       ...schema._def,
@@ -51955,29 +51955,29 @@ var ZodObject = class _ZodObject extends ZodType {
     const { shape, keys: shapeKeys } = this._getCached();
     const extraKeys = [];
     if (!(this._def.catchall instanceof ZodNever && this._def.unknownKeys === "strip")) {
-      for (const key in ctx.data) {
-        if (!shapeKeys.includes(key)) {
-          extraKeys.push(key);
+      for (const key2 in ctx.data) {
+        if (!shapeKeys.includes(key2)) {
+          extraKeys.push(key2);
         }
       }
     }
     const pairs = [];
-    for (const key of shapeKeys) {
-      const keyValidator = shape[key];
-      const value = ctx.data[key];
+    for (const key2 of shapeKeys) {
+      const keyValidator = shape[key2];
+      const value = ctx.data[key2];
       pairs.push({
-        key: { status: "valid", value: key },
-        value: keyValidator._parse(new ParseInputLazyPath(ctx, value, ctx.path, key)),
-        alwaysSet: key in ctx.data
+        key: { status: "valid", value: key2 },
+        value: keyValidator._parse(new ParseInputLazyPath(ctx, value, ctx.path, key2)),
+        alwaysSet: key2 in ctx.data
       });
     }
     if (this._def.catchall instanceof ZodNever) {
       const unknownKeys = this._def.unknownKeys;
       if (unknownKeys === "passthrough") {
-        for (const key of extraKeys) {
+        for (const key2 of extraKeys) {
           pairs.push({
-            key: { status: "valid", value: key },
-            value: { status: "valid", value: ctx.data[key] }
+            key: { status: "valid", value: key2 },
+            value: { status: "valid", value: ctx.data[key2] }
           });
         }
       } else if (unknownKeys === "strict") {
@@ -51994,15 +51994,15 @@ var ZodObject = class _ZodObject extends ZodType {
       }
     } else {
       const catchall = this._def.catchall;
-      for (const key of extraKeys) {
-        const value = ctx.data[key];
+      for (const key2 of extraKeys) {
+        const value = ctx.data[key2];
         pairs.push({
-          key: { status: "valid", value: key },
+          key: { status: "valid", value: key2 },
           value: catchall._parse(
-            new ParseInputLazyPath(ctx, value, ctx.path, key)
+            new ParseInputLazyPath(ctx, value, ctx.path, key2)
             //, ctx.child(key), value, getParsedType(value)
           ),
-          alwaysSet: key in ctx.data
+          alwaysSet: key2 in ctx.data
         });
       }
     }
@@ -52010,10 +52010,10 @@ var ZodObject = class _ZodObject extends ZodType {
       return Promise.resolve().then(async () => {
         const syncPairs = [];
         for (const pair of pairs) {
-          const key = await pair.key;
+          const key2 = await pair.key;
           const value = await pair.value;
           syncPairs.push({
-            key,
+            key: key2,
             value,
             alwaysSet: pair.alwaysSet
           });
@@ -52138,8 +52138,8 @@ var ZodObject = class _ZodObject extends ZodType {
   //   }) as any;
   //   return merged;
   // }
-  setKey(key, schema) {
-    return this.augment({ [key]: schema });
+  setKey(key2, schema) {
+    return this.augment({ [key2]: schema });
   }
   // merge<Incoming extends AnyZodObject>(
   //   merging: Incoming
@@ -52170,9 +52170,9 @@ var ZodObject = class _ZodObject extends ZodType {
   }
   pick(mask) {
     const shape = {};
-    for (const key of util.objectKeys(mask)) {
-      if (mask[key] && this.shape[key]) {
-        shape[key] = this.shape[key];
+    for (const key2 of util.objectKeys(mask)) {
+      if (mask[key2] && this.shape[key2]) {
+        shape[key2] = this.shape[key2];
       }
     }
     return new _ZodObject({
@@ -52182,9 +52182,9 @@ var ZodObject = class _ZodObject extends ZodType {
   }
   omit(mask) {
     const shape = {};
-    for (const key of util.objectKeys(this.shape)) {
-      if (!mask[key]) {
-        shape[key] = this.shape[key];
+    for (const key2 of util.objectKeys(this.shape)) {
+      if (!mask[key2]) {
+        shape[key2] = this.shape[key2];
       }
     }
     return new _ZodObject({
@@ -52200,12 +52200,12 @@ var ZodObject = class _ZodObject extends ZodType {
   }
   partial(mask) {
     const newShape = {};
-    for (const key of util.objectKeys(this.shape)) {
-      const fieldSchema = this.shape[key];
-      if (mask && !mask[key]) {
-        newShape[key] = fieldSchema;
+    for (const key2 of util.objectKeys(this.shape)) {
+      const fieldSchema = this.shape[key2];
+      if (mask && !mask[key2]) {
+        newShape[key2] = fieldSchema;
       } else {
-        newShape[key] = fieldSchema.optional();
+        newShape[key2] = fieldSchema.optional();
       }
     }
     return new _ZodObject({
@@ -52215,16 +52215,16 @@ var ZodObject = class _ZodObject extends ZodType {
   }
   required(mask) {
     const newShape = {};
-    for (const key of util.objectKeys(this.shape)) {
-      if (mask && !mask[key]) {
-        newShape[key] = this.shape[key];
+    for (const key2 of util.objectKeys(this.shape)) {
+      if (mask && !mask[key2]) {
+        newShape[key2] = this.shape[key2];
       } else {
-        const fieldSchema = this.shape[key];
+        const fieldSchema = this.shape[key2];
         let newField = fieldSchema;
         while (newField instanceof ZodOptional) {
           newField = newField._def.innerType;
         }
-        newShape[key] = newField;
+        newShape[key2] = newField;
       }
     }
     return new _ZodObject({
@@ -52468,14 +52468,14 @@ function mergeValues(a, b) {
     return { valid: true, data: a };
   } else if (aType === ZodParsedType.object && bType === ZodParsedType.object) {
     const bKeys = util.objectKeys(b);
-    const sharedKeys = util.objectKeys(a).filter((key) => bKeys.indexOf(key) !== -1);
+    const sharedKeys = util.objectKeys(a).filter((key2) => bKeys.indexOf(key2) !== -1);
     const newObj = { ...a, ...b };
-    for (const key of sharedKeys) {
-      const sharedValue = mergeValues(a[key], b[key]);
+    for (const key2 of sharedKeys) {
+      const sharedValue = mergeValues(a[key2], b[key2]);
       if (!sharedValue.valid) {
         return { valid: false };
       }
-      newObj[key] = sharedValue.data;
+      newObj[key2] = sharedValue.data;
     }
     return { valid: true, data: newObj };
   } else if (aType === ZodParsedType.array && bType === ZodParsedType.array) {
@@ -52639,11 +52639,11 @@ var ZodRecord = class _ZodRecord extends ZodType {
     const pairs = [];
     const keyType = this._def.keyType;
     const valueType = this._def.valueType;
-    for (const key in ctx.data) {
+    for (const key2 in ctx.data) {
       pairs.push({
-        key: keyType._parse(new ParseInputLazyPath(ctx, key, ctx.path, key)),
-        value: valueType._parse(new ParseInputLazyPath(ctx, ctx.data[key], ctx.path, key)),
-        alwaysSet: key in ctx.data
+        key: keyType._parse(new ParseInputLazyPath(ctx, key2, ctx.path, key2)),
+        value: valueType._parse(new ParseInputLazyPath(ctx, ctx.data[key2], ctx.path, key2)),
+        alwaysSet: key2 in ctx.data
       });
     }
     if (ctx.common.async) {
@@ -52691,9 +52691,9 @@ var ZodMap = class extends ZodType {
     }
     const keyType = this._def.keyType;
     const valueType = this._def.valueType;
-    const pairs = [...ctx.data.entries()].map(([key, value], index2) => {
+    const pairs = [...ctx.data.entries()].map(([key2, value], index2) => {
       return {
-        key: keyType._parse(new ParseInputLazyPath(ctx, key, ctx.path, [index2, "key"])),
+        key: keyType._parse(new ParseInputLazyPath(ctx, key2, ctx.path, [index2, "key"])),
         value: valueType._parse(new ParseInputLazyPath(ctx, value, ctx.path, [index2, "value"]))
       };
     });
@@ -52701,30 +52701,30 @@ var ZodMap = class extends ZodType {
       const finalMap = /* @__PURE__ */ new Map();
       return Promise.resolve().then(async () => {
         for (const pair of pairs) {
-          const key = await pair.key;
+          const key2 = await pair.key;
           const value = await pair.value;
-          if (key.status === "aborted" || value.status === "aborted") {
+          if (key2.status === "aborted" || value.status === "aborted") {
             return INVALID;
           }
-          if (key.status === "dirty" || value.status === "dirty") {
+          if (key2.status === "dirty" || value.status === "dirty") {
             status.dirty();
           }
-          finalMap.set(key.value, value.value);
+          finalMap.set(key2.value, value.value);
         }
         return { status: status.value, value: finalMap };
       });
     } else {
       const finalMap = /* @__PURE__ */ new Map();
       for (const pair of pairs) {
-        const key = pair.key;
+        const key2 = pair.key;
         const value = pair.value;
-        if (key.status === "aborted" || value.status === "aborted") {
+        if (key2.status === "aborted" || value.status === "aborted") {
           return INVALID;
         }
-        if (key.status === "dirty" || value.status === "dirty") {
+        if (key2.status === "dirty" || value.status === "dirty") {
           status.dirty();
         }
-        finalMap.set(key.value, value.value);
+        finalMap.set(key2.value, value.value);
       }
       return { status: status.value, value: finalMap };
     }
@@ -54743,7 +54743,9 @@ var ListCircuitBuilderHistoryResponseItem = objectType({
         "prompt": stringType().min(1).max(listCircuitBuilderHistoryResponseSavedMessagesItemSuggestedActionsItemPromptMax),
         "replyTo": stringType().min(1).max(listCircuitBuilderHistoryResponseSavedMessagesItemSuggestedActionsItemReplyToMax).optional().describe("Exact assistant question this suggested reply answers.")
       })).max(listCircuitBuilderHistoryResponseSavedMessagesItemSuggestedActionsMax).optional(),
-      "buildApprovalRequest": booleanType().optional()
+      "buildApprovalRequest": booleanType().optional(),
+      "playgroundCircuitSpec": stringType().max(3e4).optional(),
+      "playgroundCircuitReply": stringType().max(3e4).optional()
     })).min(1).max(listCircuitBuilderHistoryResponseSavedMessagesMax),
     "repair": objectType({
       "version": literalType(1),
@@ -55533,7 +55535,9 @@ var SyncCircuitBuilderHistoryBody = objectType({
           "prompt": stringType().min(1).max(syncCircuitBuilderHistoryBodySessionsItemSavedMessagesItemSuggestedActionsItemPromptMax),
           "replyTo": stringType().min(1).max(syncCircuitBuilderHistoryBodySessionsItemSavedMessagesItemSuggestedActionsItemReplyToMax).optional().describe("Exact assistant question this suggested reply answers.")
         })).max(syncCircuitBuilderHistoryBodySessionsItemSavedMessagesItemSuggestedActionsMax).optional(),
-        "buildApprovalRequest": booleanType().optional()
+        "buildApprovalRequest": booleanType().optional(),
+        "playgroundCircuitSpec": stringType().max(3e4).optional(),
+        "playgroundCircuitReply": stringType().max(3e4).optional()
       })).min(1).max(syncCircuitBuilderHistoryBodySessionsItemSavedMessagesMax),
       "repair": objectType({
         "version": literalType(1),
@@ -56335,6 +56339,14 @@ var SetAiKeySelectionResponse = objectType({
   "canUseAi": booleanType()
 });
 
+// ../../lib/api-zod/src/circuitPlaygroundBuild.ts
+var PlaygroundCircuitBuildBody2 = objectType({
+  description: stringType().trim().min(1).max(3e4)
+}).strict();
+var PlaygroundCircuitBuildResponse2 = objectType({
+  reply: stringType().max(3e4)
+}).strict();
+
 // ../../node_modules/.pnpm/express-rate-limit@8.7.4_express@5.3.0/node_modules/express-rate-limit/dist/index.mjs
 var import_ip_address = __toESM(require_ip_address(), 1);
 var import_debug = __toESM(require_src(), 1);
@@ -56389,8 +56401,8 @@ var MemoryStore = class {
    *
    * @public
    */
-  async get(key) {
-    const client = this.current.get(key) ?? this.previous.get(key);
+  async get(key2) {
+    const client = this.current.get(key2) ?? this.previous.get(key2);
     if (client && client.resetTime.getTime() <= Date.now()) return void 0;
     return client;
   }
@@ -56403,8 +56415,8 @@ var MemoryStore = class {
    *
    * @public
    */
-  async increment(key) {
-    const client = this.getClient(key);
+  async increment(key2) {
+    const client = this.getClient(key2);
     const now = Date.now();
     if (client.resetTime.getTime() <= now) {
       this.resetClient(client, now);
@@ -56419,8 +56431,8 @@ var MemoryStore = class {
    *
    * @public
    */
-  async decrement(key) {
-    const client = this.getClient(key);
+  async decrement(key2) {
+    const client = this.getClient(key2);
     if (client.totalHits > 0) client.totalHits--;
   }
   /**
@@ -56430,9 +56442,9 @@ var MemoryStore = class {
    *
    * @public
    */
-  async resetKey(key) {
-    this.current.delete(key);
-    this.previous.delete(key);
+  async resetKey(key2) {
+    this.current.delete(key2);
+    this.previous.delete(key2);
   }
   /**
    * Method to reset everyone's hit counter.
@@ -56478,17 +56490,17 @@ var MemoryStore = class {
    *
    * @returns {Client} - The requested client.
    */
-  getClient(key) {
-    if (this.current.has(key)) return this.current.get(key);
+  getClient(key2) {
+    if (this.current.has(key2)) return this.current.get(key2);
     let client;
-    if (this.previous.has(key)) {
-      client = this.previous.get(key);
-      this.previous.delete(key);
+    if (this.previous.has(key2)) {
+      client = this.previous.get(key2);
+      this.previous.delete(key2);
     } else {
       client = { totalHits: 0, resetTime: /* @__PURE__ */ new Date() };
       this.resetClient(client);
     }
-    this.current.set(key, client);
+    this.current.set(key2, client);
     return client;
   }
   /**
@@ -56524,9 +56536,9 @@ var getResetSeconds = (windowMs, resetTime) => {
   }
   return resetSeconds;
 };
-var getPartitionKey = (key) => {
+var getPartitionKey = (key2) => {
   const hash = createHash("sha256");
-  hash.update(key);
+  hash.update(key2);
   const partitionKey = hash.digest("hex").slice(0, 12);
   return Buffer2.from(partitionKey).toString("base64");
 };
@@ -56562,11 +56574,11 @@ var setDraft7Headers = (response, info, windowMs) => {
     `limit=${info.limit}, remaining=${info.remaining}, reset=${resetSeconds}`
   );
 };
-var setDraft8Headers = (response, info, windowMs, name, key) => {
+var setDraft8Headers = (response, info, windowMs, name, key2) => {
   if (response.headersSent) return;
   const windowSeconds = Math.ceil(windowMs / 1e3);
   const resetSeconds = getResetSeconds(windowMs, info.resetTime);
-  const partitionKey = getPartitionKey(key);
+  const partitionKey = getPartitionKey(key2);
   const header = `r=${info.remaining}; t=${resetSeconds}`;
   const policy = `q=${info.limit}; w=${windowSeconds}; pk=:${partitionKey}:`;
   response.append("RateLimit", `"${name}"; ${header}`);
@@ -56580,9 +56592,9 @@ var setRetryAfterHeader = (response, info, windowMs, retryAfter) => {
 var omitUndefinedProperties = (passedOptions) => {
   const omittedOptions = {};
   for (const k of Object.keys(passedOptions)) {
-    const key = k;
-    if (passedOptions[key] !== void 0) {
-      omittedOptions[key] = passedOptions[key];
+    const key2 = k;
+    if (passedOptions[key2] !== void 0) {
+      omittedOptions[key2] = passedOptions[key2];
     }
   }
   return omittedOptions;
@@ -56724,7 +56736,7 @@ var validations = {
    *
    * @returns {void}
    */
-  singleCount(request2, store, key) {
+  singleCount(request2, store, key2) {
     let storeKeys = singleCountKeys.get(request2);
     if (!storeKeys) {
       storeKeys = /* @__PURE__ */ new Map();
@@ -56736,11 +56748,11 @@ var validations = {
       keys = [];
       storeKeys.set(storeKey, keys);
     }
-    const prefixedKey = `${store.prefix ?? ""}${key}`;
+    const prefixedKey = `${store.prefix ?? ""}${key2}`;
     if (keys.includes(prefixedKey)) {
       throw new ValidationError(
         "ERR_ERL_DOUBLE_COUNT",
-        `The hit count for ${key} was incremented more than once for a single request.`
+        `The hit count for ${key2} was incremented more than once for a single request.`
       );
     }
     keys.push(prefixedKey);
@@ -56860,11 +56872,11 @@ var validations = {
       "delayMs",
       "maxDelayMs"
     );
-    for (const key of Object.keys(passedOptions)) {
-      if (!validOptions.includes(key)) {
+    for (const key2 of Object.keys(passedOptions)) {
+      if (!validOptions.includes(key2)) {
         throw new ValidationError(
           "ERR_ERL_UNKNOWN_OPTION",
-          `Unexpected configuration option: ${key}`
+          `Unexpected configuration option: ${key2}`
           // todo: suggest a valid option with a short levenstein distance?
         );
       }
@@ -56882,11 +56894,11 @@ var validations = {
       (k) => !["enabled", "disable"].includes(k)
     );
     supportedValidations.push("default");
-    for (const key of Object.keys(this.enabled)) {
-      if (!supportedValidations.includes(key)) {
+    for (const key2 of Object.keys(this.enabled)) {
+      if (!supportedValidations.includes(key2)) {
         throw new ValidationError(
           "ERR_ERL_UNKNOWN_VALIDATION",
-          `options.validate.${key} is not recognized. Supported validate options are: ${supportedValidations.join(
+          `options.validate.${key2} is not recognized. Supported validate options are: ${supportedValidations.join(
             ", "
           )}.`
         );
@@ -57019,22 +57031,22 @@ var promisifyStore = (passedStore) => {
   }
   const legacyStore = passedStore;
   class PromisifiedStore {
-    async increment(key) {
-      return new Promise((resolve, reject) => {
+    async increment(key2) {
+      return new Promise((resolve2, reject) => {
         legacyStore.incr(
-          key,
+          key2,
           (error40, totalHits, resetTime) => {
             if (error40) reject(error40);
-            resolve({ totalHits, resetTime });
+            resolve2({ totalHits, resetTime });
           }
         );
       });
     }
-    async decrement(key) {
-      return legacyStore.decrement(key);
+    async decrement(key2) {
+      return legacyStore.decrement(key2);
     }
-    async resetKey(key) {
-      return legacyStore.resetKey(key);
+    async resetKey(key2) {
+      return legacyStore.resetKey(key2);
     }
     /* istanbul ignore next */
     async resetAll() {
@@ -57154,8 +57166,8 @@ var rateLimit = (passedOptions) => {
   const options = getOptionsFromConfig(config2);
   const debug7 = (0, import_debug.default)("express-rate-limit");
   debug7("creating new rate limiter with %o", config2.store.constructor.name);
-  for (const [key, val] of Object.entries(config2))
-    debug7("set %s to %o", key, val);
+  for (const [key2, val] of Object.entries(config2))
+    debug7("set %s to %o", key2, val);
   config2.validations.creationStack(config2.store);
   config2.validations.unsharedStore(config2.store);
   if (typeof config2.store.init === "function") {
@@ -57179,9 +57191,9 @@ var rateLimit = (passedOptions) => {
   }
   const middleware = handleAsyncErrors(
     async (request2, response, next) => {
-      const closePromise = config2.skipFailedRequests && new Promise((resolve) => response.once("close", resolve));
-      const finishPromise = (config2.skipFailedRequests || config2.skipSuccessfulRequests) && new Promise((resolve) => response.once("finish", resolve));
-      const errorPromise = config2.skipFailedRequests && new Promise((resolve) => response.once("error", resolve));
+      const closePromise = config2.skipFailedRequests && new Promise((resolve2) => response.once("close", resolve2));
+      const finishPromise = (config2.skipFailedRequests || config2.skipSuccessfulRequests) && new Promise((resolve2) => response.once("finish", resolve2));
+      const errorPromise = config2.skipFailedRequests && new Promise((resolve2) => response.once("error", resolve2));
       debug7("requested %o", request2.originalUrl);
       debug7("request from ip %o", request2.ip);
       const skip = await config2.skip(request2, response);
@@ -57191,13 +57203,13 @@ var rateLimit = (passedOptions) => {
         return;
       }
       const augmentedRequest = request2;
-      const key = await config2.keyGenerator(request2, response);
-      debug7("computed key %o", key);
+      const key2 = await config2.keyGenerator(request2, response);
+      debug7("computed key %o", key2);
       debug7("incrementing count");
       let totalHits = 0;
       let resetTime;
       try {
-        const incrementResult = await config2.store.increment(key);
+        const incrementResult = await config2.store.increment(key2);
         totalHits = incrementResult.totalHits;
         if (incrementResult.resetTime && (config2.skipFailedRequests || config2.skipSuccessfulRequests)) {
           resetTime = new Date(incrementResult.resetTime.getTime());
@@ -57216,7 +57228,7 @@ var rateLimit = (passedOptions) => {
         throw error40;
       }
       config2.validations.positiveHits(totalHits);
-      config2.validations.singleCount(request2, config2.store, key);
+      config2.validations.singleCount(request2, config2.store, key2);
       const retrieveLimit = typeof config2.limit === "function" ? config2.limit(request2, response) : config2.limit;
       const limit = await retrieveLimit;
       config2.validations.limit(limit);
@@ -57225,14 +57237,14 @@ var rateLimit = (passedOptions) => {
         used: totalHits,
         remaining: Math.max(limit - totalHits, 0),
         resetTime,
-        key
+        key: key2
       };
       if (debug7.enabled) {
-        for (const [key2, val] of Object.entries(info))
+        for (const [key22, val] of Object.entries(info))
           debug7(
             "set request.%s.%s to be %o",
             config2.requestPropertyName,
-            key2,
+            key22,
             val
           );
       }
@@ -57265,7 +57277,7 @@ var rateLimit = (passedOptions) => {
             debug7("set ietf draft 8 headers");
             debug7("set name to %o", name);
             config2.validations.headersResetTime(info.resetTime);
-            setDraft8Headers(response, info, config2.windowMs, name, key);
+            setDraft8Headers(response, info, config2.windowMs, name, key2);
             break;
           }
           default: {
@@ -57284,7 +57296,7 @@ var rateLimit = (passedOptions) => {
             }
             try {
               debug7("decrementing count");
-              await config2.store.decrement(key);
+              await config2.store.decrement(key2);
             } catch (error40) {
               config2.logger.error(
                 error40,
@@ -57377,6 +57389,22 @@ var DAY = 24 * HOUR;
 
 // src/routes/circuits.ts
 var import_express2 = __toESM(require_express2(), 1);
+
+// ../../independent-engine/independent-engine/circuit-geometry/src/index.ts
+var src_exports = {};
+__export(src_exports, {
+  CIRCUIT_COMPONENT_LIBRARY: () => CIRCUIT_COMPONENT_LIBRARY,
+  CIRCUIT_COMPONENT_REFERENCE: () => CIRCUIT_COMPONENT_REFERENCE,
+  CIRCUIT_SUPPORTED_ELEMENT_TYPES: () => CIRCUIT_SUPPORTED_ELEMENT_TYPES,
+  formatCircuitComponentGuide: () => formatCircuitComponentGuide,
+  formatCircuitPinGuide: () => formatCircuitPinGuide,
+  formatRelevantCircuitComponentResearchContext: () => formatRelevantCircuitComponentResearchContext,
+  getCircuitComponentReference: () => getCircuitComponentReference,
+  getCircuitElementSchemaError: () => getCircuitElementSchemaError,
+  getCircuitPins: () => getCircuitPins,
+  isAdvisoryUnconnectedCircuitPin: () => isAdvisoryUnconnectedCircuitPin,
+  isSupportedCircuitElementType: () => isSupportedCircuitElementType
+});
 
 // ../../independent-engine/independent-engine/circuit-geometry/src/generatedStudioLibraryResource.js
 var STUDIO_LIBRARY_RESEARCH = {
@@ -57993,6 +58021,14 @@ var TRANSISTOR_PIN_OFFSETS = {
     C: [25, 44]
   }
 };
+var FIELD_EFFECT_PIN_OFFSETS = {
+  nmos: { G: [-40, 0], D: [20, -40], S: [20, 40] },
+  pmos: { G: [-40, 0], D: [20, -40], S: [20, 40] },
+  mosfet: { G: [-40, 0], D: [20, -40], S: [20, 40] },
+  njfet: { G: [-40, 0], D: [20, -40], S: [20, 40] },
+  pjfet: { G: [-40, 0], D: [20, -40], S: [20, 40] }
+};
+var SINGLE_PIN_TYPES = /* @__PURE__ */ new Set(["ground", "antenna", "terminal"]);
 var COMMON_PART_OPTIONAL_PROPERTIES = [
   "id",
   "label",
@@ -58204,8 +58240,14 @@ function getCircuitElementSchemaError(element) {
   }
   return null;
 }
+function isSupportedCircuitElementType(value) {
+  return typeof value === "string" && CIRCUIT_SUPPORTED_ELEMENT_TYPES.includes(value);
+}
 function isPoint(value) {
   return Array.isArray(value) && value.length === 2 && typeof value[0] === "number" && Number.isFinite(value[0]) && typeof value[1] === "number" && Number.isFinite(value[1]);
+}
+function copyPoint(point3) {
+  return [point3[0], point3[1]];
 }
 function coordinateOffset(value, axis) {
   if (value === 0) return axis;
@@ -58213,6 +58255,173 @@ function coordinateOffset(value, axis) {
 }
 function formatOffset([x, y]) {
   return `(${coordinateOffset(x, "x")}, ${coordinateOffset(y, "y")})`;
+}
+function getCircuitPins(element) {
+  const type = typeof element.type === "string" ? element.type : "";
+  const twoTerminalNames = TWO_TERMINAL_PIN_NAMES[type];
+  if (twoTerminalNames && isPoint(element.from) && isPoint(element.to)) {
+    return [
+      { name: twoTerminalNames[0], point: copyPoint(element.from) },
+      { name: twoTerminalNames[1], point: copyPoint(element.to) }
+    ];
+  }
+  if ((type === "npn" || type === "pnp") && isPoint(element.at)) {
+    const [x, y] = element.at;
+    const mirrored = element.flip === true ? -1 : 1;
+    return Object.entries(TRANSISTOR_PIN_OFFSETS[type]).map(([name, [dx, dy]]) => ({
+      name,
+      point: [x + dx * mirrored, y + dy]
+    }));
+  }
+  if (Object.hasOwn(FIELD_EFFECT_PIN_OFFSETS, type) && isPoint(element.at)) {
+    const [x, y] = element.at;
+    const mirrored = element.flip === true ? -1 : 1;
+    return Object.entries(FIELD_EFFECT_PIN_OFFSETS[type]).map(([name, [dx, dy]]) => ({
+      name,
+      point: [x + dx * mirrored, y + dy]
+    }));
+  }
+  if ((type === "opamp" || type === "comparator") && isPoint(element.at)) {
+    const [x, y] = element.at;
+    const inputTop = element.swap === true ? 20 : -20;
+    const inputBottom = -inputTop;
+    return [
+      { name: "INV", point: [x - 40, y + inputTop] },
+      { name: "NONINV", point: [x - 40, y + inputBottom] },
+      { name: "OUT", point: [x + 40, y] }
+    ];
+  }
+  if (type === "potentiometer" && isPoint(element.at)) {
+    const [x, y] = element.at;
+    return [
+      { name: "A", point: [x - 44, y] },
+      { name: "W", point: [x, y - 52] },
+      { name: "B", point: [x + 44, y] }
+    ];
+  }
+  if (type === "regulator" && isPoint(element.at)) {
+    const [x, y] = element.at;
+    return [
+      { name: "IN", point: [x - 50, y] },
+      { name: "GND", point: [x, y + 50] },
+      { name: "OUT", point: [x + 50, y] }
+    ];
+  }
+  if (type === "transformer" && isPoint(element.at)) {
+    const [x, y] = element.at;
+    return [
+      { name: "P1", point: [x - 50, y - 30] },
+      { name: "P2", point: [x - 50, y + 30] },
+      { name: "S1", point: [x + 50, y - 30] },
+      { name: "S2", point: [x + 50, y + 30] }
+    ];
+  }
+  if (type === "relay" && isPoint(element.at)) {
+    const [x, y] = element.at;
+    return [
+      { name: "COIL1", point: [x - 55, y - 20] },
+      { name: "COIL2", point: [x - 55, y + 20] },
+      { name: "COM", point: [x + 55, y] },
+      { name: "NC", point: [x + 55, y - 30] },
+      { name: "NO", point: [x + 55, y + 30] }
+    ];
+  }
+  if (type === "bridge" && isPoint(element.at)) {
+    const [x, y] = element.at;
+    return [
+      { name: "AC1", point: [x - 50, y - 30] },
+      { name: "AC2", point: [x - 50, y + 30] },
+      { name: "POS", point: [x + 50, y - 30] },
+      { name: "NEG", point: [x + 50, y + 30] }
+    ];
+  }
+  if (type === "opto" && isPoint(element.at)) {
+    const [x, y] = element.at;
+    return [
+      { name: "IN+", point: [x - 50, y - 20] },
+      { name: "IN-", point: [x - 50, y + 20] },
+      { name: "OUT", point: [x + 50, y - 20] },
+      { name: "EMIT", point: [x + 50, y + 20] }
+    ];
+  }
+  if ((type === "ic" || type === "connector") && isPoint(element.at) && Array.isArray(element.pins)) {
+    const [x, y] = element.at;
+    const pins = element.pins;
+    const sideCounts = {
+      left: pins.filter((pin) => pin?.side === "left").length,
+      right: pins.filter((pin) => pin?.side === "right").length
+    };
+    const sideIndexes = { left: 0, right: 0 };
+    return pins.flatMap((pin) => {
+      if (!pin || pin.side !== "left" && pin.side !== "right" || typeof pin.name !== "string") return [];
+      const index2 = sideIndexes[pin.side]++;
+      const offsetY = (index2 - (sideCounts[pin.side] - 1) / 2) * 24;
+      return [{
+        name: pin.name,
+        point: [x + (pin.side === "left" ? -64 : 64), y + offsetY]
+      }];
+    });
+  }
+  if (type === "kicad" && isPoint(element.at)) {
+    const symbolData = element.symbolData;
+    const unitNumber = Number.isInteger(element.unit) ? element.unit : 1;
+    const bodyStyle = Number.isInteger(element.bodyStyle) ? element.bodyStyle : 1;
+    const unitData = symbolData?.units?.find(
+      (unit) => unit.unit === unitNumber && unit.bodyStyle === bodyStyle
+    );
+    if (!unitData) return [];
+    const [x, y] = element.at;
+    const flip = element.flip === true ? -1 : 1;
+    const rotation = Number(element.rotation ?? 0) * Math.PI / 180;
+    const cos = Math.cos(rotation);
+    const sin = Math.sin(rotation);
+    const cleanCoordinate = (value) => Math.round(value * 100) / 100;
+    return unitData.pins.flatMap((pin) => {
+      if (!pin || !isPoint(pin.point)) return [];
+      const localX = pin.point[0] * flip;
+      const localY = pin.point[1];
+      return [{
+        name: pin.number || pin.name || "pin",
+        point: [
+          cleanCoordinate(x + localX * cos - localY * sin),
+          cleanCoordinate(y + localX * sin + localY * cos)
+        ]
+      }];
+    });
+  }
+  if (SINGLE_PIN_TYPES.has(type) && isPoint(element.at)) {
+    return [{ name: "at", point: copyPoint(element.at) }];
+  }
+  return [];
+}
+var REQUIRED_KICAD_DISCRETE_PREFIXES = /* @__PURE__ */ new Map([
+  [
+    "Device",
+    /^(?:R|C|L|D|LED|Fuse|Battery|Speaker|Buzzer|Crystal|R_Photo|D_Photo|Microphone|Motor|SolarCell|Thermistor|Varistor)(?:_|$)/i
+  ],
+  ["Diode", /./],
+  ["Transistor_BJT", /./],
+  ["Transistor_FET", /./],
+  ["Motor", /./]
+]);
+function isAdvisoryUnconnectedCircuitPin(element, pinName) {
+  const type = typeof element.type === "string" ? element.type : "";
+  if (type === "ic" || type === "connector") return true;
+  if (type === "relay" && (pinName === "NC" || pinName === "NO")) return true;
+  if (type !== "kicad") return false;
+  const symbolId = typeof element.symbolId === "string" ? element.symbolId : "";
+  const [library, name] = symbolId.split(":", 2);
+  const requiredNames = library ? REQUIRED_KICAD_DISCRETE_PREFIXES.get(library) : void 0;
+  const requiredDiscretePin = !!requiredNames && requiredNames.test(name || "");
+  const data = element.symbolData;
+  const unitNumber = Number.isInteger(element.unit) ? element.unit : 1;
+  const bodyStyle = Number.isInteger(element.bodyStyle) ? element.bodyStyle : 1;
+  const unit = data?.units.find(
+    (candidate) => candidate.unit === unitNumber && candidate.bodyStyle === bodyStyle
+  );
+  const sourcePin = unit?.pins.find((pin) => pin.number === pinName);
+  if (sourcePin?.electricalType.toLowerCase() === "no_connect") return true;
+  return !requiredDiscretePin;
 }
 function formatCircuitPinGuide() {
   const lines = [
@@ -59562,9 +59771,9 @@ var TableAliasProxyHandler = class {
         return columns;
       }
       const proxiedColumns = {};
-      Object.keys(columns).map((key) => {
-        proxiedColumns[key] = new Proxy(
-          columns[key],
+      Object.keys(columns).map((key2) => {
+        proxiedColumns[key2] = new Proxy(
+          columns[key2],
           new ColumnAliasProxyHandler(new Proxy(target, this))
         );
       });
@@ -59754,19 +59963,19 @@ function haveSameKeys(left, right) {
   if (leftKeys.length !== rightKeys.length) {
     return false;
   }
-  for (const [index2, key] of leftKeys.entries()) {
-    if (key !== rightKeys[index2]) {
+  for (const [index2, key2] of leftKeys.entries()) {
+    if (key2 !== rightKeys[index2]) {
       return false;
     }
   }
   return true;
 }
 function mapUpdateSet(table, values) {
-  const entries = Object.entries(values).filter(([, value]) => value !== void 0).map(([key, value]) => {
+  const entries = Object.entries(values).filter(([, value]) => value !== void 0).map(([key2, value]) => {
     if (is(value, SQL) || is(value, Column)) {
-      return [key, value];
+      return [key2, value];
     } else {
-      return [key, new Param(value, table[Table.Symbol.Columns][key])];
+      return [key2, new Param(value, table[Table.Symbol.Columns][key2])];
     }
   });
   if (entries.length === 0) {
@@ -61426,11 +61635,11 @@ var CasingCache = class {
     if (!column.keyAsName) return column.name;
     const schema = column.table[Table.Symbol.Schema] ?? "public";
     const tableName = column.table[Table.Symbol.OriginalName];
-    const key = `${schema}.${tableName}.${column.name}`;
-    if (!this.cache[key]) {
+    const key2 = `${schema}.${tableName}.${column.name}`;
+    if (!this.cache[key2]) {
       this.cacheTable(column.table);
     }
-    return this.cache[key];
+    return this.cache[key2];
   }
   cacheTable(table) {
     const schema = table[Table.Symbol.Schema] ?? "public";
@@ -61693,13 +61902,13 @@ function extractTablesRelationalConfig(schema, configHelpers) {
   const tableNamesMap = {};
   const relationsBuffer = {};
   const tablesConfig = {};
-  for (const [key, value] of Object.entries(schema)) {
+  for (const [key2, value] of Object.entries(schema)) {
     if (is(value, Table)) {
       const dbName = getTableUniqueName(value);
       const bufferedRelations = relationsBuffer[dbName];
-      tableNamesMap[dbName] = key;
-      tablesConfig[key] = {
-        tsName: key,
+      tableNamesMap[dbName] = key2;
+      tablesConfig[key2] = {
+        tsName: key2,
         dbName: value[Table.Symbol.Name],
         schema: value[Table.Symbol.Schema],
         columns: value[Table.Symbol.Columns],
@@ -61710,14 +61919,14 @@ function extractTablesRelationalConfig(schema, configHelpers) {
         value[Table.Symbol.Columns]
       )) {
         if (column.primary) {
-          tablesConfig[key].primaryKey.push(column);
+          tablesConfig[key2].primaryKey.push(column);
         }
       }
       const extraConfig = value[Table.Symbol.ExtraConfigBuilder]?.(value[Table.Symbol.ExtraConfigColumns]);
       if (extraConfig) {
         for (const configEntry of Object.values(extraConfig)) {
           if (is(configEntry, PrimaryKeyBuilder)) {
-            tablesConfig[key].primaryKey.push(...configEntry.columns);
+            tablesConfig[key2].primaryKey.push(...configEntry.columns);
           }
         }
       }
@@ -61755,7 +61964,7 @@ function createOne(sourceTable) {
       sourceTable,
       table,
       config2,
-      config2?.fields.reduce((res, f) => res && f.notNull, true) ?? false
+      config2?.fields.reduce((res, f2) => res && f2.notNull, true) ?? false
     );
   };
 }
@@ -62087,13 +62296,13 @@ var PgDialect = class {
     setOperators
   }) {
     const fieldsList = fieldsFlat ?? orderSelectedFields(fields);
-    for (const f of fieldsList) {
-      if (is(f.field, Column) && getTableName(f.field.table) !== (is(table, Subquery) ? table._.alias : is(table, PgViewBase) ? table[ViewBaseConfig].name : is(table, SQL) ? void 0 : getTableName(table)) && !((table2) => joins?.some(
+    for (const f2 of fieldsList) {
+      if (is(f2.field, Column) && getTableName(f2.field.table) !== (is(table, Subquery) ? table._.alias : is(table, PgViewBase) ? table[ViewBaseConfig].name : is(table, SQL) ? void 0 : getTableName(table)) && !((table2) => joins?.some(
         ({ alias }) => alias === (table2[Table.Symbol.IsAlias] ? getTableName(table2) : table2[Table.Symbol.BaseName])
-      ))(f.field.table)) {
-        const tableName = getTableName(f.field.table);
+      ))(f2.field.table)) {
+        const tableName = getTableName(f2.field.table);
         throw new Error(
-          `Your "${f.path.join("->")}" field references a column "${tableName}"."${f.field.name}", but the table "${tableName}" is not part of the query! Did you forget to join it?`
+          `Your "${f2.path.join("->")}" field references a column "${tableName}"."${f2.field.name}", but the table "${tableName}" is not part of the query! Did you forget to join it?`
         );
       }
     }
@@ -62765,9 +62974,9 @@ var PgDialect = class {
     const joins = [];
     if (config2 === true) {
       const selectionEntries = Object.entries(tableConfig.columns);
-      selection = selectionEntries.map(([key, value]) => ({
+      selection = selectionEntries.map(([key2, value]) => ({
         dbKey: value.name,
-        tsKey: key,
+        tsKey: key2,
         field: aliasedTableColumn(value, tableAlias),
         relationTableTsKey: void 0,
         isJson: false,
@@ -62775,7 +62984,7 @@ var PgDialect = class {
       }));
     } else {
       const aliasedColumns = Object.fromEntries(
-        Object.entries(tableConfig.columns).map(([key, value]) => [key, aliasedTableColumn(value, tableAlias)])
+        Object.entries(tableConfig.columns).map(([key2, value]) => [key2, aliasedTableColumn(value, tableAlias)])
       );
       if (config2.where) {
         const whereSql = typeof config2.where === "function" ? config2.where(aliasedColumns, getOperators()) : config2.where;
@@ -62797,7 +63006,7 @@ var PgDialect = class {
           }
         }
         if (selectedColumns.length > 0) {
-          selectedColumns = isIncludeMode ? selectedColumns.filter((c) => config2.columns?.[c] === true) : Object.keys(tableConfig.columns).filter((key) => !selectedColumns.includes(key));
+          selectedColumns = isIncludeMode ? selectedColumns.filter((c) => config2.columns?.[c] === true) : Object.keys(tableConfig.columns).filter((key2) => !selectedColumns.includes(key2));
         }
       } else {
         selectedColumns = Object.keys(tableConfig.columns);
@@ -63017,7 +63226,7 @@ var PgSelectBuilder = class {
       fields = this.fields;
     } else if (is(src, Subquery)) {
       fields = Object.fromEntries(
-        Object.keys(src._.selectedFields).map((key) => [key, src[key]])
+        Object.keys(src._.selectedFields).map((key2) => [key2, src[key2]])
       );
     } else if (is(src, PgViewBase)) {
       fields = src[ViewBaseConfig].selectedFields;
@@ -63111,7 +63320,7 @@ var PgSelectQueryBuilderBase = class extends TypedQueryBuilder {
           }
           case "right": {
             this.joinsNotNullableMap = Object.fromEntries(
-              Object.entries(this.joinsNotNullableMap).map(([key]) => [key, false])
+              Object.entries(this.joinsNotNullableMap).map(([key2]) => [key2, false])
             );
             this.joinsNotNullableMap[tableName] = true;
             break;
@@ -63123,7 +63332,7 @@ var PgSelectQueryBuilderBase = class extends TypedQueryBuilder {
           }
           case "full": {
             this.joinsNotNullableMap = Object.fromEntries(
-              Object.entries(this.joinsNotNullableMap).map(([key]) => [key, false])
+              Object.entries(this.joinsNotNullableMap).map(([key2]) => [key2, false])
             );
             this.joinsNotNullableMap[tableName] = false;
             break;
@@ -64323,7 +64532,7 @@ var PgUpdateBase = class extends QueryPromise {
           }
           case "right": {
             this.joinsNotNullableMap = Object.fromEntries(
-              Object.entries(this.joinsNotNullableMap).map(([key]) => [key, false])
+              Object.entries(this.joinsNotNullableMap).map(([key2]) => [key2, false])
             );
             this.joinsNotNullableMap[tableName] = true;
             break;
@@ -64334,7 +64543,7 @@ var PgUpdateBase = class extends QueryPromise {
           }
           case "full": {
             this.joinsNotNullableMap = Object.fromEntries(
-              Object.entries(this.joinsNotNullableMap).map(([key]) => [key, false])
+              Object.entries(this.joinsNotNullableMap).map(([key2]) => [key2, false])
             );
             this.joinsNotNullableMap[tableName] = false;
             break;
@@ -66081,19 +66290,19 @@ function floatSafeRemainder2(val, step) {
   const stepInt = Number.parseInt(step.toFixed(decCount).replace(".", ""));
   return valInt % stepInt / 10 ** decCount;
 }
-function defineLazy(object2, key, getter) {
+function defineLazy(object2, key2, getter) {
   const set2 = false;
-  Object.defineProperty(object2, key, {
+  Object.defineProperty(object2, key2, {
     get() {
       if (!set2) {
         const value = getter();
-        object2[key] = value;
+        object2[key2] = value;
         return value;
       }
       throw new Error("cached value already set");
     },
     set(v) {
-      Object.defineProperty(object2, key, {
+      Object.defineProperty(object2, key2, {
         value: v
         // configurable: true,
       });
@@ -66112,11 +66321,11 @@ function assignProp(target, prop, value) {
 function getElementAtPath(obj, path2) {
   if (!path2)
     return obj;
-  return path2.reduce((acc, key) => acc?.[key], obj);
+  return path2.reduce((acc, key2) => acc?.[key2], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
-  const promises = keys.map((key) => promisesObj[key]);
+  const promises = keys.map((key2) => promisesObj[key2]);
   return Promise.all(promises).then((results) => {
     const resolvedObj = {};
     for (let i = 0; i < keys.length; i++) {
@@ -66169,8 +66378,8 @@ function isPlainObject(o) {
 }
 function numKeys(data) {
   let keyCount = 0;
-  for (const key in data) {
-    if (Object.prototype.hasOwnProperty.call(data, key)) {
+  for (const key2 in data) {
+    if (Object.prototype.hasOwnProperty.call(data, key2)) {
       keyCount++;
     }
   }
@@ -66306,13 +66515,13 @@ var BIGINT_FORMAT_RANGES = {
 function pick(schema, mask) {
   const newShape = {};
   const currDef = schema._zod.def;
-  for (const key in mask) {
-    if (!(key in currDef.shape)) {
-      throw new Error(`Unrecognized key: "${key}"`);
+  for (const key2 in mask) {
+    if (!(key2 in currDef.shape)) {
+      throw new Error(`Unrecognized key: "${key2}"`);
     }
-    if (!mask[key])
+    if (!mask[key2])
       continue;
-    newShape[key] = currDef.shape[key];
+    newShape[key2] = currDef.shape[key2];
   }
   return clone(schema, {
     ...schema._zod.def,
@@ -66323,13 +66532,13 @@ function pick(schema, mask) {
 function omit(schema, mask) {
   const newShape = { ...schema._zod.def.shape };
   const currDef = schema._zod.def;
-  for (const key in mask) {
-    if (!(key in currDef.shape)) {
-      throw new Error(`Unrecognized key: "${key}"`);
+  for (const key2 in mask) {
+    if (!(key2 in currDef.shape)) {
+      throw new Error(`Unrecognized key: "${key2}"`);
     }
-    if (!mask[key])
+    if (!mask[key2])
       continue;
-    delete newShape[key];
+    delete newShape[key2];
   }
   return clone(schema, {
     ...schema._zod.def,
@@ -66370,23 +66579,23 @@ function partial(Class2, schema, mask) {
   const oldShape = schema._zod.def.shape;
   const shape = { ...oldShape };
   if (mask) {
-    for (const key in mask) {
-      if (!(key in oldShape)) {
-        throw new Error(`Unrecognized key: "${key}"`);
+    for (const key2 in mask) {
+      if (!(key2 in oldShape)) {
+        throw new Error(`Unrecognized key: "${key2}"`);
       }
-      if (!mask[key])
+      if (!mask[key2])
         continue;
-      shape[key] = Class2 ? new Class2({
+      shape[key2] = Class2 ? new Class2({
         type: "optional",
-        innerType: oldShape[key]
-      }) : oldShape[key];
+        innerType: oldShape[key2]
+      }) : oldShape[key2];
     }
   } else {
-    for (const key in oldShape) {
-      shape[key] = Class2 ? new Class2({
+    for (const key2 in oldShape) {
+      shape[key2] = Class2 ? new Class2({
         type: "optional",
-        innerType: oldShape[key]
-      }) : oldShape[key];
+        innerType: oldShape[key2]
+      }) : oldShape[key2];
     }
   }
   return clone(schema, {
@@ -66399,22 +66608,22 @@ function required(Class2, schema, mask) {
   const oldShape = schema._zod.def.shape;
   const shape = { ...oldShape };
   if (mask) {
-    for (const key in mask) {
-      if (!(key in shape)) {
-        throw new Error(`Unrecognized key: "${key}"`);
+    for (const key2 in mask) {
+      if (!(key2 in shape)) {
+        throw new Error(`Unrecognized key: "${key2}"`);
       }
-      if (!mask[key])
+      if (!mask[key2])
         continue;
-      shape[key] = new Class2({
+      shape[key2] = new Class2({
         type: "nonoptional",
-        innerType: oldShape[key]
+        innerType: oldShape[key2]
       });
     }
   } else {
-    for (const key in oldShape) {
-      shape[key] = new Class2({
+    for (const key2 in oldShape) {
+      shape[key2] = new Class2({
         type: "nonoptional",
-        innerType: oldShape[key]
+        innerType: oldShape[key2]
       });
     }
   }
@@ -68007,28 +68216,28 @@ var $ZodArray = /* @__PURE__ */ $constructor("$ZodArray", (inst, def) => {
     return payload;
   };
 });
-function handleObjectResult(result, final, key) {
+function handleObjectResult(result, final, key2) {
   if (result.issues.length) {
-    final.issues.push(...prefixIssues(key, result.issues));
+    final.issues.push(...prefixIssues(key2, result.issues));
   }
-  final.value[key] = result.value;
+  final.value[key2] = result.value;
 }
-function handleOptionalObjectResult(result, final, key, input) {
+function handleOptionalObjectResult(result, final, key2, input) {
   if (result.issues.length) {
-    if (input[key] === void 0) {
-      if (key in input) {
-        final.value[key] = void 0;
+    if (input[key2] === void 0) {
+      if (key2 in input) {
+        final.value[key2] = void 0;
       } else {
-        final.value[key] = result.value;
+        final.value[key2] = result.value;
       }
     } else {
-      final.issues.push(...prefixIssues(key, result.issues));
+      final.issues.push(...prefixIssues(key2, result.issues));
     }
   } else if (result.value === void 0) {
-    if (key in input)
-      final.value[key] = void 0;
+    if (key2 in input)
+      final.value[key2] = void 0;
   } else {
-    final.value[key] = result.value;
+    final.value[key2] = result.value;
   }
 }
 var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
@@ -68052,12 +68261,12 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
   defineLazy(inst._zod, "propValues", () => {
     const shape = def.shape;
     const propValues = {};
-    for (const key in shape) {
-      const field = shape[key]._zod;
+    for (const key2 in shape) {
+      const field = shape[key2]._zod;
       if (field.values) {
-        propValues[key] ?? (propValues[key] = /* @__PURE__ */ new Set());
+        propValues[key2] ?? (propValues[key2] = /* @__PURE__ */ new Set());
         for (const v of field.values)
-          propValues[key].add(v);
+          propValues[key2].add(v);
       }
     }
     return propValues;
@@ -68065,22 +68274,22 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
   const generateFastpass = (shape) => {
     const doc = new Doc(["shape", "payload", "ctx"]);
     const normalized2 = _normalized.value;
-    const parseStr = (key) => {
-      const k = esc(key);
+    const parseStr = (key2) => {
+      const k = esc(key2);
       return `shape[${k}]._zod.run({ value: input[${k}], issues: [] }, ctx)`;
     };
     doc.write(`const input = payload.value;`);
     const ids = /* @__PURE__ */ Object.create(null);
     let counter = 0;
-    for (const key of normalized2.keys) {
-      ids[key] = `key_${counter++}`;
+    for (const key2 of normalized2.keys) {
+      ids[key2] = `key_${counter++}`;
     }
     doc.write(`const newResult = {}`);
-    for (const key of normalized2.keys) {
-      if (normalized2.optionalKeys.has(key)) {
-        const id = ids[key];
-        doc.write(`const ${id} = ${parseStr(key)};`);
-        const k = esc(key);
+    for (const key2 of normalized2.keys) {
+      if (normalized2.optionalKeys.has(key2)) {
+        const id = ids[key2];
+        doc.write(`const ${id} = ${parseStr(key2)};`);
+        const k = esc(key2);
         doc.write(`
         if (${id}.issues.length) {
           if (input[${k}] === undefined) {
@@ -68102,14 +68311,14 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
         }
         `);
       } else {
-        const id = ids[key];
-        doc.write(`const ${id} = ${parseStr(key)};`);
+        const id = ids[key2];
+        doc.write(`const ${id} = ${parseStr(key2)};`);
         doc.write(`
           if (${id}.issues.length) payload.issues = payload.issues.concat(${id}.issues.map(iss => ({
             ...iss,
-            path: iss.path ? [${esc(key)}, ...iss.path] : [${esc(key)}]
+            path: iss.path ? [${esc(key2)}, ...iss.path] : [${esc(key2)}]
           })));`);
-        doc.write(`newResult[${esc(key)}] = ${id}.value`);
+        doc.write(`newResult[${esc(key2)}] = ${id}.value`);
       }
     }
     doc.write(`payload.value = newResult;`);
@@ -68144,16 +68353,16 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
     } else {
       payload.value = {};
       const shape = value.shape;
-      for (const key of value.keys) {
-        const el = shape[key];
-        const r = el._zod.run({ value: input[key], issues: [] }, ctx);
+      for (const key2 of value.keys) {
+        const el = shape[key2];
+        const r = el._zod.run({ value: input[key2], issues: [] }, ctx);
         const isOptional = el._zod.optin === "optional" && el._zod.optout === "optional";
         if (r instanceof Promise) {
-          proms.push(r.then((r2) => isOptional ? handleOptionalObjectResult(r2, payload, key, input) : handleObjectResult(r2, payload, key)));
+          proms.push(r.then((r2) => isOptional ? handleOptionalObjectResult(r2, payload, key2, input) : handleObjectResult(r2, payload, key2)));
         } else if (isOptional) {
-          handleOptionalObjectResult(r, payload, key, input);
+          handleOptionalObjectResult(r, payload, key2, input);
         } else {
-          handleObjectResult(r, payload, key);
+          handleObjectResult(r, payload, key2);
         }
       }
     }
@@ -68164,18 +68373,18 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
     const keySet = value.keySet;
     const _catchall = catchall._zod;
     const t = _catchall.def.type;
-    for (const key of Object.keys(input)) {
-      if (keySet.has(key))
+    for (const key2 of Object.keys(input)) {
+      if (keySet.has(key2))
         continue;
       if (t === "never") {
-        unrecognized.push(key);
+        unrecognized.push(key2);
         continue;
       }
-      const r = _catchall.run({ value: input[key], issues: [] }, ctx);
+      const r = _catchall.run({ value: input[key2], issues: [] }, ctx);
       if (r instanceof Promise) {
-        proms.push(r.then((r2) => handleObjectResult(r2, payload, key)));
+        proms.push(r.then((r2) => handleObjectResult(r2, payload, key2)));
       } else {
-        handleObjectResult(r, payload, key);
+        handleObjectResult(r, payload, key2);
       }
     }
     if (unrecognized.length) {
@@ -68337,17 +68546,17 @@ function mergeValues2(a, b) {
   }
   if (isPlainObject(a) && isPlainObject(b)) {
     const bKeys = Object.keys(b);
-    const sharedKeys = Object.keys(a).filter((key) => bKeys.indexOf(key) !== -1);
+    const sharedKeys = Object.keys(a).filter((key2) => bKeys.indexOf(key2) !== -1);
     const newObj = { ...a, ...b };
-    for (const key of sharedKeys) {
-      const sharedValue = mergeValues2(a[key], b[key]);
+    for (const key2 of sharedKeys) {
+      const sharedValue = mergeValues2(a[key2], b[key2]);
       if (!sharedValue.valid) {
         return {
           valid: false,
-          mergeErrorPath: [key, ...sharedValue.mergeErrorPath]
+          mergeErrorPath: [key2, ...sharedValue.mergeErrorPath]
         };
       }
-      newObj[key] = sharedValue.data;
+      newObj[key2] = sharedValue.data;
     }
     return { valid: true, data: newObj };
   }
@@ -68478,29 +68687,29 @@ var $ZodRecord = /* @__PURE__ */ $constructor("$ZodRecord", (inst, def) => {
     if (def.keyType._zod.values) {
       const values = def.keyType._zod.values;
       payload.value = {};
-      for (const key of values) {
-        if (typeof key === "string" || typeof key === "number" || typeof key === "symbol") {
-          const result = def.valueType._zod.run({ value: input[key], issues: [] }, ctx);
+      for (const key2 of values) {
+        if (typeof key2 === "string" || typeof key2 === "number" || typeof key2 === "symbol") {
+          const result = def.valueType._zod.run({ value: input[key2], issues: [] }, ctx);
           if (result instanceof Promise) {
             proms.push(result.then((result2) => {
               if (result2.issues.length) {
-                payload.issues.push(...prefixIssues(key, result2.issues));
+                payload.issues.push(...prefixIssues(key2, result2.issues));
               }
-              payload.value[key] = result2.value;
+              payload.value[key2] = result2.value;
             }));
           } else {
             if (result.issues.length) {
-              payload.issues.push(...prefixIssues(key, result.issues));
+              payload.issues.push(...prefixIssues(key2, result.issues));
             }
-            payload.value[key] = result.value;
+            payload.value[key2] = result.value;
           }
         }
       }
       let unrecognized;
-      for (const key in input) {
-        if (!values.has(key)) {
+      for (const key2 in input) {
+        if (!values.has(key2)) {
           unrecognized = unrecognized ?? [];
-          unrecognized.push(key);
+          unrecognized.push(key2);
         }
       }
       if (unrecognized && unrecognized.length > 0) {
@@ -68513,10 +68722,10 @@ var $ZodRecord = /* @__PURE__ */ $constructor("$ZodRecord", (inst, def) => {
       }
     } else {
       payload.value = {};
-      for (const key of Reflect.ownKeys(input)) {
-        if (key === "__proto__")
+      for (const key2 of Reflect.ownKeys(input)) {
+        if (key2 === "__proto__")
           continue;
-        const keyResult = def.keyType._zod.run({ value: key, issues: [] }, ctx);
+        const keyResult = def.keyType._zod.run({ value: key2, issues: [] }, ctx);
         if (keyResult instanceof Promise) {
           throw new Error("Async schemas not supported in object keys currently");
         }
@@ -68525,24 +68734,24 @@ var $ZodRecord = /* @__PURE__ */ $constructor("$ZodRecord", (inst, def) => {
             origin: "record",
             code: "invalid_key",
             issues: keyResult.issues.map((iss) => finalizeIssue(iss, ctx, config())),
-            input: key,
-            path: [key],
+            input: key2,
+            path: [key2],
             inst
           });
           payload.value[keyResult.value] = keyResult.value;
           continue;
         }
-        const result = def.valueType._zod.run({ value: input[key], issues: [] }, ctx);
+        const result = def.valueType._zod.run({ value: input[key2], issues: [] }, ctx);
         if (result instanceof Promise) {
           proms.push(result.then((result2) => {
             if (result2.issues.length) {
-              payload.issues.push(...prefixIssues(key, result2.issues));
+              payload.issues.push(...prefixIssues(key2, result2.issues));
             }
             payload.value[keyResult.value] = result2.value;
           }));
         } else {
           if (result.issues.length) {
-            payload.issues.push(...prefixIssues(key, result.issues));
+            payload.issues.push(...prefixIssues(key2, result.issues));
           }
           payload.value[keyResult.value] = result.value;
         }
@@ -68569,15 +68778,15 @@ var $ZodMap = /* @__PURE__ */ $constructor("$ZodMap", (inst, def) => {
     }
     const proms = [];
     payload.value = /* @__PURE__ */ new Map();
-    for (const [key, value] of input) {
-      const keyResult = def.keyType._zod.run({ value: key, issues: [] }, ctx);
+    for (const [key2, value] of input) {
+      const keyResult = def.keyType._zod.run({ value: key2, issues: [] }, ctx);
       const valueResult = def.valueType._zod.run({ value, issues: [] }, ctx);
       if (keyResult instanceof Promise || valueResult instanceof Promise) {
         proms.push(Promise.all([keyResult, valueResult]).then(([keyResult2, valueResult2]) => {
-          handleMapResult(keyResult2, valueResult2, payload, key, input, inst, ctx);
+          handleMapResult(keyResult2, valueResult2, payload, key2, input, inst, ctx);
         }));
       } else {
-        handleMapResult(keyResult, valueResult, payload, key, input, inst, ctx);
+        handleMapResult(keyResult, valueResult, payload, key2, input, inst, ctx);
       }
     }
     if (proms.length)
@@ -68585,10 +68794,10 @@ var $ZodMap = /* @__PURE__ */ $constructor("$ZodMap", (inst, def) => {
     return payload;
   };
 });
-function handleMapResult(keyResult, valueResult, final, key, input, inst, ctx) {
+function handleMapResult(keyResult, valueResult, final, key2, input, inst, ctx) {
   if (keyResult.issues.length) {
-    if (propertyKeyTypes.has(typeof key)) {
-      final.issues.push(...prefixIssues(key, keyResult.issues));
+    if (propertyKeyTypes.has(typeof key2)) {
+      final.issues.push(...prefixIssues(key2, keyResult.issues));
     } else {
       final.issues.push({
         origin: "map",
@@ -68600,15 +68809,15 @@ function handleMapResult(keyResult, valueResult, final, key, input, inst, ctx) {
     }
   }
   if (valueResult.issues.length) {
-    if (propertyKeyTypes.has(typeof key)) {
-      final.issues.push(...prefixIssues(key, valueResult.issues));
+    if (propertyKeyTypes.has(typeof key2)) {
+      final.issues.push(...prefixIssues(key2, valueResult.issues));
     } else {
       final.issues.push({
         origin: "map",
         code: "invalid_element",
         input,
         inst,
-        key,
+        key: key2,
         issues: valueResult.issues.map((iss) => finalizeIssue(iss, ctx, config()))
       });
     }
@@ -74936,15 +75145,15 @@ var JSONSchemaGenerator = class {
             json3.type = "object";
             json3.properties = {};
             const shape = def.shape;
-            for (const key in shape) {
-              json3.properties[key] = this.process(shape[key], {
+            for (const key2 in shape) {
+              json3.properties[key2] = this.process(shape[key2], {
                 ...params,
-                path: [...params.path, "properties", key]
+                path: [...params.path, "properties", key2]
               });
             }
             const allKeys = new Set(Object.keys(shape));
-            const requiredKeys = new Set([...allKeys].filter((key) => {
-              const v = def.shape[key]._zod;
+            const requiredKeys = new Set([...allKeys].filter((key2) => {
+              const v = def.shape[key2]._zod;
               if (this.io === "input") {
                 return v.optin === void 0;
               } else {
@@ -75278,8 +75487,8 @@ var JSONSchemaGenerator = class {
       if (defId)
         seen.defId = defId;
       const schema2 = seen.schema;
-      for (const key in schema2) {
-        delete schema2[key];
+      for (const key2 in schema2) {
+        delete schema2[key2];
       }
       schema2.$ref = ref;
     };
@@ -75406,8 +75615,8 @@ function toJSONSchema(input, _params) {
       defs
     };
     for (const entry of input._idmap.entries()) {
-      const [key, schema] = entry;
-      schemas[key] = gen2.emit(schema, {
+      const [key2, schema] = entry;
+      schemas[key2] = gen2.emit(schema, {
         ..._params,
         external
       });
@@ -75454,8 +75663,8 @@ function isTransforming(_schema, _ctx) {
       return isTransforming(def.element, ctx);
     }
     case "object": {
-      for (const key in def.shape) {
-        if (isTransforming(def.shape[key], ctx))
+      for (const key2 in def.shape) {
+        if (isTransforming(def.shape[key2], ctx))
           return true;
       }
       return false;
@@ -76803,15 +77012,15 @@ function getColumns(tableLike) {
 }
 function handleColumns(columns, refinements, conditions, factory) {
   const columnSchemas = {};
-  for (const [key, selected] of Object.entries(columns)) {
+  for (const [key2, selected] of Object.entries(columns)) {
     if (!is(selected, Column) && !is(selected, SQL) && !is(selected, SQL.Aliased) && typeof selected === "object") {
       const columns2 = isTable(selected) || isView(selected) ? getColumns(selected) : selected;
-      columnSchemas[key] = handleColumns(columns2, refinements[key] ?? {}, conditions, factory);
+      columnSchemas[key2] = handleColumns(columns2, refinements[key2] ?? {}, conditions, factory);
       continue;
     }
-    const refinement = refinements[key];
+    const refinement = refinements[key2];
     if (refinement !== void 0 && typeof refinement !== "function") {
-      columnSchemas[key] = refinement;
+      columnSchemas[key2] = refinement;
       continue;
     }
     const column = is(selected, Column) ? selected : void 0;
@@ -76820,14 +77029,14 @@ function handleColumns(columns, refinements, conditions, factory) {
     if (conditions.never(column)) {
       continue;
     } else {
-      columnSchemas[key] = refined;
+      columnSchemas[key2] = refined;
     }
     if (column) {
       if (conditions.nullable(column)) {
-        columnSchemas[key] = columnSchemas[key].nullable();
+        columnSchemas[key2] = columnSchemas[key2].nullable();
       }
       if (conditions.optional(column)) {
-        columnSchemas[key] = columnSchemas[key].optional();
+        columnSchemas[key2] = columnSchemas[key2].optional();
       }
     }
   }
@@ -76984,8 +77193,8 @@ function canFallbackToAnotherKey(error40) {
 function orderKeysAfter(keys, usedKeyNumber) {
   const ordered = [...keys].sort((left, right) => left.number - right.number);
   if (ordered.length < 2) return ordered;
-  const usedIndex = ordered.findIndex((key) => key.number === usedKeyNumber);
-  const nextIndex = usedIndex >= 0 ? (usedIndex + 1) % ordered.length : ordered.findIndex((key) => key.number > usedKeyNumber);
+  const usedIndex = ordered.findIndex((key2) => key2.number === usedKeyNumber);
+  const nextIndex = usedIndex >= 0 ? (usedIndex + 1) % ordered.length : ordered.findIndex((key2) => key2.number > usedKeyNumber);
   const startIndex = nextIndex >= 0 ? nextIndex : 0;
   return [...ordered.slice(startIndex), ...ordered.slice(0, startIndex)];
 }
@@ -77037,24 +77246,24 @@ async function getCircuitAiUsage(userId) {
     readReservedTokens(userId)
   ]);
   const tokensUsed = usageTotal(account?.tokensUsed);
-  const activeKeyNumber = keys.find((key) => key.number === account?.selectedKeyNumber)?.number ?? keys[0]?.number ?? 1;
+  const activeKeyNumber = keys.find((key2) => key2.number === account?.selectedKeyNumber)?.number ?? keys[0]?.number ?? 1;
   return {
     tokensUsed,
     tokensReserved,
     activeKeyNumber,
-    configuredKeyNumbers: keys.map((key) => key.number),
+    configuredKeyNumbers: keys.map((key2) => key2.number),
     canUseAi: keys.length > 0
   };
 }
-async function probeConfiguredKey(key) {
+async function probeConfiguredKey(key2) {
   const now = Date.now();
-  const cached2 = aiStatusCache.get(key.number);
+  const cached2 = aiStatusCache.get(key2.number);
   if (cached2 && cached2.expiresAt > now) return cached2.result;
   const result = (async () => {
     const startedAt = Date.now();
     try {
       const model = await new GoogleGenAI({
-        apiKey: key.apiKey,
+        apiKey: key2.apiKey,
         apiVersion: GEMINI_API_VERSION
       }).models.get({
         model: AI_STATUS_MODEL,
@@ -77073,7 +77282,7 @@ async function probeConfiguredKey(key) {
       };
     }
   })();
-  aiStatusCache.set(key.number, {
+  aiStatusCache.set(key2.number, {
     expiresAt: now + AI_STATUS_CACHE_TTL_MS,
     result
   });
@@ -77086,7 +77295,7 @@ async function getCircuitAiStatus(userId) {
     usage = await getCircuitAiUsage(userId);
   } catch {
   }
-  const activeKey = keys.find((key) => key.number === usage?.activeKeyNumber) ?? keys[0];
+  const activeKey = keys.find((key2) => key2.number === usage?.activeKeyNumber) ?? keys[0];
   if (!activeKey) {
     return {
       available: false,
@@ -77100,7 +77309,7 @@ async function getCircuitAiStatus(userId) {
 }
 async function selectCircuitAiKey(userId, keyNumber) {
   const keys = getConfiguredKeys();
-  if (!keys.some((key) => key.number === keyNumber)) {
+  if (!keys.some((key2) => key2.number === keyNumber)) {
     throw new CircuitAiError(
       "That Gemini key number is not configured for this app.",
       400
@@ -77128,7 +77337,7 @@ async function reserveTokens(userId, reserve, availableKeys) {
     if (!account) {
       throw new CircuitAiError("Could not prepare your AI usage account.", 503);
     }
-    const keyNumber = availableKeys.find((key) => key.number === account.selectedKeyNumber)?.number ?? firstConfiguredKey;
+    const keyNumber = availableKeys.find((key2) => key2.number === account.selectedKeyNumber)?.number ?? firstConfiguredKey;
     await tx.insert(circuitAiReservations).values({
       requestId,
       userId,
@@ -77226,30 +77435,30 @@ async function generateWithAccountUsage(userId, options, generate) {
     );
   }
   const orderedKeys = options.afterKeyNumber === void 0 ? [
-    ...keys.filter((key) => key.number === reservation.keyNumber),
-    ...keys.filter((key) => key.number !== reservation.keyNumber)
+    ...keys.filter((key2) => key2.number === reservation.keyNumber),
+    ...keys.filter((key2) => key2.number !== reservation.keyNumber)
   ] : orderKeysAfter(keys, options.afterKeyNumber);
   const attemptedKeyNumbers = [];
   const rateLimitedKeyNumbers = [];
   try {
     for (let index2 = 0; index2 < orderedKeys.length; index2 += 1) {
       options.signal?.throwIfAborted();
-      const key = orderedKeys[index2];
-      attemptedKeyNumbers.push(key.number);
+      const key2 = orderedKeys[index2];
+      attemptedKeyNumbers.push(key2.number);
       let response;
       try {
         response = await generate(
           new GoogleGenAI({
-            apiKey: key.apiKey,
+            apiKey: key2.apiKey,
             apiVersion: GEMINI_API_VERSION
           })
         );
       } catch (error40) {
         if (options.signal?.aborted) throw error40;
         const rateLimited = isProviderRateLimited(error40);
-        if (rateLimited) rateLimitedKeyNumbers.push(key.number);
+        if (rateLimited) rateLimitedKeyNumbers.push(key2.number);
         if (index2 < orderedKeys.length - 1 && canFallbackToAnotherKey(error40)) {
-          options.onKeyFallback?.(key.number, orderedKeys[index2 + 1].number);
+          options.onKeyFallback?.(key2.number, orderedKeys[index2 + 1].number);
           continue;
         }
         const everyConfiguredKeyRateLimited = attemptedKeyNumbers.length === orderedKeys.length && rateLimitedKeyNumbers.length === orderedKeys.length;
@@ -77260,7 +77469,7 @@ async function generateWithAccountUsage(userId, options, generate) {
           providerRetryAfterMs(error40),
           getProviderErrorDiagnostics(
             error40,
-            key.number,
+            key2.number,
             attemptedKeyNumbers,
             rateLimitedKeyNumbers
           )
@@ -77274,7 +77483,7 @@ async function generateWithAccountUsage(userId, options, generate) {
           false,
           void 0,
           {
-            providerKeyNumber: key.number,
+            providerKeyNumber: key2.number,
             failurePhase: "usage_metadata_missing"
           }
         );
@@ -77284,9 +77493,9 @@ async function generateWithAccountUsage(userId, options, generate) {
         reservation.requestId,
         reportedTokens,
         reservation.keyNumber,
-        key.number
+        key2.number
       );
-      options.onKeyUsed?.(key.number);
+      options.onKeyUsed?.(key2.number);
       return response;
     }
     throw new CircuitAiError(
@@ -77313,7 +77522,7 @@ import { fileURLToPath } from "node:url";
 // src/lib/kicadSymbolParser.ts
 var PIXELS_PER_MILLIMETER = 10;
 function tokenize(input) {
-  const tokens = [];
+  const tokens2 = [];
   let index2 = 0;
   while (index2 < input.length) {
     const character = input[index2];
@@ -77326,7 +77535,7 @@ function tokenize(input) {
       continue;
     }
     if (character === "(" || character === ")") {
-      tokens.push(character);
+      tokens2.push(character);
       index2 += 1;
       continue;
     }
@@ -77352,27 +77561,27 @@ function tokenize(input) {
       if (input[index2 - 1] !== '"') {
         throw new Error("Unterminated quoted string in KiCad symbol.");
       }
-      tokens.push(value);
+      tokens2.push(value);
       continue;
     }
     const start = index2;
     while (index2 < input.length && !/\s/.test(input[index2]) && input[index2] !== "(" && input[index2] !== ")") {
       index2 += 1;
     }
-    tokens.push(input.slice(start, index2));
+    tokens2.push(input.slice(start, index2));
   }
-  return tokens;
+  return tokens2;
 }
-function parseTokens(tokens) {
+function parseTokens(tokens2) {
   let index2 = 0;
   const parseValue = () => {
-    const token = tokens[index2++];
+    const token = tokens2[index2++];
     if (token === void 0) throw new Error("Unexpected end of KiCad symbol data.");
     if (token === ")") throw new Error("Unexpected closing parenthesis in KiCad symbol data.");
     if (token !== "(") return token;
     const list = [];
-    while (tokens[index2] !== ")") {
-      if (tokens[index2] === void 0) {
+    while (tokens2[index2] !== ")") {
+      if (tokens2[index2] === void 0) {
         throw new Error("Unclosed list in KiCad symbol data.");
       }
       list.push(parseValue());
@@ -77381,7 +77590,7 @@ function parseTokens(tokens) {
     return list;
   };
   const expressions = [];
-  while (index2 < tokens.length) expressions.push(parseValue());
+  while (index2 < tokens2.length) expressions.push(parseValue());
   return expressions;
 }
 function isList(value) {
@@ -77390,12 +77599,12 @@ function isList(value) {
 function head(value) {
   return isList(value) && typeof value[0] === "string" ? value[0] : void 0;
 }
-function children(value, key) {
+function children(value, key2) {
   if (!isList(value)) return [];
-  return value.filter((child2) => isList(child2) && child2[0] === key);
+  return value.filter((child2) => isList(child2) && child2[0] === key2);
 }
-function child(value, key) {
-  return children(value, key)[0];
+function child(value, key2) {
+  return children(value, key2)[0];
 }
 function text2(value) {
   return typeof value === "string" ? value : void 0;
@@ -77405,11 +77614,11 @@ function number4(value) {
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : void 0;
 }
-function childNumber(value, key) {
-  return number4(child(value, key)?.[1]);
+function childNumber(value, key2) {
+  return number4(child(value, key2)?.[1]);
 }
-function point2(value, key) {
-  const definition = child(value, key);
+function point2(value, key2) {
+  const definition = child(value, key2);
   const x = number4(definition?.[1]);
   const y = number4(definition?.[2]);
   return x === void 0 || y === void 0 ? void 0 : [x, y];
@@ -77536,8 +77745,8 @@ function mergePins(...groups) {
   const pins = /* @__PURE__ */ new Map();
   for (const group of groups) {
     for (const pin of group) {
-      const key = `${pin.number}|${pin.name}|${pin.point.join(",")}`;
-      pins.set(key, pin);
+      const key2 = `${pin.number}|${pin.name}|${pin.point.join(",")}`;
+      pins.set(key2, pin);
     }
   }
   return [...pins.values()];
@@ -77569,13 +77778,13 @@ function parseKicadSymbolSource(source) {
       commonByStyle.set(bodyStyle, { pins, graphics });
       continue;
     }
-    const key = `${unitNumber}:${bodyStyle}`;
-    const existing = unitsByKey.get(key);
+    const key2 = `${unitNumber}:${bodyStyle}`;
+    const existing = unitsByKey.get(key2);
     if (existing) {
       existing.pins = mergePins(existing.pins, pins);
       existing.graphics.push(...graphics);
     } else {
-      unitsByKey.set(key, {
+      unitsByKey.set(key2, {
         unit: unitNumber,
         bodyStyle,
         pins,
@@ -77623,10 +77832,10 @@ function mergeInheritedKicadUnits(inherited, own, commonUnits = []) {
     return [`${unit.unit}:${unit.bodyStyle}`, merged];
   }));
   for (const unit of own) {
-    const key = `${unit.unit}:${unit.bodyStyle}`;
-    const parent = byKey.get(key);
+    const key2 = `${unit.unit}:${unit.bodyStyle}`;
+    const parent = byKey.get(key2);
     const common = commonByStyle.get(unit.bodyStyle);
-    byKey.set(key, {
+    byKey.set(key2, {
       ...unit,
       pins: mergePins(parent?.pins ?? common?.pins ?? [], unit.pins),
       graphics: [
@@ -78174,13 +78383,13 @@ async function getKicadSymbolIndexEntry(id) {
   return (await getIndex()).find((entry) => entry.id === id);
 }
 async function findMentionedKicadSymbolIds(text3, maxResults = 6) {
-  const tokens = [...new Set(
+  const tokens2 = [...new Set(
     text3.match(/\b(?=[a-z0-9._/-]*[a-z])(?=[a-z0-9._/-]*\d)[a-z0-9]+(?:[._/-][a-z0-9]+)*\b/gi) ?? []
   )].filter((token) => token.length >= 3);
-  if (!tokens.length) return [];
+  if (!tokens2.length) return [];
   const index2 = await getIndex();
   const ids = /* @__PURE__ */ new Set();
-  for (const token of tokens) {
+  for (const token of tokens2) {
     const searchToken = normalized(token);
     const match2 = index2.find(
       (entry) => normalized(entry.name) === searchToken || normalized(entry.id.slice(entry.id.indexOf(":") + 1)) === searchToken
@@ -78243,20 +78452,20 @@ function prepareSymbolDiscoveryQueries(queryTexts) {
     const phraseQueries = Object.keys(SEARCH_SYNONYMS).filter(
       (phrase) => phrase.includes(" ") && normalizedText.includes(phrase)
     );
-    const tokens = [...new Set(
+    const tokens2 = [...new Set(
       normalizedText.split(" ").filter(
         (token) => token.length > 1 && !SYMBOL_DISCOVERY_STOP_WORDS.has(token)
       )
     )].slice(0, 18);
-    if (!tokens.length && !phraseQueries.length) continue;
+    if (!tokens2.length && !phraseQueries.length) continue;
     const candidates = [
       ...phraseQueries,
-      ...tokens.length ? [tokens.join(" ")] : [],
+      ...tokens2.length ? [tokens2.join(" ")] : [],
       ...Array.from(
-        { length: Math.min(tokens.length - 1, 4) },
-        (_2, index2) => tokens.slice(index2, index2 + 2).join(" ")
+        { length: Math.min(tokens2.length - 1, 4) },
+        (_2, index2) => tokens2.slice(index2, index2 + 2).join(" ")
       ),
-      ...tokens.filter((token) => token.length >= 3)
+      ...tokens2.filter((token) => token.length >= 3)
     ];
     const sourceWeight = textIndex === 0 ? 1.6 : textIndex === 1 ? 1.3 : 1;
     for (const candidate of candidates) {
@@ -78722,8 +78931,8 @@ function getPrivateCircuitSpecValues(...specs) {
     for (const element of circuit.elements) {
       if (!element || typeof element !== "object" || Array.isArray(element)) continue;
       const part = element;
-      for (const key of ["id", "label", "value", "manufacturer", "mpn", "notes"]) {
-        const value = part[key];
+      for (const key2 of ["id", "label", "value", "manufacturer", "mpn", "notes"]) {
+        const value = part[key2];
         if (typeof value === "string" && value.trim().length >= 4) {
           values.add(value);
         }
@@ -78748,9 +78957,9 @@ function normalizeCircuitBuilderSharedReviewInsights(value, privateValues = []) 
       return privateValue.length >= 6 && lowerContent.includes(privateValue);
     });
     if (exposesPrivateValue) continue;
-    const key = `${insight.kind}:${lowerContent}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
+    const key2 = `${insight.kind}:${lowerContent}`;
+    if (seen.has(key2)) continue;
+    seen.add(key2);
     normalized2.push({
       kind: insight.kind,
       content: content.slice(0, 220)
@@ -78777,12 +78986,12 @@ function aggregateCircuitBuilderSharedReviewInsights(rows) {
   for (const row of rows) {
     const insight = parseCircuitBuilderSharedReviewInsight(row.content);
     if (!insight) continue;
-    const key = `${insight.kind}:${insight.content.toLocaleLowerCase()}`;
-    const existing = grouped.get(key);
+    const key2 = `${insight.kind}:${insight.content.toLocaleLowerCase()}`;
+    const existing = grouped.get(key2);
     if (existing) {
       existing.reviewCount += row.occurrenceCount;
     } else {
-      grouped.set(key, { ...insight, reviewCount: row.occurrenceCount });
+      grouped.set(key2, { ...insight, reviewCount: row.occurrenceCount });
     }
   }
   return [...grouped.values()].filter((insight) => insight.reviewCount >= MIN_SHARED_REVIEW_INSIGHT_COUNT).sort((left, right) => right.reviewCount - left.reviewCount).slice(0, 50);
@@ -78934,7 +79143,7 @@ function stableRepairValue(value) {
     return `[${value.map(stableRepairValue).join(",")}]`;
   }
   if (value && typeof value === "object") {
-    return `{${Object.entries(value).filter(([key]) => key !== "symbolData").sort(([left], [right]) => left.localeCompare(right)).map(([key, nested]) => `${JSON.stringify(key)}:${stableRepairValue(nested)}`).join(",")}}`;
+    return `{${Object.entries(value).filter(([key2]) => key2 !== "symbolData").sort(([left], [right]) => left.localeCompare(right)).map(([key2, nested]) => `${JSON.stringify(key2)}:${stableRepairValue(nested)}`).join(",")}}`;
   }
   return JSON.stringify(value) ?? "undefined";
 }
@@ -79447,6 +79656,3487 @@ ${reviewInput}`,
 );
 var tutor_default = router4;
 
+// ../../independent-engine/independent-engine/circuit-ai-tools/src/circuit-drawing-tools.ts
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { resolve } from "node:path";
+
+// ../../node_modules/.pnpm/@workspace+circuit-draw@file+independent-engine+independent-engine+circuit-draw/node_modules/@workspace/circuit-draw/src/index.js
+if (!src_exports || typeof getCircuitPins !== "function") {
+  throw new Error("CircuitGeometry must be loaded before CircuitDraw.");
+}
+var VERSION = "1.0.0";
+var PIN_SNAP_TOLERANCE = 8;
+var DEFAULT_THEME = {
+  stroke: "#222222",
+  // wires and symbols
+  text: "#222222",
+  // component names
+  muted: "#555555",
+  // component values
+  background: "#ffffff",
+  // set to null for a transparent background
+  font: "Arial, Helvetica, sans-serif",
+  lineWidth: 1.5,
+  dotRadius: 3,
+  padding: 40
+  // used only when width/height are not given
+};
+var T = DEFAULT_THEME;
+function f(v) {
+  return Math.round(v * 100) / 100;
+}
+function esc2(s2) {
+  return String(s2).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function key(x, y) {
+  return f(x) + "," + f(y);
+}
+function isNum(v) {
+  return typeof v === "number" && isFinite(v);
+}
+function isPt(p) {
+  return Array.isArray(p) && p.length === 2 && isNum(p[0]) && isNum(p[1]);
+}
+function ln(x1, y1, x2, y2, extra) {
+  return '<line x1="' + f(x1) + '" y1="' + f(y1) + '" x2="' + f(x2) + '" y2="' + f(y2) + '"' + (extra || "") + "/>";
+}
+var ARROW = ' marker-end="url(#cd-arrow)"';
+var TEXTBOX = null;
+var TEXTOWNER = "";
+var TEXTROLE = "symbol-text";
+function textEl(x, y, s2, anchor, size, bold, tone) {
+  var fill = tone === "muted" ? T.muted : T.text;
+  if (TEXTBOX) {
+    var w = String(s2).length * (size || 12) * (bold ? 0.62 : 0.56), x0 = anchor === "middle" ? x - w / 2 : anchor === "end" ? x - w : x;
+    var box = [x0, y - (size || 12), x0 + w, y + 4];
+    box.owner = TEXTOWNER;
+    box.role = TEXTROLE;
+    box.text = String(s2);
+    TEXTBOX.push(box);
+  }
+  return '<text x="' + f(x) + '" y="' + f(y) + '" text-anchor="' + (anchor || "start") + '" font-size="' + (size || 12) + '"' + (bold ? ' font-weight="bold"' : "") + ' fill="' + fill + '">' + esc2(s2) + "</text>";
+}
+function withTextRole(role, draw) {
+  var previousRole = TEXTROLE;
+  TEXTROLE = role;
+  try {
+    return draw();
+  } finally {
+    TEXTROLE = previousRole;
+  }
+}
+function diodeBody(c) {
+  return '<polygon points="' + f(c - 10) + ",-10 " + f(c - 10) + ",10 " + f(c + 10) + ',0"/>' + ln(c + 10, -10, c + 10, 10);
+}
+var TWO = {
+  resistor: { hl: 25, hr: 25, hp: 10, draw: function(c, el) {
+    if (el.style === "zigzag") {
+      return { s: '<path d="M' + f(c - 25) + " 0 L" + f(c - 19) + " -10 L" + f(c - 9) + " 10 L" + f(c + 1) + " -10 L" + f(c + 11) + " 10 L" + f(c + 19) + " -10 L" + f(c + 25) + ' 0"/>' };
+    }
+    return { s: '<rect x="' + f(c - 25) + '" y="-10" width="50" height="20"/>' };
+  } },
+  capacitor: { hl: 6, hr: 6, hp: 14, draw: function(c) {
+    return { s: ln(c - 6, -14, c - 6, 14) + ln(c + 6, -14, c + 6, 14) };
+  } },
+  electrolytic: { hl: 6, hr: 6, hp: 14, draw: function(c) {
+    return {
+      s: ln(c - 6, -14, c - 6, 14) + '<path d="M' + f(c + 9) + " -14 Q" + f(c + 1) + " 0 " + f(c + 9) + ' 14"/>',
+      t: [{ x: c - 16, y: -9, s: "+", anchor: "middle", size: 13 }]
+    };
+  } },
+  inductor: { hl: 32, hr: 32, hp: 8, draw: function(c) {
+    var d = "M" + f(c - 32) + " 0";
+    for (var i = 0; i < 4; i++) d += " a8 8 0 0 1 16 0";
+    return { s: '<path d="' + d + '"/>' };
+  } },
+  diode: { hl: 10, hr: 10, hp: 10, draw: function(c) {
+    return { s: diodeBody(c) };
+  } },
+  zener: { hl: 10, hr: 10, hp: 10, draw: function(c) {
+    return { s: '<polygon points="' + f(c - 10) + ",-10 " + f(c - 10) + ",10 " + f(c + 10) + ',0"/><path d="M' + f(c + 14) + " -14 L" + f(c + 10) + " -10 L" + f(c + 10) + " 10 L" + f(c + 6) + ' 14"/>' };
+  } },
+  led: { hl: 10, hr: 10, hp: 24, draw: function(c) {
+    return { s: diodeBody(c) + ln(c - 4, -14, c + 6, -24, ARROW) + ln(c + 5, -9, c + 15, -19, ARROW) };
+  } },
+  battery: { hl: 5, hr: 5, hp: 14, draw: function(c) {
+    return {
+      s: ln(c - 5, -14, c - 5, 14) + ln(c + 5, -7, c + 5, 7, ' stroke-width="3"'),
+      t: [{ x: c - 15, y: -10, s: "+", anchor: "middle", size: 13 }]
+    };
+  } },
+  switch: { hl: 18, hr: 18, hp: 16, draw: function(c, el) {
+    var blade = el.closed ? ln(c - 18, 0, c + 18, 0) : ln(c - 18, 0, c + 14, -16);
+    return { s: '<circle cx="' + f(c - 18) + '" cy="0" r="2.5"/><circle cx="' + f(c + 18) + '" cy="0" r="2.5"/>' + blade };
+  } },
+  mic: { hl: 18, hr: 18, hp: 18, draw: function(c) {
+    return { s: '<circle cx="' + f(c) + '" cy="0" r="18"/>', t: [{ x: c, y: 4, s: "MIC", anchor: "middle", size: 11 }] };
+  } },
+  speaker: { hl: 8, hr: 16, hp: 18, draw: function(c) {
+    return { s: '<rect x="' + f(c - 8) + '" y="-9" width="10" height="18"/><polygon points="' + f(c + 2) + ",-9 " + f(c + 16) + ",-18 " + f(c + 16) + ",18 " + f(c + 2) + ',9"/>' };
+  } },
+  lamp: { hl: 14, hr: 14, hp: 14, draw: function(c) {
+    return { s: '<circle cx="' + f(c) + '" cy="0" r="14"/>' + ln(c - 10, -10, c + 10, 10) + ln(c - 10, 10, c + 10, -10) };
+  } },
+  acsource: { hl: 16, hr: 16, hp: 16, draw: function(c) {
+    return { s: '<circle cx="' + f(c) + '" cy="0" r="16"/><path d="M' + f(c - 9) + ' 0 q4.5 -9 9 0 t9 0"/>' };
+  } },
+  crystal: { hl: 9, hr: 9, hp: 14, draw: function(c) {
+    return { s: '<rect x="' + f(c - 5) + '" y="-9" width="10" height="18"/>' + ln(c - 9, -13, c - 9, 13) + ln(c + 9, -13, c + 9, 13) };
+  } },
+  fuse: { hl: 18, hr: 18, hp: 12, draw: function(c) {
+    return { s: '<rect x="' + f(c - 18) + '" y="-9" width="36" height="18" rx="2"/>' + ln(c - 10, -5, c + 10, 5) };
+  } },
+  thermistor: { hl: 25, hr: 25, hp: 15, draw: function(c) {
+    return { s: '<rect x="' + f(c - 18) + '" y="-10" width="36" height="20"/>' + ln(c - 18, 15, c + 18, -15), t: [{ x: c + 23, y: -13, s: "T", anchor: "start", size: 9 }] };
+  } },
+  photoresistor: { hl: 25, hr: 25, hp: 18, draw: function(c) {
+    return { s: '<rect x="' + f(c - 18) + '" y="-10" width="36" height="20"/>' + ln(c - 31, -20, c - 20, -9, ARROW) + ln(c - 19, -27, c - 8, -16, ARROW) };
+  } },
+  varistor: { hl: 25, hr: 25, hp: 16, draw: function(c) {
+    return { s: '<rect x="' + f(c - 18) + '" y="-10" width="36" height="20"/>' + ln(c - 25, 17, c + 25, -17, ARROW) };
+  } },
+  photodiode: { hl: 10, hr: 10, hp: 24, draw: function(c) {
+    return { s: diodeBody(c) + ln(c - 24, -22, c - 12, -10, ARROW) + ln(c - 12, -29, c, -17, ARROW) };
+  } },
+  schottky: { hl: 12, hr: 12, hp: 12, draw: function(c) {
+    return { s: '<polygon points="' + f(c - 10) + ",-10 " + f(c - 10) + ",10 " + f(c + 10) + ',0"/>' + ln(c + 10, -10, c + 10, 10) + ln(c + 10, -10, c + 15, -5) + ln(c + 10, 10, c + 15, 5) };
+  } },
+  dcsource: { hl: 21, hr: 21, hp: 21, draw: function(c) {
+    return { s: '<circle cx="' + f(c) + '" cy="0" r="21"/>' + ln(c - 12, 0, c - 4, 0) + ln(c - 8, -4, c - 8, 4) + ln(c + 5, 0, c + 13, 0) };
+  } },
+  currentsource: { hl: 21, hr: 21, hp: 21, draw: function(c) {
+    return { s: '<circle cx="' + f(c) + '" cy="0" r="21"/>' + ln(c, 11, c, -11, ARROW) };
+  } },
+  motor: { hl: 22, hr: 22, hp: 20, draw: function(c) {
+    return {
+      s: '<circle cx="' + f(c) + '" cy="0" r="22"/>',
+      t: [{ x: c, y: 4, s: "M", anchor: "middle", size: 15 }]
+    };
+  } },
+  buzzer: { hl: 22, hr: 22, hp: 22, draw: function(c) {
+    return { s: '<circle cx="' + f(c) + '" cy="0" r="22"/><path d="M' + f(c + 9) + " -12 q13 12 0 24 M" + f(c + 14) + ' -17 q19 17 0 34"/>' };
+  } },
+  solarcell: { hl: 22, hr: 22, hp: 22, draw: function(c) {
+    return { s: '<rect x="' + f(c - 20) + '" y="-15" width="40" height="30"/>' + ln(c - 24, -25, c - 15, -16, ARROW) + ln(c - 8, -27, c + 1, -18, ARROW) + ln(c - 9, -4, c + 9, -4) + ln(c, -13, c, 5, ARROW) };
+  } }
+};
+var SINGLE = { ground: 1, antenna: 1, terminal: 1 };
+var OTHER = { wire: 1, junction: 1, crossing: 1, label: 1, box: 1 };
+function knownType(t) {
+  return isSupportedCircuitElementType(t);
+}
+function pinsOf(el) {
+  return getCircuitPins(el).map(function(pin) {
+    return { n: pin.name, p: pin.point };
+  });
+}
+function kicadUnitOf(el) {
+  if (!el || !el.symbolData || !Array.isArray(el.symbolData.units)) return null;
+  var unitNumber = Number.isInteger(el.unit) ? el.unit : 1;
+  var bodyStyle = Number.isInteger(el.bodyStyle) ? el.bodyStyle : 1;
+  return el.symbolData.units.filter(function(unit) {
+    return unit && unit.unit === unitNumber && unit.bodyStyle === bodyStyle;
+  })[0] || null;
+}
+function transformKicadPoint(point3, el) {
+  var flip = el.flip === true ? -1 : 1;
+  var rotation = Number(el.rotation || 0) * Math.PI / 180;
+  var x = point3[0] * flip, y = point3[1];
+  return [
+    el.at[0] + x * Math.cos(rotation) - y * Math.sin(rotation),
+    el.at[1] + x * Math.sin(rotation) + y * Math.cos(rotation)
+  ];
+}
+function kicadTransform(el) {
+  var rotation = Number(el.rotation || 0);
+  var flip = el.flip === true ? -1 : 1;
+  return "translate(" + f(el.at[0]) + " " + f(el.at[1]) + ") rotate(" + f(rotation) + ") scale(" + flip + " 1)";
+}
+function trackKicadSymbol(el, track) {
+  var unit = kicadUnitOf(el);
+  if (!unit) return;
+  (unit.pins || []).forEach(function(pin) {
+    if (pin && isPt(pin.point)) {
+      var endpoint = transformKicadPoint(pin.point, el);
+      track(endpoint[0], endpoint[1]);
+    }
+    if (pin && isPt(pin.bodyPoint)) {
+      var bodyPoint = transformKicadPoint(pin.bodyPoint, el);
+      track(bodyPoint[0], bodyPoint[1]);
+    }
+  });
+  (unit.graphics || []).forEach(function(graphic) {
+    if (!graphic) return;
+    var points = Array.isArray(graphic.points) ? graphic.points : [];
+    points.forEach(function(point3) {
+      if (!isPt(point3)) return;
+      var world = transformKicadPoint(point3, el);
+      track(world[0], world[1]);
+    });
+    if (graphic.type === "circle" && points.length && isNum(graphic.radius)) {
+      var center = transformKicadPoint(points[0], el), radius = Math.abs(graphic.radius);
+      track(center[0] - radius, center[1] - radius);
+      track(center[0] + radius, center[1] + radius);
+    }
+    if (graphic.type === "text" && points.length) {
+      var textPoint = transformKicadPoint(points[0], el);
+      var fontSize = isNum(graphic.fontSize) ? graphic.fontSize : 12;
+      var textWidth = String(graphic.text || "").length * fontSize * 0.6;
+      track(textPoint[0] - textWidth / 2, textPoint[1] - fontSize);
+      track(textPoint[0] + textWidth / 2, textPoint[1] + fontSize);
+    }
+  });
+}
+function elementName(el, index2) {
+  var type = el && typeof el.type === "string" ? el.type : "element";
+  var label = el && (el.id || el.label);
+  return label ? type + ' "' + label + '"' : type + " #" + (index2 + 1);
+}
+function nearestPin(point3, pins, excludeOwner) {
+  var best = null;
+  pins.forEach(function(pin) {
+    if (pin.owner === excludeOwner) return;
+    var dx = pin.point[0] - point3[0], dy = pin.point[1] - point3[1];
+    var distance = Math.sqrt(dx * dx + dy * dy);
+    if (!best || distance < best.distance) {
+      best = { owner: pin.owner, point: pin.point, distance };
+    }
+  });
+  return best;
+}
+function onSegInterior(px, py, a, b) {
+  var cr = (b[0] - a[0]) * (py - a[1]) - (b[1] - a[1]) * (px - a[0]);
+  if (Math.abs(cr) > 0.01) return false;
+  var dot = (px - a[0]) * (b[0] - a[0]) + (py - a[1]) * (b[1] - a[1]);
+  var len2 = (b[0] - a[0]) * (b[0] - a[0]) + (b[1] - a[1]) * (b[1] - a[1]);
+  return dot > 0.01 && dot < len2 - 0.01;
+}
+function isAdvisoryUnconnectedPin(element, pinName) {
+  if (!element || typeof isAdvisoryUnconnectedCircuitPin !== "function") return false;
+  return isAdvisoryUnconnectedCircuitPin(element, pinName);
+}
+function analyse(spec, options) {
+  var requireConnectedWireEnds = !!(options && options.requireConnectedWireEnds);
+  var res = { errors: [], warnings: [], junctions: [], crossings: [], bbox: null, freeEnds: [] };
+  var ends = {}, segs = [], allPins = [];
+  var bb = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+  function track(x, y) {
+    if (x < bb.x0) bb.x0 = x;
+    if (x > bb.x1) bb.x1 = x;
+    if (y < bb.y0) bb.y0 = y;
+    if (y > bb.y1) bb.y1 = y;
+  }
+  function addEnd(p, owner, kind) {
+    var k = key(p[0], p[1]);
+    if (!ends[k]) ends[k] = { x: p[0], y: p[1], n: 0, owners: [], pinOwners: [], wireOwners: [] };
+    ends[k].n += 1;
+    ends[k].owners.push(owner);
+    if (kind === "pin") ends[k].pinOwners.push(owner);
+    if (kind === "wire") ends[k].wireOwners.push(owner);
+    track(p[0], p[1]);
+  }
+  function pinHasConnection(pin) {
+    if (!pin) return false;
+    var pointKey = key(pin.point[0], pin.point[1]);
+    var node = ends[pointKey];
+    if (node && (node.wireOwners.length || node.pinOwners.some(function(owner) {
+      return owner !== pin.owner;
+    }))) return true;
+    return segs.some(function(segment) {
+      return onSegInterior(pin.point[0], pin.point[1], segment.a, segment.b);
+    });
+  }
+  if (!spec || typeof spec !== "object" || !Array.isArray(spec.elements)) {
+    res.errors.push('CircuitSpec must be a plain object with a top-level "elements" array. If it is wrapped as {"spec": {...}}, pass only the inner spec object.');
+    return res;
+  }
+  spec.elements.forEach(function(el, i) {
+    var id = elementName(el, i);
+    if (!el || typeof el !== "object" || typeof el.type !== "string") {
+      res.errors.push("Element #" + (i + 1) + ' has no "type".');
+      return;
+    }
+    if (!knownType(el.type)) {
+      res.errors.push(id + ': unsupported CircuitDraw type "' + el.type + '". No pin model exists for this element. Use only: ' + CIRCUIT_SUPPORTED_ELEMENT_TYPES.join(", ") + "; otherwise report the requested part as unsupported instead of inventing a symbol or pins.");
+      return;
+    }
+    var t = el.type;
+    if (t === "ic" || t === "connector") {
+      var pinSchemaError = getCircuitElementSchemaError(el);
+      if (pinSchemaError) {
+        res.errors.push(id + ": " + pinSchemaError);
+        return;
+      }
+    }
+    if (t === "kicad") {
+      var kicadSchemaError = getCircuitElementSchemaError(el);
+      if (kicadSchemaError) {
+        res.errors.push(id + ": " + kicadSchemaError);
+        return;
+      }
+      if (!el.symbolData) {
+        res.errors.push(id + ": the exact KiCad drawing and pin data have not been loaded. Rebuild the proposal with the selected library symbol.");
+        return;
+      }
+      if (!kicadUnitOf(el)) {
+        res.errors.push(id + ": the selected KiCad symbol unit and body style are not present in its imported data.");
+        return;
+      }
+    }
+    if (t === "wire") {
+      if (!Array.isArray(el.points) || el.points.length < 2) {
+        res.errors.push(id + ': "points" needs at least 2 [x,y] points.');
+        return;
+      }
+      for (var j = 0; j < el.points.length; j++) {
+        if (!isPt(el.points[j])) {
+          res.errors.push(id + ": point " + (j + 1) + " is not a [x,y] pair of numbers.");
+          return;
+        }
+      }
+      for (var s2 = 0; s2 < el.points.length - 1; s2++) {
+        var a = el.points[s2], b = el.points[s2 + 1];
+        if (a[0] === b[0] && a[1] === b[1]) {
+          res.warnings.push(id + ": has a zero-length segment at (" + a[0] + "," + a[1] + "); remove the duplicate point.");
+          continue;
+        }
+        if (a[0] !== b[0] && a[1] !== b[1]) res.warnings.push(id + ": segment (" + a[0] + "," + a[1] + ")->(" + b[0] + "," + b[1] + ") is diagonal; add an orthogonal corner point to route horizontally and vertically.");
+        segs.push({ a, b, owner: id, number: s2 + 1 });
+        addEnd(a, id, "wire");
+        addEnd(b, id, "wire");
+        if (el.open) {
+          ends[key(a[0], a[1])].open = true;
+          ends[key(b[0], b[1])].open = true;
+        }
+      }
+      return;
+    }
+    if (t === "junction") {
+      if (!isNum(el.x) || !isNum(el.y)) {
+        res.errors.push(id + ': needs numeric "x" and "y".');
+        return;
+      }
+      res.junctions.push([el.x, el.y]);
+      track(el.x, el.y);
+      return;
+    }
+    if (t === "crossing") {
+      var crossingSchemaError = getCircuitElementSchemaError(el);
+      if (crossingSchemaError) {
+        res.errors.push(id + ": " + crossingSchemaError);
+        return;
+      }
+      if (!isPt(el.at)) {
+        res.errors.push(id + ': needs "at":[x,y].');
+        return;
+      }
+      var orientation = el.orientation || "horizontal";
+      res.crossings.push({ at: el.at, orientation, owner: id });
+      return;
+    }
+    if (t === "label") {
+      if (!isPt(el.at) || typeof el.text !== "string") {
+        res.errors.push(id + ': needs "at":[x,y] and "text".');
+        return;
+      }
+      track(el.at[0], el.at[1]);
+      return;
+    }
+    if (t === "box") {
+      if (!isNum(el.x) || !isNum(el.y) || !isNum(el.w) || !isNum(el.h)) {
+        res.errors.push(id + ": needs numeric x, y, w, h.");
+        return;
+      }
+      track(el.x, el.y);
+      track(el.x + el.w, el.y + el.h);
+      return;
+    }
+    if (TWO[t]) {
+      if (!isPt(el.from) || !isPt(el.to)) {
+        res.errors.push(id + ': needs "from":[x,y] and "to":[x,y].');
+        return;
+      }
+      var L2 = Math.sqrt(Math.pow(el.to[0] - el.from[0], 2) + Math.pow(el.to[1] - el.from[1], 2));
+      var need = TWO[t].hl + TWO[t].hr;
+      if (L2 < need) {
+        res.errors.push(id + ': "from" and "to" are only ' + f(L2) + " px apart; " + t + " needs at least " + need + " px.");
+        return;
+      }
+      if (L2 < need + 10) res.warnings.push(id + ": terminals are very close (" + f(L2) + " px); the symbol will have almost no lead wire.");
+    } else if (!isPt(el.at)) {
+      res.errors.push(id + ': needs "at":[x,y].');
+      return;
+    }
+    pinsOf(el).forEach(function(pin) {
+      var owner = id + "." + pin.n;
+      addEnd(pin.p, owner, "pin");
+      allPins.push({ owner, point: pin.p, element: el, name: pin.n });
+    });
+    if (t === "kicad") trackKicadSymbol(el, track);
+    if (t === "npn" || t === "pnp") {
+      track(el.at[0] - 44, el.at[1] - 44);
+      track(el.at[0] + 44, el.at[1] + 80);
+    }
+    if (t === "opamp") {
+      track(el.at[0] - 40, el.at[1] - 70);
+      track(el.at[0] + 40, el.at[1] + 40);
+    }
+    if (t === "comparator") {
+      track(el.at[0] - 48, el.at[1] - 50);
+      track(el.at[0] + 48, el.at[1] + 50);
+    }
+    if (t === "potentiometer") {
+      track(el.at[0] - 30, el.at[1] - 55);
+      track(el.at[0] + 30, el.at[1] + 15);
+    }
+    if (t === "regulator") {
+      track(el.at[0] - 34, el.at[1] - 28);
+      track(el.at[0] + 34, el.at[1] + 28);
+    }
+    if (t === "transformer") {
+      track(el.at[0] - 40, el.at[1] - 46);
+      track(el.at[0] + 40, el.at[1] + 46);
+    }
+    if (t === "relay") {
+      track(el.at[0] - 42, el.at[1] - 44);
+      track(el.at[0] + 42, el.at[1] + 44);
+    }
+    if (t === "opto") {
+      track(el.at[0] - 40, el.at[1] - 38);
+      track(el.at[0] + 40, el.at[1] + 38);
+    }
+    if (t === "ic" || t === "connector") {
+      var leftPinCount = el.pins.filter(function(pin) {
+        return pin.side === "left";
+      }).length;
+      var rightPinCount = el.pins.filter(function(pin) {
+        return pin.side === "right";
+      }).length;
+      var blockHeight = Math.max(48, Math.max(leftPinCount, rightPinCount) * 24 + 16);
+      track(el.at[0] - 44, el.at[1] - blockHeight / 2);
+      track(el.at[0] + 44, el.at[1] + blockHeight / 2);
+    }
+    if (t === "antenna") track(el.at[0], el.at[1] - (el.height || 55) - 40);
+    if (t === "ground") track(el.at[0], el.at[1] + 50);
+  });
+  res.crossings.forEach(function(crossing) {
+    var horizontal = [], vertical = [];
+    segs.forEach(function(sg) {
+      if (!onSegInterior(crossing.at[0], crossing.at[1], sg.a, sg.b)) return;
+      if (sg.a[1] === sg.b[1]) horizontal.push(sg);
+      if (sg.a[0] === sg.b[0]) vertical.push(sg);
+    });
+    if (horizontal.length !== 1 || vertical.length !== 1 || horizontal[0].owner === vertical[0].owner) {
+      res.errors.push(
+        crossing.owner + " must sit at the interior crossing of one horizontal and one vertical segment from different wires."
+      );
+    }
+    if (res.junctions.some(function(junction) {
+      return key(junction[0], junction[1]) === key(crossing.at[0], crossing.at[1]);
+    })) {
+      res.errors.push(crossing.owner + " conflicts with a junction at the same point; keep only the junction for a connected crossing.");
+    }
+  });
+  spec.elements.forEach(function(el, i) {
+    if (!el || !TWO[el.type] || !isPt(el.from) || !isPt(el.to)) return;
+    var a0 = el.from, b0 = el.to, L2 = Math.pow(b0[0] - a0[0], 2) + Math.pow(b0[1] - a0[1], 2);
+    var nm = el.type + ' "' + (el.label || el.id || "#" + (i + 1)) + '"';
+    segs.forEach(function(sg) {
+      var c1 = (b0[0] - a0[0]) * (sg.a[1] - a0[1]) - (b0[1] - a0[1]) * (sg.a[0] - a0[0]);
+      var c2 = (b0[0] - a0[0]) * (sg.b[1] - a0[1]) - (b0[1] - a0[1]) * (sg.b[0] - a0[0]);
+      if (Math.abs(c1) > 0.01 || Math.abs(c2) > 0.01) return;
+      var t1 = ((sg.a[0] - a0[0]) * (b0[0] - a0[0]) + (sg.a[1] - a0[1]) * (b0[1] - a0[1])) / L2;
+      var t2 = ((sg.b[0] - a0[0]) * (b0[0] - a0[0]) + (sg.b[1] - a0[1]) * (b0[1] - a0[1])) / L2;
+      var lo = Math.max(0, Math.min(t1, t2)), hi = Math.min(1, Math.max(t1, t2));
+      if (hi - lo > 0.01) {
+        var pins = pinsOf(el);
+        res.errors.push(sg.owner + " segment " + sg.number + " (" + f(sg.a[0]) + "," + f(sg.a[1]) + ")->(" + f(sg.b[0]) + "," + f(sg.b[1]) + ") passes through " + nm + " between pins " + pins[0].n + " and " + pins[1].n + ", directly shorting it. Reroute around the symbol; terminate wires only at its actual pin coordinates.");
+      }
+    });
+  });
+  spec.elements.forEach(function(el, i) {
+    if (!el || el.type !== "junction" || !isNum(el.x) || !isNum(el.y)) return;
+    var point3 = [el.x, el.y];
+    var node = ends[key(el.x, el.y)];
+    var touchesWire = node && node.wireOwners.length > 0 || segs.some(function(segment) {
+      return onSegInterior(el.x, el.y, segment.a, segment.b);
+    });
+    if (touchesWire) addEnd(point3, elementName(el, i), "junction");
+  });
+  Object.keys(ends).forEach(function(k) {
+    var e = ends[k], deg = e.n;
+    segs.forEach(function(sg) {
+      if (onSegInterior(e.x, e.y, sg.a, sg.b)) deg += 2;
+    });
+    if (deg >= 3 && spec.autoJunctions !== false) res.junctions.push([e.x, e.y]);
+    if (deg === 1 && (!e.open || requireConnectedWireEnds)) {
+      var owner = e.owners[0];
+      var point3 = [e.x, e.y];
+      var nearest = nearestPin(point3, allPins, e.pinOwners.indexOf(owner) >= 0 ? owner : null);
+      var location = "(" + f(e.x) + "," + f(e.y) + ")";
+      var detail = nearest ? " Nearest pin is " + nearest.owner + " at (" + f(nearest.point[0]) + "," + f(nearest.point[1]) + "), " + f(nearest.distance) + " px away." : " No component pin was found.";
+      if (e.wireOwners.length) {
+        res.errors.push(owner + " endpoint at " + location + " is not connected." + detail + (nearest ? " Move this endpoint exactly to (" + f(nearest.point[0]) + "," + f(nearest.point[1]) + ") if that is the intended connection; set open:true only if the wire is intentionally left open." : " Connect it to a supported component pin or another wire endpoint; set open:true only if it is intentionally left open."));
+        res.freeEnds.push({ point: point3, kind: "wire" });
+      } else {
+        var pin = allPins.filter(function(entry) {
+          return entry.owner === owner;
+        })[0];
+        var message = owner + " at " + location + " is not connected to a wire." + detail;
+        if (pin && !isAdvisoryUnconnectedPin(pin.element, pin.name)) {
+          res.errors.push(message + " This required pin must be connected before the proposal can be applied.");
+        } else {
+          res.warnings.push(message + " If this pin should be connected, route a wire endpoint exactly to (" + f(e.x) + "," + f(e.y) + "); otherwise leave it intentionally unused.");
+        }
+        res.freeEnds.push({ point: point3, kind: "pin" });
+      }
+    }
+  });
+  spec.elements.forEach(function(el, i) {
+    if (!el || el.type !== "relay") return;
+    var relayPins = allPins.filter(function(pin) {
+      return pin.element === el;
+    });
+    var nc = relayPins.filter(function(pin) {
+      return pin.name === "NC";
+    })[0];
+    var no = relayPins.filter(function(pin) {
+      return pin.name === "NO";
+    })[0];
+    if (!pinHasConnection(nc) && !pinHasConnection(no)) {
+      res.errors.push(elementName(el, i) + " has neither NC nor NO contact connected. Connect at least one contact; the unused contact may remain open.");
+    }
+  });
+  if (isFinite(bb.x0)) res.bbox = bb;
+  return res;
+}
+function validate(spec, options) {
+  var a = analyse(spec, options);
+  var topology = circuitTopologyFindings(spec);
+  var topologyErrors = astableTopologyFindings(spec).concat(topology.errors);
+  return {
+    errors: a.errors.concat(topologyErrors),
+    warnings: a.warnings.concat(topology.warnings),
+    topologyErrors,
+    topologyWarnings: topology.warnings
+  };
+}
+function circuitTopologyFindings(spec) {
+  var result = { errors: [], warnings: [] };
+  if (!spec || !Array.isArray(spec.elements)) return result;
+  var connectivity;
+  try {
+    connectivity = netlist(spec, true);
+  } catch (_2) {
+    return result;
+  }
+  var designators = /* @__PURE__ */ new Map();
+  var auto = 0;
+  spec.elements.forEach(function(el) {
+    if (!el || !NICE[el.type]) return;
+    var designator = el.label || el.id;
+    if (!designator) designator = el.type.toUpperCase().slice(0, 1) + "?" + ++auto;
+    designators.set(el, String(designator));
+  });
+  function netFor(element, pin) {
+    var designator = designators.get(element);
+    if (!designator || pin == null) return null;
+    var member = designator + "." + String(pin);
+    return connectivity.nets.filter(function(net) {
+      return net.pins.indexOf(member) >= 0;
+    })[0] || null;
+  }
+  function polarity(name) {
+    var value = String(name || "").trim();
+    if (/^(?:\+|plus|positive|v\+)$/i.test(value)) return "positive";
+    if (/^(?:-|−|minus|negative|v-)$/i.test(value)) return "negative";
+    return null;
+  }
+  function terminalPins(element) {
+    if (element.type === "kicad") {
+      var unit = kicadUnitOf(element);
+      return unit && Array.isArray(unit.pins) ? unit.pins : [];
+    }
+    return pinsOf(element).map(function(pin) {
+      return { number: pin.n, name: pin.n };
+    });
+  }
+  var sources = [];
+  spec.elements.forEach(function(element, index2) {
+    if (!element) return;
+    var pins = terminalPins(element);
+    var sourceFamily = element.type === "battery" || element.type === "dcsource" || element.type === "kicad" && /^(?:Device:Battery(?:_Cell)?|Simulation_SPICE:V(?:DC|AC))$/i.test(
+      String(element.symbolId || "")
+    );
+    if (!sourceFamily) return;
+    var positivePin = null;
+    var negativePin = null;
+    pins.forEach(function(pin) {
+      var sign = polarity(pin.name);
+      if (sign === "positive") positivePin = pin.number || pin.n;
+      if (sign === "negative") negativePin = pin.number || pin.n;
+    });
+    if (positivePin == null && element.type !== "kicad") positivePin = "+";
+    if (negativePin == null && element.type !== "kicad") negativePin = "-";
+    if (positivePin == null || negativePin == null) return;
+    sources.push({
+      element,
+      name: elementName(element, index2),
+      positiveNet: netFor(element, positivePin),
+      negativeNet: netFor(element, negativePin)
+    });
+  });
+  sources.forEach(function(source) {
+    if (source.positiveNet && source.positiveNet === source.negativeNet) {
+      result.errors.push(
+        source.name + " has its positive and negative terminals on the same net; this directly shorts the source."
+      );
+    }
+  });
+  var switches = spec.elements.filter(function(element) {
+    if (!element) return false;
+    if (element.type === "switch") return true;
+    return element.type === "kicad" && /^Switch:SW_(?:SPST|SPDT|DPST|DPDT|SP3T|DP3T)/i.test(String(element.symbolId || ""));
+  });
+  switches.forEach(function(switchElement, switchIndex) {
+    var pins = terminalPins(switchElement);
+    var switchPins = pins.map(function(pin) {
+      return pin.number || pin.n;
+    }).filter(function(pin) {
+      return pin != null;
+    });
+    if (switchPins.length < 2) return;
+    var switchName = elementName(switchElement, spec.elements.indexOf(switchElement));
+    sources.forEach(function(source) {
+      if (!source.positiveNet || !source.negativeNet) return;
+      for (var left = 0; left < switchPins.length; left++) {
+        for (var right = left + 1; right < switchPins.length; right++) {
+          var leftNet = netFor(switchElement, switchPins[left]);
+          var rightNet = netFor(switchElement, switchPins[right]);
+          if (leftNet === source.positiveNet && rightNet === source.negativeNet || rightNet === source.positiveNet && leftNet === source.negativeNet) {
+            result.errors.push(
+              switchName + " bridges " + source.name + " positive and negative rails; closing the switch would directly short the source."
+            );
+            return;
+          }
+        }
+      }
+    });
+  });
+  spec.elements.forEach(function(element, index2) {
+    if (!element) return;
+    var isResistor = element.type === "resistor" || element.type === "kicad" && /^Device:R(?:_|$)/i.test(String(element.symbolId || ""));
+    if (!isResistor) return;
+    var pins = terminalPins(element);
+    var first = pins[0] && (pins[0].number || pins[0].n);
+    var second = pins[1] && (pins[1].number || pins[1].n);
+    if (first == null || second == null) return;
+    if (netFor(element, first) !== netFor(element, second)) return;
+    if (/^0(?:\.0*)?(?:\s*(?:r|ohm|Ω))?$/i.test(String(element.value || "").trim())) return;
+    result.warnings.push(
+      elementName(element, index2) + " is bypassed: both resistor terminals are on the same net, so it cannot provide its stated resistance."
+    );
+  });
+  return result;
+}
+function astableTopologyFindings(spec) {
+  if (!spec || !Array.isArray(spec.elements)) return [];
+  var transistors = spec.elements.filter(function(el) {
+    return el && (el.type === "npn" || el.type === "pnp");
+  });
+  if (transistors.length !== 2 || transistors[0].type !== transistors[1].type) return [];
+  var capacitors = spec.elements.filter(function(el) {
+    return el && (el.type === "capacitor" || el.type === "electrolytic");
+  });
+  if (capacitors.length < 2) return [];
+  var partNames = [], auto = 0;
+  spec.elements.forEach(function(el) {
+    var designator = el.label || el.id;
+    if (NICE[el.type] && !designator) designator = el.type.toUpperCase().slice(0, 1) + "?" + ++auto;
+    partNames.push(designator);
+  });
+  function partName(el) {
+    return partNames[spec.elements.indexOf(el)];
+  }
+  var connectivity;
+  try {
+    connectivity = netlist(spec, true);
+  } catch (error40) {
+    return [];
+  }
+  function netFor(designator, pin) {
+    if (!designator) return null;
+    var member = designator + "." + pin;
+    return connectivity.nets.filter(function(net) {
+      return net.pins.indexOf(member) >= 0;
+    })[0] || null;
+  }
+  function sameNet(left, right) {
+    return !!left && !!right && left === right;
+  }
+  var transistorNets = transistors.map(function(transistor) {
+    var name = partName(transistor);
+    return {
+      name: String(name || transistor.type),
+      type: transistor.type,
+      base: netFor(name, "B"),
+      collector: netFor(name, "C"),
+      emitter: netFor(name, "E")
+    };
+  });
+  var positiveSupply = connectivity.nets.filter(function(net) {
+    return /^(VCC|VDD|V\d+(?:p\d+)?)$/i.test(net.name);
+  })[0] || null;
+  var groundSupply = connectivity.nets.filter(function(net) {
+    return /^(GND|GROUND|VSS|0V|COM)$/i.test(net.name);
+  })[0] || null;
+  function resistorElementsBetween(firstNet, secondNet) {
+    return spec.elements.filter(function(element) {
+      if (!element || element.type !== "resistor") return false;
+      var name = partName(element);
+      return sameNet(netFor(name, "1"), firstNet) && sameNet(netFor(name, "2"), secondNet) || sameNet(netFor(name, "2"), firstNet) && sameNet(netFor(name, "1"), secondNet);
+    });
+  }
+  function hasResistorBetween(firstNet, secondNet) {
+    return resistorElementsBetween(firstNet, secondNet).length > 0;
+  }
+  if (!positiveSupply || !groundSupply || sameNet(positiveSupply, groundSupply) || transistorNets.some(function(transistor) {
+    return !transistor.base || !transistor.collector || !transistor.emitter;
+  }) || sameNet(transistorNets[0].collector, transistorNets[1].collector)) return [];
+  var feedbackCollectors = /* @__PURE__ */ new Set();
+  capacitors.forEach(function(capacitor) {
+    var name = partName(capacitor);
+    var pinNames = capacitor.type === "electrolytic" ? ["+", "-"] : ["1", "2"];
+    var firstNet = netFor(name, pinNames[0]);
+    var secondNet = netFor(name, pinNames[1]);
+    transistorNets.forEach(function(transistor, index2) {
+      var feedbackToBase = transistorNets.some(function(baseOwner) {
+        return sameNet(firstNet, transistor.collector) && sameNet(secondNet, baseOwner.base) || sameNet(secondNet, transistor.collector) && sameNet(firstNet, baseOwner.base);
+      });
+      if (feedbackToBase) feedbackCollectors.add(index2);
+    });
+  });
+  if (feedbackCollectors.size !== transistorNets.length) return [];
+  var findings = [];
+  if (sameNet(transistorNets[0].base, transistorNets[1].base)) {
+    findings.push(
+      transistorNets[0].name + ".B and " + transistorNets[1].name + ".B share one net; a two-transistor astable needs separate base nets."
+    );
+  }
+  transistorNets.forEach(function(transistor) {
+    if (sameNet(transistor.base, transistor.collector)) {
+      findings.push(transistor.name + ".B and " + transistor.name + ".C share one net; this shorts the base to the collector and prevents normal astable switching.");
+    }
+    if (sameNet(transistor.base, transistor.emitter)) {
+      findings.push(transistor.name + ".B and " + transistor.name + ".E share one net; an astable base must not be shorted to its emitter.");
+    }
+  });
+  transistorNets.forEach(function(transistor) {
+    var baseRail = transistor.type === "pnp" ? groundSupply : positiveSupply;
+    var emitterRail = transistor.type === "pnp" ? positiveSupply : groundSupply;
+    var baseFeedLabel = transistor.type === "pnp" ? "ground" : "the positive supply";
+    var emitterRailLabel = transistor.type === "pnp" ? "the positive supply" : "ground";
+    var hasBaseFeed = hasResistorBetween(transistor.base, baseRail);
+    if (!hasBaseFeed) {
+      findings.push(transistor.name + ".B needs its own resistor to " + baseFeedLabel + ".");
+    }
+    if (!sameNet(transistor.emitter, emitterRail) && !hasResistorBetween(transistor.emitter, emitterRail)) {
+      findings.push(transistor.name + ".E must connect to " + emitterRailLabel + " directly or through a resistor.");
+    }
+  });
+  var validDirections = {};
+  capacitors.forEach(function(capacitor) {
+    var name = partName(capacitor);
+    var pinNames = capacitor.type === "electrolytic" ? ["+", "-"] : ["1", "2"];
+    var firstNet = netFor(name, pinNames[0]);
+    var secondNet = netFor(name, pinNames[1]);
+    var sameSide = null, oppositeSide = null;
+    for (var i = 0; i < transistorNets.length; i++) {
+      for (var j = 0; j < transistorNets.length; j++) {
+        if (i === j) continue;
+        var left = transistorNets[i], right = transistorNets[j];
+        var forward = sameNet(firstNet, left.collector) && sameNet(secondNet, right.base);
+        var reverse = sameNet(secondNet, left.collector) && sameNet(firstNet, right.base);
+        if (i === j) continue;
+        if (sameNet(firstNet, left.collector) && sameNet(secondNet, left.base)) {
+          sameSide = { transistor: left };
+        } else if (sameNet(secondNet, left.collector) && sameNet(firstNet, left.base)) {
+          sameSide = { transistor: left };
+        }
+        if (forward || reverse) oppositeSide = { from: i, to: j };
+      }
+    }
+    if (sameSide) {
+      findings.push('Capacitor "' + name + '" connects ' + sameSide.transistor.name + ".C back to " + sameSide.transistor.name + ".B; connect it to the opposite transistor base instead.");
+    } else if (oppositeSide) {
+      validDirections[oppositeSide.from + ">" + oppositeSide.to] = true;
+    } else {
+      findings.push('Capacitor "' + name + '" must connect a collector to the opposite transistor base.');
+    }
+  });
+  for (var direction = 0; direction < 2; direction++) {
+    var other = 1 - direction;
+    if (!validDirections[direction + ">" + other]) {
+      findings.push("No timing capacitor connects " + transistorNets[direction].name + ".C to " + transistorNets[other].name + ".B.");
+    }
+  }
+  return findings;
+}
+var WIRE_ROUTE_CLEARANCE = 8;
+var ROUTE_CONTACT_CLEARANCE = 5;
+function pointInsideBounds(point3, bounds) {
+  return point3[0] > bounds.x0 + 1e-3 && point3[0] < bounds.x1 - 1e-3 && point3[1] > bounds.y0 + 1e-3 && point3[1] < bounds.y1 - 1e-3;
+}
+function segmentIntersectsBounds(start, end, bounds) {
+  var dx = end[0] - start[0], dy = end[1] - start[1];
+  var minX = bounds.x0 + 0.01, maxX = bounds.x1 - 0.01;
+  var minY = bounds.y0 + 0.01, maxY = bounds.y1 - 0.01;
+  var enter = 0, leave = 1;
+  function clip(p, q) {
+    if (Math.abs(p) < 1e-6) return q >= 0;
+    var ratio = q / p;
+    if (p < 0) {
+      if (ratio > leave) return false;
+      if (ratio > enter) enter = ratio;
+    } else {
+      if (ratio < enter) return false;
+      if (ratio < leave) leave = ratio;
+    }
+    return true;
+  }
+  if (!clip(-dx, start[0] - minX) || !clip(dx, maxX - start[0]) || !clip(-dy, start[1] - minY) || !clip(dy, maxY - start[1])) return false;
+  return leave - enter > 1e-4 && Math.sqrt(dx * dx + dy * dy) * (leave - enter) > 0.5;
+}
+function samePoint(left, right) {
+  return isPt(left) && isPt(right) && key(left[0], left[1]) === key(right[0], right[1]);
+}
+function expandedBounds(bounds, amount) {
+  return {
+    x0: bounds.x0 - amount,
+    y0: bounds.y0 - amount,
+    x1: bounds.x1 + amount,
+    y1: bounds.y1 + amount
+  };
+}
+function routeBodies(spec) {
+  var bodies = [];
+  spec.elements.forEach(function(element, index2) {
+    var bounds = componentBodyBounds(element, index2);
+    if (!bounds) return;
+    bodies.push({
+      element,
+      index: index2,
+      bounds,
+      expanded: expandedBounds(bounds, WIRE_ROUTE_CLEARANCE),
+      pins: pinsOf(element).map(function(pin) {
+        return { name: pin.n, point: pin.p };
+      })
+    });
+  });
+  return bodies;
+}
+function routeTapPoints(spec, currentWireIndex, start, end) {
+  var points = [];
+  function add(point3) {
+    if (!isPt(point3) || samePoint(point3, start) || samePoint(point3, end)) return;
+    if (!points.some(function(existing) {
+      return samePoint(existing, point3);
+    })) points.push(point3);
+  }
+  spec.elements.forEach(function(element, index2) {
+    if (!element || typeof element !== "object") return;
+    if (element.type === "wire" && Array.isArray(element.points)) {
+      if (index2 !== currentWireIndex) element.points.forEach(add);
+      return;
+    }
+    if (element.type === "junction" && isNum(element.x) && isNum(element.y)) {
+      add([element.x, element.y]);
+      return;
+    }
+    if (element.type === "label" || element.type === "box") return;
+    try {
+      pinsOf(element).forEach(function(pin) {
+        add(pin.p);
+      });
+    } catch (_error) {
+    }
+  });
+  return points;
+}
+function routeWireSegments(spec, currentWireIndex) {
+  var segments = [];
+  spec.elements.forEach(function(element, index2) {
+    if (!element || element.type !== "wire" || !Array.isArray(element.points)) return;
+    for (var i = 0; i < element.points.length - 1; i++) {
+      if (index2 === currentWireIndex) continue;
+      segments.push({ start: element.points[i], end: element.points[i + 1] });
+    }
+  });
+  return segments;
+}
+function routePointOnWire(point3, segments) {
+  return segments.some(function(segment) {
+    return onSegInterior(point3[0], point3[1], segment.start, segment.end);
+  });
+}
+function routePointParameter(point3, start, end) {
+  var dx = end[0] - start[0], dy = end[1] - start[1];
+  var lengthSquared = dx * dx + dy * dy;
+  return lengthSquared ? ((point3[0] - start[0]) * dx + (point3[1] - start[1]) * dy) / lengthSquared : 0;
+}
+function pointOnRouteSegment(point3, start, end) {
+  var dx = end[0] - start[0], dy = end[1] - start[1];
+  var cross = dx * (point3[1] - start[1]) - dy * (point3[0] - start[0]);
+  if (Math.abs(cross) > 0.01) return false;
+  var parameter = routePointParameter(point3, start, end);
+  return parameter > 1e-4 && parameter < 0.9999;
+}
+function sortRoutePoints(points, start, end) {
+  return points.sort(function(left, right) {
+    return routePointParameter(left, start, end) - routePointParameter(right, start, end);
+  });
+}
+function pinOutwardDirection(body, point3, target) {
+  var element = body.element, dx = 0, dy = 0;
+  if (element.type === "kicad") {
+    var unit = kicadUnitOf(element);
+    (unit && unit.pins || []).some(function(pin) {
+      if (!isPt(pin.point) || !samePoint(transformKicadPoint(pin.point, element), point3)) return false;
+      if (isPt(pin.bodyPoint)) {
+        var bodyPoint = transformKicadPoint(pin.bodyPoint, element);
+        dx = point3[0] - bodyPoint[0];
+        dy = point3[1] - bodyPoint[1];
+      } else {
+        dx = point3[0] - element.at[0];
+        dy = point3[1] - element.at[1];
+      }
+      return true;
+    });
+  } else if (TWO[element.type]) {
+    var twoPins = pinsOf(element);
+    if (twoPins.length >= 2) {
+      dx = point3[0] - (twoPins[0].p[0] + twoPins[1].p[0]) / 2;
+      dy = point3[1] - (twoPins[0].p[1] + twoPins[1].p[1]) / 2;
+    }
+  } else if (isPt(element.at)) {
+    dx = point3[0] - element.at[0];
+    dy = point3[1] - element.at[1];
+  }
+  if (Math.abs(dx) < 1e-3 && Math.abs(dy) < 1e-3) {
+    dx = target[0] - point3[0];
+    dy = target[1] - point3[1];
+  }
+  if (Math.abs(dx) >= Math.abs(dy) && Math.abs(dx) > 1e-3) return [dx > 0 ? 1 : -1, 0];
+  if (Math.abs(dy) > 1e-3) return [0, dy > 0 ? 1 : -1];
+  return null;
+}
+function routeEndpointEscape(point3, target, bodies) {
+  var colliding = bodies.filter(function(body) {
+    return pointInsideBounds(point3, body.expanded);
+  });
+  if (!colliding.length) return [point3[0], point3[1]];
+  var owners = colliding.filter(function(body) {
+    return body.pins.some(function(pin) {
+      return samePoint(pin.point, point3);
+    });
+  });
+  if (owners.length !== 1) return null;
+  var owner = owners[0], direction = pinOutwardDirection(owner, point3, target);
+  if (!direction) return null;
+  var escape2 = [point3[0], point3[1]];
+  if (direction[0] < 0) escape2[0] = owner.expanded.x0;
+  else if (direction[0] > 0) escape2[0] = owner.expanded.x1;
+  else if (direction[1] < 0) escape2[1] = owner.expanded.y0;
+  else escape2[1] = owner.expanded.y1;
+  var leavesOtherBody = bodies.some(function(body) {
+    return body !== owner && segmentIntersectsBounds(point3, escape2, body.expanded);
+  });
+  return leavesOtherBody ? null : escape2;
+}
+function pushRouteHeap(heap, item) {
+  var index2 = heap.length;
+  heap.push(item);
+  while (index2 > 0) {
+    var parent = Math.floor((index2 - 1) / 2);
+    if (heap[parent].cost <= item.cost) break;
+    heap[index2] = heap[parent];
+    index2 = parent;
+  }
+  heap[index2] = item;
+}
+function popRouteHeap(heap) {
+  if (!heap.length) return null;
+  var first = heap[0], last = heap.pop();
+  if (heap.length) {
+    var index2 = 0;
+    while (true) {
+      var left = index2 * 2 + 1, right = left + 1, child2 = left;
+      if (left >= heap.length) break;
+      if (right < heap.length && heap[right].cost < heap[left].cost) child2 = right;
+      if (heap[child2].cost >= last.cost) break;
+      heap[index2] = heap[child2];
+      index2 = child2;
+    }
+    heap[index2] = last;
+  }
+  return first;
+}
+function routeCoordinates(values) {
+  values.sort(function(left, right) {
+    return left - right;
+  });
+  var unique = [];
+  values.forEach(function(value) {
+    if (!isNum(value)) return;
+    if (!unique.length || Math.abs(unique[unique.length - 1] - value) > 0.01) unique.push(value);
+  });
+  return unique;
+}
+function routeSegmentOverlapsWire(start, end, wireSegments) {
+  return wireSegments.some(function(segment) {
+    var a = segment.start, b = segment.end;
+    if (Math.abs(start[1] - end[1]) < 1e-3 && Math.abs(a[1] - b[1]) < 1e-3 && Math.abs(start[1] - a[1]) < 1e-3) {
+      return Math.min(Math.max(start[0], end[0]), Math.max(a[0], b[0])) - Math.max(Math.min(start[0], end[0]), Math.min(a[0], b[0])) > 0.5;
+    }
+    if (Math.abs(start[0] - end[0]) < 1e-3 && Math.abs(a[0] - b[0]) < 1e-3 && Math.abs(start[0] - a[0]) < 1e-3) {
+      return Math.min(Math.max(start[1], end[1]), Math.max(a[1], b[1])) - Math.max(Math.min(start[1], end[1]), Math.min(a[1], b[1])) > 0.5;
+    }
+    return false;
+  });
+}
+function routeEdgeIsClear(start, end, obstacles, tapPoints, wireSegments) {
+  if (Math.abs(start[0] - end[0]) > 1e-3 && Math.abs(start[1] - end[1]) > 1e-3) return false;
+  if (obstacles.some(function(obstacle) {
+    return segmentIntersectsBounds(start, end, obstacle);
+  })) return false;
+  if (tapPoints.some(function(point3) {
+    return pointOnRouteSegment(point3, start, end);
+  })) return false;
+  return !routeSegmentOverlapsWire(start, end, wireSegments);
+}
+function findOrthogonalRoute(start, end, bodies, tapPoints, wireSegments) {
+  var expandedBodies = bodies.map(function(body) {
+    return body.expanded;
+  });
+  var startEscape = routeEndpointEscape(start, end, bodies);
+  var endEscape = routeEndpointEscape(end, start, bodies);
+  if (!startEscape || !endEscape) return null;
+  var baseMinX = Math.min(startEscape[0], endEscape[0]) - 160;
+  var baseMaxX = Math.max(startEscape[0], endEscape[0]) + 160;
+  var baseMinY = Math.min(startEscape[1], endEscape[1]) - 160;
+  var baseMaxY = Math.max(startEscape[1], endEscape[1]) + 160;
+  var localObstacles = expandedBodies.filter(function(bounds) {
+    return bounds.x1 >= baseMinX && bounds.x0 <= baseMaxX && bounds.y1 >= baseMinY && bounds.y0 <= baseMaxY;
+  });
+  var localTaps = tapPoints.filter(function(point3) {
+    return point3[0] >= baseMinX && point3[0] <= baseMaxX && point3[1] >= baseMinY && point3[1] <= baseMaxY && !samePoint(point3, startEscape) && !samePoint(point3, endEscape);
+  });
+  var obstacles = localObstacles.slice();
+  localTaps.forEach(function(point3) {
+    obstacles.push({
+      x0: point3[0] - ROUTE_CONTACT_CLEARANCE,
+      y0: point3[1] - ROUTE_CONTACT_CLEARANCE,
+      x1: point3[0] + ROUTE_CONTACT_CLEARANCE,
+      y1: point3[1] + ROUTE_CONTACT_CLEARANCE
+    });
+  });
+  var xs = [startEscape[0], endEscape[0]];
+  var ys = [startEscape[1], endEscape[1]];
+  obstacles.forEach(function(bounds) {
+    xs.push(bounds.x0, bounds.x1);
+    ys.push(bounds.y0, bounds.y1);
+  });
+  var minX = Math.min.apply(Math, xs), maxX = Math.max.apply(Math, xs);
+  var minY = Math.min.apply(Math, ys), maxY = Math.max.apply(Math, ys);
+  xs.push(minX - 24, maxX + 24);
+  ys.push(minY - 24, maxY + 24);
+  xs = routeCoordinates(xs);
+  ys = routeCoordinates(ys);
+  if (xs.length * ys.length > 16e3) return null;
+  var nodes = [], nodeByKey = /* @__PURE__ */ Object.create(null), rows = [], columns = [];
+  ys.forEach(function(y) {
+    var row = [];
+    xs.forEach(function(x) {
+      var point3 = [x, y];
+      if (obstacles.some(function(bounds) {
+        return pointInsideBounds(point3, bounds);
+      })) return;
+      var endpoint = samePoint(point3, startEscape) || samePoint(point3, endEscape);
+      if (!endpoint && routePointOnWire(point3, wireSegments)) return;
+      var nodeIndex = nodes.length;
+      nodes.push(point3);
+      nodeByKey[key(x, y)] = nodeIndex;
+      row.push(nodeIndex);
+    });
+    rows.push(row);
+  });
+  xs.forEach(function(x) {
+    var column = [];
+    ys.forEach(function(y) {
+      var nodeIndex = nodeByKey[key(x, y)];
+      if (nodeIndex !== void 0) column.push(nodeIndex);
+    });
+    columns.push(column);
+  });
+  var startIndex = nodeByKey[key(startEscape[0], startEscape[1])];
+  var endIndex = nodeByKey[key(endEscape[0], endEscape[1])];
+  if (startIndex === void 0 || endIndex === void 0) return null;
+  var adjacency = nodes.map(function() {
+    return [];
+  });
+  function connectLine(indices) {
+    for (var i = 0; i < indices.length - 1; i++) {
+      var first = indices[i], second = indices[i + 1];
+      if (!routeEdgeIsClear(nodes[first], nodes[second], obstacles, tapPoints, wireSegments)) continue;
+      var direction = Math.abs(nodes[first][1] - nodes[second][1]) < 1e-3 ? 1 : 2;
+      adjacency[first].push({ index: second, direction });
+      adjacency[second].push({ index: first, direction });
+    }
+  }
+  rows.forEach(connectLine);
+  columns.forEach(connectLine);
+  var stateCount = nodes.length * 3;
+  var distance = new Array(stateCount), previous = new Array(stateCount);
+  for (var stateIndex = 0; stateIndex < stateCount; stateIndex++) distance[stateIndex] = Infinity;
+  var startState = startIndex * 3;
+  distance[startState] = 0;
+  var heap = [];
+  pushRouteHeap(heap, { state: startState, cost: 0 });
+  var goalState = -1;
+  while (heap.length) {
+    var current = popRouteHeap(heap);
+    if (current.cost !== distance[current.state]) continue;
+    var currentNode = Math.floor(current.state / 3);
+    var previousDirection = current.state % 3;
+    if (currentNode === endIndex) {
+      goalState = current.state;
+      break;
+    }
+    adjacency[currentNode].forEach(function(edge) {
+      var edgeDistance = Math.abs(nodes[currentNode][0] - nodes[edge.index][0]) + Math.abs(nodes[currentNode][1] - nodes[edge.index][1]);
+      var cost = current.cost + edgeDistance + (previousDirection && previousDirection !== edge.direction ? 14 : 0);
+      var nextState = edge.index * 3 + edge.direction;
+      if (cost >= distance[nextState]) return;
+      distance[nextState] = cost;
+      previous[nextState] = current.state;
+      pushRouteHeap(heap, { state: nextState, cost });
+    });
+  }
+  if (goalState < 0) return null;
+  var route = [];
+  var routeState = goalState;
+  while (routeState !== startState) {
+    route.push(nodes[Math.floor(routeState / 3)]);
+    routeState = previous[routeState];
+    if (routeState === void 0) return null;
+  }
+  route.push(nodes[startIndex]);
+  route.reverse();
+  var complete = [[start[0], start[1]]];
+  if (!samePoint(start, startEscape)) complete.push(startEscape);
+  route.slice(1, -1).forEach(function(point3) {
+    complete.push(point3);
+  });
+  if (!samePoint(end, endEscape)) complete.push(endEscape);
+  complete.push([end[0], end[1]]);
+  return complete;
+}
+function routeConnectivitySignature(spec) {
+  try {
+    let addGroup = function(netKey, member) {
+      if (!groups[netKey]) groups[netKey] = [];
+      groups[netKey].push(member);
+    };
+    var memberships = netlist(spec, true, true);
+    var groups = /* @__PURE__ */ Object.create(null);
+    memberships.pinMembership.forEach(function(member) {
+      addGroup(member.netKey, "P:" + member.elementIndex + ":" + member.pinIndex + ":" + (member.connected ? 1 : 0));
+    });
+    memberships.routeMembership.forEach(function(member) {
+      addGroup(member.netKey, "W:" + member.elementIndex);
+    });
+    return JSON.stringify(Object.keys(groups).map(function(netKey) {
+      return groups[netKey].sort();
+    }).sort(function(left, right) {
+      return JSON.stringify(left).localeCompare(JSON.stringify(right));
+    }));
+  } catch (_error) {
+    return null;
+  }
+}
+function crossingMarkerStatuses(spec) {
+  var wires = [];
+  spec.elements.forEach(function(element, wireIndex) {
+    if (!element || element.type !== "wire" || !Array.isArray(element.points)) return;
+    for (var i = 0; i < element.points.length - 1; i++) {
+      wires.push({
+        wireIndex,
+        start: element.points[i],
+        end: element.points[i + 1]
+      });
+    }
+  });
+  var junctionKeys = {};
+  spec.elements.forEach(function(element) {
+    if (element && element.type === "junction") junctionKeys[key(element.x, element.y)] = true;
+  });
+  return spec.elements.map(function(element, index2) {
+    if (!element || element.type !== "crossing" || !isPt(element.at)) return null;
+    var horizontal = [], vertical = [];
+    wires.forEach(function(wire) {
+      if (!pointOnRouteSegment(element.at, wire.start, wire.end)) return;
+      if (Math.abs(wire.start[1] - wire.end[1]) < 1e-3) horizontal.push(wire);
+      if (Math.abs(wire.start[0] - wire.end[0]) < 1e-3) vertical.push(wire);
+    });
+    return index2 + ":" + (horizontal.length === 1 && vertical.length === 1 && horizontal[0].wireIndex !== vertical[0].wireIndex && !junctionKeys[key(element.at[0], element.at[1])] ? "1" : "0");
+  }).filter(Boolean).sort().join("|");
+}
+function simplifyRoutePoints(points, protectedPoints) {
+  var result = [];
+  points.forEach(function(point3) {
+    if (!isPt(point3)) return;
+    var copy = [point3[0], point3[1]];
+    if (result.length && samePoint(result[result.length - 1], copy)) return;
+    while (result.length >= 2) {
+      var first = result[result.length - 2], middle = result[result.length - 1];
+      var collinear = Math.abs(
+        (middle[0] - first[0]) * (copy[1] - middle[1]) - (middle[1] - first[1]) * (copy[0] - middle[0])
+      ) < 0.01;
+      var protectedMiddle = protectedPoints.some(function(point4) {
+        return samePoint(point4, middle);
+      });
+      if (!collinear || protectedMiddle) break;
+      result.pop();
+    }
+    result.push(copy);
+  });
+  return result;
+}
+function autoRouteWiresAroundBodies(spec) {
+  var fixed = JSON.parse(JSON.stringify(spec));
+  var changes = [];
+  var bodies = routeBodies(fixed);
+  if (!bodies.length) return { spec: fixed, changes };
+  fixed.elements.forEach(function(wire, wireIndex) {
+    if (!wire || wire.type !== "wire" || !Array.isArray(wire.points) || wire.points.length < 2) return;
+    var originalPoints = wire.points.map(function(point3) {
+      return [point3[0], point3[1]];
+    });
+    var candidatePoints = [originalPoints[0]];
+    var changed = false;
+    var wireSegments = routeWireSegments(fixed, wireIndex);
+    var tapPoints = routeTapPoints(fixed, wireIndex, originalPoints[0], originalPoints[originalPoints.length - 1]);
+    for (var segmentIndex = 0; segmentIndex < originalPoints.length - 1; segmentIndex++) {
+      var start = originalPoints[segmentIndex], end = originalPoints[segmentIndex + 1];
+      var interiorPoints = tapPoints.filter(function(point3) {
+        return pointOnRouteSegment(point3, start, end);
+      });
+      interiorPoints = sortRoutePoints(interiorPoints, start, end);
+      var markers = fixed.elements.filter(function(element) {
+        return element && element.type === "crossing" && isPt(element.at) && pointOnRouteSegment(element.at, start, end);
+      }).map(function(element) {
+        return element.at;
+      });
+      markers.forEach(function(point3) {
+        if (!interiorPoints.some(function(existing) {
+          return samePoint(existing, point3);
+        })) {
+          interiorPoints.push(point3);
+        }
+      });
+      interiorPoints = sortRoutePoints(interiorPoints, start, end);
+      var waypoints = [start].concat(interiorPoints, [end]);
+      for (var pointIndex = 0; pointIndex < waypoints.length - 1; pointIndex++) {
+        var from = waypoints[pointIndex], to = waypoints[pointIndex + 1];
+        var intersectingBody = bodies.some(function(body) {
+          return segmentIntersectsBounds(from, to, body.bounds);
+        });
+        if (!intersectingBody) {
+          candidatePoints.push(to);
+          continue;
+        }
+        var route = findOrthogonalRoute(
+          from,
+          to,
+          bodies,
+          tapPoints.filter(function(point3) {
+            return !samePoint(point3, from) && !samePoint(point3, to);
+          }),
+          wireSegments
+        );
+        if (!route) {
+          candidatePoints = originalPoints;
+          changed = false;
+          return;
+        }
+        route.slice(1).forEach(function(point3) {
+          candidatePoints.push(point3);
+        });
+        changed = true;
+      }
+    }
+    if (!changed) return;
+    var protectedPoints = tapPoints.concat(originalPoints.slice(1, -1));
+    var routedPoints = simplifyRoutePoints(candidatePoints, protectedPoints);
+    var candidate = JSON.parse(JSON.stringify(fixed));
+    candidate.elements[wireIndex].points = routedPoints;
+    var beforeConnectivity = routeConnectivitySignature(fixed);
+    var afterConnectivity = routeConnectivitySignature(candidate);
+    if (beforeConnectivity === null || beforeConnectivity !== afterConnectivity || crossingMarkerStatuses(fixed) !== crossingMarkerStatuses(candidate)) return;
+    fixed.elements[wireIndex].points = routedPoints;
+    changes.push("Rerouted " + elementName(wire, wireIndex) + " around component bodies.");
+    wire = fixed.elements[wireIndex];
+    wireSegments = routeWireSegments(fixed, wireIndex);
+    tapPoints = routeTapPoints(fixed, wireIndex, routedPoints[0], routedPoints[routedPoints.length - 1]);
+  });
+  return { spec: fixed, changes };
+}
+function topologyPinName(pin, index2) {
+  return pin.n === "at" ? String(index2 + 1) : String(pin.n);
+}
+function topologyReferenceKey(elementId, pinName) {
+  return String(elementId) + "\0" + String(pinName);
+}
+function inspectTopologyContract(spec, topology) {
+  var errors = [], warnings = [];
+  var pinsByReference = /* @__PURE__ */ Object.create(null);
+  var assignments = /* @__PURE__ */ Object.create(null);
+  var netPins = [];
+  var elementsById = /* @__PURE__ */ Object.create(null);
+  if (!spec || !Array.isArray(spec.elements)) {
+    return { errors: ["The topology has no usable component layout."], warnings: [] };
+  }
+  if (!topology || !Array.isArray(topology.nets) || !Array.isArray(topology.unconnectedPins)) {
+    return { errors: ["The proposal is missing its explicit pin-to-net topology."], warnings: [] };
+  }
+  spec.elements.forEach(function(element, elementIndex) {
+    if (!element || OTHER[element.type] || element.type === "label" || element.type === "box") return;
+    var pins;
+    try {
+      pins = pinsOf(element);
+    } catch (_error) {
+      errors.push(elementName(element, elementIndex) + " has no readable pin geometry.");
+      return;
+    }
+    if (!pins.length) return;
+    if (typeof element.id !== "string" || !element.id.trim()) {
+      errors.push(elementName(element, elementIndex) + " needs a stable id before pins can be assigned to nets.");
+      return;
+    }
+    if (elementsById[element.id]) {
+      errors.push('Component id "' + element.id + '" is used more than once.');
+      return;
+    }
+    elementsById[element.id] = element;
+    pins.forEach(function(pin, pinIndex) {
+      var name = topologyPinName(pin, pinIndex);
+      var refKey = topologyReferenceKey(element.id, name);
+      if (!pinsByReference[refKey]) pinsByReference[refKey] = [];
+      pinsByReference[refKey].push({
+        element,
+        elementId: element.id,
+        pinName: name,
+        sourcePinName: pin.n,
+        point: pin.p,
+        refKey
+      });
+    });
+  });
+  var seenNetIds = /* @__PURE__ */ Object.create(null);
+  topology.nets.forEach(function(net, netIndex) {
+    if (!net || typeof net.id !== "string" || !net.id.trim()) {
+      errors.push("Net " + (netIndex + 1) + " needs a non-empty name.");
+      netPins.push([]);
+      return;
+    }
+    if (seenNetIds[net.id]) errors.push('Net name "' + net.id + '" is used more than once.');
+    seenNetIds[net.id] = true;
+    if (!Array.isArray(net.pins) || net.pins.length < 2) {
+      errors.push('Net "' + net.id + '" must contain at least two distinct pins.');
+      netPins.push([]);
+      return;
+    }
+    var physicalPins = [], netSeen = /* @__PURE__ */ Object.create(null);
+    net.pins.forEach(function(reference) {
+      if (!reference || typeof reference.elementId !== "string" || typeof reference.pin !== "string") {
+        errors.push('Net "' + net.id + '" contains an invalid pin reference.');
+        return;
+      }
+      var refKey = topologyReferenceKey(reference.elementId, reference.pin);
+      var matches2 = pinsByReference[refKey];
+      if (!matches2 || !matches2.length) {
+        errors.push('Net "' + net.id + '" refers to missing pin ' + reference.elementId + "." + reference.pin + ".");
+        return;
+      }
+      if (netSeen[refKey]) {
+        errors.push("Pin " + reference.elementId + "." + reference.pin + ' appears more than once in net "' + net.id + '".');
+        return;
+      }
+      netSeen[refKey] = true;
+      if (Object.prototype.hasOwnProperty.call(assignments, refKey)) {
+        errors.push("Pin " + reference.elementId + "." + reference.pin + " is assigned to more than one topology entry.");
+        return;
+      }
+      assignments[refKey] = net.id;
+      physicalPins = physicalPins.concat(matches2);
+    });
+    netPins.push(physicalPins);
+  });
+  topology.unconnectedPins.forEach(function(reference) {
+    if (!reference || typeof reference.elementId !== "string" || typeof reference.pin !== "string") {
+      errors.push("The topology contains an invalid intentionally-unused pin reference.");
+      return;
+    }
+    var refKey = topologyReferenceKey(reference.elementId, reference.pin);
+    var matches2 = pinsByReference[refKey];
+    if (!matches2 || !matches2.length) {
+      errors.push("The topology marks missing pin " + reference.elementId + "." + reference.pin + " as intentionally unused.");
+      return;
+    }
+    if (Object.prototype.hasOwnProperty.call(assignments, refKey)) {
+      errors.push("Pin " + reference.elementId + "." + reference.pin + " is assigned to more than one topology entry.");
+      return;
+    }
+    assignments[refKey] = null;
+    matches2.forEach(function(pin) {
+      if (!isAdvisoryUnconnectedPin(pin.element, pin.sourcePinName)) {
+        errors.push(
+          "Required pin " + pin.elementId + "." + pin.pinName + " cannot be intentionally left unconnected."
+        );
+      } else {
+        warnings.push(
+          pin.elementId + "." + pin.pinName + " is intentionally unconnected."
+        );
+      }
+    });
+  });
+  Object.keys(pinsByReference).forEach(function(refKey) {
+    if (!Object.prototype.hasOwnProperty.call(assignments, refKey)) {
+      var pin = pinsByReference[refKey][0];
+      errors.push("Pin " + pin.elementId + "." + pin.pinName + " is missing from the topology.");
+    }
+  });
+  Object.keys(elementsById).forEach(function(elementId) {
+    var element = elementsById[elementId];
+    if (element.type !== "relay") return;
+    var relayPins = pinsOf(element).map(function(pin, index2) {
+      return { name: topologyPinName(pin, index2), refKey: topologyReferenceKey(elementId, topologyPinName(pin, index2)) };
+    });
+    ["COIL1", "COIL2", "COM"].forEach(function(requiredName) {
+      var requiredPin = relayPins.filter(function(pin) {
+        return pin.name === requiredName;
+      })[0];
+      if (requiredPin && assignments[requiredPin.refKey] == null) {
+        errors.push(elementId + "." + requiredName + " must be connected.");
+      }
+    });
+    var hasContact = relayPins.some(function(pin) {
+      return (pin.name === "NC" || pin.name === "NO") && Object.prototype.hasOwnProperty.call(assignments, pin.refKey) && assignments[pin.refKey] !== null;
+    });
+    if (!hasContact) errors.push(elementId + " must connect at least one of NC or NO.");
+  });
+  var expectedGroups = [];
+  topology.nets.forEach(function(net, netIndex) {
+    var members = netPins[netIndex] || [];
+    if (members.length) expectedGroups.push(members.map(function(pin) {
+      return pin.refKey;
+    }));
+  });
+  topology.unconnectedPins.forEach(function(reference) {
+    if (!reference || typeof reference.elementId !== "string" || typeof reference.pin !== "string") return;
+    var matches2 = pinsByReference[topologyReferenceKey(reference.elementId, reference.pin)] || [];
+    matches2.forEach(function(pin) {
+      expectedGroups.push([pin.refKey]);
+    });
+  });
+  return {
+    errors: [...new Set(errors)],
+    warnings: [...new Set(warnings)],
+    pinsByReference,
+    netPins,
+    expectedGroups
+  };
+}
+function canonicalTopologyGroups(groups) {
+  return groups.map(function(group) {
+    return group.slice().sort();
+  }).sort(function(left, right) {
+    return JSON.stringify(left).localeCompare(JSON.stringify(right));
+  });
+}
+function checkMaterializedTopology(spec, contract) {
+  if (!contract || contract.errors.length) return [];
+  var memberships;
+  try {
+    memberships = netlist(spec, true, true);
+  } catch (_error) {
+    return ["The generated wire geometry could not be compared with the declared topology."];
+  }
+  var actualByNet = /* @__PURE__ */ Object.create(null);
+  memberships.pinMembership.forEach(function(member) {
+    var element = spec.elements[member.elementIndex];
+    if (!element || typeof element.id !== "string") return;
+    var referenceKey = topologyReferenceKey(element.id, member.pinName);
+    if (!actualByNet[member.netKey]) actualByNet[member.netKey] = [];
+    actualByNet[member.netKey].push(referenceKey);
+  });
+  var actualGroups = canonicalTopologyGroups(Object.keys(actualByNet).map(function(netKey) {
+    return actualByNet[netKey];
+  }));
+  var expectedGroups = canonicalTopologyGroups(contract.expectedGroups);
+  return JSON.stringify(actualGroups) === JSON.stringify(expectedGroups) ? [] : ["The routed wires do not preserve the declared pin-to-net topology; a branch may be disconnected or two separate nets may have joined."];
+}
+function topologyCrossings(spec) {
+  var wires = [];
+  spec.elements.forEach(function(element, index2) {
+    if (!element || element.type !== "wire" || !Array.isArray(element.points)) return;
+    for (var segmentIndex = 0; segmentIndex < element.points.length - 1; segmentIndex++) {
+      wires.push({
+        wireIndex: index2,
+        netId: element.netId,
+        start: element.points[segmentIndex],
+        end: element.points[segmentIndex + 1]
+      });
+    }
+  });
+  var markerMap = /* @__PURE__ */ Object.create(null), errors = [];
+  function record2(point4, type) {
+    var pointKey = key(point4[0], point4[1]);
+    if (!markerMap[pointKey]) markerMap[pointKey] = { point: point4, type };
+    else if (markerMap[pointKey].type !== type) {
+      errors.push("The generated routes require both a junction and a non-connecting crossing at (" + point4[0] + ", " + point4[1] + ").");
+    }
+  }
+  function within(value, first2, second2) {
+    return value >= Math.min(first2, second2) - 0.01 && value <= Math.max(first2, second2) + 0.01;
+  }
+  for (var firstIndex = 0; firstIndex < wires.length; firstIndex++) {
+    for (var secondIndex = firstIndex + 1; secondIndex < wires.length; secondIndex++) {
+      var first = wires[firstIndex], second = wires[secondIndex];
+      var firstHorizontal = Math.abs(first.start[1] - first.end[1]) < 0.01;
+      var secondHorizontal = Math.abs(second.start[1] - second.end[1]) < 0.01;
+      if (firstHorizontal === secondHorizontal) continue;
+      var horizontal = firstHorizontal ? first : second;
+      var vertical = firstHorizontal ? second : first;
+      var point3 = [vertical.start[0], horizontal.start[1]];
+      if (!within(point3[0], horizontal.start[0], horizontal.end[0]) || !within(point3[1], vertical.start[1], vertical.end[1])) continue;
+      var firstInterior = pointOnRouteSegment(point3, first.start, first.end);
+      var secondInterior = pointOnRouteSegment(point3, second.start, second.end);
+      if (first.netId !== second.netId && (firstInterior || secondInterior) && !(firstInterior && secondInterior)) {
+        errors.push("Routes for separate nets meet at an endpoint near (" + point3[0] + ", " + point3[1] + ").");
+        continue;
+      }
+      if (first.netId === second.netId && (firstInterior || secondInterior)) {
+        record2(point3, "junction");
+      } else if (first.netId !== second.netId && firstInterior && secondInterior) {
+        record2(point3, "crossing");
+      }
+    }
+  }
+  var junctions = [], crossings = [];
+  Object.keys(markerMap).forEach(function(pointKey) {
+    var marker = markerMap[pointKey];
+    if (marker.type === "junction") junctions.push({ type: "junction", id: "J" + (junctions.length + 1), x: marker.point[0], y: marker.point[1] });
+    else crossings.push({ type: "crossing", id: "X" + (crossings.length + 1), at: marker.point });
+  });
+  return { junctions, crossings, errors: [...new Set(errors)] };
+}
+function materializeTopology(spec, topology) {
+  var contract = inspectTopologyContract(spec, topology);
+  var base = JSON.parse(JSON.stringify(spec));
+  base.elements = base.elements.filter(function(element) {
+    return element && element.type !== "wire" && element.type !== "junction" && element.type !== "crossing";
+  });
+  if (contract.errors.length) return { spec: base, errors: contract.errors, warnings: contract.warnings };
+  var routeCount = contract.netPins.reduce(function(total, pins) {
+    return total + Math.max(0, pins.length - 1);
+  }, 0);
+  if (routeCount > 300) {
+    return {
+      spec: base,
+      errors: ["This topology has too many pin connections to route in one proposal. Split it into smaller sections."],
+      warnings: contract.warnings
+    };
+  }
+  var usedIds = /* @__PURE__ */ Object.create(null);
+  base.elements.forEach(function(element) {
+    if (element && typeof element.id === "string") usedIds[element.id] = true;
+  });
+  function nextId(prefix) {
+    var suffix = 1, candidate = prefix + suffix;
+    while (usedIds[candidate]) candidate = prefix + ++suffix;
+    usedIds[candidate] = true;
+    return candidate;
+  }
+  var bodies = routeBodies(base), routeErrors = [];
+  topology.nets.forEach(function(net, netIndex) {
+    var members = contract.netPins[netIndex] || [];
+    if (members.length < 2) return;
+    members = members.slice().sort(function(left, right) {
+      return left.refKey.localeCompare(right.refKey) || left.point[0] - right.point[0] || left.point[1] - right.point[1];
+    });
+    var root = members[0], bestDistance = Infinity;
+    members.forEach(function(candidate) {
+      var distance = members.reduce(function(sum, other) {
+        return sum + Math.abs(candidate.point[0] - other.point[0]) + Math.abs(candidate.point[1] - other.point[1]);
+      }, 0);
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        root = candidate;
+      }
+    });
+    members.forEach(function(target) {
+      if (target === root || samePoint(root.point, target.point)) return;
+      var route = findOrthogonalRoute(
+        root.point,
+        target.point,
+        bodies,
+        routeTapPoints(base, -1, root.point, target.point),
+        routeWireSegments(base, -1)
+      );
+      if (!route || route.length < 2) {
+        routeErrors.push(
+          'Could not create a clear orthogonal route for net "' + net.id + '" between ' + root.elementId + "." + root.pinName + " and " + target.elementId + "." + target.pinName + "."
+        );
+        return;
+      }
+      base.elements.push({
+        type: "wire",
+        id: nextId("W"),
+        netId: net.id,
+        points: simplifyRoutePoints(route, [root.point, target.point])
+      });
+    });
+  });
+  if (routeErrors.length) return { spec: base, errors: [...new Set(routeErrors)], warnings: contract.warnings };
+  var routed = autoRouteWiresAroundBodies(base).spec;
+  var markers = topologyCrossings(routed);
+  if (markers.errors.length) return { spec: base, errors: markers.errors, warnings: contract.warnings };
+  markers.junctions.forEach(function(marker) {
+    marker.id = nextId("J");
+    routed.elements.push(marker);
+  });
+  markers.crossings.forEach(function(marker) {
+    marker.id = nextId("X");
+    routed.elements.push(marker);
+  });
+  var connectivityErrors = checkMaterializedTopology(routed, contract);
+  if (connectivityErrors.length) return { spec: base, errors: connectivityErrors, warnings: contract.warnings };
+  routed.elements.forEach(function(element) {
+    if (element && element.type === "wire") delete element.netId;
+  });
+  return { spec: routed, errors: [], warnings: contract.warnings };
+}
+function autoFix(spec) {
+  if (!spec || typeof spec !== "object" || !Array.isArray(spec.elements)) {
+    return { spec, changes: [] };
+  }
+  var fixed = JSON.parse(JSON.stringify(spec));
+  var changes = [];
+  function collectPins() {
+    var pins = [];
+    fixed.elements.forEach(function(element, index2) {
+      if (!element || element.type === "wire" || element.type === "junction" || element.type === "label" || element.type === "box") return;
+      pinsOf(element).forEach(function(pin) {
+        pins.push({ owner: elementName(element, index2) + "." + pin.n, point: pin.p });
+      });
+    });
+    return pins;
+  }
+  var pinEntries = collectPins();
+  var firstAnalysis = analyse(fixed);
+  var looseWireKeys = {};
+  firstAnalysis.freeEnds.forEach(function(entry) {
+    if (entry.kind === "wire") looseWireKeys[key(entry.point[0], entry.point[1])] = true;
+  });
+  fixed.elements.forEach(function(element) {
+    if (!element || element.type !== "wire" || element.open || !Array.isArray(element.points) || element.points.length < 2) return;
+    [0, element.points.length - 1].forEach(function(pointIndex) {
+      var point3 = element.points[pointIndex];
+      if (!isPt(point3) || !looseWireKeys[key(point3[0], point3[1])]) return;
+      var nearby = pinEntries.filter(function(pin) {
+        var dx = pin.point[0] - point3[0], dy = pin.point[1] - point3[1];
+        return Math.sqrt(dx * dx + dy * dy) <= PIN_SNAP_TOLERANCE;
+      });
+      if (nearby.length !== 1) return;
+      var target = nearby[0].point;
+      if (key(point3[0], point3[1]) === key(target[0], target[1])) return;
+      element.points[pointIndex] = [target[0], target[1]];
+      changes.push("Snapped a wire endpoint to " + nearby[0].owner + ".");
+    });
+  });
+  var afterSnap = analyse(fixed);
+  looseWireKeys = {};
+  afterSnap.freeEnds.forEach(function(entry) {
+    if (entry.kind === "wire") looseWireKeys[key(entry.point[0], entry.point[1])] = true;
+  });
+  function isPositiveTerminal(element) {
+    if (!element || element.type !== "terminal") return false;
+    return /^(?:\+\s*\d+(?:\.\d+)?\s*v?|vcc|vdd|v\+|power)$/i.test(String(element.label || element.value || "").trim());
+  }
+  function hasRailMarker(point3) {
+    return fixed.elements.some(function(element) {
+      if (!element || element.type !== "ground" && !isPositiveTerminal(element)) return false;
+      return isPt(element.at) && key(element.at[0], element.at[1]) === key(point3[0], point3[1]);
+    });
+  }
+  function attachmentPoints(railIndex, rail, start, end) {
+    var found = {};
+    fixed.elements.forEach(function(element, index2) {
+      if (!element || index2 === railIndex) return;
+      var points = [];
+      if (element.type === "wire" && Array.isArray(element.points)) {
+        points = element.points.filter(isPt);
+      } else if (element.type === "junction" && isNum(element.x) && isNum(element.y)) {
+        points = [[element.x, element.y]];
+      } else if (element.type !== "label" && element.type !== "box") {
+        points = pinsOf(element).map(function(pin) {
+          return pin.p;
+        });
+      }
+      points.forEach(function(point3) {
+        if (!onSegInterior(point3[0], point3[1], start, end)) return;
+        found[key(point3[0], point3[1])] = point3;
+      });
+    });
+    return Object.keys(found).map(function(pointKey) {
+      return found[pointKey];
+    });
+  }
+  function segmentParameter(point3, start, end) {
+    var dx = end[0] - start[0], dy = end[1] - start[1];
+    var lengthSquared = dx * dx + dy * dy;
+    return lengthSquared ? ((point3[0] - start[0]) * dx + (point3[1] - start[1]) * dy) / lengthSquared : 0;
+  }
+  fixed.elements.forEach(function(element, index2) {
+    if (!element || element.type !== "wire" || element.open || !Array.isArray(element.points) || element.points.length !== 2) return;
+    var start = element.points[0], end = element.points[1];
+    if (!isPt(start) || !isPt(end)) return;
+    var dx = end[0] - start[0], dy = end[1] - start[1];
+    var length = Math.sqrt(dx * dx + dy * dy);
+    if (dx !== 0 && dy !== 0 || length < 120) return;
+    var startMarked = hasRailMarker(start), endMarked = hasRailMarker(end);
+    if (startMarked === endMarked) return;
+    var tail = startMarked ? end : start;
+    if (!looseWireKeys[key(tail[0], tail[1])]) return;
+    var attachments = attachmentPoints(index2, element, start, end);
+    if (attachments.length < 2) return;
+    var values = attachments.map(function(point3) {
+      return { point: point3, parameter: segmentParameter(point3, start, end) };
+    }).sort(function(left, right) {
+      return left.parameter - right.parameter;
+    });
+    var target = startMarked ? values[values.length - 1] : values[0];
+    if (!target || target.parameter <= 0.01 || target.parameter >= 0.99) return;
+    var original = tail.slice();
+    if (startMarked) element.points[1] = [target.point[0], target.point[1]];
+    else element.points[0] = [target.point[0], target.point[1]];
+    changes.push("Trimmed a dangling power/ground rail tail from (" + original[0] + "," + original[1] + ") to (" + target.point[0] + "," + target.point[1] + ").");
+  });
+  var routed = autoRouteWiresAroundBodies(fixed);
+  fixed = routed.spec;
+  changes = changes.concat(routed.changes);
+  return { spec: fixed, changes };
+}
+function linesOf(el) {
+  var l = [];
+  if (el.label) l.push({ s: el.label, bold: true });
+  if (el.value) l.push({ s: el.value, bold: false });
+  return l;
+}
+function placeLabel(lines, px, py, pos, d, nudge) {
+  return withTextRole("component-label", function() {
+    var n = lines.length, out = "";
+    nudge = nudge || [0, 0];
+    for (var i = 0; i < n; i++) {
+      var L2 = lines[i], x = px, y = py, a = "middle";
+      if (pos === "above") {
+        y = py - d - (n - 1 - i) * 16;
+      } else if (pos === "below") {
+        y = py + d + 12 + i * 16;
+      } else {
+        y = py + (i - (n - 1) / 2) * 16 + 4;
+        if (pos === "left") {
+          x = px - d;
+          a = "end";
+        } else {
+          x = px + d;
+          a = "start";
+        }
+      }
+      out += textEl(x + nudge[0], y + nudge[1], L2.s, a, L2.bold ? 14 : 12, L2.bold, L2.bold ? "text" : "muted");
+    }
+    return out;
+  });
+}
+function placeAt(lines, el) {
+  return withTextRole("component-label", function() {
+    var out = "", anchor = el.labelAnchor || "start";
+    for (var i = 0; i < lines.length; i++) {
+      out += textEl(el.labelAt[0], el.labelAt[1] + i * 16, lines[i].s, anchor, lines[i].bold ? 14 : 12, lines[i].bold, lines[i].bold ? "text" : "muted");
+    }
+    return out;
+  });
+}
+function drawTwo(el, parts) {
+  var def = TWO[el.type], twoPins = pinsOf(el), a = twoPins[0].p, b = twoPins[1].p;
+  var dx = b[0] - a[0], dy = b[1] - a[1];
+  var L2 = Math.sqrt(dx * dx + dy * dy), ang = Math.atan2(dy, dx), deg = ang * 180 / Math.PI, c = L2 / 2;
+  var body = def.draw(c, el);
+  parts.comp += '<g transform="translate(' + f(a[0]) + " " + f(a[1]) + ") rotate(" + f(deg) + ')">' + ln(0, 0, c - def.hl, 0) + ln(c + def.hr, 0, L2, 0) + body.s + "</g>";
+  (body.t || []).forEach(function(tx) {
+    var gx = a[0] + tx.x * Math.cos(ang) - tx.y * Math.sin(ang);
+    var gy = a[1] + tx.x * Math.sin(ang) + tx.y * Math.cos(ang);
+    parts.text += textEl(gx, gy, tx.s, tx.anchor, tx.size, false, "text");
+  });
+  var lines = linesOf(el);
+  if (!lines.length) return;
+  var mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+  if (el.labelAt) {
+    parts.text += placeAt(lines, el);
+    return;
+  }
+  var pos = el.labelPos || (Math.abs(dx) >= Math.abs(dy) ? "above" : "right");
+  parts.text += placeLabel(lines, mx, my, pos, def.hp + 8, el.labelNudge);
+}
+function drawTransistor(el, parts) {
+  var x = el.at[0], y = el.at[1], npn = el.type === "npn", s2 = "";
+  var pins = pinsOf(el), base = pins.filter(function(pin) {
+    return pin.n === "B";
+  })[0].p;
+  var collector = pins.filter(function(pin) {
+    return pin.n === "C";
+  })[0].p;
+  var emitter = pins.filter(function(pin) {
+    return pin.n === "E";
+  })[0].p;
+  if (el.circle !== false) s2 += '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="44" stroke-width="0.5"/>';
+  s2 += ln(base[0], y - 30, base[0], y + 30, ' stroke-width="3"');
+  if (npn) {
+    s2 += ln(base[0], y - 14, collector[0], collector[1]) + ln(base[0], y + 14, emitter[0], emitter[1], ARROW);
+  } else {
+    s2 += ln(base[0], y + 14, collector[0], collector[1]) + ln(emitter[0], emitter[1], base[0] + (el.flip ? -1 : 1), y - 14.6, ARROW);
+  }
+  parts.comp += s2;
+  var lines = linesOf(el);
+  if (!lines.length) return;
+  if (el.labelAt) {
+    parts.text += placeAt(lines, el);
+    return;
+  }
+  var lx = x + 10 * (el.flip ? -1 : 1), ly = y + 62;
+  parts.text += withTextRole("component-label", function() {
+    var text3 = "";
+    for (var i = 0; i < lines.length; i++) {
+      text3 += textEl(
+        lx + (el.labelNudge ? el.labelNudge[0] : 0),
+        ly + i * 16 + (el.labelNudge ? el.labelNudge[1] : 0),
+        lines[i].s,
+        el.flip ? "start" : "end",
+        lines[i].bold ? 14 : 12,
+        lines[i].bold,
+        lines[i].bold ? "text" : "muted"
+      );
+    }
+    return text3;
+  });
+}
+function drawOpamp(el, parts) {
+  var x = el.at[0], y = el.at[1], pins = pinsOf(el);
+  var inv = pins.filter(function(pin) {
+    return pin.n === "INV";
+  })[0].p;
+  var noninv = pins.filter(function(pin) {
+    return pin.n === "NONINV";
+  })[0].p;
+  var out = pins.filter(function(pin) {
+    return pin.n === "OUT";
+  })[0].p;
+  parts.comp += '<polygon points="' + f(inv[0]) + "," + f(y - 40) + " " + f(inv[0]) + "," + f(y + 40) + " " + f(out[0]) + "," + f(out[1]) + '"/>';
+  parts.text += textEl(inv[0] + 7, inv[1] + 4, "\u2212", "start", 14, false, "text") + textEl(noninv[0] + 7, noninv[1] + 4, "+", "start", 14, false, "text");
+  var lines = linesOf(el);
+  if (!lines.length) return;
+  if (el.labelAt) {
+    parts.text += placeAt(lines, el);
+    return;
+  }
+  parts.text += placeLabel(lines, x - 5, y - 40, el.labelPos || "above", 6, el.labelNudge);
+}
+function drawPotentiometer(el, parts) {
+  var x = el.at[0], y = el.at[1];
+  parts.comp += '<rect x="' + f(x - 20) + '" y="' + f(y - 10) + '" width="40" height="20"/>' + ln(x - 44, y, x - 20, y) + ln(x + 20, y, x + 44, y) + ln(x, y - 52, x, y - 15, ARROW);
+  var lines = linesOf(el);
+  if (el.labelAt) {
+    parts.text += placeAt(lines, el);
+    return;
+  }
+  parts.text += placeLabel(lines, x, y - 10, el.labelPos || "above", 18, el.labelNudge);
+}
+function drawFieldEffectTransistor(el, parts) {
+  var x = el.at[0], y = el.at[1], mirror = el.flip ? -1 : 1;
+  var typeIsP = el.type === "pmos" || el.type === "pjfet" || el.type === "mosfet" && el.channel === "p";
+  var symbol2 = '<g transform="translate(' + f(x) + " " + f(y) + ") scale(" + mirror + ' 1)">' + ln(-40, 0, -12, 0) + ln(-12, -27, -12, 27, ' stroke-width="3"') + ln(0, -25, 0, 25, ' stroke-width="3"') + ln(20, -40, 20, -25) + ln(20, -25, 4, -25) + ln(20, 40, 20, 25) + ln(20, 25, 4, 25) + ln(-4, -13, 0, -13, typeIsP ? ARROW : "") + "</g>";
+  parts.comp += symbol2;
+  var lines = linesOf(el);
+  if (!lines.length) return;
+  if (el.labelAt) {
+    parts.text += placeAt(lines, el);
+    return;
+  }
+  parts.text += placeLabel(lines, x, y + 48, el.labelPos || "below", 8, el.labelNudge);
+}
+function drawRegulator(el, parts) {
+  var x = el.at[0], y = el.at[1];
+  parts.comp += '<rect x="' + f(x - 28) + '" y="' + f(y - 22) + '" width="56" height="44"/>' + ln(x - 50, y, x - 28, y) + ln(x + 28, y, x + 50, y) + ln(x, y + 22, x, y + 50);
+  parts.text += textEl(x, y + 4, "REG", "middle", 10, true, "text");
+  var lines = linesOf(el);
+  if (el.labelAt) {
+    parts.text += placeAt(lines, el);
+    return;
+  }
+  parts.text += placeLabel(lines, x, y - 22, el.labelPos || "above", 5, el.labelNudge);
+}
+function drawTransformer(el, parts) {
+  var x = el.at[0], y = el.at[1], coils = "";
+  for (var i = 0; i < 3; i++) {
+    var cy = y - 24 + i * 16;
+    coils += '<path d="M' + f(x - 18) + " " + f(cy) + ' a8 8 0 0 1 16 0"/><path d="M' + f(x + 18) + " " + f(cy) + ' a8 8 0 0 0 -16 0"/>';
+  }
+  parts.comp += coils + ln(x - 2, y - 43, x - 2, y + 43) + ln(x + 2, y - 43, x + 2, y + 43);
+  parts.comp += '<circle cx="' + f(x - 31) + '" cy="' + f(y - 30) + '" r="2.5" fill="' + T.stroke + '"/><circle cx="' + f(x + 31) + '" cy="' + f(y - 30) + '" r="2.5" fill="' + T.stroke + '"/>';
+  var lines = linesOf(el);
+  if (el.labelAt) {
+    parts.text += placeAt(lines, el);
+    return;
+  }
+  parts.text += placeLabel(lines, x, y + 52, el.labelPos || "below", 8, el.labelNudge);
+}
+function drawRelay(el, parts) {
+  var x = el.at[0], y = el.at[1];
+  parts.comp += '<rect x="' + f(x - 36) + '" y="' + f(y - 28) + '" width="70" height="56" rx="3"/><path d="M' + f(x - 24) + " " + f(y - 10) + ' q12 -18 24 0 t24 0"/>' + ln(x + 34, y, x + 45, y) + ln(x + 45, y, x + 55, y - 30) + ln(x + 45, y, x + 55, y + 30);
+  parts.comp += '<circle cx="' + f(x + 45) + '" cy="' + f(y) + '" r="2.5" fill="' + T.stroke + '"/><circle cx="' + f(x + 55) + '" cy="' + f(y - 30) + '" r="2.5" fill="' + T.stroke + '"/><circle cx="' + f(x + 55) + '" cy="' + f(y + 30) + '" r="2.5" fill="' + T.stroke + '"/>';
+  var lines = linesOf(el);
+  if (el.labelAt) {
+    parts.text += placeAt(lines, el);
+    return;
+  }
+  parts.text += placeLabel(lines, x, y - 32, el.labelPos || "above", 7, el.labelNudge);
+}
+function drawBridge(el, parts) {
+  var x = el.at[0], y = el.at[1];
+  parts.comp += '<polygon points="' + f(x) + "," + f(y - 30) + " " + f(x + 30) + "," + f(y) + " " + f(x) + "," + f(y + 30) + " " + f(x - 30) + "," + f(y) + '"/><path d="M' + f(x - 14) + " " + f(y - 8) + " l12 0 l-6 -6 z M" + f(x + 14) + " " + f(y + 8) + " l-12 0 l6 6 z M" + f(x - 8) + " " + f(y + 14) + " l0 -12 l-6 6 z M" + f(x + 8) + " " + f(y - 14) + ' l0 12 l6 -6 z"/>';
+  var lines = linesOf(el);
+  if (el.labelAt) {
+    parts.text += placeAt(lines, el);
+    return;
+  }
+  parts.text += placeLabel(lines, x, y - 34, el.labelPos || "above", 7, el.labelNudge);
+}
+function drawOptocoupler(el, parts) {
+  var x = el.at[0], y = el.at[1];
+  parts.comp += '<rect x="' + f(x - 34) + '" y="' + f(y - 30) + '" width="68" height="60" rx="4"/>' + ln(x, y - 28, x, y + 28, ' stroke-dasharray="4 3"') + ln(x - 26, y - 12, x - 10, y - 12) + ln(x - 26, y + 12, x - 10, y + 12) + ln(x - 10, y - 20, x - 10, y + 20) + '<path d="M' + f(x + 8) + " " + f(y - 18) + ' l14 12 l-14 12 z"/>' + ln(x + 22, y - 18, x + 22, y + 6) + ln(x + 22, y - 15, x + 30, y - 24, ARROW);
+  var lines = linesOf(el);
+  if (el.labelAt) {
+    parts.text += placeAt(lines, el);
+    return;
+  }
+  parts.text += placeLabel(lines, x, y - 34, el.labelPos || "above", 8, el.labelNudge);
+}
+function drawPinBlock(el, parts) {
+  var x = el.at[0], y = el.at[1];
+  var left = el.pins.filter(function(pin) {
+    return pin.side === "left";
+  });
+  var right = el.pins.filter(function(pin) {
+    return pin.side === "right";
+  });
+  var height = Math.max(48, Math.max(left.length, right.length) * 24 + 16);
+  parts.comp += '<rect x="' + f(x - 44) + '" y="' + f(y - height / 2) + '" width="88" height="' + f(height) + '"/>';
+  pinsOf(el).forEach(function(pin) {
+    var leftSide = el.pins.filter(function(item) {
+      return item.side === "left";
+    });
+    var index2 = leftSide.findIndex(function(item) {
+      return item.name === pin.n;
+    });
+    var side = index2 >= 0 ? "left" : "right";
+    var group = side === "left" ? left : right;
+    index2 = group.findIndex(function(item) {
+      return item.name === pin.n;
+    });
+    var offsetY = (index2 - (group.length - 1) / 2) * 24;
+    var pinX = x + (side === "left" ? -64 : 64);
+    parts.comp += ln(pinX, y + offsetY, x + (side === "left" ? -44 : 44), y + offsetY);
+    parts.text += withTextRole("pin-label", function() {
+      return textEl(x + (side === "left" ? -48 : 48), y + offsetY + 3, pin.n, side === "left" ? "end" : "start", 9, false, "muted");
+    });
+  });
+  if (el.value) parts.text += withTextRole("component-label", function() {
+    return textEl(x, y + 4, el.value, "middle", 11, true, "text");
+  });
+  if (el.label) parts.text += withTextRole("component-label", function() {
+    return textEl(x, y + height / 2 + 17, el.label, "middle", 11, true, "text");
+  });
+}
+function kicadArcPath(points) {
+  var a = points[0], m = points[1], b = points[2];
+  var determinant = 2 * (a[0] * (m[1] - b[1]) + m[0] * (b[1] - a[1]) + b[0] * (a[1] - m[1]));
+  if (Math.abs(determinant) < 1e-3) {
+    var controlX = 2 * m[0] - (a[0] + b[0]) / 2;
+    var controlY = 2 * m[1] - (a[1] + b[1]) / 2;
+    return "M" + f(a[0]) + " " + f(a[1]) + " Q" + f(controlX) + " " + f(controlY) + " " + f(b[0]) + " " + f(b[1]);
+  }
+  var aa = a[0] * a[0] + a[1] * a[1];
+  var mm = m[0] * m[0] + m[1] * m[1];
+  var bb = b[0] * b[0] + b[1] * b[1];
+  var centerX = (aa * (m[1] - b[1]) + mm * (b[1] - a[1]) + bb * (a[1] - m[1])) / determinant;
+  var centerY = (aa * (b[0] - m[0]) + mm * (a[0] - b[0]) + bb * (m[0] - a[0])) / determinant;
+  var radius = Math.sqrt(Math.pow(a[0] - centerX, 2) + Math.pow(a[1] - centerY, 2));
+  var tau = Math.PI * 2;
+  function angle(point3) {
+    return Math.atan2(point3[1] - centerY, point3[0] - centerX);
+  }
+  function positiveAngle(value) {
+    return (value % tau + tau) % tau;
+  }
+  var start = angle(a), middle = angle(m), end = angle(b);
+  var clockwiseSpan = positiveAngle(end - start);
+  var middleClockwise = positiveAngle(middle - start);
+  var sweep = middleClockwise <= clockwiseSpan + 1e-3 ? 1 : 0;
+  var span = sweep ? clockwiseSpan : positiveAngle(start - end);
+  return "M" + f(a[0]) + " " + f(a[1]) + " A" + f(radius) + " " + f(radius) + " 0 " + (span > Math.PI ? 1 : 0) + " " + sweep + " " + f(b[0]) + " " + f(b[1]);
+}
+function drawKicadGraphic(graphic) {
+  var points = Array.isArray(graphic.points) ? graphic.points : [];
+  var fill = graphic.fillType === "background" ? T.background || "#fff" : "none";
+  var width = isNum(graphic.strokeWidth) ? Math.max(0, graphic.strokeWidth) : T.lineWidth;
+  var style = ' stroke-width="' + f(width) + '" fill="' + esc2(fill) + '"';
+  if (graphic.type === "polyline" || graphic.type === "bezier") {
+    if (points.length < 2) return "";
+    var path2 = "";
+    if (graphic.type === "bezier" && points.length === 4) {
+      path2 = "M" + f(points[0][0]) + " " + f(points[0][1]) + " C" + f(points[1][0]) + " " + f(points[1][1]) + " " + f(points[2][0]) + " " + f(points[2][1]) + " " + f(points[3][0]) + " " + f(points[3][1]);
+    } else {
+      path2 = "M" + f(points[0][0]) + " " + f(points[0][1]);
+      for (var p = 1; p < points.length; p++) path2 += " L" + f(points[p][0]) + " " + f(points[p][1]);
+    }
+    if (graphic.closed) path2 += " Z";
+    return '<path d="' + path2 + '"' + style + "/>";
+  }
+  if (graphic.type === "rectangle" && points.length >= 2) {
+    var x = Math.min(points[0][0], points[1][0]), y = Math.min(points[0][1], points[1][1]);
+    return '<rect x="' + f(x) + '" y="' + f(y) + '" width="' + f(Math.abs(points[1][0] - points[0][0])) + '" height="' + f(Math.abs(points[1][1] - points[0][1])) + '"' + style + "/>";
+  }
+  if (graphic.type === "circle" && points.length && isNum(graphic.radius) && graphic.radius >= 0) {
+    return '<circle cx="' + f(points[0][0]) + '" cy="' + f(points[0][1]) + '" r="' + f(graphic.radius) + '"' + style + "/>";
+  }
+  if (graphic.type === "arc" && points.length >= 3) {
+    return '<path d="' + kicadArcPath(points) + '"' + style + "/>";
+  }
+  if (graphic.type === "text" && points.length && typeof graphic.text === "string") {
+    var size = isNum(graphic.fontSize) ? Math.max(1, graphic.fontSize) : 12;
+    return '<text x="' + f(points[0][0]) + '" y="' + f(points[0][1]) + '" text-anchor="middle" dominant-baseline="middle" font-size="' + f(size) + '" fill="' + esc2(T.text) + '" stroke="none">' + esc2(graphic.text) + "</text>";
+  }
+  return "";
+}
+function drawKicadPin(pin, el, parts) {
+  var point3 = pin.point, bodyPoint = pin.bodyPoint;
+  if (!isPt(point3) || !isPt(bodyPoint)) return;
+  var dx = bodyPoint[0] - point3[0], dy = bodyPoint[1] - point3[1];
+  var length = Math.sqrt(dx * dx + dy * dy);
+  var ux = length > 1e-3 ? dx / length : 1, uy = length > 1e-3 ? dy / length : 0;
+  var worldPoint = transformKicadPoint(point3, el);
+  var worldDirection = transformKicadPoint([point3[0] + ux, point3[1] + uy], el);
+  var worldUx = worldDirection[0] - worldPoint[0];
+  var marker = "";
+  if (length > 1e-3) marker += ln(point3[0], point3[1], bodyPoint[0], bodyPoint[1]);
+  var shape = typeof pin.shape === "string" ? pin.shape : "";
+  if (/inverted/.test(shape)) {
+    marker += '<circle cx="' + f(bodyPoint[0]) + '" cy="' + f(bodyPoint[1]) + '" r="4" fill="' + esc2(T.background || "#fff") + '"/>';
+  }
+  if (/clock/.test(shape)) {
+    var tipX = bodyPoint[0] + ux * 8, tipY = bodyPoint[1] + uy * 8;
+    var baseX = bodyPoint[0] - ux * 3, baseY = bodyPoint[1] - uy * 3;
+    var perpendicularX = -uy * 5, perpendicularY = ux * 5;
+    marker += '<path d="M' + f(tipX) + " " + f(tipY) + " L" + f(baseX + perpendicularX) + " " + f(baseY + perpendicularY) + " L" + f(baseX - perpendicularX) + " " + f(baseY - perpendicularY) + ' Z" fill="' + esc2(T.background || "#fff") + '"/>';
+  }
+  if (marker) parts.comp += '<g transform="' + kicadTransform(el) + '">' + marker + "</g>";
+  var anchor = worldUx > 0.25 ? "start" : worldUx < -0.25 ? "end" : "middle";
+  if (pin.showNumber && pin.number) {
+    var numberPoint = transformKicadPoint([point3[0] - ux * 8, point3[1] - uy * 8], el);
+    parts.text += textEl(numberPoint[0], numberPoint[1] + 3, pin.number, anchor === "start" ? "end" : anchor === "end" ? "start" : "middle", 8, false, "muted");
+  }
+  if (pin.showName && pin.name) {
+    var namePoint = transformKicadPoint([bodyPoint[0] + ux * 5, bodyPoint[1] + uy * 5], el);
+    parts.text += textEl(namePoint[0], namePoint[1] + 3, pin.name, anchor, 9, false, "text");
+  }
+}
+function drawKicadSymbol(el, parts) {
+  var unit = kicadUnitOf(el);
+  if (!unit) return;
+  var drawing = (unit.graphics || []).map(drawKicadGraphic).join("");
+  parts.comp += '<g transform="' + kicadTransform(el) + '">' + drawing + "</g>";
+  (unit.pins || []).forEach(function(pin) {
+    withTextRole("pin-label", function() {
+      drawKicadPin(pin, el, parts);
+    });
+  });
+  var lines = linesOf(el);
+  if (!lines.length) return;
+  if (el.labelAt) {
+    parts.text += placeAt(lines, el);
+    return;
+  }
+  parts.text += placeLabel(lines, el.at[0], el.at[1], el.labelPos || "above", 8, el.labelNudge);
+}
+var WIRESEGS = [];
+function wireDirAt(x, y) {
+  for (var i = 0; i < WIRESEGS.length; i++) {
+    var a = WIRESEGS[i][0], b = WIRESEGS[i][1], o = null;
+    if (a[0] === x && a[1] === y) o = b;
+    else if (b[0] === x && b[1] === y) o = a;
+    if (o) {
+      if (o[1] === y) return o[0] > x ? "right" : "left";
+      if (o[0] === x) return o[1] > y ? "down" : "up";
+    }
+  }
+  return null;
+}
+function drawSingle(el, parts) {
+  var pin = pinsOf(el)[0].p;
+  var x = pin[0], y = pin[1], lines = linesOf(el), pos, px = x, py = y, d = 8;
+  if (el.type === "ground") {
+    parts.comp += ln(x, y, x, y + 10) + ln(x - 12, y + 10, x + 12, y + 10) + ln(x - 8, y + 15, x + 8, y + 15) + ln(x - 4, y + 20, x + 4, y + 20);
+    pos = "below";
+    py = y + 20;
+    d = 4;
+  } else if (el.type === "antenna") {
+    var h = el.height || 55;
+    parts.comp += ln(x, y, x, y - h) + ln(x, y - h + 16, x - 12, y - h) + ln(x, y - h + 16, x + 12, y - h);
+    pos = "above";
+    py = y - h;
+    d = 8;
+  } else {
+    parts.comp += '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="4"/>';
+    pos = "right";
+    d = 10;
+    var wl = wireDirAt(x, y);
+    if (wl === "right") pos = "left";
+    else if (wl === "left") pos = "right";
+    else if (wl === "down") {
+      pos = "above";
+      d = 10;
+    } else if (wl === "up") {
+      pos = "below";
+      d = 4;
+    }
+  }
+  if (!lines.length) return;
+  if (el.labelAt) {
+    parts.text += placeAt(lines, el);
+    return;
+  }
+  parts.text += placeLabel(lines, px, py, el.labelPos || pos, d, el.labelNudge);
+}
+function render(spec, opts, layoutBoxes) {
+  var a = analyse(spec);
+  if (a.errors.length && !(opts && opts.allowStructuralErrors === true)) {
+    throw new Error("Invalid circuit spec:\n- " + a.errors.join("\n- "));
+  }
+  T = {};
+  [DEFAULT_THEME, spec.theme || {}, opts || {}].forEach(function(src) {
+    for (var k in src) T[k] = src[k];
+  });
+  var parts = { box: "", wire: "", comp: "", text: "" };
+  WIRESEGS = [];
+  TEXTBOX = [];
+  spec.elements.forEach(function(el, index2) {
+    if (el.type === "wire") {
+      for (var i = 0; i < el.points.length - 1; i++) {
+        WIRESEGS.push([el.points[i], el.points[i + 1], elementName(el, index2)]);
+      }
+    }
+  });
+  spec.elements.forEach(function(el, index2) {
+    var t = el.type;
+    TEXTOWNER = elementName(el, index2);
+    TEXTROLE = "symbol-text";
+    if (t === "box") {
+      parts.box += '<rect x="' + f(el.x) + '" y="' + f(el.y) + '" width="' + f(el.w) + '" height="' + f(el.h) + '" rx="8" stroke="' + T.muted + '" stroke-width="0.8" stroke-dasharray="6 4"/>';
+      if (el.label) parts.text += withTextRole("annotation-label", function() {
+        return textEl(el.x + 14, el.y + 22, el.label, "start", 14, true, "text");
+      });
+    } else if (t === "wire") {
+      parts.wire += '<polyline points="' + el.points.map(function(p) {
+        return f(p[0]) + "," + f(p[1]);
+      }).join(" ") + '"/>';
+    } else if (t === "label") {
+      var lsz = el.size || 14;
+      parts.text += withTextRole("annotation-label", function() {
+        return textEl(el.at[0], el.at[1], el.text, el.anchor || "start", lsz, el.bold !== void 0 ? !!el.bold : lsz >= 14, el.muted ? "muted" : "text");
+      });
+    } else if (t === "crossing") {
+    } else if (t === "kicad") {
+      drawKicadSymbol(el, parts);
+    } else if (TWO[t]) {
+      drawTwo(el, parts);
+    } else if (t === "npn" || t === "pnp") {
+      drawTransistor(el, parts);
+    } else if (t === "nmos" || t === "pmos" || t === "mosfet" || t === "njfet" || t === "pjfet") {
+      drawFieldEffectTransistor(el, parts);
+    } else if (t === "potentiometer") {
+      drawPotentiometer(el, parts);
+    } else if (t === "opamp" || t === "comparator") {
+      drawOpamp(el, parts);
+    } else if (t === "regulator") {
+      drawRegulator(el, parts);
+    } else if (t === "transformer") {
+      drawTransformer(el, parts);
+    } else if (t === "relay") {
+      drawRelay(el, parts);
+    } else if (t === "bridge") {
+      drawBridge(el, parts);
+    } else if (t === "opto") {
+      drawOptocoupler(el, parts);
+    } else if (t === "ic" || t === "connector") {
+      drawPinBlock(el, parts);
+    } else if (SINGLE[t]) {
+      drawSingle(el, parts);
+    }
+  });
+  var dots = "", seen = {};
+  a.junctions.forEach(function(j) {
+    var k = key(j[0], j[1]);
+    if (seen[k]) return;
+    seen[k] = 1;
+    dots += '<circle cx="' + f(j[0]) + '" cy="' + f(j[1]) + '" r="' + T.dotRadius + '"/>';
+  });
+  var vx = 0, vy = 0, W2 = spec.width, H2 = spec.height;
+  if (!isNum(W2) || !isNum(H2)) {
+    var bb = a.bbox ? { x0: a.bbox.x0, y0: a.bbox.y0, x1: a.bbox.x1, y1: a.bbox.y1 } : { x0: 0, y0: 0, x1: 200, y1: 200 }, pad = T.padding;
+    TEXTBOX.forEach(function(b) {
+      bb.x0 = Math.min(bb.x0, b[0]);
+      bb.y0 = Math.min(bb.y0, b[1]);
+      bb.x1 = Math.max(bb.x1, b[2]);
+      bb.y1 = Math.max(bb.y1, b[3]);
+    });
+    vx = Math.floor(bb.x0 - pad);
+    vy = Math.floor(bb.y0 - pad);
+    W2 = Math.ceil(bb.x1 - bb.x0 + 2 * pad);
+    H2 = Math.ceil(bb.y1 - bb.y0 + 2 * pad);
+  }
+  if (Array.isArray(layoutBoxes)) {
+    TEXTBOX.forEach(function(box) {
+      layoutBoxes.push(box);
+    });
+  }
+  TEXTBOX = null;
+  TEXTOWNER = "";
+  TEXTROLE = "symbol-text";
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="' + W2 + '" height="' + H2 + '" viewBox="' + vx + " " + vy + " " + W2 + " " + H2 + '" preserveAspectRatio="xMidYMid meet" font-family="' + esc2(T.font) + '"><title>' + esc2(spec.title || "Circuit schematic") + '</title><defs><marker id="cd-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="' + T.stroke + '" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>' + (T.background ? '<rect x="' + vx + '" y="' + vy + '" width="' + W2 + '" height="' + H2 + '" fill="' + T.background + '"/>' : "") + '<g fill="none" stroke="' + T.stroke + '" stroke-width="' + T.lineWidth + '" stroke-linecap="round" stroke-linejoin="round">' + parts.box + parts.wire + parts.comp + '</g><g fill="' + T.stroke + '" stroke="none">' + dots + "</g><g>" + parts.text + "</g></svg>";
+}
+var TWO_BODY_BOUNDS = {
+  resistor: [-25, -10, 25, 10],
+  capacitor: [-6, -14, 6, 14],
+  electrolytic: [-16, -14, 9, 14],
+  inductor: [-32, -8, 32, 8],
+  diode: [-10, -10, 10, 10],
+  zener: [-10, -14, 14, 14],
+  led: [-10, -24, 15, 10],
+  battery: [-15, -14, 5, 14],
+  switch: [-18, -16, 18, 3],
+  mic: [-18, -18, 18, 18],
+  speaker: [-8, -18, 16, 18],
+  lamp: [-14, -14, 14, 14],
+  acsource: [-16, -16, 16, 16],
+  crystal: [-9, -13, 9, 13],
+  fuse: [-18, -9, 18, 9],
+  thermistor: [-25, -15, 25, 15],
+  photoresistor: [-31, -27, 25, 20],
+  varistor: [-25, -17, 25, 17],
+  photodiode: [-24, -29, 10, 10],
+  schottky: [-10, -10, 15, 10],
+  dcsource: [-21, -21, 21, 21],
+  currentsource: [-21, -21, 21, 21],
+  motor: [-22, -22, 22, 22],
+  buzzer: [-33, -22, 33, 22],
+  solarcell: [-24, -27, 22, 15]
+};
+var MULTI_BODY_BOUNDS = {
+  npn: [-44, -44, 44, 44],
+  pnp: [-44, -44, 44, 44],
+  opamp: [-40, -40, 40, 40],
+  comparator: [-40, -40, 40, 40],
+  potentiometer: [-20, -52, 20, 10],
+  nmos: [-20, -40, 20, 40],
+  pmos: [-20, -40, 20, 40],
+  mosfet: [-20, -40, 20, 40],
+  njfet: [-20, -40, 20, 40],
+  pjfet: [-20, -40, 20, 40],
+  regulator: [-28, -22, 28, 22],
+  transformer: [-31, -43, 31, 43],
+  relay: [-36, -30, 55, 30],
+  bridge: [-30, -30, 30, 30],
+  opto: [-34, -30, 34, 30]
+};
+function boundsFromPoints(points, padding) {
+  if (!points.length) return null;
+  var bounds = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+  points.forEach(function(point3) {
+    if (!isPt(point3)) return;
+    bounds.x0 = Math.min(bounds.x0, point3[0]);
+    bounds.y0 = Math.min(bounds.y0, point3[1]);
+    bounds.x1 = Math.max(bounds.x1, point3[0]);
+    bounds.y1 = Math.max(bounds.y1, point3[1]);
+  });
+  if (!isFinite(bounds.x0)) return null;
+  var pad = padding || 0;
+  return { x0: bounds.x0 - pad, y0: bounds.y0 - pad, x1: bounds.x1 + pad, y1: bounds.y1 + pad };
+}
+function localBoundsAt(element, localBounds) {
+  if (!isPt(element.at) || !localBounds) return null;
+  return {
+    x0: element.at[0] + localBounds[0],
+    y0: element.at[1] + localBounds[1],
+    x1: element.at[0] + localBounds[2],
+    y1: element.at[1] + localBounds[3]
+  };
+}
+function kicadBodyBounds(element) {
+  var unit = kicadUnitOf(element);
+  if (!unit) return null;
+  var points = [];
+  (unit.graphics || []).forEach(function(graphic) {
+    var graphicPoints = Array.isArray(graphic.points) ? graphic.points : [];
+    graphicPoints.forEach(function(point3) {
+      if (isPt(point3)) points.push(transformKicadPoint(point3, element));
+    });
+    if (graphic.type === "circle" && graphicPoints.length && isNum(graphic.radius)) {
+      var center = transformKicadPoint(graphicPoints[0], element);
+      points.push([center[0] - graphic.radius, center[1] - graphic.radius]);
+      points.push([center[0] + graphic.radius, center[1] + graphic.radius]);
+    } else if (graphic.type === "text" && graphicPoints.length && typeof graphic.text === "string") {
+      var size = isNum(graphic.fontSize) ? Math.max(1, graphic.fontSize) : 12;
+      var textPoint = transformKicadPoint(graphicPoints[0], element);
+      var width = graphic.text.length * size * 0.6;
+      points.push([textPoint[0] - width / 2, textPoint[1] - size / 2]);
+      points.push([textPoint[0] + width / 2, textPoint[1] + size / 2]);
+    }
+  });
+  if (!points.length) {
+    (unit.pins || []).forEach(function(pin) {
+      if (isPt(pin.bodyPoint)) points.push(transformKicadPoint(pin.bodyPoint, element));
+    });
+  }
+  return boundsFromPoints(points, 4);
+}
+function componentBodyBounds(element, index2) {
+  if (!element || OTHER[element.type] || element.type === "box") return null;
+  if (TWO[element.type]) {
+    var pins = pinsOf(element);
+    var localBounds = TWO_BODY_BOUNDS[element.type];
+    if (pins.length < 2 || !localBounds) return null;
+    var a = pins[0].p, b = pins[1].p;
+    var dx = b[0] - a[0], dy = b[1] - a[1];
+    var angle = Math.atan2(dy, dx), cos = Math.cos(angle), sin = Math.sin(angle);
+    var middle = Math.sqrt(dx * dx + dy * dy) / 2;
+    var localCorners = [
+      [localBounds[0], localBounds[1]],
+      [localBounds[0], localBounds[3]],
+      [localBounds[2], localBounds[1]],
+      [localBounds[2], localBounds[3]]
+    ];
+    return boundsFromPoints(localCorners.map(function(point3) {
+      var localX = middle + point3[0], localY = point3[1];
+      return [
+        a[0] + localX * cos - localY * sin,
+        a[1] + localX * sin + localY * cos
+      ];
+    }), 0);
+  }
+  if (element.type === "kicad") return kicadBodyBounds(element);
+  if (element.type === "ground" && isPt(element.at)) {
+    return localBoundsAt(element, [-12, 0, 12, 20]);
+  }
+  if (element.type === "antenna" && isPt(element.at)) {
+    var height = isNum(element.height) ? element.height : 55;
+    return localBoundsAt(element, [-12, -height, 12, 0]);
+  }
+  if (element.type === "terminal" && isPt(element.at)) {
+    return localBoundsAt(element, [-4, -4, 4, 4]);
+  }
+  if ((element.type === "npn" || element.type === "pnp") && element.circle === false) {
+    return localBoundsAt(element, [-25, -30, 25, 30]);
+  }
+  if (MULTI_BODY_BOUNDS[element.type]) {
+    return localBoundsAt(element, MULTI_BODY_BOUNDS[element.type]);
+  }
+  if (element.type === "ic" || element.type === "connector") {
+    var componentPins = Array.isArray(element.pins) ? element.pins : [];
+    var leftCount = componentPins.filter(function(pin) {
+      return pin.side === "left";
+    }).length;
+    var rightCount = componentPins.filter(function(pin) {
+      return pin.side === "right";
+    }).length;
+    var height = Math.max(48, Math.max(leftCount, rightCount) * 24 + 16);
+    return localBoundsAt(element, [-44, -height / 2, 44, height / 2]);
+  }
+  return null;
+}
+function wireCrossesBody(segment, bounds) {
+  var a = segment[0], b = segment[1];
+  if (Math.abs(a[1] - b[1]) < 1e-3) {
+    return a[1] > bounds.y0 + 2 && a[1] < bounds.y1 - 2 && Math.min(Math.max(a[0], b[0]), bounds.x1) - Math.max(Math.min(a[0], b[0]), bounds.x0) > 4;
+  }
+  if (Math.abs(a[0] - b[0]) < 1e-3) {
+    return a[0] > bounds.x0 + 2 && a[0] < bounds.x1 - 2 && Math.min(Math.max(a[1], b[1]), bounds.y1) - Math.max(Math.min(a[1], b[1]), bounds.y0) > 4;
+  }
+  return false;
+}
+function segmentEndsAtPin(segment, pins) {
+  return pins.some(function(pin) {
+    return key(pin[0], pin[1]) === key(segment[0][0], segment[0][1]) || key(pin[0], pin[1]) === key(segment[1][0], segment[1][1]);
+  });
+}
+function layoutWarnings(spec) {
+  var boxes = [];
+  try {
+    render(spec, { allowStructuralErrors: true }, boxes);
+  } catch (_error) {
+    TEXTBOX = null;
+    TEXTOWNER = "";
+    TEXTROLE = "symbol-text";
+    return [];
+  }
+  var warnings = [], seen = {};
+  function addWarning(message) {
+    if (seen[message] || warnings.length >= 12) return;
+    seen[message] = true;
+    warnings.push(message);
+  }
+  function overlaps(a, b) {
+    return Math.min(a[2], b[2]) - Math.max(a[0], b[0]) > 2 && Math.min(a[3], b[3]) - Math.max(a[1], b[1]) > 2;
+  }
+  var componentBoxes = [];
+  spec.elements.forEach(function(element, index2) {
+    var bounds = componentBodyBounds(element, index2);
+    if (bounds) {
+      componentBoxes.push({
+        bounds,
+        owner: elementName(element, index2),
+        pins: pinsOf(element).map(function(pin) {
+          return pin.p;
+        })
+      });
+    }
+  });
+  WIRESEGS.forEach(function(segment) {
+    componentBoxes.forEach(function(component) {
+      if (!segmentEndsAtPin(segment, component.pins) && wireCrossesBody(segment, component.bounds)) {
+        addWarning("Visual layout issue: " + (segment[2] || "a wire") + " crosses the symbol body for " + component.owner + "; reroute the wire outside the symbol.");
+      }
+    });
+  });
+  for (var bodyIndex = 0; bodyIndex < componentBoxes.length; bodyIndex++) {
+    for (var otherIndex = bodyIndex + 1; otherIndex < componentBoxes.length; otherIndex++) {
+      var firstBody = componentBoxes[bodyIndex], secondBody = componentBoxes[otherIndex];
+      var overlapX = Math.min(firstBody.bounds.x1, secondBody.bounds.x1) - Math.max(firstBody.bounds.x0, secondBody.bounds.x0);
+      var overlapY = Math.min(firstBody.bounds.y1, secondBody.bounds.y1) - Math.max(firstBody.bounds.y0, secondBody.bounds.y0);
+      if (overlapX > 2 && overlapY > 2) {
+        addWarning("Visual layout issue: symbol bodies for " + firstBody.owner + " and " + secondBody.owner + " overlap; reposition the symbols and reroute their wires.");
+        continue;
+      }
+      var gapX = Math.max(0, -overlapX), gapY = Math.max(0, -overlapY);
+      var clearance = Math.sqrt(gapX * gapX + gapY * gapY);
+      if (clearance < 12) {
+        addWarning("Visual layout issue: symbol bodies for " + firstBody.owner + " and " + secondBody.owner + " are too close; leave at least 12 px of clear space between them.");
+      }
+    }
+  }
+  for (var i = 0; i < boxes.length; i++) {
+    for (var j = i + 1; j < boxes.length; j++) {
+      var first = boxes[i], second = boxes[j];
+      var sameOwner = first.owner === second.owner;
+      if (sameOwner && first.role !== "component-label" && second.role !== "component-label") continue;
+      if (!overlaps(first, second)) continue;
+      if (sameOwner) {
+        addWarning("Visual layout issue: text for " + first.owner + " overlaps other text on the same element; move the label away from its symbol or pins.");
+      } else {
+        addWarning("Visual layout issue: text for " + first.owner + " overlaps text for " + second.owner + "; reposition a component or label.");
+      }
+    }
+  }
+  WIRESEGS.forEach(function(segment) {
+    var a = segment[0], b = segment[1], wireName = segment[2] || "a wire";
+    boxes.forEach(function(box) {
+      var crossesText = false;
+      if (Math.abs(a[1] - b[1]) < 1e-3) {
+        var y = a[1];
+        crossesText = y >= box[1] - 2 && y <= box[3] + 2 && Math.min(Math.max(a[0], b[0]), box[2]) - Math.max(Math.min(a[0], b[0]), box[0]) > 6;
+      } else if (Math.abs(a[0] - b[0]) < 1e-3) {
+        var x = a[0];
+        crossesText = x >= box[0] - 2 && x <= box[2] + 2 && Math.min(Math.max(a[1], b[1]), box[3]) - Math.max(Math.min(a[1], b[1]), box[1]) > 6;
+      }
+      if (crossesText) {
+        addWarning("Visual layout issue: " + wireName + " crosses text for " + box.owner + "; reroute the wire or move the label.");
+      }
+    });
+  });
+  return warnings;
+}
+var NICE = {
+  resistor: "Resistor",
+  capacitor: "Capacitor",
+  electrolytic: "Electrolytic capacitor",
+  inductor: "Inductor / coil",
+  diode: "Diode",
+  zener: "Zener diode",
+  led: "LED",
+  battery: "Battery",
+  switch: "Switch",
+  mic: "Microphone",
+  speaker: "Speaker",
+  lamp: "Lamp",
+  acsource: "AC source",
+  crystal: "Crystal",
+  fuse: "Fuse",
+  thermistor: "Thermistor",
+  photoresistor: "Photoresistor",
+  varistor: "Varistor",
+  photodiode: "Photodiode",
+  schottky: "Schottky diode",
+  dcsource: "DC voltage source",
+  currentsource: "Current source",
+  motor: "DC motor",
+  buzzer: "Buzzer",
+  solarcell: "Solar cell",
+  npn: "NPN transistor",
+  pnp: "PNP transistor",
+  nmos: "N-channel MOSFET",
+  pmos: "P-channel MOSFET",
+  mosfet: "MOSFET",
+  njfet: "N-channel JFET",
+  pjfet: "P-channel JFET",
+  potentiometer: "Potentiometer",
+  regulator: "Voltage regulator",
+  comparator: "Comparator",
+  transformer: "Transformer",
+  relay: "Relay",
+  bridge: "Bridge rectifier",
+  opto: "Optocoupler",
+  ic: "Integrated circuit",
+  connector: "Connector",
+  kicad: "KiCad library symbol",
+  opamp: "Op-amp",
+  antenna: "Antenna (a plain wire)"
+};
+function netlist(spec, allowStructuralErrors, includeMembership) {
+  var rep = analyse(spec);
+  if (rep.errors.length && !allowStructuralErrors) throw new Error("Invalid circuit spec:\n- " + rep.errors.join("\n- "));
+  var parent = {};
+  function find(k) {
+    if (parent[k] === void 0) parent[k] = k;
+    while (parent[k] !== k) {
+      parent[k] = parent[parent[k]];
+      k = parent[k];
+    }
+    return k;
+  }
+  function union3(a, b) {
+    a = find(a);
+    b = find(b);
+    if (a !== b) parent[a] = b;
+  }
+  var segs = [], wirePts = [], pins = [], junctions = [], parts = [], auto = 0;
+  spec.elements.forEach(function(el, elementIndex) {
+    if (el.type === "wire") {
+      el.points.forEach(function(p) {
+        wirePts.push(p);
+      });
+      for (var i = 0; i < el.points.length - 1; i++) segs.push([el.points[i], el.points[i + 1]]);
+    } else if (el.type === "junction") {
+      junctions.push([el.x, el.y]);
+    } else if (el.type !== "label" && el.type !== "box") {
+      var des = el.label || el.id;
+      var isPart = !!NICE[el.type];
+      if (isPart && !des) des = el.type.toUpperCase().slice(0, 1) + "?" + ++auto;
+      pinsOf(el).forEach(function(pin, idx) {
+        var pn = pin.n === "at" ? String(idx + 1) : pin.n;
+        pins.push({ el, des, pin: pn, p: pin.p, elementIndex, pinIndex: idx });
+      });
+      if (isPart) parts.push({
+        des,
+        type: el.type === "kicad" ? el.symbolId || NICE[el.type] : NICE[el.type],
+        value: el.value || "",
+        el
+      });
+    }
+  });
+  segs.forEach(function(sg) {
+    union3(key(sg[0][0], sg[0][1]), key(sg[1][0], sg[1][1]));
+  });
+  var touch = pins.map(function(q) {
+    return q.p;
+  }).concat(wirePts);
+  touch.forEach(function(pt) {
+    segs.forEach(function(sg) {
+      if (onSegInterior(pt[0], pt[1], sg[0], sg[1])) union3(key(pt[0], pt[1]), key(sg[0][0], sg[0][1]));
+    });
+  });
+  junctions.forEach(function(j) {
+    segs.forEach(function(sg) {
+      if (onSegInterior(j[0], j[1], sg[0], sg[1]) || sg[0][0] === j[0] && sg[0][1] === j[1] || sg[1][0] === j[0] && sg[1][1] === j[1]) union3(key(j[0], j[1]), key(sg[0][0], sg[0][1]));
+    });
+  });
+  pins.forEach(function(q) {
+    find(key(q.p[0], q.p[1]));
+  });
+  var groups = {}, order = [];
+  pins.forEach(function(q) {
+    var r = find(key(q.p[0], q.p[1]));
+    if (!groups[r]) {
+      groups[r] = { pins: [], members: [], names: [], hasGnd: false, hasPlus: false };
+      order.push(r);
+    }
+    var g = groups[r];
+    g.members.push(q);
+    if (q.el.type === "ground") g.hasGnd = true;
+    else if (q.el.type === "terminal" && q.el.label) g.names.push(q.el.label);
+    else if (q.el.type === "battery" && q.pin === "+") g.hasPlus = true;
+    if (q.el.type !== "ground" && q.el.type !== "terminal") g.pins.push(q.des + "." + q.pin);
+  });
+  var used = {}, n = 0, nets = [];
+  var netByRoot = {}, pinMembership = [], routeMembership = [];
+  function clean(t) {
+    return String(t).replace(/[^A-Za-z0-9]/g, "_").replace(/^_+|_+$/g, "") || "NET";
+  }
+  function isPinConnected(pin) {
+    var pinKey = key(pin.p[0], pin.p[1]);
+    if (wirePts.some(function(point3) {
+      return key(point3[0], point3[1]) === pinKey;
+    })) return true;
+    if (segs.some(function(segment) {
+      return onSegInterior(pin.p[0], pin.p[1], segment[0], segment[1]);
+    })) return true;
+    return pins.some(function(other) {
+      return other !== pin && key(other.p[0], other.p[1]) === pinKey;
+    });
+  }
+  order.forEach(function(r) {
+    var g = groups[r], name;
+    if (g.hasGnd) name = "GND";
+    else if (g.names.length) {
+      var raw = String(g.names[0]);
+      name = /^\+?\s*\d+(\.\d+)?\s*V$/i.test(raw) ? used.VCC ? "V" + clean(raw.replace(".", "p")).replace(/V$/i, "") : "VCC" : clean(raw);
+    } else if (g.hasPlus && !used.VCC) name = "VCC";
+    else name = "N" + ++n;
+    var netKey = g.hasGnd ? "legacy:GND" : "legacy:" + r;
+    netByRoot[r] = { key: netKey, name };
+    if (name === "GND") {
+      var ex = nets.filter(function(x) {
+        return x.name === "GND";
+      })[0];
+      if (ex) {
+        ex.pins = ex.pins.concat(g.pins);
+        return;
+      }
+    } else if (used[name]) name = name + "_" + ++n;
+    used[name] = 1;
+    if (g.pins.length) nets.push({ name, pins: g.pins });
+  });
+  if (includeMembership) {
+    order.forEach(function(r) {
+      var g = groups[r], net = netByRoot[r];
+      g.members.forEach(function(member) {
+        pinMembership.push({
+          elementIndex: member.elementIndex,
+          pinIndex: member.pinIndex,
+          pinName: member.pin,
+          netKey: net.key,
+          netName: net.name,
+          connected: isPinConnected(member)
+        });
+      });
+    });
+    spec.elements.forEach(function(el, elementIndex) {
+      if (el.type !== "wire" || !Array.isArray(el.points) || el.points.length < 2) return;
+      var root = find(key(el.points[0][0], el.points[0][1]));
+      if (!netByRoot[root]) {
+        var name = "N" + ++n;
+        while (used[name]) name = "N" + ++n;
+        used[name] = 1;
+        netByRoot[root] = { key: "legacy:" + root, name };
+      }
+      routeMembership.push({
+        elementIndex,
+        netKey: netByRoot[root].key,
+        netName: netByRoot[root].name
+      });
+    });
+  }
+  nets.sort(function(a, b) {
+    var w = function(x) {
+      return x === "GND" ? 0 : x === "VCC" ? 1 : 2;
+    };
+    return w(a.name) - w(b.name);
+  });
+  parts.sort(function(a, b) {
+    return a.des.replace(/\d+/g, "").localeCompare(b.des.replace(/\d+/g, "")) || (parseInt(a.des.replace(/\D/g, ""), 10) || 0) - (parseInt(b.des.replace(/\D/g, ""), 10) || 0);
+  });
+  var result = { parts: parts.map(function(x) {
+    return { designator: x.des, type: x.type, value: x.value };
+  }), nets };
+  if (includeMembership) {
+    result.pinMembership = pinMembership;
+    result.routeMembership = routeMembership;
+  }
+  return result;
+}
+function buildSheet(spec) {
+  var nl = netlist(spec), out = [];
+  out.push("# Build sheet: " + (spec.title || "Circuit"), "", "## Parts", "", "| Designator | Part | Value |", "|---|---|---|");
+  nl.parts.forEach(function(x) {
+    out.push("| " + x.designator + " | " + x.type + " | " + (x.value || "-") + " |");
+  });
+  out.push("", "## Nets (everything on one line is joined together)", "");
+  nl.nets.forEach(function(nt) {
+    out.push("- " + nt.name + ": " + nt.pins.join(", "));
+  });
+  out.push("", "Pin names: two-terminal parts use the names in their symbol reference. Diode-family parts: A = anode, K = cathode. Battery and polarized source: + and -. BJT: B, C, E. FET: G, D, S. Potentiometer: A, W, B. Op-amp/comparator: INV, NONINV, OUT. IC and connector pin names follow the declared pin list. KiCad library symbols use the exact pin numbers from the selected library symbol; this netlist is a drafting aid, not an electrical simulation.");
+  return out.join("\n");
+}
+var CircuitDraw = {
+  version: VERSION,
+  render,
+  validate,
+  layoutWarnings,
+  autoFix,
+  materializeTopology,
+  validateTopology: function(spec, topology) {
+    var contract = inspectTopologyContract(spec, topology);
+    return {
+      errors: contract.errors.concat(checkMaterializedTopology(spec, contract)),
+      warnings: contract.warnings
+    };
+  },
+  netlist,
+  netlistWithMembership: function(spec, allowStructuralErrors) {
+    return netlist(spec, allowStructuralErrors, true);
+  },
+  buildSheet,
+  types: CIRCUIT_SUPPORTED_ELEMENT_TYPES.slice(),
+  defaults: DEFAULT_THEME
+};
+var src_default = CircuitDraw;
+
+// ../../independent-engine/independent-engine/circuit-ai-tools/src/circuit-example-search.ts
+var STOP_WORDS2 = /* @__PURE__ */ new Set([
+  "a",
+  "an",
+  "and",
+  "as",
+  "by",
+  "for",
+  "from",
+  "how",
+  "in",
+  "of",
+  "on",
+  "or",
+  "the",
+  "to",
+  "with"
+]);
+function tokens(value) {
+  return value.toLowerCase().split(/[^a-z0-9+]+/).filter((token) => token.length > 1 && !STOP_WORDS2.has(token));
+}
+function scoreExample(example, queryTokens, requestedTypes) {
+  const titleTokens = new Set(tokens(example.title));
+  const idTokens = new Set(tokens(example.id));
+  const componentTypes2 = new Set(example.componentTypes.map((type) => type.toLowerCase()));
+  let score = 0;
+  for (const token of queryTokens) {
+    if (componentTypes2.has(token)) {
+      score += 6;
+    } else if (titleTokens.has(token)) {
+      score += 4;
+    } else if (idTokens.has(token)) {
+      score += 2;
+    }
+  }
+  for (const type of requestedTypes) {
+    if (componentTypes2.has(type.toLowerCase())) {
+      score += 8;
+    }
+  }
+  return score;
+}
+function searchCircuitExamples(examples, query, requestedTypes = [], limit = 2) {
+  const queryTokens = tokens(query);
+  const normalizedTypes = requestedTypes.map((type) => type.toLowerCase());
+  if (queryTokens.length === 0 && normalizedTypes.length === 0) {
+    return [];
+  }
+  const minimumRequestedTypeMatches = normalizedTypes.length === 0 ? 0 : normalizedTypes.length === 1 ? 1 : normalizedTypes.length <= 3 ? 2 : 3;
+  return examples.map((example) => ({
+    example,
+    score: scoreExample(example, queryTokens, normalizedTypes),
+    typeMatches: normalizedTypes.filter(
+      (type) => example.componentTypes.some((component) => component.toLowerCase() === type)
+    ).length
+  })).filter(
+    (entry) => entry.score > 0 && (minimumRequestedTypeMatches === 0 || entry.typeMatches >= minimumRequestedTypeMatches)
+  ).sort(
+    (left, right) => right.score - left.score || right.typeMatches - left.typeMatches || left.example.id.localeCompare(right.example.id)
+  ).slice(0, Math.max(1, Math.min(2, limit))).map((entry) => entry.example);
+}
+
+// ../../independent-engine/independent-engine/circuit-ai-tools/src/circuit-spec-shape.ts
+function isJsonObject(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+function getCircuitSpecShapeError(value) {
+  if (!isJsonObject(value) || !Array.isArray(value.elements)) {
+    return 'The spec must be an object with an "elements" array. Pass it as { spec: { elements: [...] } }.';
+  }
+  if (value.elements.length === 0) {
+    return 'The spec "elements" array must contain at least one element.';
+  }
+  return void 0;
+}
+
+// ../../independent-engine/independent-engine/circuit-ai-tools/src/circuit-element-type.ts
+function getUnsupportedCircuitElementError(type, elementName2, supportedTypes) {
+  if (supportedTypes.includes(type)) {
+    return void 0;
+  }
+  const normalizedType = type.trim().toLowerCase();
+  const caseInsensitiveMatch = supportedTypes.find(
+    (supportedType) => supportedType.toLowerCase() === normalizedType
+  );
+  const aliases = {
+    dc_voltage_source: "dcsource"
+  };
+  const suggestedType = caseInsensitiveMatch ?? (supportedTypes.includes(aliases[normalizedType]) ? aliases[normalizedType] : void 0);
+  if (suggestedType) {
+    const pinGuidance = suggestedType === "dcsource" ? ' Its pins are "+" and "-".' : "";
+    return `Type "${type}" is not an exact CircuitDraw type for "${elementName2}". Use "${suggestedType}".${pinGuidance}`;
+  }
+  const guidance = normalizedType === "node" ? "CircuitDraw has no node symbol or pin model. If this is a junction, represent it as a named net in topology.nets and do not add a node element; if it is a requested physical part, report it as unsupported." : "Use get_circuit_component_reference to confirm supported parts; do not invent a symbol or pins.";
+  return `Unsupported CircuitDraw type "${type}" for "${elementName2}". ${guidance} Supported element types: ${supportedTypes.join(", ")}.`;
+}
+
+// ../../independent-engine/independent-engine/circuit-ai-tools/src/circuit-drawing-tools.ts
+var NON_COMPONENT_TYPES = /* @__PURE__ */ new Set([
+  "wire",
+  "junction",
+  "crossing",
+  "label",
+  "box"
+]);
+var componentReferences = CIRCUIT_COMPONENT_REFERENCE.filter(
+  (entry) => !NON_COMPONENT_TYPES.has(entry.type)
+);
+var componentTypes = componentReferences.map((entry) => entry.type);
+var supportedElementTypeList = [
+  ...componentTypes,
+  ...NON_COMPONENT_TYPES
+];
+var CIRCUIT_ENGINE_PROMPT = [
+  "CircuitStudio's local drawing engine is available in this conversation.",
+  "When the user gives a parts-and-connections description without a separate question, assume they want a complete CircuitSpec JSON created; do not require them to explicitly ask for code.",
+  "Use the circuit tools when the user asks to create, edit, or check a circuit; do not force circuit code into greetings, explanations, or clearly unrelated conversation.",
+  "Treat the user's written circuit description as the source of truth for connectivity; a title or a structurally valid drawing does not prove that the requested circuit was built.",
+  "CircuitDraw is not a generic SPICE/netlist schema. Use exact lowercase CircuitDraw component types and pin names from get_circuit_component_reference; translate uppercase aliases such as RESISTOR to resistor, SWITCH to switch, and DC_VOLTAGE_SOURCE to dcsource. Do not copy terminal1/terminal2 pin names or a connections array from another format; translate connections into named topology.nets, and pass topology beside spec to materialize_circuit_topology.",
+  "Every CircuitDraw tool call must pass spec as an object shaped like { spec: { elements: [...] } }; do not pass an elements array by itself or nest the spec under another property.",
+  "Do not invent elements named node, node A, or node B. A branch junction is an electrical net in topology.nets, not a component symbol; represent it by grouping the connected component pins in a named net. Use only component types returned by get_circuit_component_reference. If the user requests an unsupported physical part, report it as unsupported instead of inventing a symbol or pins.",
+  "Before placing parts, translate the requested behavior into named pin-to-pin nets. For parallel branches, every branch must connect across the same two junctions; components described as series must share only their intermediate junction. Do not connect a branch to an intermediate point in another branch unless requested.",
+  "For a circuit with parallel branches, search for a matching stored example and use it as a wiring pattern, then compare the example and final circuit against the user's written description.",
+  "For a new or rewired circuit, get component references, state the intended pin-to-pin nets, then call materialize_circuit_topology with those exact nets.",
+  "materialize_circuit_topology requires topology as a sibling of spec: { spec: {...}, topology: { nets: [{ id: 'SUPPLY', pins: [{ elementId: 'B1', pin: '+' }, { elementId: 'R1', pin: '1' }] }], unconnectedPins: [] } }. Never put topology inside spec.",
+  "After drafting or changing any CircuitSpec, call validate_circuit_spec before presenting it and include expectedTopology using the nets derived from the user's description.",
+  "Inspect the validator's returned netlist and require every expected net to match exactly. If topologyMatches is false or any expected net is absent or contains extra pins, fix the topology, rematerialize, and validate again. Do not treat ok:true for rendering as proof that the requested behavior is wired correctly.",
+  "If validation reports multiple errors, keep their original order, fix only the first unresolved error, and call validate_circuit_spec again before touching the next error.",
+  "Repeat that single-error repair and revalidation cycle until there are no structural or rendering errors, or clearly report which findings remain unresolved.",
+  "In the final answer, list findings in order and say which were fixed and rechecked; distinguish structural/rendering validation from matching the requested topology.",
+  "When a request calls for JSON code, include the complete final CircuitSpec in a fenced json block so it can be copied from chat. Do not change the canvas.",
+  "The drawing engine checks structure and rendering; it does not simulate electrical behavior or certify component ratings."
+].join(" ");
+var componentReferenceTool = {
+  type: "function",
+  function: {
+    name: "get_circuit_component_reference",
+    description: "Read authoritative CircuitDraw component properties, pin names, pin locations, and connection rules before creating a topology. Request only the component types needed.",
+    parameters: {
+      type: "object",
+      properties: {
+        types: {
+          type: "array",
+          minItems: 1,
+          maxItems: 16,
+          items: { type: "string", enum: componentTypes }
+        }
+      },
+      required: ["types"],
+      additionalProperties: false
+    }
+  }
+};
+var circuitExampleSearchTool = {
+  type: "function",
+  function: {
+    name: "search_circuit_examples",
+    description: "Search stored, engine-checked CircuitSpec examples for patterns of parts and connections. Examples are references only; adapt them to the user's request and validate the final spec.",
+    parameters: {
+      type: "object",
+      properties: {
+        query: {
+          type: "string",
+          minLength: 1,
+          maxLength: 160,
+          description: "Describe the parts or connection pattern to find, such as battery LED resistor or two transistor inputs."
+        },
+        componentTypes: {
+          type: "array",
+          maxItems: 8,
+          items: { type: "string" }
+        },
+        limit: {
+          type: "integer",
+          minimum: 1,
+          maximum: 2
+        }
+      },
+      required: ["query"],
+      additionalProperties: false
+    }
+  }
+};
+var pinSchema = {
+  type: "object",
+  properties: {
+    elementId: { type: "string", minLength: 1 },
+    pin: { type: "string", minLength: 1 }
+  },
+  required: ["elementId", "pin"],
+  additionalProperties: false
+};
+var topologySchema = {
+  type: "object",
+  properties: {
+    nets: {
+      type: "array",
+      minItems: 1,
+      maxItems: 60,
+      items: {
+        type: "object",
+        properties: {
+          id: { type: "string", minLength: 1 },
+          pins: {
+            type: "array",
+            minItems: 2,
+            maxItems: 80,
+            items: pinSchema
+          }
+        },
+        required: ["id", "pins"],
+        additionalProperties: false
+      }
+    },
+    unconnectedPins: {
+      type: "array",
+      maxItems: 80,
+      items: pinSchema
+    }
+  },
+  additionalProperties: false
+};
+var elementSchema = {
+  type: "object",
+  properties: {
+    type: { type: "string", enum: componentTypes },
+    id: { type: "string", minLength: 1 },
+    from: {
+      type: "array",
+      items: { type: "number" },
+      minItems: 2,
+      maxItems: 2
+    },
+    to: {
+      type: "array",
+      items: { type: "number" },
+      minItems: 2,
+      maxItems: 2
+    },
+    at: {
+      type: "array",
+      items: { type: "number" },
+      minItems: 2,
+      maxItems: 2
+    },
+    label: { type: "string" },
+    value: { type: "string" },
+    closed: { type: "boolean" }
+  },
+  required: ["type", "id"],
+  additionalProperties: true
+};
+var materializeTopologyTool = {
+  type: "function",
+  function: {
+    name: "materialize_circuit_topology",
+    description: "Use CircuitDraw to route orthogonal wires from placed components and named electrical nets, then validate and render the resulting circuit. Provide components without manually drawn wires; the tool returns the complete CircuitSpec JSON.",
+    parameters: {
+      type: "object",
+      properties: {
+        spec: {
+          type: "object",
+          properties: {
+            title: { type: "string", minLength: 1 },
+            elements: {
+              type: "array",
+              minItems: 1,
+              maxItems: 40,
+              items: elementSchema
+            }
+          },
+          required: ["elements"],
+          additionalProperties: true
+        },
+        topology: {
+          ...topologySchema,
+          description: "Required by the local executor, even though it is optional in the provider schema so an incomplete call can be returned as a recoverable tool error. Pass it beside spec, not inside spec. Include nets and unconnectedPins."
+        }
+      },
+      additionalProperties: false
+    }
+  }
+};
+var validateSpecTool = {
+  type: "function",
+  function: {
+    name: "validate_circuit_spec",
+    description: "Validate and render a CircuitSpec, return its actual pin netlist, and optionally compare that netlist against expectedTopology derived from the user's description. Always include expectedTopology when creating or changing a circuit so wiring intent is checked, not just renderability.",
+    parameters: {
+      type: "object",
+      properties: {
+        spec: {
+          type: "object",
+          properties: {
+            title: { type: "string" },
+            elements: {
+              type: "array",
+              minItems: 1,
+              maxItems: 80,
+              items: { type: "object", additionalProperties: true }
+            }
+          },
+          required: ["elements"],
+          additionalProperties: true
+        },
+        expectedTopology: {
+          ...topologySchema,
+          description: "The exact expected pin groups translated from the user's description. Each listed net must match one actual net exactly."
+        }
+      },
+      required: ["spec", "expectedTopology"],
+      additionalProperties: false
+    }
+  }
+};
+var CIRCUIT_DRAWING_TOOLS = [
+  circuitExampleSearchTool,
+  componentReferenceTool,
+  materializeTopologyTool,
+  validateSpecTool
+];
+var MAX_TOOL_ARGUMENT_CHARS = 24e3;
+var MAX_CIRCUIT_ELEMENTS = 80;
+var MAX_FINAL_SPEC_CHARS = 9e3;
+var MAX_TOOL_DIAGNOSTICS = 30;
+var MAX_EXAMPLE_FILES = 40;
+var MAX_EXAMPLE_FILE_BYTES = 36e3;
+var MAX_EXAMPLE_SPEC_CHARS = 7e3;
+function getCircuitExamplesDirectory() {
+  const candidates = [
+    resolve(process.cwd(), "independent-engine/generated-artifacts"),
+    resolve(process.cwd(), "../../independent-engine/generated-artifacts"),
+    resolve(process.cwd(), "independent-engine/independent-engine/generated-artifacts"),
+    resolve(process.cwd(), "../../independent-engine/independent-engine/generated-artifacts")
+  ];
+  const directory = candidates.find((candidate) => existsSync(candidate));
+  if (!directory) {
+    throw new Error("Stored CircuitDraw examples are unavailable in this runtime.");
+  }
+  return directory;
+}
+function isJsonObject2(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+function formatError2(error40) {
+  return error40 instanceof Error ? error40.message.slice(0, 600) : "Unknown engine error.";
+}
+function readSpec(args) {
+  if (!isJsonObject2(args) || !isJsonObject2(args.spec)) {
+    throw new Error(
+      "The tool call must pass spec as an object shaped like { spec: { elements: [...] } }."
+    );
+  }
+  const spec = args.spec;
+  const shapeError = getCircuitSpecShapeError(spec);
+  if (shapeError) {
+    throw new Error(shapeError);
+  }
+  const elements = spec.elements;
+  if (!Array.isArray(elements)) {
+    throw new Error(
+      'The spec must be an object with an "elements" array. Pass it as { spec: { elements: [...] } }.'
+    );
+  }
+  if (elements.length > MAX_CIRCUIT_ELEMENTS) {
+    throw new Error(`A circuit spec may contain at most ${MAX_CIRCUIT_ELEMENTS} elements.`);
+  }
+  for (const element of elements) {
+    if (isJsonObject2(element) && typeof element.type === "string") {
+      const elementName2 = typeof element.label === "string" ? element.label : typeof element.id === "string" ? element.id : "unnamed element";
+      const error40 = getUnsupportedCircuitElementError(
+        element.type,
+        elementName2,
+        supportedElementTypeList
+      );
+      if (error40) {
+        throw new Error(error40);
+      }
+    }
+  }
+  if (JSON.stringify(spec).length > MAX_TOOL_ARGUMENT_CHARS) {
+    throw new Error("The circuit spec is too large for this drawing tool.");
+  }
+  return spec;
+}
+function validateAndRender(spec) {
+  const shapeError = getCircuitSpecShapeError(spec);
+  if (shapeError) {
+    return { errors: [shapeError], warnings: [], rendered: false };
+  }
+  const report = src_default.validate(spec, { requireConnectedWireEnds: true });
+  const errors = report.errors.map(
+    (error40) => error40 === 'The spec must be an object with an "elements" array.' ? 'CircuitDraw rejected the spec shape after API preflight. Pass a plain CircuitSpec object under the tool field "spec", with a non-empty "elements" array.' : error40
+  );
+  const warnings = [
+    ...report.warnings,
+    ...src_default.layoutWarnings(spec)
+  ];
+  let rendered = false;
+  if (errors.length === 0) {
+    try {
+      src_default.render(spec);
+      rendered = true;
+    } catch (error40) {
+      errors.push(`Renderer rejected the circuit: ${formatError2(error40)}`);
+    }
+  }
+  return {
+    errors: [...new Set(errors)].slice(0, MAX_TOOL_DIAGNOSTICS),
+    warnings: [...new Set(warnings)].slice(0, MAX_TOOL_DIAGNOSTICS),
+    rendered
+  };
+}
+function getComponentReference(args) {
+  if (!isJsonObject2(args) || !Array.isArray(args.types)) {
+    throw new Error("Request the component types whose pin references are needed.");
+  }
+  const requestedTypes = args.types.filter(
+    (type) => typeof type === "string"
+  );
+  if (requestedTypes.length === 0 || requestedTypes.length > 16) {
+    throw new Error("Request between 1 and 16 component types.");
+  }
+  const references = componentReferences.filter((entry) => requestedTypes.includes(entry.type)).map((entry) => ({
+    type: entry.type,
+    requiredProperties: entry.requiredProperties,
+    optionalProperties: entry.optionalProperties,
+    pinCount: entry.pinCount,
+    pinNames: entry.pinNames,
+    pinPositions: entry.pinPositions,
+    connectionRules: entry.connectionRules,
+    validation: entry.validation
+  }));
+  return {
+    references,
+    unsupportedTypes: requestedTypes.filter(
+      (type) => !componentTypes.includes(type)
+    )
+  };
+}
+function loadCircuitExamples() {
+  const directory = getCircuitExamplesDirectory();
+  const filenames = readdirSync(directory).filter((filename) => filename.toLowerCase().endsWith(".json")).sort().slice(0, MAX_EXAMPLE_FILES);
+  const examples = [];
+  for (const filename of filenames) {
+    const filePath = resolve(directory, filename);
+    const stats = statSync(filePath);
+    if (!stats.isFile() || stats.size > MAX_EXAMPLE_FILE_BYTES) {
+      continue;
+    }
+    let parsed;
+    try {
+      parsed = JSON.parse(readFileSync(filePath, "utf8"));
+    } catch {
+      continue;
+    }
+    if (!isJsonObject2(parsed) || typeof parsed.title !== "string" || !Array.isArray(parsed.elements)) {
+      continue;
+    }
+    const review = validateAndRender(parsed);
+    if (review.errors.length > 0) {
+      continue;
+    }
+    const types3 = [
+      ...new Set(
+        parsed.elements.flatMap(
+          (element) => isJsonObject2(element) && typeof element.type === "string" ? [element.type] : []
+        )
+      )
+    ];
+    examples.push({
+      id: filename.replace(/\.json$/i, ""),
+      title: parsed.title,
+      componentTypes: types3,
+      spec: parsed
+    });
+  }
+  return examples;
+}
+function searchStoredCircuitExamples(args) {
+  if (!isJsonObject2(args) || typeof args.query !== "string") {
+    throw new Error("Provide a query describing the example or connection pattern.");
+  }
+  const requestedTypes = Array.isArray(args.componentTypes) ? args.componentTypes.filter((type) => typeof type === "string") : [];
+  const limit = typeof args.limit === "number" && Number.isInteger(args.limit) ? Math.min(2, Math.max(1, args.limit)) : 2;
+  const examples = loadCircuitExamples();
+  const retrievableExamples = examples.filter(
+    (example) => JSON.stringify(example.spec).length <= MAX_EXAMPLE_SPEC_CHARS
+  );
+  const matches2 = searchCircuitExamples(
+    retrievableExamples,
+    args.query,
+    requestedTypes,
+    limit
+  );
+  return {
+    referenceOnly: true,
+    guidance: "Use these as patterns for valid component placement and wiring. Adapt connections to the user's requirements, confirm pin names with the component reference tool, then independently materialize and validate the final spec.",
+    examples: matches2.map(({ id, title, componentTypes: componentTypes2, spec }) => ({
+      id,
+      title,
+      componentTypes: componentTypes2,
+      spec
+    })),
+    ...matches2.length === 0 ? {
+      availableExamples: examples.map(({ id, title, componentTypes: componentTypes2 }) => ({
+        id,
+        title,
+        componentTypes: componentTypes2,
+        retrievable: JSON.stringify(examples.find((example) => example.id === id)?.spec).length <= MAX_EXAMPLE_SPEC_CHARS
+      }))
+    } : {}
+  };
+}
+function materializeTopology2(args) {
+  const spec = readSpec(args);
+  if (!isJsonObject2(args) || !isJsonObject2(args.topology)) {
+    throw new Error(
+      'The topology field is missing. Pass topology beside spec as { nets: [{ id: "SUPPLY", pins: [{ elementId: "B1", pin: "+" }, { elementId: "R1", pin: "1" }] }], unconnectedPins: [] }. Do not place topology inside spec.'
+    );
+  }
+  const result = src_default.materializeTopology(spec, args.topology);
+  const errors = [...result.errors];
+  const warnings = [...result.warnings];
+  const completeSpec = isJsonObject2(result.spec) ? result.spec : void 0;
+  const outputShapeError = getCircuitSpecShapeError(completeSpec);
+  if (errors.length === 0 && outputShapeError) {
+    errors.push(`CircuitDraw returned an invalid materialized spec: ${outputShapeError}`);
+  }
+  let rendered = false;
+  if (errors.length === 0 && completeSpec) {
+    const report = validateAndRender(completeSpec);
+    errors.push(...report.errors);
+    warnings.push(...report.warnings);
+    rendered = report.rendered;
+  }
+  if (completeSpec) {
+    const serializedSpec = JSON.stringify(completeSpec, null, 2);
+    if (serializedSpec.length > MAX_FINAL_SPEC_CHARS) {
+      errors.push(
+        `The generated JSON is ${serializedSpec.length} characters. Simplify the circuit or split it into smaller sections so the final code fits in chat.`
+      );
+    }
+  }
+  const netlist2 = errors.length === 0 && rendered && completeSpec ? src_default.netlist(completeSpec) : void 0;
+  return {
+    ok: errors.length === 0 && rendered,
+    spec: errors.length === 0 && rendered ? completeSpec : void 0,
+    netlist: netlist2,
+    errors: [...new Set(errors)].slice(0, MAX_TOOL_DIAGNOSTICS),
+    warnings: [...new Set(warnings)].slice(0, MAX_TOOL_DIAGNOSTICS),
+    rendered,
+    scope: "CircuitDraw validates structure, rendering, and declared pin-to-net topology; it does not simulate electrical behavior or certify component ratings."
+  };
+}
+function validateCircuitSpec(args) {
+  const spec = readSpec(args);
+  const result = validateAndRender(spec);
+  const expectedTopology = isJsonObject2(args) && args.expectedTopology !== void 0 ? args.expectedTopology : void 0;
+  const netlist2 = result.errors.length === 0 && result.rendered ? src_default.netlist(spec) : void 0;
+  const topologyReport = expectedTopology !== void 0 && netlist2 ? src_default.validateTopology(spec, expectedTopology) : void 0;
+  const topologyErrors = topologyReport?.errors ?? (expectedTopology === void 0 ? ["Expected topology was not supplied, so circuit intent was not checked."] : []);
+  const topologyWarnings = topologyReport?.warnings ?? [];
+  const topologyChecked = topologyReport !== void 0;
+  const ok = result.errors.length === 0 && result.rendered && topologyChecked && topologyErrors.length === 0;
+  return {
+    ok,
+    errors: result.errors,
+    warnings: result.warnings,
+    rendered: result.rendered,
+    netlist: netlist2,
+    topologyChecked,
+    topologyMatches: topologyChecked ? topologyErrors.length === 0 : false,
+    topologyErrors,
+    topologyWarnings,
+    scope: "CircuitDraw validates structure, rendering, and declared pin-to-net topology; it does not simulate electrical behavior or certify component ratings."
+  };
+}
+function executeCircuitDrawingTool(name, args) {
+  try {
+    switch (name) {
+      case "search_circuit_examples":
+        return searchStoredCircuitExamples(args);
+      case "get_circuit_component_reference":
+        return getComponentReference(args);
+      case "materialize_circuit_topology":
+        return materializeTopology2(args);
+      case "validate_circuit_spec":
+        return validateCircuitSpec(args);
+      default:
+        return { ok: false, error: "Unknown CircuitDraw tool." };
+    }
+  } catch (error40) {
+    return { ok: false, error: formatError2(error40) };
+  }
+}
+
+// ../../independent-engine/independent-engine/circuit-ai-tools/src/gemini-tool-loop.ts
+var GEMINI_PROVIDER_MANAGED_CONSTRAINTS = /* @__PURE__ */ new Set([
+  "additionalProperties",
+  "enum",
+  "maxItems",
+  "minItems",
+  "maxLength",
+  "minLength"
+]);
+function isRecord4(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+function convertSchemaTypes(value) {
+  if (Array.isArray(value)) {
+    return value.map(convertSchemaTypes);
+  }
+  if (!isRecord4(value)) {
+    return value;
+  }
+  return convertSchemaObject(value);
+}
+function convertSchemaObject(value) {
+  return Object.fromEntries(
+    Object.entries(value).filter(([key2]) => !GEMINI_PROVIDER_MANAGED_CONSTRAINTS.has(key2)).map(([key2, child2]) => [
+      key2,
+      key2 === "type" && typeof child2 === "string" ? child2.toUpperCase() : convertSchemaTypes(child2)
+    ])
+  );
+}
+function toGeminiFunctionDeclarations(tools) {
+  return tools.map(({ function: declaration }) => ({
+    name: declaration.name,
+    description: declaration.description,
+    parameters: convertSchemaObject(declaration.parameters)
+  }));
+}
+async function runGeminiToolLoop({
+  contents: initialContents,
+  tools,
+  complete,
+  executeTool,
+  maxRounds = 10,
+  maxToolCalls = 14
+}) {
+  const contents = [...initialContents];
+  const toolResults = [];
+  let toolCallCount = 0;
+  let emptyResponseRetries = 0;
+  for (let round = 1; round <= maxRounds; round += 1) {
+    const assistant = await complete(contents, {
+      tools,
+      functionCallingMode: round === 1 ? "ANY" : "AUTO"
+    });
+    const calls = assistant.parts.flatMap(
+      (part) => part.functionCall ? [part.functionCall] : []
+    );
+    if (calls.length === 0) {
+      const content = assistant.parts.map((part) => part.text ?? "").join("").trim();
+      if (!content) {
+        if (emptyResponseRetries < 1) {
+          emptyResponseRetries += 1;
+          contents.push({
+            role: "user",
+            parts: [
+              {
+                text: "Your previous response contained no text or function call. Continue by calling an available CircuitDraw function or provide the final answer."
+              }
+            ]
+          });
+          continue;
+        }
+        throw new Error("Gemini returned neither a final answer nor a tool call.");
+      }
+      return { content, contents, toolResults, rounds: round };
+    }
+    contents.push({ role: "model", parts: assistant.parts });
+    const responses = [];
+    for (const call of calls) {
+      toolCallCount += 1;
+      if (toolCallCount > maxToolCalls) {
+        throw new Error(
+          `Gemini exceeded the ${maxToolCalls}-call circuit-tool limit.`
+        );
+      }
+      let result;
+      try {
+        result = executeTool(call.name, call.args ?? {});
+      } catch (error40) {
+        result = {
+          ok: false,
+          error: error40 instanceof Error ? error40.message.slice(0, 600) : "The local tool could not complete the request."
+        };
+      }
+      toolResults.push({
+        name: call.name,
+        arguments: call.args,
+        result
+      });
+      responses.push({
+        functionResponse: {
+          name: call.name,
+          response: result
+        }
+      });
+    }
+    contents.push({ role: "user", parts: responses });
+  }
+  throw new Error(`Gemini exceeded the ${maxRounds}-round circuit-tool limit.`);
+}
+
 // src/routes/circuitBuilder.ts
 var import_express9 = __toESM(require_express2(), 1);
 
@@ -79562,7 +83252,7 @@ function isMainsChargerBuildRequest(message) {
 }
 
 // src/lib/circuitBuilderResponse.ts
-function isRecord4(value) {
+function isRecord5(value) {
   return !!value && typeof value === "object" && !Array.isArray(value);
 }
 function normalizeBriefList(value, fallback) {
@@ -79588,7 +83278,7 @@ function normalizeQuestion(value) {
 }
 function normalizeSuggestedActions(value, finalQuestion) {
   if (!Array.isArray(value)) return [];
-  return value.filter((item) => isRecord4(item)).filter(
+  return value.filter((item) => isRecord5(item)).filter(
     (item) => typeof item.label === "string" && item.label.trim().length > 0 && typeof item.prompt === "string" && item.prompt.trim().length > 0 && (!finalQuestion || typeof item.replyTo === "string" && normalizeQuestion(item.replyTo) === normalizeQuestion(finalQuestion))
   ).slice(0, 2).map((item) => ({
     label: item.label.trim().slice(0, 90),
@@ -79598,7 +83288,7 @@ function normalizeSuggestedActions(value, finalQuestion) {
 }
 function normalizeMemoryUpdates(value) {
   if (!Array.isArray(value)) return [];
-  return value.filter((item) => isRecord4(item)).filter(
+  return value.filter((item) => isRecord5(item)).filter(
     (item) => (item.category === "work-style" || item.category === "design-decision" || item.category === "past-context") && typeof item.content === "string" && item.content.trim().length > 0
   ).slice(0, 2).map((item) => ({
     ...Number.isInteger(item.id) && item.id > 0 ? { id: item.id } : {},
@@ -79613,10 +83303,10 @@ function normalizeMemoryRemovals(value) {
   ))].slice(0, 10);
 }
 function normalizeCircuitBuilderResponse(value, fallbackBrief) {
-  if (!isRecord4(value)) return value;
+  if (!isRecord5(value)) return value;
   const response = { ...value };
   delete response.buildApprovalRequested;
-  const modelBrief = isRecord4(response.brief) ? response.brief : {};
+  const modelBrief = isRecord5(response.brief) ? response.brief : {};
   response.brief = {
     goal: typeof modelBrief.goal === "string" ? modelBrief.goal.slice(0, 1e3) : fallbackBrief.goal,
     requirements: normalizeBriefList(modelBrief.requirements, fallbackBrief.requirements),
@@ -79896,6 +83586,14 @@ var builderLimiter = rate_limit_default({
   legacyHeaders: false,
   message: { error: "Please wait before sending another builder message." }
 });
+var CIRCUIT_DRAW_GEMINI_MODEL = "gemini-3.5-flash-lite";
+var PLAYGROUND_CIRCUIT_SYSTEM_PROMPT = [
+  "You are CircuitDraw Playground's Gemini circuit builder.",
+  "This request has been explicitly approved for Build. Use CircuitDraw tools to produce a complete CircuitSpec from the supplied circuit description.",
+  "Return the complete CircuitSpec in a fenced json block. If a critical requirement is missing, ask one focused question instead of guessing.",
+  "Do not claim to have simulated the circuit or verified electrical safety.",
+  CIRCUIT_ENGINE_PROMPT
+].join("\n\n");
 var builderInstructions = `You are Circuit Studio's conversational circuit-building assistant. Help the user clarify a circuit idea and turn it into a proposed editable schematic. Be concise and collaborative; teach only when it helps the user make a decision.
 
 Return exactly one JSON object with these fields: nextMode ("chat" or "build"), answer (string), brief ({goal:string, requirements:string[], assumptions:string[], openQuestions:string[]}), optional proposal ({summary:string, spec:CircuitSpec, topology:CircuitTopology}), suggestedActions (up to two {label:string, prompt:string, replyTo?:string} items), memoryUpdates (up to two {id?:number, category:"work-style"|"design-decision"|"past-context", content:string} items), memoryRemovals (an array of saved assumption IDs to delete), and optional repairLesson (string or null). If nothing should be remembered or removed, return empty arrays. Do not include Markdown fences or extra fields.
@@ -80358,6 +84056,109 @@ ${contents}`,
     }
   }
 );
+router5.post(
+  "/circuits/playground-build",
+  requireAuth4,
+  builderLimiter,
+  async (req, res) => {
+    const abortController = createResponseAbortController(res);
+    const userId = getAuth(req).userId;
+    const parsed = PlaygroundCircuitBuildBody.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.message });
+      return;
+    }
+    const description = parsed.data.description;
+    if (isMainsChargerBuildRequest(description)) {
+      res.json(PlaygroundCircuitBuildResponse.parse({
+        reply: "A charger wired directly to household mains is a hazardous, safety-critical design. Circuit Studio will not generate mains-side or switch-mode charger circuitry. A safer option is to use a certified, isolated commercial adapter as an external power source and work only on its low-voltage output side. Any resulting drawing is educational and is not a complete or certified charger."
+      }));
+      return;
+    }
+    try {
+      const generated = await runGeminiToolLoop({
+        contents: [{ role: "user", parts: [{ text: description }] }],
+        tools: toGeminiFunctionDeclarations(CIRCUIT_DRAWING_TOOLS),
+        executeTool: executeCircuitDrawingTool,
+        complete: async (contents, options) => {
+          const maxOutputTokens = options.maxOutputTokens ?? 4096;
+          const response = await generateWithAccountUsage(
+            userId,
+            {
+              inputText: `${PLAYGROUND_CIRCUIT_SYSTEM_PROMPT}
+
+${JSON.stringify(contents)}
+
+${JSON.stringify(options.tools)}`,
+              maxOutputTokens,
+              signal: abortController.signal
+            },
+            (client) => client.models.generateContent({
+              model: CIRCUIT_DRAW_GEMINI_MODEL,
+              contents,
+              config: {
+                systemInstruction: PLAYGROUND_CIRCUIT_SYSTEM_PROMPT,
+                maxOutputTokens,
+                temperature: 0.2,
+                abortSignal: abortController.signal,
+                tools: [{
+                  functionDeclarations: options.tools.map(
+                    ({ name, description: toolDescription, parameters }) => ({
+                      name,
+                      description: toolDescription,
+                      parameters
+                    })
+                  )
+                }],
+                toolConfig: {
+                  functionCallingConfig: {
+                    mode: options.functionCallingMode,
+                    ...options.allowedFunctionNames ? { allowedFunctionNames: options.allowedFunctionNames } : {}
+                  }
+                }
+              }
+            })
+          );
+          return {
+            parts: response.candidates?.[0]?.content?.parts ?? []
+          };
+        }
+      });
+      if (abortController.signal.aborted) return;
+      res.json(PlaygroundCircuitBuildResponse.parse({ reply: generated.content }));
+    } catch (error40) {
+      if (abortController.signal.aborted) return;
+      if (error40 instanceof CircuitAiError) {
+        if (error40.statusCode >= 500) {
+          req.log.error(
+            {
+              statusCode: error40.statusCode,
+              retryable: error40.retryable,
+              ...error40.providerDiagnostics ?? {}
+            },
+            "Playground circuit build failed"
+          );
+        }
+        res.setHeader("X-Circuit-AI-Retryable", String(error40.retryable));
+        if (error40.retryAfterMs !== void 0) {
+          res.setHeader(
+            "Retry-After",
+            String(Math.ceil(error40.retryAfterMs / 1e3))
+          );
+        }
+        res.status(error40.statusCode).json({ error: error40.message });
+        return;
+      }
+      req.log.error(
+        { errorType: getSafeErrorType(error40) },
+        "Playground Gemini could not return a circuit response"
+      );
+      res.status(502).json({
+        error: "Playground Gemini could not return a CircuitSpec. Your build request is still saved."
+      });
+    }
+  }
+);
 var circuitBuilder_default = router5;
 
 // src/routes/circuitBuilderHistory.ts
@@ -80644,7 +84445,7 @@ var emptyBrief2 = {
   assumptions: [],
   openQuestions: []
 };
-function isRecord5(value) {
+function isRecord6(value) {
   return !!value && typeof value === "object" && !Array.isArray(value);
 }
 router7.post(
@@ -80705,7 +84506,7 @@ ${learningInput}`,
         const text3 = response.text?.trim();
         if (!text3) throw new Error("Empty repair lesson response.");
         const decoded = JSON.parse(text3);
-        if (!isRecord5(decoded) || decoded.lesson !== null && typeof decoded.lesson !== "string" || decoded.sharedLesson !== null && typeof decoded.sharedLesson !== "string") {
+        if (!isRecord6(decoded) || decoded.lesson !== null && typeof decoded.lesson !== "string" || decoded.sharedLesson !== null && typeof decoded.sharedLesson !== "string") {
           throw new Error("Repair lesson response is not valid.");
         }
         lesson = typeof decoded.lesson === "string" ? normalizeCircuitBuilderRepairLesson(decoded.lesson) : "";
@@ -80805,7 +84606,7 @@ ${learningInput}`,
       const text3 = response.text?.trim();
       if (!text3) throw new Error("Empty memory-learning response.");
       const decoded = JSON.parse(text3);
-      if (!isRecord5(decoded) || !Array.isArray(decoded.memoryUpdates)) {
+      if (!isRecord6(decoded) || !Array.isArray(decoded.memoryUpdates)) {
         throw new Error("Memory-learning response has no memoryUpdates array.");
       }
       const validated = ChatWithCircuitBuilderResponse.parse({
@@ -81087,7 +84888,7 @@ var defaultAgents = {
 var isSSL = /^https|wss/;
 function forceConnectionCloseForTransferEncoding(headers) {
   let carriesTransferEncoding = false;
-  for (const key in headers) if (headers[key] !== void 0 && key.toLowerCase() === "transfer-encoding") {
+  for (const key2 in headers) if (headers[key2] !== void 0 && key2.toLowerCase() === "transfer-encoding") {
     carriesTransferEncoding = true;
     break;
   }
@@ -81146,7 +84947,7 @@ function setupOutgoing(outgoing, options, req, forward) {
   outgoing.method = options.method || req.method;
   outgoing.headers = { ...req.headers };
   if (req.headers?.[":authority"]) outgoing.headers.host = req.headers[":authority"];
-  if (options.headers) for (const key of Object.keys(options.headers)) outgoing.headers[key] = options.headers[key];
+  if (options.headers) for (const key2 of Object.keys(options.headers)) outgoing.headers[key2] = options.headers[key2];
   if (req.httpVersionMajor > 1) for (const header of HTTP2_HEADER_BLACKLIST) delete outgoing.headers[header];
   if (options.auth) outgoing.auth = options.auth;
   if (options.ca) outgoing.ca = options.ca;
@@ -81197,10 +84998,10 @@ function setupSocket(socket) {
 }
 function createHttpHeader(line2, headers) {
   let head2 = line2;
-  for (const [key, value] of Object.entries(headers)) {
+  for (const [key2, value] of Object.entries(headers)) {
     if (value === void 0) continue;
     for (const entry of Array.isArray(value) ? value : [value]) head2 += `\r
-${key}: ${entry}`;
+${key2}: ${entry}`;
   }
   return `${head2}\r
 \r
@@ -81287,26 +85088,26 @@ var webOutgoingMiddleware = [
     const rewriteCookiePathConfig = typeof options.cookiePathRewrite === "string" ? { "*": options.cookiePathRewrite } : options.cookiePathRewrite;
     const preserveHeaderKeyCase = options.preserveHeaderKeyCase;
     let rawHeaderKeyMap;
-    const setHeader = function(key, header) {
-      if (header === void 0 || !String(key).trim()) return;
-      if (rewriteCookieDomainConfig && key.toLowerCase() === "set-cookie") header = rewriteCookieProperty(header, rewriteCookieDomainConfig, "domain");
-      if (rewriteCookiePathConfig && key.toLowerCase() === "set-cookie") header = rewriteCookieProperty(header, rewriteCookiePathConfig, "path");
+    const setHeader = function(key2, header) {
+      if (header === void 0 || !String(key2).trim()) return;
+      if (rewriteCookieDomainConfig && key2.toLowerCase() === "set-cookie") header = rewriteCookieProperty(header, rewriteCookieDomainConfig, "domain");
+      if (rewriteCookiePathConfig && key2.toLowerCase() === "set-cookie") header = rewriteCookieProperty(header, rewriteCookiePathConfig, "path");
       try {
-        res.setHeader(String(key).trim(), header);
+        res.setHeader(String(key2).trim(), header);
       } catch {
       }
     };
     if (preserveHeaderKeyCase && proxyRes.rawHeaders !== void 0) {
       rawHeaderKeyMap = {};
       for (let i = 0; i < proxyRes.rawHeaders.length; i += 2) {
-        const key = proxyRes.rawHeaders[i];
-        rawHeaderKeyMap[key.toLowerCase()] = key;
+        const key2 = proxyRes.rawHeaders[i];
+        rawHeaderKeyMap[key2.toLowerCase()] = key2;
       }
     }
-    for (let key of Object.keys(proxyRes.headers)) {
-      const header = proxyRes.headers[key];
-      if (preserveHeaderKeyCase && rawHeaderKeyMap) key = rawHeaderKeyMap[key] || key;
-      setHeader(key, header);
+    for (let key2 of Object.keys(proxyRes.headers)) {
+      const header = proxyRes.headers[key2];
+      if (preserveHeaderKeyCase && rawHeaderKeyMap) key2 = rawHeaderKeyMap[key2] || key2;
+      setHeader(key2, header);
     }
   }),
   defineProxyOutgoingMiddleware((req, res, proxyRes) => {
@@ -81355,8 +85156,8 @@ var webIncomingMiddleware = [
       "port",
       "proto"
     ]) {
-      const key = "x-forwarded-" + header;
-      if (!req.headers[key] && values[header] !== void 0) req.headers[key] = values[header];
+      const key2 = "x-forwarded-" + header;
+      if (!req.headers[key2] && values[header] !== void 0) req.headers[key2] = values[header];
     }
     req.headers["x-forwarded-host"] = req.headers["x-forwarded-host"] || req.headers[":authority"] || req.headers.host || "";
   }),
@@ -81613,8 +85414,8 @@ var websocketIncomingMiddleware = [
       "port",
       "proto"
     ]) {
-      const key = "x-forwarded-" + header;
-      if (!req.headers[key] && values[header] !== void 0) req.headers[key] = values[header];
+      const key2 = "x-forwarded-" + header;
+      if (!req.headers[key2] && values[header] !== void 0) req.headers[key2] = values[header];
     }
   }),
   defineProxyMiddleware((req, socket, options, server, head2, callback) => {
@@ -81734,15 +85535,15 @@ function _createProxyFn(type, server) {
       ...opts,
       ...server.options
     };
-    for (const key of ["target", "forward"]) if (typeof requestOptions[key] === "string") requestOptions[key] = new URL(requestOptions[key]);
+    for (const key2 of ["target", "forward"]) if (typeof requestOptions[key2] === "string") requestOptions[key2] = new URL(requestOptions[key2]);
     if (!requestOptions.target && !requestOptions.forward) {
       this.emit("error", /* @__PURE__ */ new Error("Must provide a proper URL as target"));
       return Promise.resolve();
     }
     let _resolve;
     let _reject;
-    const callbackPromise = new Promise((resolve, reject) => {
-      _resolve = resolve;
+    const callbackPromise = new Promise((resolve2, reject) => {
+      _resolve = resolve2;
       _reject = reject;
     });
     res.on("close", () => {
@@ -82134,12 +85935,12 @@ function isValidRewriteConfig(rewriteConfig) {
 function parsePathRewriteRules(rewriteConfig) {
   const rules = [];
   if (isPlainObject2(rewriteConfig)) {
-    for (const [key, value] of Object.entries(rewriteConfig)) {
+    for (const [key2, value] of Object.entries(rewriteConfig)) {
       rules.push({
-        regex: new RegExp(key),
+        regex: new RegExp(key2),
         value
       });
-      debug3('rewrite rule created: "%s" ~> "%s"', key, value);
+      debug3('rewrite rule created: "%s" ~> "%s"', key2, value);
     }
   }
   return rules;
@@ -82161,24 +85962,24 @@ function getTargetFromProxyTable(req, table) {
   let result;
   const host = req.headers.host ?? "";
   const path2 = req.url ?? "";
-  for (const [key, value] of Object.entries(table)) {
-    if (containsPath(key)) {
-      if (isHostAndPathKey(key)) {
-        const [keyHost, keyPath] = splitHostAndPathKey(key);
+  for (const [key2, value] of Object.entries(table)) {
+    if (containsPath(key2)) {
+      if (isHostAndPathKey(key2)) {
+        const [keyHost, keyPath] = splitHostAndPathKey(key2);
         if (host === keyHost && path2.startsWith(keyPath)) {
           result = value;
-          debug4('match: "%s" -> "%s"', key, result);
+          debug4('match: "%s" -> "%s"', key2, result);
           break;
         }
       } else {
-        if (path2.startsWith(key)) {
+        if (path2.startsWith(key2)) {
           result = value;
-          debug4('match: "%s" -> "%s"', key, result);
+          debug4('match: "%s" -> "%s"', key2, result);
           break;
         }
       }
     } else {
-      if (key === host) {
+      if (key2 === host) {
         result = value;
         debug4('match: "%s" -> "%s"', host, result);
         break;
@@ -82909,6 +86710,20 @@ fill-range/index.js:
    *
    * Copyright (c) 2014-present, Jon Schlinkert.
    * Licensed under the MIT License.
+   *)
+
+@workspace/circuit-draw/src/index.js:
+  (*!
+   * CircuitDraw 1.0.0
+   * Turns a small JSON description of a circuit into a clean, standalone SVG.
+   * Depends on @workspace/circuit-geometry and is exposed as an ES module.
+   *
+   *   const svg = CircuitDraw.render(spec);            // returns an SVG string (throws if spec is invalid)
+   *   const report = CircuitDraw.validate(spec);       // { errors: [...], warnings: [...] }
+   *   const sheet = CircuitDraw.buildSheet(spec);      // Markdown parts list + nets, for rebuilding in EasyEDA
+   *   const nl = CircuitDraw.netlist(spec);            // { parts: [...], nets: [{ name, pins }] }
+   *
+   * See AI_INSTRUCTIONS.md for the spec format.
    *)
 */
 //# sourceMappingURL=index.mjs.map

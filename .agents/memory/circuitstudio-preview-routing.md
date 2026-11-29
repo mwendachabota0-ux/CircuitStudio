@@ -7,4 +7,4 @@ Keep the CircuitStudio main app at `/` and the standalone CircuitDraw Playground
 
 **Why:** Running both web artifacts at `/` obscures the playground; the configured nested service route alone did not deliver its page through the shared preview.
 
-**How to apply:** Keep the unique prefix, artifact base path, frontend API URLs, and both Vite proxies in sync when restarting or changing preview paths. Verify both through the preview, not only by checking their local ports.
+**How to apply:** Keep the unique prefix, artifact base path, frontend API URLs, and both Vite proxies in sync when restarting or changing preview paths. Verify both through the preview, not only by checking their local ports. For a missing playground install, run `pnpm install --filter @workspace/circuit-draw-playground... --lockfile=false` from `independent-engine`; this workspace's lockfile can be stale for an unrelated package, so a filtered frozen install may fail.

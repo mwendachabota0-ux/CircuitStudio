@@ -498,14 +498,17 @@ export function initializeChatbots({
           role,
           content: messageContent,
         }));
-      const response = await fetch(`/api/chat/${provider}`, {
+      const response = await fetch(
+        `${import.meta.env.BASE_URL}api/chat/${provider}`,
+        {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           messages,
           conversationSummary: summaries[provider],
         }),
-      });
+        },
+      );
       const result = (await response.json().catch(() => null)) as
         | ChatReply
         | { error?: string }

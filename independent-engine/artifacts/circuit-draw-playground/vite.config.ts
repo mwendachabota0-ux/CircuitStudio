@@ -22,6 +22,12 @@ if (!basePath) {
   throw new Error("BASE_PATH environment variable is required but was not provided.");
 }
 
+const rawApiPort = process.env.API_PORT ?? "3000";
+const apiPort = Number(rawApiPort);
+if (!Number.isInteger(apiPort) || apiPort <= 0) {
+  throw new Error(`Invalid API_PORT value: "${rawApiPort}"`);
+}
+
 export default defineConfig({
   base: basePath,
   root: resolve(circuitDrawRoot, "demo"),
@@ -34,6 +40,13 @@ export default defineConfig({
     strictPort: true,
     host: "0.0.0.0",
     allowedHosts: true,
+    proxy: {
+      [`${basePath}api`]: {
+        target: `http://127.0.0.1:${apiPort}`,
+        changeOrigin: true,
+        rewrite: (path) => path.replace(`${basePath}api`, "/api"),
+      },
+    },
     fs: {
       allow: [workspaceRoot, engineRoot],
     },

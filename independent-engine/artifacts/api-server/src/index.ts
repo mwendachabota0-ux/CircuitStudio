@@ -3,13 +3,15 @@ import { resolve } from "node:path";
 import app from "./app";
 import { logger } from "./lib/logger";
 
-for (const envPath of [
-  resolve(process.cwd(), ".env"),
-  resolve(process.cwd(), "../..", ".env"),
-  resolve(process.cwd(), "../../..", ".env"),
-]) {
-  if (existsSync(envPath)) {
-    process.loadEnvFile(envPath);
+if (process.env["REPL_ID"] === undefined) {
+  for (const envPath of [
+    resolve(process.cwd(), ".env"),
+    resolve(process.cwd(), "../..", ".env"),
+    resolve(process.cwd(), "../../..", ".env"),
+  ]) {
+    if (existsSync(envPath)) {
+      process.loadEnvFile(envPath);
+    }
   }
 }
 

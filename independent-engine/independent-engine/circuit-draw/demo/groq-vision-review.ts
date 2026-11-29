@@ -362,14 +362,17 @@ reviewButton.addEventListener("click", async () => {
   results.hidden = true;
 
   try {
-    const response = await fetch("/api/groq/vision-review", {
+    const response = await fetch(
+      `${import.meta.env.BASE_URL}api/groq/vision-review`,
+      {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         image: imageDataUrl,
         context: contextInput.value.trim(),
       }),
-    });
+      },
+    );
     const payload: unknown = await response.json().catch(() => null);
     if (!response.ok) {
       const errorMessage =

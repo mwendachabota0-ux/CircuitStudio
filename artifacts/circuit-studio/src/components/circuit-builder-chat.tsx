@@ -222,7 +222,7 @@ const initialMessage: ThreadMessage = {
   createdAt: 0,
 };
 const BUILD_MODE_STANDBY_MESSAGE =
-  "This request is on standby. Click Build mode above when you're ready, and I'll start the schematic.";
+  "This request is on standby. Click Build mode above when you're ready to send it to Playground Gemini for a copyable CircuitSpec.";
 const isStringList = (value: unknown): value is string[] =>
   Array.isArray(value) && value.every((item) => typeof item === 'string');
 
@@ -1827,6 +1827,7 @@ export function CircuitBuilderChat({
   useEffect(() => {
     const rejectedSpec = asCircuitSpec(rejectedProposalSpec);
     if (
+      mode === 'build' ||
       !rejectedSpec ||
       !lastRequest ||
       lastRequest.mode !== 'build' ||
@@ -1852,6 +1853,7 @@ export function CircuitBuilderChat({
     chatMutation.isPending,
     externalFixValidationPending,
     lastRequest,
+    mode,
     playgroundBuildPending,
     proposal,
     proposalQualityReview.kind,
@@ -2536,21 +2538,38 @@ export function CircuitBuilderChat({
     }
 
     const requestMode = mode;
-    const userMessage = newMessage('user', normalizedContent);
-    setSaved((current) => ({
-      ...current,
-      messages: [...current.messages, userMessage].slice(-60),
-    }));
     const history = saved.messages
       .slice(-8)
       .map(({ role, content: messageContent }) => ({ role, content: messageContent }));
-    await runRequest({
+    const request = normalizeCircuitBuildRequest({
       message: normalizedContent,
       mode: requestMode,
       currentSpec,
       history,
       brief: saved.brief,
-    }, draftRevisionAtStart);
+    });
+    const userMessage = newMessage('user', normalizedContent);
+    setSaved((current) => ({
+      ...current,
+      ...(requestMode === 'build'
+        ? { standbyBuildWork: { request } }
+        : {}),
+      messages: [...current.messages, userMessage].slice(-60),
+    }));
+
+    if (requestMode === 'build') {
+      // Build-mode submissions go to Playground Gemini only. The legacy
+      // runRequest path stages a Studio proposal and runs preview, review,
+      // validation, and repair work, which is intentionally paused here.
+      clearProposalQualityReview();
+      const standby: StandbyBuildWork = { request };
+      composerRef.current?.clearDraftIfUnchanged(draftRevisionAtStart, normalizedContent);
+      setPlaygroundBuildError('');
+      setPlaygroundBuildConfirmation(standby);
+      return;
+    }
+
+    await runRequest(request, draftRevisionAtStart);
   };
 
   const retryRequest = async () => {
@@ -2915,10 +2934,11 @@ export function CircuitBuilderChat({
       requestCycleActive ||
       playgroundBuildPending
     ) return;
+    clearProposalQualityReview();
     const standby = saved.standbyBuildWork ??
       getLegacyStandbyBuildWork(saved.messages, currentSpec, saved.brief);
+    setMode('build');
     if (!standby) {
-      setMode('build');
       return;
     }
 
@@ -2992,9 +3012,9 @@ export function CircuitBuilderChat({
         standbyBuildWork: null,
         messages: [...current.messages, resultMessage].slice(-60),
       }));
-      setMode('chat');
+      setMode('build');
     } catch (error) {
-      setMode('chat');
+      setMode('build');
       setPlaygroundBuildError(
         `${error instanceof Error ? error.message : 'Playground Gemini could not complete the request.'} Your build request is still saved. Click Build and confirm to try again.`,
       );

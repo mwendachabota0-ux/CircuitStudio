@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import CircuitDraw from "@workspace/circuit-draw";
-import * as CircuitGeometry from "../../../../independent-engine/circuit-geometry/src/index.ts";
+import * as CircuitGeometry from "../../../../independent-engine/independent-engine/circuit-geometry/src/index.ts";
 
 const samples = JSON.parse(
   readFileSync(new URL("./fixtures/circuit-compatibility-samples.json", import.meta.url), "utf8"),

@@ -6,14 +6,17 @@
 ## Important status
 
 - The user authorized the first implementation phase on 2026-11-30.
-- The Build button now asks for confirmation before sending circuit data to Playground Gemini.
+- Build-mode submissions now go through the Playground confirmation and Gemini tool flow.
 - The result is shown as copyable text and is not applied to the workbench.
+- New Build requests bypass CircuitStudio's legacy proposal preview, review, validation, layout-repair, and retry pipeline.
+- Entering Build cancels any pending Studio review/repair and prevents stale rejected proposals from triggering an automatic Studio review.
+- The signed-in Build click still needs a manual confirmation after the route change.
 - The user is concerned about limited usage in Free mode. Keep the continuation focused and avoid unnecessary model calls or long explorations.
 - The user asked that all project work be documented going forward. Keep this handoff or the relevant project document updated as discussions, decisions, edits, and verification progress.
 
 ## Immediate next step
 
-Retain the standby/Build interaction. Clicking **Build** opens a confirmation dialog; only choosing **Send to Playground Gemini** sends the build description, saved circuit brief, and relevant current schematic. Display the returned CircuitSpec as copyable text. Do not apply it to the workbench or add a CircuitStudio-side post-generation test, validation, repair, or retry cycle. The user will copy and test the result manually.
+Retain the standby/Build interaction. Clicking **Build** enters Build mode and opens a confirmation dialog when a request is on standby. If the user writes a request directly in Build mode, save it as standby and open the same confirmation. Only choosing **Send to Playground Gemini** sends the description, saved circuit brief, and relevant current schematic. Display the returned CircuitSpec as copyable text. Do not apply it to the workbench or route new Build requests through the legacy Studio proposal preview, review, validation, repair, or retry cycle. The user will copy and test the result manually.
 
 ## Original goal
 
@@ -41,7 +44,7 @@ The eventual goal is to replace the main app’s circuit-generation path, **with
 - The original main authenticated Build endpoint is `POST /api/circuits/build-chat`, implemented in `artifacts/api-server/src/routes/circuitBuilder.ts`.
 - The Playground handoff uses `POST /api/circuits/playground-build` in that same authenticated API. It uses the shared `@workspace/circuit-ai-tools` Gemini function-call loop, the Playground engine prompt and tools, and CircuitStudio's existing account-aware Gemini usage tracking. It does not run the main app's proposal staging or post-generation repair pipeline.
 - That route sends a structured prompt to Gemini and expects a JSON response containing a proposal `CircuitSpec` and topology information. It includes the design brief, conversation history, current spec, component context, and other builder state. It also normalizes/checks the result and hydrates KiCad symbol data.
-- The main client then materializes/inspects proposals, runs existing `CircuitDraw` autofix and structural/layout checks, and coordinates repair/retry attempts. The staged proposal is shown in the existing UI; the user must still apply it.
+- The legacy main client path materializes/inspects proposals, runs existing `CircuitDraw` autofix and structural/layout checks, and coordinates repair/retry attempts. Keep those reusable functions for existing repair/history flows, but do not call them from a new Build-mode submission sent to Playground Gemini.
 - `artifacts/api-server/src/routes/circuits.ts` contains a separate `/circuits/generate` route. Do not confuse it with the main Chat/Build handoff; verify which endpoint the active UI calls before changing anything.
 - The main app already declares `@workspace/circuit-draw` as a dependency and calls `window.CircuitDraw` for rendering and validation. An older architecture audit describes the browser renderer in `artifacts/circuit-studio/public/circuit-draw.js`. Verify the current runtime bundle and shared-package relationship before deciding what to replace. The renderer or component libraries may already be shared with the playground.
 
@@ -67,14 +70,24 @@ The audit was read-only and is an earlier snapshot; re-check paths and behavior 
 
 The first-phase interaction is specified: keep requests on standby, prompt for consent on **Build**, then return copyable Playground-generated circuit text for manual testing.
 
-### Phase 1: replace only the generator — implementation underway
+### Phase 1: replace only the generator — implementation in place; manual verification pending
 
 1. Trace the current Build request/input and response/output types, plus the Playground Gemini tool-loop inputs, results, and produced spec.
-2. Route an explicitly approved Build request through the Playground tool loop, without adding its chatbot panel.
+2. Route an explicitly approved Build request through the Playground tool loop, without adding its chatbot panel. Direct Build-mode submissions must use the same confirmation path instead of falling through to the legacy Studio request runner.
 3. Preserve the main app’s intent/brief/conversation handling, selected Build approval, auth and account-usage rules, symbol/component libraries, and safety constraints.
 4. Display the generated circuit spec as copyable text. Do not apply it to the workbench.
-5. Do not add a CircuitStudio-side test, validation, repair, or automatic retry pass after generation in this phase.
+5. Do not run the legacy CircuitStudio preview, review, validation, repair, or automatic retry pass after Playground generation in this phase.
 6. Wait for the user to manually test copied output and give feedback before proposing additional validation or recovery work.
+
+## Latest implementation note
+
+- Build-mode submission now stores a standby request and opens the existing Playground confirmation instead of invoking the legacy Studio proposal runner.
+- The selected Build mode stays active after Playground succeeds or fails.
+- Selecting Build cancels pending legacy review/repair work, and the stale-proposal recovery effect is disabled while Build remains selected.
+- The prior preview, quality-review, validation, repair, and retry functions remain in source for existing repair/history flows; the new Playground path does not call them.
+- The API route imports both Playground request and response schemas. Its bundle builds and the API workflow restarts; a prior signed-in Playground build request returned HTTP 200. The unauthenticated shell probe stopped at the sign-in gate, so the latest Build-mode UI change still needs a user retry.
+- CircuitStudio type-check passes and all 140 tests pass. The compatibility audit test now points to the current shared-geometry workspace path.
+- The full API type-check remains blocked by existing cross-workspace TypeScript reference/path errors; the API bundle build itself succeeded.
 
 ### Phase 2: retry and recovery discussion
 

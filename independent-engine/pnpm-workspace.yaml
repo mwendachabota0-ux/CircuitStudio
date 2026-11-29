@@ -37,6 +37,8 @@ minimumReleaseAgeExclude:
 packages:
   - artifacts/*
   - lib/*
+  - independent-engine/circuit-draw
+  - independent-engine/circuit-geometry
   - independent-engine/circuit-ai-tools
   - lib/integrations/*
   - scripts

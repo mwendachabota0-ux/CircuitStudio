@@ -500,6 +500,67 @@ test('exposes manual retry after exactly three transient failures', async () => 
   assert.equal(sends, MAX_AUTO_RETRIES + 1);
 });
 
+test('disabling auto-retry returns the first rejected CircuitSpec and findings', async () => {
+  const rejectedSpec = { title: 'Needs repair', elements: [] };
+  const finding = 'Wire W1 is not connected to a component pin.';
+  let sends = 0;
+
+  await assert.rejects(
+    runCircuitBuildAttempts({
+      initialRequest: baseRequest,
+      autoRetryEnabled: false,
+      send: async () => {
+        sends += 1;
+        return { answer: 'Draft ready.', proposal: { spec: rejectedSpec } };
+      },
+      getProposal: (response) => 'proposal' in response ? response.proposal.spec : null,
+      inspectProposal: () => ({
+        validation: { errors: [finding], warnings: [] },
+        canRepair: true,
+      }),
+      makeRepairRequest: (request) => request,
+      wait: async () => {},
+    }),
+    (error: unknown) => {
+      assert.ok(error instanceof CircuitBuildAttemptError);
+      assert.equal(error.retryCount, 0);
+      assert.equal(error.repairAttemptCount, 0);
+      assert.deepEqual(error.validationFindings, [finding]);
+      assert.deepEqual(error.rejectedProposal, rejectedSpec);
+      return true;
+    },
+  );
+
+  assert.equal(sends, 1);
+});
+
+test('disabling auto-retry does not repeat a transient generation failure', async () => {
+  let sends = 0;
+
+  await assert.rejects(
+    runCircuitBuildAttempts({
+      initialRequest: baseRequest,
+      autoRetryEnabled: false,
+      send: async () => {
+        sends += 1;
+        throw Object.assign(new Error('temporary provider error'), { status: 503 });
+      },
+      getProposal: () => null,
+      inspectProposal: () => ({ validation: { errors: [], warnings: [] }, canRepair: true }),
+      makeRepairRequest: (request) => request,
+      wait: async () => {},
+    }),
+    (error: unknown) => {
+      assert.ok(error instanceof CircuitBuildAttemptError);
+      assert.equal(error.retryCount, 0);
+      assert.equal(error.failureKind, 'generation');
+      return true;
+    },
+  );
+
+  assert.equal(sends, 1);
+});
+
 test('repairs blocking wire faults without sending layout warnings as errors', async () => {
   const failingSpec = { title: 'Rejected AI proposal', elements: [] };
   const badProposal = { answer: 'Draft ready.', nextMode: 'build' as const, proposal: { spec: failingSpec } };

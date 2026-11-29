@@ -14,7 +14,7 @@ test("splits long text into ordered chunks without changing any characters", () 
     "Kirchhoff's laws explain the current and voltage behavior.",
   ]
     .join("\n\n")
-    .repeat(12);
+    .repeat(120);
 
   const chunks = splitMessageWithoutLoss(content);
 
@@ -36,7 +36,7 @@ test("replaces only the latest user message with exact sequential parts", () => 
   const messages = [
     { role: "user", content: "Earlier question." },
     { role: "assistant", content: "Earlier answer." },
-    { role: "user", content: "Details. ".repeat(400) },
+    { role: "user", content: "Details. ".repeat(1_600) },
   ];
   const chunks = splitLatestUserMessage(messages);
   const finalParts = chunks.slice(2);

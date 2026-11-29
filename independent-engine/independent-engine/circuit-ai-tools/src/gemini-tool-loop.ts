@@ -31,6 +31,23 @@ export type GeminiToolResult = {
   result: unknown;
 };
 
+export class GeminiCircuitToolLimitError extends Error {
+  readonly limitKind: "rounds" | "calls";
+  readonly limit: number;
+
+  constructor(
+    limitKind: "rounds" | "calls",
+    limit: number,
+  ) {
+    const limitLabel =
+      limitKind === "rounds" ? `${limit}-round` : `${limit}-call`;
+    super(`Gemini exceeded the ${limitLabel} circuit-tool limit.`);
+    this.limitKind = limitKind;
+    this.limit = limit;
+    this.name = "GeminiCircuitToolLimitError";
+  }
+}
+
 export type GeminiToolCallOptions = {
   tools: GeminiFunctionDeclaration[];
   functionCallingMode: "AUTO" | "ANY";
@@ -156,9 +173,7 @@ export async function runGeminiToolLoop({
     for (const call of calls) {
       toolCallCount += 1;
       if (toolCallCount > maxToolCalls) {
-        throw new Error(
-          `Gemini exceeded the ${maxToolCalls}-call circuit-tool limit.`,
-        );
+        throw new GeminiCircuitToolLimitError("calls", maxToolCalls);
       }
 
       let result: unknown;
@@ -190,5 +205,5 @@ export async function runGeminiToolLoop({
     contents.push({ role: "user", parts: responses });
   }
 
-  throw new Error(`Gemini exceeded the ${maxRounds}-round circuit-tool limit.`);
+  throw new GeminiCircuitToolLimitError("rounds", maxRounds);
 }

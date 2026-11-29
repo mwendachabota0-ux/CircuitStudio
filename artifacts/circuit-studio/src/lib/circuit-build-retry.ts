@@ -711,6 +711,7 @@ export async function runCircuitBuildAttempts<TRequest, TResponse, TProposal, TI
     makeOutputRepairRequest?: (request: TRequest) => TRequest;
     onResponse?: (response: TResponse) => void;
     onRetry?: (attempt: number, kind: BuildRetryKind) => void;
+    autoRetryEnabled?: boolean;
     wait?: (attempt: number, providerDelayMs?: number) => Promise<void>;
     shouldStopRepair?: () => boolean;
     signal?: AbortSignal;
@@ -727,6 +728,9 @@ export async function runCircuitBuildAttempts<TRequest, TResponse, TProposal, TI
   } | null;
 }> {
   let retries = 0;
+  const maxAutomaticRetries = options.autoRetryEnabled === false
+    ? 0
+    : MAX_AUTO_RETRIES;
   let workingRequest = options.initialRequest;
   let outputRepairAttempted = false;
   let lastInvalidProposal: TProposal | null = null;
@@ -792,7 +796,7 @@ export async function runCircuitBuildAttempts<TRequest, TResponse, TProposal, TI
         if (
           !outputRepairAttempted &&
           options.makeOutputRepairRequest &&
-          retries < MAX_AUTO_RETRIES
+          retries < maxAutomaticRetries
         ) {
           outputRepairAttempted = true;
           retries += 1;
@@ -828,7 +832,7 @@ export async function runCircuitBuildAttempts<TRequest, TResponse, TProposal, TI
       }
 
       const policy = getBuildRetryPolicy(cause);
-      if (policy.retryable && retries < MAX_AUTO_RETRIES) {
+      if (policy.retryable && retries < maxAutomaticRetries) {
         retries += 1;
         options.onRetry?.(retries, 'generation');
         if (options.wait) await options.wait(retries, policy.delayMs);
@@ -1077,7 +1081,7 @@ export async function runCircuitBuildAttempts<TRequest, TResponse, TProposal, TI
         rejectedProposal: proposal,
       });
     }
-    if (retries >= MAX_AUTO_RETRIES) {
+    if (retries >= maxAutomaticRetries) {
       if (diagnostic) diagnostic.outcome = 'exhausted';
       throw new CircuitBuildAttemptError({
         retryCount: retries,

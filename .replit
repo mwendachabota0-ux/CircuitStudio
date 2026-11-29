@@ -45,7 +45,7 @@ outputType = "console"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "cd /home/runner/workspace/independent-engine/artifacts/api-server && PORT=3000 pnpm run start"
+args = "cd /home/runner/workspace/independent-engine/artifacts/api-server && PORT=3000 pnpm run dev"
 waitForPort = 3000
 
 [agent]

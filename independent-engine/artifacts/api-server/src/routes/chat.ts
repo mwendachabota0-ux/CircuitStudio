@@ -30,6 +30,7 @@ import {
 import {
   runGeminiToolLoop,
   toGeminiFunctionDeclarations,
+  GeminiCircuitToolLimitError,
   type GeminiContent,
   type GeminiPart,
   type GeminiToolCallOptions,
@@ -1378,6 +1379,22 @@ router.post("/chat/:provider", async (req, res): Promise<void> => {
 
     res.json(SendChatMessageResponse.parse(reply));
   } catch (error) {
+    if (error instanceof GeminiCircuitToolLimitError) {
+      req.log.warn(
+        {
+          provider,
+          limitKind: error.limitKind,
+          limit: error.limit,
+        },
+        "Circuit chat reached its tool-loop safety limit",
+      );
+      res.status(422).json({
+        error:
+          "This circuit request needs more generation steps than the safety limit. Split it into smaller requests and try again.",
+      });
+      return;
+    }
+
     if (error instanceof ChatProviderError) {
       req.log.warn(
         {

@@ -79660,7 +79660,7 @@ var tutor_default = router4;
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 
-// ../../node_modules/.pnpm/@workspace+circuit-draw@file+independent-engine+independent-engine+circuit-draw/node_modules/@workspace/circuit-draw/src/index.js
+// ../../independent-engine/node_modules/.pnpm/@workspace+circuit-draw@file+independent-engine+circuit-draw/node_modules/@workspace/circuit-draw/src/index.js
 if (!src_exports || typeof getCircuitPins !== "function") {
   throw new Error("CircuitGeometry must be loaded before CircuitDraw.");
 }
@@ -83028,6 +83028,17 @@ function executeCircuitDrawingTool(name, args) {
 }
 
 // ../../independent-engine/independent-engine/circuit-ai-tools/src/gemini-tool-loop.ts
+var GeminiCircuitToolLimitError = class extends Error {
+  limitKind;
+  limit;
+  constructor(limitKind, limit) {
+    const limitLabel = limitKind === "rounds" ? `${limit}-round` : `${limit}-call`;
+    super(`Gemini exceeded the ${limitLabel} circuit-tool limit.`);
+    this.limitKind = limitKind;
+    this.limit = limit;
+    this.name = "GeminiCircuitToolLimitError";
+  }
+};
 var GEMINI_PROVIDER_MANAGED_CONSTRAINTS = /* @__PURE__ */ new Set([
   "additionalProperties",
   "enum",
@@ -83107,9 +83118,7 @@ async function runGeminiToolLoop({
     for (const call of calls) {
       toolCallCount += 1;
       if (toolCallCount > maxToolCalls) {
-        throw new Error(
-          `Gemini exceeded the ${maxToolCalls}-call circuit-tool limit.`
-        );
+        throw new GeminiCircuitToolLimitError("calls", maxToolCalls);
       }
       let result;
       try {
@@ -83134,7 +83143,7 @@ async function runGeminiToolLoop({
     }
     contents.push({ role: "user", parts: responses });
   }
-  throw new Error(`Gemini exceeded the ${maxRounds}-round circuit-tool limit.`);
+  throw new GeminiCircuitToolLimitError("rounds", maxRounds);
 }
 
 // src/routes/circuitBuilder.ts
@@ -84147,6 +84156,16 @@ ${JSON.stringify(options.tools)}`,
           );
         }
         res.status(error40.statusCode).json({ error: error40.message });
+        return;
+      }
+      if (error40 instanceof GeminiCircuitToolLimitError) {
+        req.log.warn(
+          { limitKind: error40.limitKind, limit: error40.limit },
+          "Playground circuit build reached its tool-loop safety limit"
+        );
+        res.status(422).json({
+          error: "This circuit request needs more generation steps than the safety limit. Split it into smaller requests and try again."
+        });
         return;
       }
       req.log.error(

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  GeminiCircuitToolLimitError,
   runGeminiToolLoop,
   toGeminiFunctionDeclarations,
 } from "./gemini-tool-loop.ts";
@@ -178,6 +179,26 @@ test("stops when Gemini exceeds its configured tool-call limit", async () => {
       },
     }),
     /1-call circuit-tool limit/,
+  );
+});
+
+test("reports a typed error when Gemini exceeds the configured round limit", async () => {
+  await assert.rejects(
+    runGeminiToolLoop({
+      contents: [{ role: "user", parts: [{ text: "Build a circuit." }] }],
+      tools: [],
+      maxRounds: 1,
+      executeTool: () => ({ ok: true }),
+      async complete() {
+        return {
+          parts: [{ functionCall: { name: "check_circuit", args: {} } }],
+        };
+      },
+    }),
+    (error) =>
+      error instanceof GeminiCircuitToolLimitError &&
+      error.limitKind === "rounds" &&
+      error.limit === 1,
   );
 });
 

@@ -597,6 +597,15 @@ function readSavedState(key: string): SavedState {
   }
 }
 
+function readAutoRetryPreference(key: string): boolean {
+  if (typeof window === 'undefined') return true;
+  try {
+    return window.localStorage.getItem(key) !== 'false';
+  } catch {
+    return true;
+  }
+}
+
 function isCircuitSpec(value: unknown): value is CircuitBuildChatInput['currentSpec'] {
   return !!value &&
     typeof value === 'object' &&
@@ -877,6 +886,7 @@ export function CircuitBuilderChat({
   const storageKey = getBuilderHistoryStorageKey(userId);
   const historyStorageKey = `${storageKey}:history-v1`;
   const activeSessionStorageKey = `${storageKey}:active-session-v1`;
+  const autoRetryStorageKey = `${storageKey}:auto-retry-v1`;
   const queryClient = useQueryClient();
   const historyQuery = useListCircuitBuilderHistory({
     query: {
@@ -920,6 +930,9 @@ export function CircuitBuilderChat({
     query: { queryKey: getGetAiUsageQueryKey(), retry: 1 },
   });
   const [historyBootstrap] = useState(() => readBuilderHistoryBootstrap(storageKey, currentSpec));
+  const [autoRetryEnabled, setAutoRetryEnabled] = useState(
+    () => readAutoRetryPreference(autoRetryStorageKey),
+  );
   const [sessions, setSessions] = useState<BuilderHistoryEntry[]>(historyBootstrap.sessions);
   const [activeSessionId, setActiveSessionId] = useState(historyBootstrap.active.id);
   const [saved, setSaved] = useState<SavedState>(historyBootstrap.active.saved);
@@ -996,6 +1009,15 @@ export function CircuitBuilderChat({
       repair: updateRepairRecoveryState(current.repair, patch),
     }));
   };
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      window.localStorage.setItem(autoRetryStorageKey, String(autoRetryEnabled));
+    } catch {
+      // Keep the in-memory setting usable if browser storage is unavailable.
+    }
+  }, [autoRetryEnabled, autoRetryStorageKey]);
   const setRepairStatus = (status: RepairState['status']) => updateRepairState({ status });
   const setProposal = (value: RepairState['proposal'] | null) => {
     if (!value) setProposalPreviewOpen(false);
@@ -1258,6 +1280,7 @@ export function CircuitBuilderChat({
       const result = await runCircuitBuildAttempts({
         initialRequest: layoutRequest,
         initialProtectedSpec: spec,
+        autoRetryEnabled,
         signal: abortController.signal,
         getConnectivitySignature: (candidate) =>
           getConnectivitySignature(candidate as CircuitSpec, true),
@@ -1375,7 +1398,7 @@ export function CircuitBuilderChat({
       }
       setIsStoppingWork(false);
     }
-  }, [chatMutation.mutateAsync, queryClient]);
+  }, [autoRetryEnabled, chatMutation.mutateAsync, queryClient]);
 
   const runProposalQualityReview = useCallback(async (
     spec: CircuitSpec,
@@ -2239,6 +2262,7 @@ export function CircuitBuilderChat({
       } = await runCircuitBuildAttempts({
         initialRequest: safeRequest,
         allowConnectivityChange,
+        autoRetryEnabled,
         signal: abortController.signal,
         send: (workingRequest) => chatMutation.mutateAsync({ data: workingRequest }),
         getProposal: (result) => result.proposal?.spec ?? null,
@@ -3308,6 +3332,21 @@ export function CircuitBuilderChat({
             <Wrench aria-hidden="true" /> Build
           </button>
         </div>
+        <button
+          type="button"
+          className={`builder-chat__auto-retry${autoRetryEnabled ? ' is-on' : ''}`}
+          aria-pressed={autoRetryEnabled}
+          aria-label={`Automatic retries ${autoRetryEnabled ? 'on' : 'off'}`}
+          title={autoRetryEnabled
+            ? 'On: allow up to three automatic retries. Turn off to inspect a rejected CircuitSpec and its findings without automatic retries.'
+            : 'Off: make one attempt, then show any rejected CircuitSpec and findings for manual editing or retry.'}
+          onClick={() => setAutoRetryEnabled((enabled) => !enabled)}
+          disabled={chatMutation.isPending || requestCycleActive || playgroundBuildPending}
+          data-testid="button-auto-retry-toggle"
+        >
+          <span>Auto-retry</span>
+          <strong>{autoRetryEnabled ? 'On' : 'Off'}</strong>
+        </button>
         <p className="builder-chat__sr-only" role="status" aria-live="polite" data-testid="status-builder-mode">{mode === 'chat' ? 'Clarify the idea, no edits proposed' : 'Shape an editable draft for review'}</p>
       </div>
       {playgroundBuildError && (

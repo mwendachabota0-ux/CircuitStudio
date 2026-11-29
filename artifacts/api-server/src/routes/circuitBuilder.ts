@@ -11,6 +11,7 @@ import {
 import {
   CIRCUIT_DRAWING_TOOLS,
   CIRCUIT_ENGINE_PROMPT,
+  GeminiCircuitToolLimitError,
   executeCircuitDrawingTool,
   runGeminiToolLoop,
   toGeminiFunctionDeclarations,
@@ -706,6 +707,17 @@ router.post(
           );
         }
         res.status(error.statusCode).json({ error: error.message });
+        return;
+      }
+      if (error instanceof GeminiCircuitToolLimitError) {
+        req.log.warn(
+          { limitKind: error.limitKind, limit: error.limit },
+          "Playground circuit build reached its tool-loop safety limit",
+        );
+        res.status(422).json({
+          error:
+            "This circuit request needs more generation steps than the safety limit. Split it into smaller requests and try again.",
+        });
         return;
       }
       req.log.error(

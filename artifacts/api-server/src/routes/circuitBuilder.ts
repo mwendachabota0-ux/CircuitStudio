@@ -6,6 +6,15 @@ import {
   formatCircuitComponentGuide,
   formatRelevantCircuitComponentResearchContext,
 } from "@workspace/circuit-geometry";
+import {
+  CIRCUIT_DRAWING_TOOLS,
+  CIRCUIT_ENGINE_PROMPT,
+  executeCircuitDrawingTool,
+  runGeminiToolLoop,
+  toGeminiFunctionDeclarations,
+  type GeminiContent,
+  type GeminiPart,
+} from "@workspace/circuit-ai-tools";
 import type { GenerateContentResponse } from "@google/genai";
 import { getAuth } from "@clerk/express";
 import rateLimit from "express-rate-limit";
@@ -65,6 +74,7 @@ const builderLimiter = rateLimit({
   legacyHeaders: false,
   message: { error: "Please wait before sending another builder message." },
 });
+const CIRCUIT_DRAW_GEMINI_MODEL = "gemini-3.5-flash-lite";
 
 const builderInstructions = `You are Circuit Studio's conversational circuit-building assistant. Help the user clarify a circuit idea and turn it into a proposed editable schematic. Be concise and collaborative; teach only when it helps the user make a decision.
 

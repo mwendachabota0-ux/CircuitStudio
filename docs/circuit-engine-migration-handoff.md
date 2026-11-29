@@ -13,7 +13,7 @@
 
 ## Immediate next step
 
-Before implementation, define Phase 1's acceptance criteria for description-to-spec generation. Agree on what context the generator receives, what the returned `CircuitSpec` must preserve, and how drawing quality will be judged. A small set of representative circuit requests with intended parts, connections, and layout expectations will make the quality bar concrete. No such examples have been provided yet. This is a discussion step, not permission to edit code.
+The user has clarified the first deliverable: retain the standby/Build interaction, then show the Playground Gemini flow's produced circuit spec in CircuitStudio as copyable text. The user will copy and test it manually. Do not add a CircuitStudio-side apply, test, validation, or repair cycle for this phase. This remains a discussion-only direction until the user explicitly authorizes implementation.
 
 ## Original goal
 
@@ -21,16 +21,16 @@ CircuitStudio’s main app is good at understanding a requested circuit and coll
 
 The user’s analogy: keep the car and replace the engine. In product terms, preserve the main app’s useful request-understanding experience and interface, but replace the weak circuit-generation path behind the Build handoff. The playground’s Gemini circuit-building logic can be used without adding its chatbot panel to the main app.
 
-The eventual goal is to replace the main app’s circuit-drawing system, **without deleting reusable libraries**. The agreed first scope is narrower: replace generation of the `CircuitSpec` from the circuit description. Once that produces drawings the user accepts, discuss how retries should work as a separate phase.
+The eventual goal is to replace the main app’s circuit-generation path, **without deleting reusable libraries**. The first scope is narrower: replace Build-time generation and present the Playground Gemini flow's circuit spec for copying. The user will test the copied result manually; discuss additional automation only later.
 
 ## Decisions confirmed by the user
 
 1. A request can remain on standby while the user clarifies it. Selecting **Build** is the explicit action that starts the replacement generator.
-2. Keep the existing staged proposal preview and a separate **Apply** action. The generator must not silently overwrite the workbench draft.
-3. **Phase one replaces description-to-spec generation only.** Leave CircuitStudio’s current app-level retry behavior unchanged while evaluating generation quality.
-4. Revisit retry and recovery behavior only after the user accepts the new generation quality.
-5. Preserve libraries and useful main-app behavior. Do not delete packages or renderer code wholesale before identifying which parts are shared and which are obsolete.
-6. No concrete failed-circuit example has been supplied yet. The user clarified that the first focus is the generation boundary, rather than selecting a single circuit example.
+2. Keep the current standby state. Clicking **Build** starts the Playground's existing Gemini circuit-chat generation flow.
+3. Show the generated circuit spec in the existing interface as copyable output. Do not automatically apply it to the workbench.
+4. For this initial phase, do not add CircuitStudio-side tests, validation, automatic repair, or retry behavior after generation. The user will copy and test the result manually.
+5. Preserve the existing conversation UI, account and safety behavior, reusable libraries, renderer, and component data. Do not delete packages or renderer code wholesale.
+6. The user wants the Playground Gemini generation behavior itself, without adding its chatbot panel to CircuitStudio.
 
 ## Current architecture findings
 
@@ -62,24 +62,24 @@ The audit was read-only and is an earlier snapshot; re-check paths and behavior 
 
 ## Planned phases — not started
 
-### Phase 0: agree on the boundary
+### Phase 0: boundary agreed; implementation not authorized
 
-Continue discussion only until the user explicitly authorizes implementation. Confirm the exact Build handoff, the existing `CircuitSpec` contract, and what “good generation” means to the user.
+The first-phase interaction is specified: standby until **Build**, call the Playground Gemini flow, and present its circuit spec for copying and manual testing. Continue discussion only until the user explicitly authorizes implementation.
 
 ### Phase 1: replace only the generator
 
 When authorized:
 
-1. Trace the current Build request/input and response/output types, plus the playground tool-loop inputs, tool results, and spec shape.
-2. Add a narrow server-side adapter so a manually approved Build request can use the playground’s Gemini circuit-generation engine.
-3. Preserve the main app’s intent/brief/conversation handling, selected Build approval, auth and account-usage rules, symbol/component libraries, safety constraints, validation, proposal preview, and explicit Apply action.
-4. Return a spec compatible with CircuitStudio’s existing `CircuitSpec` and topology expectations. Keep migration explicit rather than silently reinterpreting stored specs.
-5. Leave the main app-level retry/recovery flow unchanged for this phase. Internal tool calls needed for the playground’s candidate generation may remain part of that generator.
-6. Evaluate the generated proposals against examples and the user’s expectations before discussing any retry redesign.
+1. Trace the current Build request/input and response/output types, plus the Playground Gemini tool-loop inputs, results, and produced spec.
+2. Route an explicitly approved Build request through the Playground's existing Gemini circuit-generation flow, without adding its chatbot panel.
+3. Preserve the main app’s intent/brief/conversation handling, selected Build approval, auth and account-usage rules, symbol/component libraries, and safety constraints.
+4. Display the generated circuit spec as copyable text. Do not apply it to the workbench.
+5. Do not add a CircuitStudio-side test, validation, repair, or retry pass after generation in this phase. Preserve the Playground Gemini flow itself as it currently works.
+6. Wait for the user to manually test copied output and give feedback before proposing additional validation or recovery work.
 
 ### Phase 2: retry and recovery discussion
 
-Only after the user accepts Phase 1’s generation quality, decide how retries, validation feedback, repair attempts, and rejected proposals should work. Preserve the existing separate Apply gate. Do not combine this with Phase 1 by default.
+Only after the user has manually tested copied output and asks for more automation, discuss whether to add validation, repair, retries, or applying specs to the workbench. Do not combine these with Phase 1 by default.
 
 ### Later cleanup
 
@@ -87,14 +87,14 @@ After the replacement is proven, identify and remove only the obsolete main-app 
 
 ## Evaluation guidance
 
-When the user is ready, collect a small set of real requests the old app handled poorly, plus the intended parts/connections and the visible mistakes. Compare at least:
+For this initial phase, the user will manually copy and test the generated spec; do not gate the work on a new test or validation system. If the user later asks for a quality evaluation, use real requests and intended parts/connections to compare:
 
 - correct component types, values, and pin-to-net connections;
 - readable placement, labels, and wire routes that avoid symbol bodies;
 - compatibility with current component and KiCad symbol data;
-- structural validation and the existing preview/apply flow.
+- whether the displayed spec is usable in the user's manual test.
 
-Do not judge success only by “an SVG rendered.” Existing validation is not a general circuit simulator. Avoid duplicate live Gemini calls just to compare engines unless the user approves the usage; use saved fixtures and focused tests first.
+Do not describe an untested generated spec as electrically verified or safe. Avoid duplicate live Gemini calls just to compare engines unless the user approves the usage.
 
 ## Separate playground AI-routing fix already completed
 

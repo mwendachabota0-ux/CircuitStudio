@@ -37,6 +37,7 @@ minimumReleaseAgeExclude:
 packages:
   - artifacts/*
   - lib/*
+  - independent-engine/circuit-ai-tools
   - lib/integrations/*
   - scripts
 

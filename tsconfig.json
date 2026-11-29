@@ -1,0 +1,28 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compileOnSave": false,
+  "files": [],
+  "references": [
+    {
+      "path": "./independent-engine/independent-engine/circuit-geometry"
+    },
+    {
+      "path": "./independent-engine/independent-engine/circuit-spec-generator"
+    },
+    {
+      "path": "./independent-engine/independent-engine/circuit-ai-tools"
+    },
+    {
+      "path": "./lib/circuit-document"
+    },
+    {
+      "path": "./lib/db"
+    },
+    {
+      "path": "./lib/api-client-react"
+    },
+    {
+      "path": "./lib/api-zod"
+    }
+  ]
+}

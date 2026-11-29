@@ -50,6 +50,7 @@ const sampleCircuit = {
 };
 
 input.value = JSON.stringify(sampleCircuit, null, 2);
+let lastRenderedSpecText: string | null = null;
 
 function updateZoomControls() {
   zoomLevel.textContent = `${Math.round(zoom * 100)}%`;
@@ -115,17 +116,22 @@ function applyZoom(nextZoom: number, anchor?: { clientX: number; clientY: number
   updatePreviewTransform();
 }
 
-function drawCircuit(): boolean {
+function drawCircuit(
+  specText = input.value,
+  options: { preservePreviewOnError?: boolean; generated?: boolean } = {},
+): boolean {
   try {
-    const spec: unknown = JSON.parse(input.value);
+    const spec: unknown = JSON.parse(specText);
     if (typeof spec !== "object" || spec === null || Array.isArray(spec)) {
       throw new Error("Circuit spec must be a JSON object.");
     }
 
     const report = CircuitDraw.validate(spec);
     if (report.errors.length > 0) {
-      preview.replaceChildren();
-      previewState.textContent = "Invalid";
+      if (!options.preservePreviewOnError) {
+        preview.replaceChildren();
+        previewState.textContent = "Invalid";
+      }
       status.textContent = report.errors.join("\n");
       return false;
     }
@@ -133,13 +139,18 @@ function drawCircuit(): boolean {
     preview.innerHTML = `<div class="preview-stage">${CircuitDraw.render(spec)}</div>`;
     fitToView();
     previewState.textContent = "Rendered";
+    lastRenderedSpecText = specText;
     status.textContent = report.warnings.length
       ? report.warnings.join("\n")
-      : "Circuit is valid.";
+      : options.generated
+        ? "Gemini circuit validated and drawn."
+        : "Circuit is valid.";
     return true;
   } catch (error) {
-    preview.replaceChildren();
-    previewState.textContent = "Invalid";
+    if (!options.preservePreviewOnError) {
+      preview.replaceChildren();
+      previewState.textContent = "Invalid";
+    }
     status.textContent = error instanceof Error ? error.message : String(error);
     return false;
   }
@@ -235,11 +246,34 @@ new ResizeObserver(() => {
   }
 }).observe(preview);
 
-drawButton.addEventListener("click", drawCircuit);
+drawButton.addEventListener("click", () => {
+  drawCircuit();
+});
 initializeChatbots({
   showChatbotsButton,
   drawingScreen,
   chatbotsScreen,
+  onCircuitSpec(spec, explicitApply) {
+    if (!explicitApply && input.value !== lastRenderedSpecText) {
+      return "editor-has-unsaved-changes";
+    }
+
+    const specText = JSON.stringify(spec, null, 2);
+    if (
+      !drawCircuit(specText, {
+        preservePreviewOnError: true,
+        generated: true,
+      })
+    ) {
+      return "not-drawn";
+    }
+
+    input.value = specText;
+    drawingScreen.hidden = false;
+    chatbotsScreen.hidden = true;
+    drawButton.focus();
+    return "drawn";
+  },
 });
 input.addEventListener("keydown", (event) => {
   if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {

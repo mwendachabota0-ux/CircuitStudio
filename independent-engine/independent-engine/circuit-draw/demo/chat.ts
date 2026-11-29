@@ -3,6 +3,16 @@ import type {
   ChatProvider,
   ChatReply,
 } from "../../../lib/api-zod/src/generated/types";
+import {
+  findCircuitSpecInReply,
+  parseCircuitSpecBlock,
+  type CircuitSpec,
+} from "./circuit-spec";
+
+type CircuitApplyResult =
+  | "drawn"
+  | "editor-has-unsaved-changes"
+  | "not-drawn";
 
 type ChatEntry = ChatMessage & {
   contextCheck?: string;
@@ -13,6 +23,10 @@ type ChatSetup = {
   showChatbotsButton: HTMLButtonElement;
   drawingScreen: HTMLElement;
   chatbotsScreen: HTMLElement;
+  onCircuitSpec: (
+    spec: CircuitSpec,
+    explicitApply: boolean,
+  ) => CircuitApplyResult;
 };
 
 type SavedChatState = {
@@ -178,6 +192,7 @@ export function initializeChatbots({
   showChatbotsButton,
   drawingScreen,
   chatbotsScreen,
+  onCircuitSpec,
 }: ChatSetup): void {
   const backToDrawingButton = requiredElement<HTMLButtonElement>("#back-to-drawing");
   const chatbotPicker = requiredElement<HTMLDivElement>("#chatbot-picker");
@@ -235,6 +250,7 @@ export function initializeChatbots({
   function appendAssistantContent(
     container: HTMLDivElement,
     text: string,
+    applyCircuitSpec: ChatSetup["onCircuitSpec"],
   ): void {
     const codeFence = /```([^\r\n`]*)\r?\n([\s\S]*?)```/g;
     let cursor = 0;
@@ -278,7 +294,29 @@ export function initializeChatbots({
         }
       });
 
-      header.append(languageLabel, copyButton);
+      const actions = document.createElement("div");
+      actions.className = "chat-code-actions";
+      actions.append(copyButton);
+
+      const circuitSpec = parseCircuitSpecBlock(sourceCode, language);
+      if (circuitSpec) {
+        const drawCircuitButton = document.createElement("button");
+        drawCircuitButton.type = "button";
+        drawCircuitButton.className = "button-secondary chat-code-apply";
+        drawCircuitButton.textContent = "Draw circuit";
+        drawCircuitButton.addEventListener("click", () => {
+          const result = applyCircuitSpec(circuitSpec, true);
+          if (result === "drawn") {
+            chatStatus.textContent = "Circuit applied and drawn.";
+          } else if (result === "not-drawn") {
+            chatStatus.textContent =
+              "This circuit could not be drawn. The editor and current preview were left unchanged.";
+          }
+        });
+        actions.append(drawCircuitButton);
+      }
+
+      header.append(languageLabel, actions);
       const pre = document.createElement("pre");
       const code = document.createElement("code");
       code.textContent = sourceCode;
@@ -334,7 +372,7 @@ export function initializeChatbots({
       const content = document.createElement("div");
       content.className = "chat-message-content";
       if (entry.role === "assistant") {
-        appendAssistantContent(content, entry.content);
+        appendAssistantContent(content, entry.content, onCircuitSpec);
       } else {
         content.textContent = entry.content;
       }
@@ -540,9 +578,26 @@ export function initializeChatbots({
         contextCheck: result.contextCheck,
         clarifyingQuestion: result.clarifyingQuestion,
       });
-      chatStatus.textContent = persistChats()
-        ? ""
-        : "Reply received, but this browser could not save your chat.";
+      const historySaved = persistChats();
+      const circuitSpec = findCircuitSpecInReply(result.reply);
+      if (circuitSpec) {
+        const applyResult = onCircuitSpec(circuitSpec, false);
+        if (applyResult === "drawn") {
+          chatStatus.textContent = historySaved
+            ? ""
+            : "Circuit drawn, but this browser could not save the chat.";
+        } else if (applyResult === "editor-has-unsaved-changes") {
+          chatStatus.textContent =
+            "The circuit passed the server checks. Your editor has unsaved changes; use Draw circuit in the message to replace them.";
+        } else {
+          chatStatus.textContent =
+            "The circuit passed the server checks but could not be drawn locally. Its spec is still available in the message.";
+        }
+      } else {
+        chatStatus.textContent = historySaved
+          ? ""
+          : "Reply received, but this browser could not save your chat.";
+      }
     } catch (error) {
       const failedMessageIndex = history.indexOf(userMessage);
       if (failedMessageIndex >= 0) {

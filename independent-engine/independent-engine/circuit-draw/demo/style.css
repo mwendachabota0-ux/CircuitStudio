@@ -279,10 +279,18 @@ button:hover {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 12px;
   padding: 7px 10px;
   border-bottom: 1px solid #d6e0e6;
   background: #edf2f5;
+}
+
+.chat-code-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
 }
 
 .chat-code-language {
@@ -293,6 +301,12 @@ button:hover {
 }
 
 .chat-code-copy {
+  min-height: 30px;
+  padding: 0 10px;
+  white-space: nowrap;
+}
+
+.chat-code-apply {
   min-height: 30px;
   padding: 0 10px;
   white-space: nowrap;

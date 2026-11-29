@@ -12,3 +12,4 @@
 - [Native Node test imports](native-node-test-imports.md) — use explicit `.ts` generated-module imports when Node's strip-types runner cannot resolve extensionless package barrels.
 - [Vite package firewall](vite-package-firewall.md) — if Replit blocks the locked Vite tarball, update the shared catalog and lockfile to a compatible allowed release.
 - [Circuit Studio test fixtures](circuit-studio-test-fixtures.md) — keep discrete pins connected in validation fixtures and use valid topology-free specs for legacy compatibility.
+- [Cross-platform API builds](circuitstudio-api-builds.md) — rebuild generated bundles in Replit when Windows output embeds absolute worker paths.

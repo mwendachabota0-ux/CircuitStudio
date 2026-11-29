@@ -21,11 +21,11 @@ const outputPath = path.join(
 );
 const studioJavaScriptPath = path.join(
   workspaceRoot,
-  "lib/circuit-geometry/src/generatedStudioLibraryResource.js",
+  "independent-engine/circuit-geometry/src/generatedStudioLibraryResource.js",
 );
 const studioDeclarationPath = path.join(
   workspaceRoot,
-  "lib/circuit-geometry/src/generatedStudioLibraryResource.d.ts",
+  "independent-engine/circuit-geometry/src/generatedStudioLibraryResource.d.ts",
 );
 const expectedCounts = {
   studio: 50,

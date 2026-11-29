@@ -16,7 +16,7 @@
   },
   "references": [
     {
-      "path": "../../lib/circuit-geometry"
+      "path": "../../independent-engine/circuit-geometry"
     },
     {
       "path": "../../lib/api-client-react"

@@ -36,6 +36,7 @@ minimumReleaseAgeExclude:
 
 packages:
   - artifacts/*
+  - independent-engine/*
   - lib/*
   - lib/integrations/*
   - scripts

@@ -12,6 +12,7 @@ import {
   reviewCircuit, useAskCircuitTutor, useSaveCircuitBuilderRepairLesson,
   useGetAiStatus, useGetAiUsage, useReviewCircuit, useSetAiKeySelection,
 } from '@workspace/api-client-react';
+import CircuitDrawModule from '@workspace/circuit-draw';
 import type { AiUsage, CircuitSpec as ApiCircuitSpec, CircuitTopology, TutorImageMimeType, TutorResponse } from '@workspace/api-client-react';
 import * as CircuitGeometry from '@workspace/circuit-geometry';
 import {
@@ -75,7 +76,6 @@ type CircuitDrawApi = {
 declare global {
   interface Window {
     CircuitDraw?: CircuitDrawApi;
-    CircuitGeometry: typeof CircuitGeometry;
   }
   interface ImportMetaEnv {
     readonly VITE_CLERK_PUBLISHABLE_KEY: string;
@@ -83,7 +83,7 @@ declare global {
   }
 }
 
-window.CircuitGeometry = CircuitGeometry;
+window.CircuitDraw = CircuitDrawModule as CircuitDrawApi;
 
 const queryClient = new QueryClient();
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -728,7 +728,7 @@ function Studio({ userId }: { userId: string }) {
   const jsonRepairRequestIdRef = useRef(0);
   const [hasStagedBuilderProposal, setHasStagedBuilderProposal] = useState(false);
   const [schematicFeedbackHost, setSchematicFeedbackHost] = useState<HTMLDivElement | null>(null);
-  const [libraryReady, setLibraryReady] = useState(!!window.CircuitDraw);
+  const libraryReady = true;
   const [toast, setToast] = useState('');
   const [copied, setCopied] = useState(false);
   const [easyedaSheetOpen, setEasyedaSheetOpen] = useState(false);
@@ -752,21 +752,6 @@ function Studio({ userId }: { userId: string }) {
   const [draftReview, setDraftReview] = useState<{ signature: string; text: string; state: 'idle' | 'loading' | 'error' | 'cancelled' }>({ signature: '', text: '', state: 'idle' });
   const { user } = useUser();
   const { signOut } = useClerk();
-
-  useEffect(() => {
-    if (window.CircuitDraw) { setLibraryReady(true); return; }
-    const existing = document.querySelector<HTMLScriptElement>('script[data-circuit-draw]');
-    const script = existing || document.createElement('script');
-    const done = () => setLibraryReady(!!window.CircuitDraw);
-    script.addEventListener('load', done);
-    script.addEventListener('error', done);
-    if (!existing) {
-      script.src = `${import.meta.env.BASE_URL}circuit-draw.js`;
-      script.dataset.circuitDraw = 'true';
-      document.body.appendChild(script);
-    }
-    return () => { script.removeEventListener('load', done); script.removeEventListener('error', done); };
-  }, []);
 
   useEffect(() => {
     try {
@@ -1297,7 +1282,7 @@ function Studio({ userId }: { userId: string }) {
 
 function Tutor({ userId }: { userId: string }) {
   const [, setLocation] = useLocation();
-  const [libraryReady, setLibraryReady] = useState(!!window.CircuitDraw);
+  const libraryReady = true;
   const questionForm = useForm<{ question: string }>({ defaultValues: { question: '' } });
   const question = questionForm.watch('question');
   const [image, setImage] = useState<{ mimeType: TutorImageMimeType; dataBase64: string; name: string } | null>(null);
@@ -1316,21 +1301,6 @@ function Tutor({ userId }: { userId: string }) {
   const requestError = askTutor.error instanceof Error
     ? askTutor.error.message
     : askTutor.error ? 'The tutor could not complete this request. Please try again.' : '';
-
-  useEffect(() => {
-    if (window.CircuitDraw) { setLibraryReady(true); return; }
-    const existing = document.querySelector<HTMLScriptElement>('script[data-circuit-draw]');
-    const script = existing || document.createElement('script');
-    const done = () => setLibraryReady(!!window.CircuitDraw);
-    script.addEventListener('load', done);
-    script.addEventListener('error', done);
-    if (!existing) {
-      script.src = `${import.meta.env.BASE_URL}circuit-draw.js`;
-      script.dataset.circuitDraw = 'true';
-      document.body.appendChild(script);
-    }
-    return () => { script.removeEventListener('load', done); script.removeEventListener('error', done); };
-  }, []);
 
   const handleImage = (file?: File) => {
     setImageError('');

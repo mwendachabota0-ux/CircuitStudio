@@ -1,18 +1,12 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { runInNewContext } from 'node:vm';
 import { test } from 'node:test';
-import * as CircuitGeometry from '../../../../lib/circuit-geometry/src/index.ts';
+import CircuitDraw from '@workspace/circuit-draw';
 import {
   CircuitBuildAttemptError,
   getPinToNetSignature,
   runCircuitBuildAttempts,
 } from './circuit-build-retry.ts';
-
-const moduleStub = { exports: {} };
-const circuitDrawSource = readFileSync(new URL('../../public/circuit-draw.js', import.meta.url), 'utf8');
-runInNewContext(circuitDrawSource, { module: moduleStub, CircuitGeometry });
-const CircuitDraw = moduleStub.exports;
 
 function fixture(name) {
   return JSON.parse(readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8'));

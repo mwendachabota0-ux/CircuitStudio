@@ -14,7 +14,7 @@
       "path": "../../lib/circuit-document"
     },
     {
-      "path": "../../lib/circuit-geometry"
+      "path": "../../independent-engine/circuit-geometry"
     },
     {
       "path": "../../lib/db"

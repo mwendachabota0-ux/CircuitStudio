@@ -1,13 +1,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { runInNewContext } from "node:vm";
 import { test } from "node:test";
-import * as CircuitGeometry from "../../../../lib/circuit-geometry/src/index.ts";
+import CircuitDraw from "@workspace/circuit-draw";
+import * as CircuitGeometry from "../../../../independent-engine/circuit-geometry/src/index.ts";
 
-const moduleStub = { exports: {} };
-const engineSource = readFileSync(new URL("../../public/circuit-draw.js", import.meta.url), "utf8");
-runInNewContext(engineSource, { module: moduleStub, CircuitGeometry });
-const CircuitDraw = moduleStub.exports;
 const samples = JSON.parse(
   readFileSync(new URL("./fixtures/circuit-compatibility-samples.json", import.meta.url), "utf8"),
 ).map(({ name, spec }) => ({ title: name, spec }));

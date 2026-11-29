@@ -9,7 +9,7 @@
     "rootDir": "src"
   },
   "references": [
-    { "path": "../circuit-geometry" }
+    { "path": "../../independent-engine/circuit-geometry" }
   ],
   "include": ["src"]
 }

@@ -25,7 +25,7 @@ An account-gated circuit workspace for turning plain-language electronics ideas 
 
 - `artifacts/circuit-studio/src/App.tsx` — public introduction, authenticated workbench, tutor, live review, and exports
 - `artifacts/circuit-studio/public/circuit-draw.js` — schematic renderer, structure checks, and EasyEDA sheet builder
-- `lib/circuit-geometry/src/index.ts` — shared component catalog, required schemas, pin coordinates, and AI compatibility guide
+- `independent-engine/circuit-geometry/src/index.ts` — shared component catalog, required schemas, pin coordinates, and AI compatibility guide
 - `docs/circuit-component-reference.md` — developer-facing component schemas, pin coordinates, and validation limits
 - `docs/kicad-symbol-library.md` — KiCad source, licensing, import flow, renderer coverage, and agent rules
 - `artifacts/api-server/src/routes/` — authenticated circuit generation, tutor, editor review, usage, and key selection

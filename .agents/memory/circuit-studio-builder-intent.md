@@ -7,6 +7,6 @@ New conversations start in Chat. A session's selected mode remains active across
 
 Unfinished Chat-mode conversations are valid history sessions even when no circuit has been built. Save them as the user chats, and restore their messages and Chat mode so the user can resume clarifying and choose Build later.
 
-**Why:** The user requires Chat as the default for new conversations and explicitly asked that Build mode not switch back to Chat unless they choose to, clear the conversation, or start a new one.
+**Why:** The user requires Chat as the default for new conversations and explicitly asked that Build mode not switch back to Chat unless they choose to, clear the conversation, or start a new one. For the planned engine replacement, they chose to keep proposal preview and a separate Apply action.
 
-**How to apply:** Never switch modes in response to an AI result. Restore the saved mode for an existing history session, and keep typed build requests on standby until the user selects Build.
+**How to apply:** Never switch modes in response to an AI result. Restore the saved mode for an existing history session, and keep typed build requests on standby until the user selects Build. The replacement engine may start after Build is selected, but it must stage its result in the existing preview and only update the workbench after explicit Apply.

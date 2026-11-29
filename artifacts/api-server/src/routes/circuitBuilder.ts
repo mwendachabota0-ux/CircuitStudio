@@ -1,6 +1,8 @@
 import {
   ChatWithCircuitBuilderBody,
   ChatWithCircuitBuilderResponse,
+  PlaygroundCircuitBuildBody,
+  PlaygroundCircuitBuildResponse,
 } from "@workspace/api-zod";
 import {
   formatCircuitComponentGuide,

@@ -56340,10 +56340,10 @@ var SetAiKeySelectionResponse = objectType({
 });
 
 // ../../lib/api-zod/src/circuitPlaygroundBuild.ts
-var PlaygroundCircuitBuildBody2 = objectType({
+var PlaygroundCircuitBuildBody = objectType({
   description: stringType().trim().min(1).max(3e4)
 }).strict();
-var PlaygroundCircuitBuildResponse2 = objectType({
+var PlaygroundCircuitBuildResponse = objectType({
   reply: stringType().max(3e4)
 }).strict();
 

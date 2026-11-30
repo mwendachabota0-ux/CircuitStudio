@@ -9,9 +9,9 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import {
   getAskCircuitTutorMutationKey, getGenerateCircuitMutationKey, getGetAiStatusQueryKey,
-  getGetAiUsageQueryKey, getListCircuitBuilderMemoriesQueryKey, getReviewCircuitMutationKey,
-  reviewCircuit, useAskCircuitTutor, useSaveCircuitBuilderRepairLesson,
-  useGetAiStatus, useGetAiUsage, useReviewCircuit, useSetAiKeySelection,
+  getGetAiUsageQueryKey, getListCircuitBuilderMemoriesQueryKey,
+  useAskCircuitTutor, useSaveCircuitBuilderRepairLesson,
+  useGetAiStatus, useGetAiUsage, useSetAiKeySelection,
 } from '@workspace/api-client-react';
 import CircuitDrawModule from '@workspace/circuit-draw';
 import type { AiUsage, CircuitSpec as ApiCircuitSpec, CircuitTopology, TutorImageMimeType, TutorResponse } from '@workspace/api-client-react';
@@ -32,6 +32,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import NotFound from '@/pages/not-found';
 import exampleCircuit from './exampleCircuit.json';
 import { areCircuitSpecsEqual, parseCircuitSpecJson } from './lib/circuit-spec-editor';
+import { validateWithCircuitDraw } from './lib/circuit-validation';
 import {
   buildBomCsv,
   buildBomRows,
@@ -350,8 +351,7 @@ function AiStatusControls() {
   });
   const isGenerating = useIsMutating({ mutationKey: getGenerateCircuitMutationKey() }) > 0;
   const isTutoring = useIsMutating({ mutationKey: getAskCircuitTutorMutationKey() }) > 0;
-  const isReviewing = useIsMutating({ mutationKey: getReviewCircuitMutationKey() }) > 0;
-  const isWorking = isGenerating || isTutoring || isReviewing;
+  const isWorking = isGenerating || isTutoring;
   const notificationsSupported = typeof window !== 'undefined' && 'Notification' in window;
   const [notificationPermission, setNotificationPermission] = useState<NotificationPermission>(() =>
     notificationsSupported ? Notification.permission : 'denied',
@@ -740,19 +740,8 @@ function Studio({ userId }: { userId: string }) {
   const [downloadMenuOpen, setDownloadMenuOpen] = useState(false);
   const [bomVisible, setBomVisible] = useState(false);
   const [bomOverrides, setBomOverrides] = useState<BomOverrides>(() => readBomOverrides(userId));
-  const reviewAbortControllerRef = useRef<AbortController | null>(null);
-  const review = useReviewCircuit({
-    mutation: {
-      mutationFn: ({ data }) => reviewCircuit(data, {
-        signal: reviewAbortControllerRef.current?.signal,
-      }),
-    },
-  });
   const queryClient = useQueryClient();
   const repairLessonMutation = useSaveCircuitBuilderRepairLesson();
-  const reviewDraftRef = useRef('');
-  const hasEditedDraftRef = useRef(false);
-  const [draftReview, setDraftReview] = useState<{ signature: string; text: string; state: 'idle' | 'loading' | 'error' | 'cancelled' }>({ signature: '', text: '', state: 'idle' });
   const { user } = useUser();
   const { signOut } = useClerk();
 
@@ -777,72 +766,28 @@ function Studio({ userId }: { userId: string }) {
     return () => window.clearTimeout(timer);
   }, [toast]);
 
-  const report: ValidationReport = { errors: [], warnings: [] };
+  const report = useMemo<ValidationReport>(() => {
+    if (!libraryReady || !window.CircuitDraw) {
+      return {
+        errors: ['CircuitDraw is not ready, so validation could not run.'],
+        warnings: [],
+      };
+    }
+    try {
+      return validateWithCircuitDraw(window.CircuitDraw, spec);
+    } catch (error) {
+      return {
+        errors: [error instanceof Error ? error.message : 'CircuitDraw validation could not run.'],
+        warnings: [],
+      };
+    }
+  }, [libraryReady, spec]);
   const bomRows = useMemo(
     () => buildBomRows(spec.elements ?? [], bomOverrides),
     [spec.elements, bomOverrides],
   );
   const bomComponentCount = bomRows.reduce((count, row) => count + row.quantity, 0);
   const bomRowsMissingPartDetails = bomRows.filter((row) => !row.mpn || !row.footprint).length;
-  const reviewSignature = JSON.stringify(spec);
-  reviewDraftRef.current = reviewSignature;
-  const startDraftReview = (
-    signature: string,
-    reviewSpec: ApiCircuitSpec,
-    controller = new AbortController(),
-  ) => {
-    if (controller.signal.aborted) return;
-    if (reviewAbortControllerRef.current !== controller) {
-      reviewAbortControllerRef.current?.abort();
-      reviewAbortControllerRef.current = controller;
-    }
-    setDraftReview({ signature, text: '', state: 'loading' });
-    review.mutate({ data: { spec: reviewSpec } }, {
-      onSuccess: (result) => {
-        if (controller.signal.aborted || reviewDraftRef.current !== signature) return;
-        setDraftReview({ signature, text: result.review, state: 'idle' });
-        queryClient.invalidateQueries({ queryKey: getGetAiUsageQueryKey() });
-        sendDesktopNotification('Circuit review ready', 'The educational review of your circuit draft is ready.');
-      },
-      onError: () => {
-        if (controller.signal.aborted || reviewDraftRef.current !== signature) return;
-        setDraftReview({ signature, text: '', state: 'error' });
-        sendDesktopNotification('Circuit review failed', 'Circuit Studio could not finish reviewing this draft.');
-      },
-      onSettled: () => {
-        if (reviewAbortControllerRef.current === controller) {
-          reviewAbortControllerRef.current = null;
-        }
-      },
-    });
-  };
-  useEffect(() => () => reviewAbortControllerRef.current?.abort(), []);
-  useEffect(() => {
-    if (!hasEditedDraftRef.current) {
-      setDraftReview({ signature: reviewSignature, text: '', state: 'idle' });
-      return;
-    }
-    if (!libraryReady || jsonError || jsonEditorDirty) {
-      setDraftReview({ signature: reviewSignature, text: '', state: 'idle' });
-      return;
-    }
-    const controller = new AbortController();
-    reviewAbortControllerRef.current?.abort();
-    reviewAbortControllerRef.current = controller;
-    setDraftReview({ signature: reviewSignature, text: '', state: 'loading' });
-    const timer = window.setTimeout(() => {
-      startDraftReview(reviewSignature, spec as ApiCircuitSpec, controller);
-    }, 850);
-    return () => {
-      window.clearTimeout(timer);
-      if (reviewDraftRef.current !== reviewSignature) {
-        controller.abort();
-        if (reviewAbortControllerRef.current === controller) {
-          reviewAbortControllerRef.current = null;
-        }
-      }
-    };
-  }, [spec, reviewSignature, jsonError, jsonEditorDirty, libraryReady, report.errors.length]);
   const svg = useMemo(() => {
     if (!window.CircuitDraw) return '';
     try {
@@ -888,7 +833,6 @@ function Studio({ userId }: { userId: string }) {
   };
 
   const acceptSpec = (next: CircuitSpec) => {
-    hasEditedDraftRef.current = true;
     jsonDraftTextRef.current = JSON.stringify(next, null, 2);
     setSpec(next);
     setJsonText(jsonDraftTextRef.current);
@@ -1189,34 +1133,51 @@ function Studio({ userId }: { userId: string }) {
           <p className="bom-footnote">BOM details are saved on this device. Verify each exact part, rating, pinout, package, and footprint against its datasheet before building.</p>
         </section>}
 
-        <section className="panel review-panel" aria-label="AI draft review">
-          <div className="panel-heading"><h2 className="section-title"><span className="section-icon"><BookOpenCheck /></span>A second set of eyes</h2><span className="count-badge">Draft review</span></div>
+        <section className="panel review-panel" aria-label="CircuitDraw validation report">
+          <div className="panel-heading"><h2 className="section-title"><span className="section-icon"><BookOpenCheck /></span>A second set of eyes</h2><span className="count-badge">CircuitDraw report</span></div>
           <div className="review-content">
-          {jsonError || jsonEditorDirty ? <p className="review-prompt">Apply your JSON edit before requesting a review of this draft.</p>
-              : draftReview.signature !== reviewSignature ? <p className="review-prompt">Pause after a valid edit and an educational review will appear here.</p>
-                : draftReview.state === 'loading' ? <div className="review-loading" role="status"><span className="loading-skeleton" />Preparing an educational review…</div>
-                  : draftReview.state === 'error' ? <div className="review-error" role="alert"><span>{review.error instanceof Error ? review.error.message : 'Review unavailable right now.'} Your draft is unchanged.</span><button type="button" onClick={() => startDraftReview(reviewSignature, spec as ApiCircuitSpec)}>Retry review</button></div>
-                    : draftReview.state === 'cancelled' ? <div className="review-error"><span>Review stopped. Your draft is unchanged.</span><button type="button" onClick={() => startDraftReview(reviewSignature, spec as ApiCircuitSpec)}>Run review</button></div>
-                  : draftReview.text ? <p data-testid="text-ai-review">{draftReview.text}</p>
-                    : <p className="review-prompt">Pause after a valid edit and an educational review will appear here.</p>}
-            <p className="safety-note"><strong>Learning note:</strong> reviews are not electrical correctness, simulation, or safety checks.</p>
+            {jsonError || jsonEditorDirty
+              ? <p className="review-prompt">Apply your JSON edit to validate the current CircuitSpec.</p>
+              : report.errors.length === 0
+                ? <div className="review-validation-summary" role="status" data-testid="text-circuitdraw-review">
+                    <strong>Circuit is valid.</strong>
+                    {report.warnings.length > 0 && <span>{report.warnings.length} advisory warning{report.warnings.length === 1 ? '' : 's'}.</span>}
+                  </div>
+                : <div className="review-error" role="alert" data-testid="text-circuitdraw-review">
+                    <strong>CircuitDraw reported {report.errors.length} error{report.errors.length === 1 ? '' : 's'}.</strong>
+                    <ul>{report.errors.map((item, index) => <li key={`review-error-${index}`}>{item}</li>)}</ul>
+                  </div>}
+            {report.warnings.length > 0 && !jsonError && !jsonEditorDirty && (
+              <ul className="review-validation-warnings">
+                {report.warnings.map((item, index) => <li key={`review-warning-${index}`}>{item}</li>)}
+              </ul>
+            )}
+            {!jsonError && !jsonEditorDirty && (
+              <details className="review-validation-output" data-testid="details-circuitdraw-review-report">
+                <summary>Full CircuitDraw.validate report</summary>
+                <pre>{JSON.stringify(report, null, 2)}</pre>
+              </details>
+            )}
+            <p className="safety-note"><strong>Important:</strong> CircuitDraw checks drawing structure and connections. It is not electrical simulation or a safety certification.</p>
           </div>
         </section>
 
         <section className="details-grid" aria-label="Circuit details">
           <div className="panel details-panel">
-          <div className="panel-heading"><h2 className="section-title"><span className="section-icon"><CheckCircle2 /></span>Structure check</h2><span className="count-badge" data-testid="status-validation-count">AI build only</span></div>
+          <div className="panel-heading"><h2 className="section-title"><span className="section-icon"><CheckCircle2 /></span>Structure check</h2><span className="count-badge" data-testid="status-validation-count">CircuitDraw</span></div>
             <div className="validation-content">
-              <div className="validation-banner neutral" data-testid="status-validation"><span>Structural checks run on AI-generated Build proposals only. User-authored designs are not checked.</span></div>
+              <div className={`validation-banner ${report.errors.length ? 'error' : 'neutral'}`} data-testid="status-validation"><span>{report.errors.length
+                ? `CircuitDraw reported ${report.errors.length} structural error${report.errors.length === 1 ? '' : 's'}.`
+                : 'Circuit is valid according to CircuitDraw.'}</span></div>
               {(report.errors.length > 0 || report.warnings.length > 0) && <ul className="validation-list">{report.errors.map((item, index) => <li className="error" key={`e-${index}`} data-testid={`validation-error-${index}`}>{item}</li>)}{report.warnings.map((item, index) => <li key={`w-${index}`} data-testid={`validation-warning-${index}`}>{item}</li>)}</ul>}
             </div>
-            <p className="safety-note"><strong>Important:</strong> The manual workbench does not run structural checks. AI-build checks do not establish electrical correctness, simulation, legal RF compliance, or build safety.</p>
+            <p className="safety-note"><strong>Important:</strong> CircuitDraw checks drawing structure and connections. It does not establish electrical correctness, simulation, legal RF compliance, or build safety.</p>
           </div>
 
           <div className="panel details-panel">
             <div className="panel-heading"><h2 className="section-title"><span className="section-icon"><Code2 /></span>Editable CircuitSpec</h2><span className="count-badge">JSON</span></div>
             <textarea className="json-editor" data-testid="input-circuit-json" aria-label="Editable CircuitSpec JSON" spellCheck={false} value={jsonText} disabled={!!jsonRepairRequest || hasStagedBuilderProposal} onChange={(event) => onJsonChange(event.target.value)} />
-            <p className="json-learning-note">Meaningful edits that pass drawing checks may contribute a generalized lesson to all users. Your raw circuit and chat are not shared.</p>
+            <p className="json-learning-note">Meaningful edits may contribute a generalized drawing lesson. Your raw circuit and chat are not shared.</p>
             <div className="editor-footer">
               {(hasStagedBuilderProposal || jsonRepairRequest || jsonError || jsonEditorDirty) && (
                 <span className={`editor-status${jsonError || jsonEditorDirty ? ' is-pending' : ''}`} data-testid="status-json">

@@ -43,7 +43,7 @@ An account-gated circuit workspace for turning plain-language electronics ideas 
 - Gemini usage is tracked per account, but Circuit Studio imposes no app-side token cap. Gemini provider quotas and costs still apply.
 - Tutor edits are validated and previewed before a user explicitly applies them to the local draft.
 - Tutor images are type- and size-checked, sent directly for analysis, and never saved as files or database content.
-- Structure validation and AI feedback are not electrical safety or correctness checks.
+- Staged proposals, including user-supplied corrections, must pass directly through CircuitDraw validation before optional image-based vision review. Structural and visual checks are not electrical correctness or safety checks.
 - Appearance can be set to Light, Dark, or Follow system; the preference is saved on the current browser.
 - Use KiCad's official symbol library as the broad symbol source. Keep a compact searchable index in the app and load full symbol definitions only when needed, with attribution and license terms retained.
 - Preserve imported symbol pin positions and drawing geometry in each draft so a schematic stays inspectable without requiring CAD software or circuit simulation.

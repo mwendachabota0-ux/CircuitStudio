@@ -3,11 +3,47 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import CircuitDraw from "@workspace/circuit-draw";
 import * as CircuitGeometry from "../../../../independent-engine/independent-engine/circuit-geometry/src/index.ts";
+import { isCircuitDrawValid, validateWithCircuitDraw } from "./circuit-validation.ts";
 
 const astableFlasher = JSON.parse(readFileSync(new URL("./fixtures/astable-flasher.json", import.meta.url), "utf8"));
+const basicSemiconductorDiodeLed = JSON.parse(
+  readFileSync(new URL("./fixtures/basic-semiconductor-diode-led.json", import.meta.url), "utf8"),
+);
 const historicalCoordinateCircuit = JSON.parse(
   readFileSync(new URL("../exampleCircuit.json", import.meta.url), "utf8"),
 );
+
+test("the staged review uses the direct Playground validator report for the diode and LED proposal", () => {
+  const report = validateWithCircuitDraw(CircuitDraw, basicSemiconductorDiodeLed);
+
+  assert.deepEqual(
+    report,
+    CircuitDraw.validate(basicSemiconductorDiodeLed, { requireConnectedWireEnds: true }),
+  );
+  assert.equal(isCircuitDrawValid(report), true);
+  assert.deepEqual(Array.from(report.errors), []);
+  assert.deepEqual(Array.from(report.warnings), []);
+  assert.match(CircuitDraw.render(basicSemiconductorDiodeLed), /<svg/);
+});
+
+test("the shared validation adapter passes Playground's strict option and returns the engine report unchanged", () => {
+  const spec = { title: "test", elements: [] };
+  const expectedReport = { errors: ["direct engine error"], warnings: ["direct engine warning"] };
+  let receivedOptions;
+  const engine = {
+    validate(candidate, options) {
+      assert.equal(candidate, spec);
+      receivedOptions = options;
+      return expectedReport;
+    },
+  };
+
+  const report = validateWithCircuitDraw(engine, spec);
+
+  assert.equal(report, expectedReport);
+  assert.deepEqual(receivedOptions, { requireConnectedWireEnds: true });
+  assert.equal(isCircuitDrawValid(report), false);
+});
 
 function connectivitySignature(spec) {
   const membership = CircuitDraw.netlistWithMembership(spec, true);

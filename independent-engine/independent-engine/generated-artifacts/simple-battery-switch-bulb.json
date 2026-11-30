@@ -1,0 +1,44 @@
+{
+  "title": "Simple Battery, Switch and Light Bulb Circuit",
+  "elements": [
+    {
+      "type": "battery",
+      "id": "B1",
+      "label": "B1",
+      "value": "1.5 V",
+      "from": [100, 120],
+      "to": [100, 280]
+    },
+    {
+      "type": "switch",
+      "id": "S1",
+      "label": "S1",
+      "from": [220, 120],
+      "to": [280, 120],
+      "closed": true
+    },
+    {
+      "type": "lamp",
+      "id": "L1",
+      "label": "L1",
+      "value": "Small bulb",
+      "from": [400, 120],
+      "to": [480, 120]
+    },
+    {
+      "type": "wire",
+      "id": "W1",
+      "points": [[100, 120], [220, 120]]
+    },
+    {
+      "type": "wire",
+      "id": "W2",
+      "points": [[400, 120], [280, 120]]
+    },
+    {
+      "type": "wire",
+      "id": "W3",
+      "points": [[100, 280], [480, 280], [480, 120]]
+    }
+  ]
+}

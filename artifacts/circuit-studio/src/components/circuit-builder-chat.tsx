@@ -1310,6 +1310,9 @@ export function CircuitBuilderChat({
   const repairState = saved.repair;
   const proposal = repairState.proposal ?? null;
   const reviewSession = saved.reviewSession ?? null;
+  const canContinueAppliedReview = !proposal &&
+    !!reviewSession &&
+    ['preview', 'visual-review'].includes(reviewSession.phase);
   const storedProposalValidation = repairState.proposalValidation ?? null;
   const proposalValidation = storedProposalValidation;
   const proposalRepairLesson = repairState.proposalRepairLesson ?? null;
@@ -2455,13 +2458,30 @@ export function CircuitBuilderChat({
     });
   };
 
-  const submitReviewReport = async () => {
+  const submitReviewReport = async (continuation?: {
+    request?: CircuitBuildChatInput;
+    userMessageAlreadySaved?: boolean;
+    draftRevisionAtStart?: number;
+  }) => {
     const activeProposal = proposal;
     const session = reviewSession;
+    const continuingAppliedReview = Boolean(
+      !activeProposal &&
+      session &&
+      ['preview', 'visual-review'].includes(session.phase) &&
+      continuation?.request,
+    );
+    const activeSpec = activeProposal?.spec ?? (
+      continuingAppliedReview
+        ? continuation?.request?.currentSpec ?? currentSpec
+        : null
+    );
+    const activeBrief = continuation?.request?.brief ?? session?.designBrief;
     const validation = session?.validation ?? proposalValidation;
     if (
-      !activeProposal ||
+      !activeSpec ||
       !session ||
+      (!activeProposal && !continuingAppliedReview) ||
       !validation ||
       reviewContinuationPending ||
       visionReviewPending ||
@@ -2477,8 +2497,11 @@ export function CircuitBuilderChat({
     const message = [
       'Continue the same circuit-design conversation from the complete active CircuitSpec supplied in currentSpec. Edit that circuit; do not restart from the original request or silently discard unrelated parts.',
       `Original request: ${session.originalRequest}`,
-      `Original design goals: ${JSON.stringify(session.designBrief)}`,
+      `Original design goals: ${JSON.stringify(activeBrief)}`,
       `Exact CircuitDraw structural and topology report for the active spec: ${JSON.stringify(validation)}`,
+      continuation?.request
+        ? `User-requested next edit: ${continuation.request.message.trim()}`
+        : '',
       visualContext,
       'Address blocking CircuitDraw findings. Treat warnings and visual findings as advisory. Return a complete CircuitSpec as a staged candidate for review; do not apply it. Do not claim electrical simulation, electrical correctness, ratings, or safety certification.',
     ].filter(Boolean).join('\n\n');
@@ -2491,29 +2514,32 @@ export function CircuitBuilderChat({
     const request: CircuitBuildChatInput = {
       message,
       mode: 'build',
-      currentSpec: activeProposal.spec,
+      currentSpec: activeSpec,
       history,
-      brief: session.designBrief,
+      brief: activeBrief,
     };
     const sessionIdAtStart = activeSessionId;
     const abortController = new AbortController();
     reviewLoopAbortControllerRef.current = abortController;
     const latestResponseRef: { current: CircuitBuildChatResponse | null } = { current: null };
     setReviewLoopError('');
+    if (continuingAppliedReview) setPlaygroundBuildError('');
     setReviewContinuationPending(true);
     setRequestCycleActive(true);
-    setSaved((current) => ({
-      ...current,
-      messages: [
-        ...current.messages,
-        newMessage(
-          'user',
-          session.visionReview
-            ? 'Continue the current circuit using its CircuitDraw report and visual review.'
-            : 'Continue the current circuit using its CircuitDraw report.',
-        ),
-      ].slice(-60),
-    }));
+    if (!continuation?.userMessageAlreadySaved) {
+      setSaved((current) => ({
+        ...current,
+        messages: [
+          ...current.messages,
+          newMessage(
+            'user',
+            session.visionReview
+              ? 'Continue the current circuit using its CircuitDraw report and visual review.'
+              : 'Continue the current circuit using its CircuitDraw report.',
+          ),
+        ].slice(-60),
+      }));
+    }
 
     const prepareResponse = (response: CircuitBuildChatResponse) => {
       const prepared = materializeProposalTopology(
@@ -2540,9 +2566,10 @@ export function CircuitBuilderChat({
     };
 
     const saveAssistantResponse = (response: CircuitBuildChatResponse | null) => {
-      const nextBrief = response?.brief ?? session.designBrief;
+      const nextBrief = response?.brief ?? activeBrief ?? session.designBrief;
       setSaved((current) => ({
         ...current,
+        ...(continuingAppliedReview ? { standbyBuildWork: null } : {}),
         brief: mergeBriefPreservingManualEdits(current.aiBrief, current.brief, nextBrief),
         aiBrief: nextBrief,
         ...(response
@@ -2577,7 +2604,7 @@ export function CircuitBuilderChat({
             request,
             session.designBrief,
             findings,
-            response.proposal?.spec ?? activeProposal.spec,
+            response.proposal?.spec ?? activeSpec,
           ),
         makeOutputRepairRequest: buildOutputRepairRequest,
         autoRetryEnabled: false,
@@ -2592,10 +2619,24 @@ export function CircuitBuilderChat({
       const candidate = result.response.proposal;
       const inspection = result.proposalInspection;
       if (!candidate || !inspection) {
-        setReviewLoopError(
-          'Gemini did not return an updated CircuitSpec. Your active spec and reports are unchanged; you can retry or continue in Chat.',
-        );
+        const message =
+          'Gemini did not return an updated CircuitSpec. Your active spec and reports are unchanged; you can retry or continue in Chat.';
+        setReviewLoopError(message);
+        if (continuingAppliedReview) setPlaygroundBuildError(message);
+        if (continuation?.draftRevisionAtStart !== undefined && continuation.request) {
+          composerRef.current?.clearDraftIfUnchanged(
+            continuation.draftRevisionAtStart,
+            continuation.request.message,
+          );
+        }
         return;
+      }
+      if (continuingAppliedReview) setPlaygroundBuildError('');
+      if (continuation?.draftRevisionAtStart !== undefined && continuation.request) {
+        composerRef.current?.clearDraftIfUnchanged(
+          continuation.draftRevisionAtStart,
+          continuation.request.message,
+        );
       }
       const validationResult = inspection.validation;
       setProposal(candidate);
@@ -2611,12 +2652,16 @@ export function CircuitBuilderChat({
         visionReview: undefined,
         visionModel: undefined,
         visionError: undefined,
+        workbenchBaseFingerprint: getCircuitSpecFingerprint(activeSpec),
       });
       setRepairStatus('staged');
+      if (continuingAppliedReview) onTaskComplete('build');
     } catch (error) {
       if (activeSessionIdRef.current !== sessionIdAtStart) return;
       if (abortController.signal.aborted) {
-        setReviewLoopError('Review stopped. The active CircuitSpec and latest reports are preserved.');
+        const message = 'Review stopped. The active CircuitSpec and latest reports are preserved.';
+        setReviewLoopError(message);
+        if (continuingAppliedReview) setPlaygroundBuildError(message);
         return;
       }
       const rejectedSpec = error instanceof CircuitBuildAttemptError
@@ -2660,17 +2705,29 @@ export function CircuitBuilderChat({
           visionReview: undefined,
           visionModel: undefined,
           visionError: undefined,
+          workbenchBaseFingerprint: getCircuitSpecFingerprint(activeSpec),
         });
         setRepairStatus('staged');
+        if (continuingAppliedReview) {
+          if (continuation?.draftRevisionAtStart !== undefined && continuation.request) {
+            composerRef.current?.clearDraftIfUnchanged(
+              continuation.draftRevisionAtStart,
+              continuation.request.message,
+            );
+          }
+          setPlaygroundBuildError('');
+          onTaskComplete('build');
+        }
         return;
       }
       void queryClient.invalidateQueries({ queryKey: getGetAiUsageQueryKey() });
       const cause = error instanceof CircuitBuildAttemptError ? error.cause : error;
-      setReviewLoopError(
+      const message =
         cause instanceof Error
           ? cause.message
-          : 'Gemini could not continue this circuit. Your spec and reports remain available; try again.',
-      );
+          : 'Gemini could not continue this circuit. Your spec and reports remain available; try again.';
+      setReviewLoopError(message);
+      if (continuingAppliedReview) setPlaygroundBuildError(message);
     } finally {
       if (reviewLoopAbortControllerRef.current === abortController) {
         reviewLoopAbortControllerRef.current = null;
@@ -3319,11 +3376,20 @@ export function CircuitBuilderChat({
 
     if (requestMode === 'build') {
       // Keep Gemini-backed Playground builds separate from the legacy Studio
-      // repair flow; returned specs are previewed and checked without applying them.
+      // repair flow for new sessions. An applied review session stays on its
+      // existing Gemini thread for follow-up edits.
       clearProposalQualityReview();
       const standby: StandbyBuildWork = { request };
-      composerRef.current?.clearDraftIfUnchanged(draftRevisionAtStart, normalizedContent);
       setPlaygroundBuildError('');
+      if (canContinueAppliedReview) {
+        void submitReviewReport({
+          request,
+          userMessageAlreadySaved: true,
+          draftRevisionAtStart,
+        });
+        return;
+      }
+      composerRef.current?.clearDraftIfUnchanged(draftRevisionAtStart, normalizedContent);
       void sendStandbyBuildToPlayground(standby);
       return;
     }
@@ -3702,6 +3768,18 @@ export function CircuitBuilderChat({
     }
 
     setPlaygroundBuildError('');
+    if (canContinueAppliedReview) {
+      void submitReviewReport({
+        request: normalizeCircuitBuildRequest({
+          ...standby.request,
+          mode: 'build',
+          currentSpec,
+          brief: saved.brief,
+        }),
+        userMessageAlreadySaved: true,
+      });
+      return;
+    }
     void sendStandbyBuildToPlayground(standby);
   };
 
@@ -3744,10 +3822,25 @@ export function CircuitBuilderChat({
       }
 
       const extracted = extractPlaygroundSpec(payload.reply);
+      let candidateSpec: CircuitBuildChatInput['currentSpec'] | null = null;
+      let candidateTopology: CircuitTopology | undefined;
+      if (extracted.spec) {
+        try {
+          const parsedSpec: unknown = JSON.parse(extracted.spec);
+          candidateSpec = asCircuitSpec(parsedSpec);
+          candidateTopology = isRecord(parsedSpec)
+            ? asCircuitTopology(parsedSpec.topology)
+            : undefined;
+        } catch {
+          candidateSpec = null;
+        }
+      }
       const resultMessage = extracted.spec
         ? newMessage(
             'assistant',
-            'Playground Gemini returned a CircuitSpec. Copy it below; it has not been applied to your workbench.',
+            candidateSpec
+              ? 'Playground Gemini returned a CircuitSpec and staged it for review. Its preview is hidden until you choose Ready for review; it has not been applied to your workbench.'
+              : 'Playground Gemini returned CircuitSpec text that could not be staged. You can still copy it below.',
             undefined,
             {
               playgroundCircuitSpec: extracted.spec,
@@ -3763,6 +3856,33 @@ export function CircuitBuilderChat({
             { playgroundCircuitReply: extracted.accompanyingReply },
           );
 
+      setProposal(
+        candidateSpec
+          ? {
+              summary: `${candidateSpec.title} · Playground draft`,
+              spec: candidateSpec,
+              ...(candidateTopology ? { topology: candidateTopology } : {}),
+            }
+          : null,
+      );
+      setProposalValidation(null);
+      setProposalSvg('');
+      setProposalError('');
+      setProposalRepairLesson(null);
+      setProposalQualityReview({ kind: 'idle' });
+      setLastRequest(standby.request);
+      setReviewSession(
+        candidateSpec
+          ? {
+              originalRequest: standby.request.message.slice(0, 3000),
+              designBrief: standby.request.brief ?? saved.brief,
+              phase: 'ready',
+              workbenchBaseFingerprint: getCircuitSpecFingerprint(
+                standby.request.currentSpec,
+              ),
+            }
+          : null,
+      );
       setSaved((current) => ({
         ...current,
         standbyBuildWork: null,
@@ -3873,6 +3993,12 @@ export function CircuitBuilderChat({
       specSignature: JSON.stringify(proposal.spec),
     });
     onApplySpec(proposal.spec);
+    if (reviewSession) {
+      setReviewSession({
+        ...reviewSession,
+        workbenchBaseFingerprint: getCircuitSpecFingerprint(proposal.spec),
+      });
+    }
     if (proposalRepairLesson) void saveRepairLesson(proposalRepairLesson);
     setProposalPreviewOpen(false);
     setSaved((current) => ({
@@ -4199,10 +4325,13 @@ export function CircuitBuilderChat({
                       </p>
                     )}
                     {message.playgroundCircuitSpec && (
-                      <PlaygroundCircuitPreview
-                        specJson={message.playgroundCircuitSpec}
-                        messageIndex={index}
-                      />
+                      <div
+                        className="builder-chat__preview-empty"
+                        role="note"
+                        data-testid={`status-playground-preview-hidden-${index}`}
+                      >
+                        Preview hidden until structural review begins in the staged proposal.
+                      </div>
                     )}
                     {message.playgroundCircuitSpec && (
                       <pre>{message.playgroundCircuitSpec}</pre>
@@ -4214,7 +4343,7 @@ export function CircuitBuilderChat({
                     )}
                     {message.playgroundCircuitSpec && (
                       <span className="builder-chat__playground-disclaimer">
-                        Copyable draft · not applied to the workbench
+                        Staged for review · not applied to the workbench
                       </span>
                     )}
                   </section>
@@ -4606,6 +4735,15 @@ export function CircuitBuilderChat({
                     <strong>Pin, wire, and drawing findings</strong>
                     <ul>{displayedLayoutWarnings.map((item, index) => <li key={`layout-warning-${index}`}>{item}</li>)}</ul>
                   </div>
+                )}
+                {reviewSession?.phase === 'findings' && displayedProposalValidation && (
+                  <details
+                    className="builder-chat__playground-validation-output"
+                    data-testid="details-full-circuitdraw-report"
+                  >
+                    <summary>Full CircuitDraw validation report</summary>
+                    <pre>{JSON.stringify(displayedProposalValidation, null, 2)}</pre>
+                  </details>
                 )}
                 {proposalError && <p>{proposalError}</p>}
                 <p className="builder-chat__validation-disclaimer">{isExternalCircuitFixProposal

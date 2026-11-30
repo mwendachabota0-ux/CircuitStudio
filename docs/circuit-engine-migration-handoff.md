@@ -1,22 +1,23 @@
 # CircuitStudio Circuit Engine Migration — Agent Handoff
 
 **Updated:** 2026-11-30  
-**Purpose:** Record the approved first phase for using CircuitDraw Playground’s Gemini circuit tool flow from CircuitStudio.
+**Purpose:** Record the CircuitDraw Playground Gemini integration and CircuitSpec review-loop behavior in CircuitStudio.
 
 ## Important status
 
-- The user authorized the first implementation phase on 2026-11-30.
-- Build-mode submissions now go through the Playground confirmation and Gemini tool flow.
-- The result is shown as copyable text and is not applied to the workbench.
-- New Build requests bypass CircuitStudio's legacy proposal preview, review, validation, layout-repair, and retry pipeline.
-- Entering Build cancels any pending Studio review/repair and prevents stale rejected proposals from triggering an automatic Studio review.
-- The signed-in Build click still needs a manual confirmation after the route change.
-- The user is concerned about limited usage in Free mode. Keep the continuation focused and avoid unnecessary model calls or long explorations.
+- The initial Playground generator migration and the user-specified CircuitSpec review loop are implemented.
+- New CircuitSpecs are staged and remain unapplied. The drawing stays hidden until the user chooses **Ready for review**.
+- That action runs CircuitDraw structural/topology checks. Blocking findings can be sent to Gemini for a new staged candidate; there is no automatic retry.
+- Optional image review uses the existing shared Groq vision route and remains advisory. Applying is explicit and requires a passing structural report.
+- After applying, subsequent Build edits continue the same Gemini review conversation from the applied CircuitSpec, with the existing goals and reports.
+- CircuitStudio typecheck passes. The main app, root API, standalone Playground API, and Playground web workflow started successfully. App tests were not run, as requested.
+- HTTP probes returned 200 for the main app, root API health endpoint, and `/circuit-draw-playground/`. The preview browser cannot sign in, so the signed-in review UI still needs a manual pass.
+- The Playground web workspace now uses Vite 8.4.0 because Replit's package firewall rejected its locked Vite 7.3.7 tarball.
 - The user asked that all project work be documented going forward. Keep this handoff or the relevant project document updated as discussions, decisions, edits, and verification progress.
 
 ## Immediate next step
 
-Retain the standby/Build interaction. Clicking **Build** enters Build mode and opens a confirmation dialog when a request is on standby. If the user writes a request directly in Build mode, save it as standby and open the same confirmation. Only choosing **Send to Playground Gemini** sends the description, saved circuit brief, and relevant current schematic. Display the returned CircuitSpec as copyable text. Do not apply it to the workbench or route new Build requests through the legacy Studio proposal preview, review, validation, repair, or retry cycle. The user will copy and test the result manually.
+Run a representative signed-in flow when a user session is available: stage a spec, run structural review, optionally request image review, continue with Gemini, and explicitly apply. Do not run the app test suite unless the user asks. Keep future changes within the requested review-loop behavior.
 
 ## Original goal
 
@@ -30,10 +31,13 @@ The eventual goal is to replace the main app’s circuit-generation path, **with
 
 1. A request can remain on standby while the user clarifies it. Clicking **Build** opens a confirmation; confirming the send is the explicit action that starts generation.
 2. Keep the current standby state until a successful response. A failed request leaves it available for a new, manually confirmed send.
-3. Show the generated circuit spec in the existing interface as copyable output. Do not automatically apply it to the workbench.
-4. Do not add a CircuitStudio-side test, validation, repair, or automatic retry after generation. Preserve the Playground tool flow; the user will copy and test the result manually.
-5. Preserve CircuitStudio authentication, Gemini usage accounting, mains-safety handling, the conversation UI, reusable libraries, renderer, and component data. Do not delete packages or renderer code wholesale.
-6. The user wants the Playground Gemini generation behavior itself, without adding its chatbot panel to CircuitStudio.
+3. Keep the returned CircuitSpec copyable, but stage it for explicit review; do not reveal its preview or apply it before the user acts.
+4. Run the exact CircuitDraw structural/topology checks only when the user chooses **Ready for review**. Preserve the full report and active spec when a request fails or is cancelled.
+5. Allow the user to request a Gemini iteration using the full current spec, original goals, and review history. Keep every candidate staged until the user explicitly applies it.
+6. Offer optional Groq image review through the existing shared route. Its findings are advisory and do not block apply.
+7. After apply, keep follow-up Build requests in the same Gemini review conversation using the applied spec. Do not run the app test suite unless the user asks.
+8. Preserve CircuitStudio authentication, Gemini usage accounting, mains-safety handling, the conversation UI, reusable libraries, renderer, and component data. Do not delete packages or renderer code wholesale.
+9. The user wants the Playground Gemini generation behavior itself, without adding its chatbot panel to CircuitStudio.
 
 ## Current architecture findings
 
@@ -64,34 +68,35 @@ The audit also warns that structural checks are not general electrical validatio
 
 The audit was read-only and is an earlier snapshot; re-check paths and behavior against current code before editing. It previously reported 92 Circuit Studio tests and 55 API tests passing, but those results were not rerun for this handoff.
 
-## Planned phases — not started
+## Migration phases and current status
 
 ### Phase 0: interaction boundary — complete
 
 The first-phase interaction is specified: keep requests on standby, prompt for consent on **Build**, then return copyable Playground-generated circuit text for manual testing.
 
-### Phase 1: replace only the generator — implementation in place; manual verification pending
+### Phase 1: replace only the generator — complete; signed-in manual verification pending
 
 1. Trace the current Build request/input and response/output types, plus the Playground Gemini tool-loop inputs, results, and produced spec.
-2. Route an explicitly approved Build request through the Playground tool loop, without adding its chatbot panel. Direct Build-mode submissions must use the same confirmation path instead of falling through to the legacy Studio request runner.
+2. Route an explicitly approved Build request through the Playground tool loop, without adding its chatbot panel.
 3. Preserve the main app’s intent/brief/conversation handling, selected Build approval, auth and account-usage rules, symbol/component libraries, and safety constraints.
-4. Display the generated circuit spec as copyable text. Do not apply it to the workbench.
-5. Do not run the legacy CircuitStudio preview, review, validation, repair, or automatic retry pass after Playground generation in this phase.
-6. Wait for the user to manually test copied output and give feedback before proposing additional validation or recovery work.
+4. Keep generated output copyable and staged; the preview remains hidden until the user starts review.
+5. Run CircuitDraw structural/topology checks on explicit action and preserve reports for user-approved Gemini iterations.
+6. Reuse the existing optional vision-review route and require an explicit apply action. Continue applied sessions from their current spec.
+7. Typecheck and relevant workflows pass. No app tests were run; signed-in UI verification remains pending.
 
 ## Latest implementation note
 
-- Build-mode submission now stores a standby request and opens the existing Playground confirmation instead of invoking the legacy Studio proposal runner.
-- The selected Build mode stays active after Playground succeeds or fails.
-- Selecting Build cancels pending legacy review/repair work, and the stale-proposal recovery effect is disabled while Build remains selected.
-- The prior preview, quality-review, validation, repair, and retry functions remain in source for existing repair/history flows; the new Playground path does not call them.
-- The API route imports both Playground request and response schemas. Its bundle builds and the API workflow restarts; a prior signed-in Playground build request returned HTTP 200. The unauthenticated shell probe stopped at the sign-in gate, so the latest Build-mode UI change still needs a user retry.
-- CircuitStudio type-check passes and all 140 tests pass. The compatibility audit test now points to the current shared-geometry workspace path.
-- The full API type-check remains blocked by existing cross-workspace TypeScript reference/path errors; the API bundle build itself succeeded.
+- The Playground response now stages a parsed CircuitSpec and saves a review session; copyable output remains available.
+- **Ready for review** performs CircuitDraw checks and reveals the preview only after the candidate passes. Blocking findings can be continued with Gemini using the active spec, original brief, report, and history.
+- Optional Groq image review reuses the existing `@workspace/groq-vision-review` route and keeps visual findings advisory.
+- Apply remains explicit. The review session is retained after apply so later Build requests continue from the applied spec instead of opening a fresh one-shot generation.
+- Errors and cancellation preserve the active spec and reports. The app test suite was intentionally not run.
+- `pnpm --filter @workspace/circuit-studio run typecheck` passes. The CircuitStudio app, root API, standalone Playground API, and standalone Playground web workflow started. The Playground web workflow is on Vite 8.4.0 after the firewall blocked Vite 7.3.7.
+- Main-app, API health, and standalone Playground preview routes returned HTTP 200. Signed-in interactions were not visually verified because the preview browser cannot sign in.
 
-### Phase 2: retry and recovery discussion
+### Phase 2: broader retry and recovery — deferred
 
-Only after the user has manually tested copied output and asks for more automation, discuss whether to add validation, repair, retries, or applying specs to the workbench. Do not combine these with Phase 1 by default.
+The requested user-approved review and iteration loop is implemented. Do not expand it into automatic retries or broader repair behavior without a new request.
 
 ### Later cleanup
 
@@ -131,4 +136,4 @@ This was work on the standalone playground, not the main-app engine migration:
 7. `independent-engine/independent-engine/circuit-draw/demo/chat.ts`
 8. `artifacts/circuit-studio/package.json` and current renderer/library entry points.
 
-**First instruction:** Do not begin the migration until the user explicitly says to start. When they do, work on Phase 1 only and leave retry redesign for a later decision.
+**Handoff instruction:** The user has authorized the migration and the review loop. Make only requested changes; leave broader automatic retry or repair redesign deferred.

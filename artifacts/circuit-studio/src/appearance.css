@@ -492,8 +492,7 @@ html.dark .builder-chat__message.is-user {
 
 html.dark .builder-chat__playground-output,
 html.dark .builder-chat__playground-output-head,
-html.dark .builder-chat__playground-copy,
-html.dark .builder-chat__playground-confirmation-preview {
+html.dark .builder-chat__playground-copy {
   border-color: var(--cs-rule);
   background: var(--cs-raised);
   color: var(--cs-ink);
@@ -505,12 +504,10 @@ html.dark .builder-chat__playground-output pre {
   color: var(--cs-ink);
 }
 
-html.dark .builder-chat__playground-reply,
-html.dark .builder-chat__playground-confirmation-preview p {
+html.dark .builder-chat__playground-reply {
   color: var(--cs-ink) !important;
 }
 
-html.dark .builder-chat__playground-confirmation-preview strong,
 html.dark .builder-chat__playground-disclaimer {
   color: var(--cs-muted);
 }
@@ -519,15 +516,6 @@ html.dark .builder-chat__playground-error {
   border-color: #674b35;
   background: var(--cs-warning-bg);
   color: var(--cs-warning-text);
-}
-
-html.dark .builder-chat__playground-send {
-  background: var(--cs-primary);
-  color: #10231b;
-}
-
-html.dark .builder-chat__playground-send:hover:not(:disabled) {
-  background: var(--cs-primary-hover);
 }
 
 html.dark :is(

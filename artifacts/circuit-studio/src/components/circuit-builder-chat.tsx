@@ -1085,8 +1085,6 @@ export function CircuitBuilderChat({
   const [activeSessionId, setActiveSessionId] = useState(historyBootstrap.active.id);
   const [saved, setSaved] = useState<SavedState>(historyBootstrap.active.saved);
   const [mode, setMode] = useState<ChatMode>(historyBootstrap.active.mode);
-  const [playgroundBuildConfirmation, setPlaygroundBuildConfirmation] =
-    useState<StandbyBuildWork | null>(null);
   const [playgroundBuildPending, setPlaygroundBuildPending] = useState(false);
   const [playgroundBuildError, setPlaygroundBuildError] = useState('');
   const [playgroundSpecCopyState, setPlaygroundSpecCopyState] =
@@ -2736,7 +2734,7 @@ export function CircuitBuilderChat({
       const standby: StandbyBuildWork = { request };
       composerRef.current?.clearDraftIfUnchanged(draftRevisionAtStart, normalizedContent);
       setPlaygroundBuildError('');
-      setPlaygroundBuildConfirmation(standby);
+      void sendStandbyBuildToPlayground(standby);
       return;
     }
 
@@ -3114,23 +3112,20 @@ export function CircuitBuilderChat({
     }
 
     setPlaygroundBuildError('');
-    setPlaygroundBuildConfirmation(standby);
+    void sendStandbyBuildToPlayground(standby);
   };
 
-  const sendStandbyBuildToPlayground = async () => {
-    const standby = playgroundBuildConfirmation;
-    if (!standby || playgroundBuildPending) return;
+  const sendStandbyBuildToPlayground = async (standby: StandbyBuildWork) => {
+    if (playgroundBuildPending) return;
 
     const description = formatPlaygroundBuildDescription(standby.request);
     if (description.length > 30_000) {
-      setPlaygroundBuildConfirmation(null);
       setPlaygroundBuildError(
         'The build description and current schematic are too large to send. Shorten the request or simplify the current drawing, then try again.',
       );
       return;
     }
 
-    setPlaygroundBuildConfirmation(null);
     setPlaygroundBuildPending(true);
     setPlaygroundBuildError('');
     setPlaygroundSpecCopyState(null);
@@ -3187,7 +3182,7 @@ export function CircuitBuilderChat({
     } catch (error) {
       setMode('build');
       setPlaygroundBuildError(
-        `${error instanceof Error ? error.message : 'Playground Gemini could not complete the request.'} Your build request is still saved. Click Build and confirm to try again.`,
+        `${error instanceof Error ? error.message : 'Playground Gemini could not complete the request.'} Your build request is still saved. Click Build again to retry.`,
       );
     } finally {
       setPlaygroundBuildPending(false);
@@ -4202,54 +4197,6 @@ export function CircuitBuilderChat({
         onOpenChange={setComponentLibraryOpen}
         onSelect={prepareComponentPrompt}
       />
-      <Dialog
-        open={!!playgroundBuildConfirmation}
-        onOpenChange={(open) => {
-          if (!open && !playgroundBuildPending) {
-            setPlaygroundBuildConfirmation(null);
-          }
-        }}
-      >
-        <DialogContent
-          className="builder-chat__clear-dialog builder-chat__playground-dialog"
-          data-testid="dialog-playground-build-confirmation"
-        >
-          <DialogHeader>
-            <DialogTitle className="builder-chat__clear-title">
-              Send this build request to Playground Gemini?
-            </DialogTitle>
-            <DialogDescription className="builder-chat__clear-description">
-              This sends the circuit description, saved design brief, and current schematic when relevant. The generated CircuitSpec will appear here for copying and will not be applied to your workbench.
-            </DialogDescription>
-          </DialogHeader>
-          {playgroundBuildConfirmation && (
-            <div className="builder-chat__playground-confirmation-preview">
-              <strong>Build description</strong>
-              <p>{playgroundBuildConfirmation.request.message}</p>
-            </div>
-          )}
-          <DialogFooter className="builder-chat__clear-footer">
-            <button
-              type="button"
-              className="builder-chat__clear-cancel"
-              onClick={() => setPlaygroundBuildConfirmation(null)}
-              disabled={playgroundBuildPending}
-              data-testid="button-cancel-playground-build"
-            >
-              Not now
-            </button>
-            <button
-              type="button"
-              className="builder-chat__playground-send"
-              onClick={() => void sendStandbyBuildToPlayground()}
-              disabled={playgroundBuildPending}
-              data-testid="button-confirm-playground-build"
-            >
-              Send to Playground Gemini
-            </button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
       <Dialog
         open={!!historyDeleteTarget}
         onOpenChange={(open) => {

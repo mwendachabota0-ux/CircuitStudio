@@ -3064,7 +3064,7 @@ export function CircuitBuilderChat({
       setProposal(
         candidateSpec
           ? {
-              summary: `${candidateSpec.title} · Playground draft`,
+              summary: candidateSpec.title,
               spec: candidateSpec,
               ...(candidateTopology ? { topology: candidateTopology } : {}),
             }
@@ -3845,35 +3845,33 @@ export function CircuitBuilderChat({
                   <X aria-hidden="true" />
                 </button>
               </div>
-              <div className="builder-chat__preview-toolbar">
-              <span>{mayShowProposalPreview ? 'Schematic preview' : 'Preview hidden until CircuitDraw reports a valid circuit'}</span>
-                {mayShowProposalPreview && proposalSvg && (
-                  <button
-                    type="button"
-                    className="builder-chat__rejected-preview-toggle builder-chat__preview-expand"
-                    aria-haspopup="dialog"
-                    aria-controls="dialog-builder-proposal-preview"
-                    onClick={() => setProposalPreviewOpen(true)}
-                    data-testid="button-expand-builder-proposal-preview"
-                  >
-                    <Maximize2 aria-hidden="true" />
-                    Expand preview
-                  </button>
-                )}
-              </div>
-              <div className="builder-chat__preview" data-testid="preview-builder-proposal">
-                {mayShowProposalPreview && proposalSvg
-                  ? <div className="builder-chat__svg" dangerouslySetInnerHTML={{ __html: proposalSvg }} />
-                  : <div className="builder-chat__preview-empty" data-testid="status-builder-preview-error">
-                    {reviewSession
-                      ? reviewSession.phase === 'ready'
-                        ? 'Run CircuitDraw.validate first. The generated drawing remains hidden until CircuitDraw reports no errors.'
-                        : reviewSession.phase === 'findings'
-                          ? 'The drawing stays hidden while CircuitDraw reports errors.'
-                          : 'Preview unavailable until the returned proposal can be rendered.' 
-                      : 'Preview unavailable until the proposal is valid.'}
-                  </div>}
-              </div>
+              {mayShowProposalPreview && (
+                <>
+                  <div className="builder-chat__preview-toolbar">
+                    <span>Schematic preview</span>
+                    {proposalSvg && (
+                      <button
+                        type="button"
+                        className="builder-chat__rejected-preview-toggle builder-chat__preview-expand"
+                        aria-haspopup="dialog"
+                        aria-controls="dialog-builder-proposal-preview"
+                        onClick={() => setProposalPreviewOpen(true)}
+                        data-testid="button-expand-builder-proposal-preview"
+                      >
+                        <Maximize2 aria-hidden="true" />
+                        Expand preview
+                      </button>
+                    )}
+                  </div>
+                  <div className="builder-chat__preview" data-testid="preview-builder-proposal">
+                    {proposalSvg
+                      ? <div className="builder-chat__svg" dangerouslySetInnerHTML={{ __html: proposalSvg }} />
+                      : <div className="builder-chat__preview-empty" data-testid="status-builder-preview-error">
+                        CircuitDraw passed, but the schematic preview could not be rendered.
+                      </div>}
+                  </div>
+                </>
+              )}
               {(!reviewSession || reviewSession.phase !== 'ready') && (
               <div className={`builder-chat__validation${displayedProposalValidation?.errors.length ? ' has-errors' : displayedProposalValidation?.warnings.length ? ' has-warnings' : reviewSession && displayedProposalValidation ? ' is-valid' : ''}`} data-testid="status-builder-validation">
                 {reviewSession ? (
@@ -3989,17 +3987,6 @@ export function CircuitBuilderChat({
                     The proposal is sent directly to CircuitDraw.validate. Step 3 becomes available only when CircuitDraw reports no errors.
                   </p>
                   */}
-                  <details className="builder-chat__review-goals">
-                    <summary>Original request and design goals</summary>
-                    <p>{reviewSession.originalRequest}</p>
-                    {reviewSession.designBrief.goal && (
-                      <p><strong>Goal:</strong> {reviewSession.designBrief.goal}</p>
-                    )}
-                    {reviewSession.designBrief.requirements.length > 0 && (
-                      <ul>{reviewSession.designBrief.requirements.map((item, index) => <li key={`review-goal-${index}`}>{item}</li>)}</ul>
-                    )}
-                  </details>
-
                   {reviewSession.phase === 'ready' && (
                     <button
                       type="button"

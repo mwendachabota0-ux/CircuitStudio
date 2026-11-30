@@ -1,0 +1,17 @@
+{
+  "name": "circuitstudio-independent-engine",
+  "version": "0.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.9.0"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @workspace/circuit-draw dev",
+    "build": "pnpm --filter @workspace/circuit-draw build",
+    "test": "pnpm -r --if-present test",
+    "typecheck": "pnpm exec tsc --build"
+  }
+}

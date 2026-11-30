@@ -1,0 +1,22 @@
+---
+name: Circuit Studio builder intent
+description: How Circuit Studio should infer whether a conversation calls for a schematic proposal.
+---
+
+## Conversation mode and intent
+
+New conversations start in Chat. A session's selected mode remains active across messages and AI responses; only an explicit user action changes it. Clearing or starting a new conversation resets to Chat, while restoring a history session restores its saved mode. Typed build requests and affirmative replies stay in Chat and leave work on standby; clicking Build starts the standby work immediately, without a confirmation dialog. Submitting while already in Build mode also sends directly to Gemini. In the standalone CircuitDraw Playground, automatically place and draw an AI-returned CircuitSpec only after server validation succeeds. Keep an edited spec untouched and require an explicit Draw circuit action before replacing it.
+
+Unfinished Chat-mode conversations are valid history sessions even when no circuit has been built. Save them as the user chats, and restore their messages and Chat mode so the user can resume clarifying and choose Build later.
+
+**Why:** The user requires Chat as the default for new conversations and explicitly asked that Build mode not switch back to Chat unless they choose to, clear the conversation, or start a new one. They later asked to automate the standalone Playground's manual Gemini-spec, validation, repair, and drawing cycle, and requested that choosing Build send directly without another confirmation.
+
+**How to apply:** Never switch modes in response to an AI result. Restore the saved mode for an existing history session, and keep typed build requests on standby until the user selects Build; that selection starts Gemini immediately. In the standalone Playground, use the existing server-side validation and repair loop, then draw a returned CircuitSpec automatically only when the editor has no unsaved changes; otherwise leave the editor and preview intact and show an explicit action to apply the generated circuit. In CircuitStudio, retain the review session after apply and use the latest active spec for follow-up Build requests.
+
+## Applied review continuation
+
+After a staged CircuitSpec is explicitly applied, later Build edits must continue that same review conversation from the complete applied spec, with its saved goals and reports. Do not start a fresh Playground one-shot for those edits.
+
+**Why:** The user specified that every post-apply edit should use the current applied CircuitSpec in the same Gemini conversation rather than restarting generation.
+
+**How to apply:** Keep the review session after apply and use the latest active spec and saved session context for follow-up Build requests.

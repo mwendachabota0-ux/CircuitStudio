@@ -1199,6 +1199,22 @@
 }
 .builder-chat__vision-report-heading strong { color: #405847; }
 .builder-chat__vision-report-heading span { color: #858174; font-size: 8px; }
+.builder-chat__vision-blocked {
+  margin: 0;
+  padding: 7px 8px;
+  border: 1px solid #e7c7bc;
+  border-radius: 5px;
+  background: #fbefeb;
+  color: #8b4137;
+  font-size: 9px;
+  font-weight: 700;
+}
+.builder-chat__vision-learning {
+  margin: 0;
+  color: #55715a;
+  font-size: 9px;
+}
+.builder-chat__vision-learning[data-kind="error"] { color: #9a463e; }
 .builder-chat__vision-scores {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));

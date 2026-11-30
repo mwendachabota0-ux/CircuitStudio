@@ -18,4 +18,9 @@ export interface CircuitVisionReviewResponse {
   review: CircuitVisionReview;
   /** @maxLength 12000 */
   learningToken?: string;
+  /**
+     * The visual review completed, but reusable drawing guidance could not be prepared.
+     * @maxLength 1000
+     */
+  learningError?: string;
 }

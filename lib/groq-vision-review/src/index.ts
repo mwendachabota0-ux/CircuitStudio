@@ -25,13 +25,18 @@ export type GroqVisionReviewResult = {
 };
 
 export class GroqVisionReviewError extends Error {
+  readonly statusCode: number;
+  readonly retryable: boolean;
+
   constructor(
     message: string,
-    readonly statusCode: number,
-    readonly retryable: boolean,
+    statusCode: number,
+    retryable: boolean,
   ) {
     super(message);
     this.name = "GroqVisionReviewError";
+    this.statusCode = statusCode;
+    this.retryable = retryable;
   }
 }
 

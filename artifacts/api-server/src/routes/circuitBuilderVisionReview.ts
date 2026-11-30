@@ -150,19 +150,33 @@ router.post(
         },
       });
       const userId = getAuth(req).userId!;
-      const learningToken = result.review.verdict === "good" ||
+      let learningToken: string | undefined;
+      let learningError: string | undefined;
+      if (
+        result.review.verdict === "good" ||
         result.review.verdict === "excellent"
-        ? await createReviewLearningToken({
+      ) {
+        try {
+          learningToken = await createReviewLearningToken({
             userId,
             reviewId: parsed.data.reviewId,
             originalGoal: parsed.data.originalGoal,
             spec: parsed.data.spec,
             review: result.review,
-          })
-        : undefined;
+          });
+        } catch (error) {
+          req.log.warn(
+            { errorType: error instanceof Error ? error.name : "unknown" },
+            "Reusable visual-review guidance could not be prepared",
+          );
+          learningError =
+            "The visual review completed, but its reusable lesson could not be prepared. Run the visual review again to retry.";
+        }
+      }
       res.json(ReviewCircuitBuilderImageResponse.parse({
         ...result,
         ...(learningToken ? { learningToken } : {}),
+        ...(learningError ? { learningError } : {}),
       }));
     } catch (error) {
       const visionError = error instanceof GroqVisionReviewError

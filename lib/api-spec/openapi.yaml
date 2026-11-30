@@ -1217,6 +1217,10 @@ components:
         learningToken:
           type: string
           maxLength: 12000
+        learningError:
+          type: string
+          maxLength: 1000
+          description: The visual review completed, but reusable drawing guidance could not be prepared.
       required: [model, imageBytes, review]
       additionalProperties: false
     CircuitBuilderVisionFeedback:

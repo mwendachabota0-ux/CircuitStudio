@@ -1107,6 +1107,8 @@ export const reviewCircuitBuilderImageResponseReviewUncertaintiesMax = 30;
 
 export const reviewCircuitBuilderImageResponseLearningTokenMax = 12000;
 
+export const reviewCircuitBuilderImageResponseLearningErrorMax = 1000;
+
 
 
 export const ReviewCircuitBuilderImageResponse = zod.object({
@@ -1131,7 +1133,8 @@ export const ReviewCircuitBuilderImageResponse = zod.object({
 })).max(reviewCircuitBuilderImageResponseReviewFindingsMax),
   "uncertainties": zod.array(zod.string().max(reviewCircuitBuilderImageResponseReviewUncertaintiesItemMax)).max(reviewCircuitBuilderImageResponseReviewUncertaintiesMax)
 }),
-  "learningToken": zod.string().max(reviewCircuitBuilderImageResponseLearningTokenMax).optional()
+  "learningToken": zod.string().max(reviewCircuitBuilderImageResponseLearningTokenMax).optional(),
+  "learningError": zod.string().max(reviewCircuitBuilderImageResponseLearningErrorMax).optional().describe('The visual review completed, but reusable drawing guidance could not be prepared.')
 })
 
 

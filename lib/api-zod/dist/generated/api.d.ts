@@ -4729,6 +4729,7 @@ export declare const reviewCircuitBuilderImageResponseReviewFindingsMax = 40;
 export declare const reviewCircuitBuilderImageResponseReviewUncertaintiesItemMax = 1000;
 export declare const reviewCircuitBuilderImageResponseReviewUncertaintiesMax = 30;
 export declare const reviewCircuitBuilderImageResponseLearningTokenMax = 12000;
+export declare const reviewCircuitBuilderImageResponseLearningErrorMax = 1000;
 export declare const ReviewCircuitBuilderImageResponse: zod.ZodObject<{
     model: zod.ZodString;
     imageBytes: zod.ZodNumber;
@@ -4810,6 +4811,7 @@ export declare const ReviewCircuitBuilderImageResponse: zod.ZodObject<{
         uncertainties: string[];
     }>;
     learningToken: zod.ZodOptional<zod.ZodString>;
+    learningError: zod.ZodOptional<zod.ZodString>;
 }, "strip", zod.ZodTypeAny, {
     review: {
         summary: string;
@@ -4833,6 +4835,7 @@ export declare const ReviewCircuitBuilderImageResponse: zod.ZodObject<{
     model: string;
     imageBytes: number;
     learningToken?: string | undefined;
+    learningError?: string | undefined;
 }, {
     review: {
         summary: string;
@@ -4856,6 +4859,7 @@ export declare const ReviewCircuitBuilderImageResponse: zod.ZodObject<{
     model: string;
     imageBytes: number;
     learningToken?: string | undefined;
+    learningError?: string | undefined;
 }>;
 /**
  * @summary List saved Circuit Studio assumptions

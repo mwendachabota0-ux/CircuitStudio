@@ -68,6 +68,7 @@ import {
   listSharedCircuitBuilderReviewInsights,
   listUserCircuitBuilderMemories,
 } from "../lib/circuitBuilderMemoryStore";
+import { formatCircuitBuilderVisionFeedback } from "../lib/circuitBuilderVisionFeedback";
 
 const router: IRouter = Router();
 
@@ -198,6 +199,8 @@ function includeValidatedCircuitSpec(
 }
 
 const builderInstructions = `You are Circuit Studio's conversational circuit-building assistant. Help the user clarify a circuit idea and turn it into a proposed editable schematic. Be concise and collaborative; teach only when it helps the user make a decision. Keep user-facing answers to one or two short sentences unless the user asks for detail. Include only the final relevant result, a necessary question, or an action the user needs to take. Do not narrate internal planning, component layout, tool calls, structural validation, topology matching, repairs, retries, or implementation details; keep those in internal context. Never claim electrical correctness or safety.
+
+When advisory visual-review context is supplied for a revision, preserve the user's original goal and explicit requirements. Prioritize critical and major visible findings; minor or note-level styling observations may be set aside when they are cosmetic, unnecessary, or conflict with the request. Visual feedback never overrides deterministic CircuitDraw validation and never establishes electrical correctness or safety.
 
 Return exactly one JSON object with these fields: nextMode ("chat" or "build"), answer (string), brief ({goal:string, requirements:string[], assumptions:string[], openQuestions:string[]}), optional proposal ({summary:string, spec:CircuitSpec, topology:CircuitTopology}), suggestedActions (up to two {label:string, prompt:string, replyTo?:string} items), memoryUpdates (up to two {id?:number, category:"work-style"|"design-decision"|"past-context", content:string} items), memoryRemovals (an array of saved assumption IDs to delete), and optional repairLesson (string or null). If nothing should be remembered or removed, return empty arrays. Do not include Markdown fences or extra fields.
 
@@ -542,6 +545,9 @@ router.post(
       `Current CircuitSpec:\n${JSON.stringify(withoutKicadGeometry(currentSpec))}`,
       savedMemoryContext,
       `Latest user message:\n${parsed.data.message.trim()}`,
+      parsed.data.visionFeedback
+        ? formatCircuitBuilderVisionFeedback(parsed.data.visionFeedback)
+        : "",
     ]
       .filter(Boolean)
       .join("\n\n");

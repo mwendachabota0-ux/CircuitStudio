@@ -1844,6 +1844,33 @@ export function CircuitBuilderChat({
   ]);
 
   const visibleMessages = saved.messages;
+  const threadRef = useRef<HTMLDivElement>(null);
+  const previousThreadStateRef = useRef({
+    sessionId: '',
+    messageCount: 0,
+  });
+  useLayoutEffect(() => {
+    const thread = threadRef.current;
+    if (!thread) return;
+
+    const previous = previousThreadStateRef.current;
+    const isNewSession = previous.sessionId !== activeSessionId;
+    const hasNewMessage = visibleMessages.length > previous.messageCount;
+    previousThreadStateRef.current = {
+      sessionId: activeSessionId,
+      messageCount: visibleMessages.length,
+    };
+
+    if (!isNewSession && !hasNewMessage) return;
+
+    const prefersReducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
+    thread.scrollTo({
+      top: thread.scrollHeight,
+      behavior: isNewSession || prefersReducedMotion ? 'auto' : 'smooth',
+    });
+  }, [activeSessionId, visibleMessages.length]);
   const aiUnavailable = usageQuery.data ? !usageQuery.data.canUseAi : false;
   const currentSpecSignature = useMemo(
     () => JSON.stringify(currentSpec ?? null),
@@ -3477,7 +3504,7 @@ export function CircuitBuilderChat({
 
       <div className="builder-chat__body">
         <div className="builder-chat__conversation">
-          <div className="builder-chat__thread" role="log" aria-live="polite" aria-label="Conversation" data-testid="list-builder-messages">
+          <div ref={threadRef} className="builder-chat__thread" role="log" aria-live="polite" aria-label="Conversation" data-testid="list-builder-messages">
             {visibleMessages.map((message, index) => {
               const assistantQuestion = message.role === 'assistant'
                 ? getFinalAssistantQuestion(message.content)

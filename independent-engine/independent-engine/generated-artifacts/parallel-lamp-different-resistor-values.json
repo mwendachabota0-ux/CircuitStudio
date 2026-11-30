@@ -1,0 +1,112 @@
+{
+  "title": "Parallel Lamp Circuit with Different Resistor Values",
+  "elements": [
+    {
+      "type": "battery",
+      "id": "B1",
+      "label": "B1",
+      "value": "9 V",
+      "from": [100, 100],
+      "to": [100, 300]
+    },
+    {
+      "type": "switch",
+      "id": "S1",
+      "label": "S1",
+      "from": [100, 100],
+      "to": [200, 100],
+      "closed": true
+    },
+    {
+      "type": "resistor",
+      "id": "R1",
+      "label": "R1",
+      "value": "1k",
+      "from": [300, 100],
+      "to": [380, 100]
+    },
+    {
+      "type": "lamp",
+      "id": "L1",
+      "label": "L1",
+      "from": [440, 100],
+      "to": [500, 100]
+    },
+    {
+      "type": "resistor",
+      "id": "R2",
+      "label": "R2",
+      "value": "2.2k",
+      "from": [300, 300],
+      "to": [380, 300]
+    },
+    {
+      "type": "lamp",
+      "id": "L2",
+      "label": "L2",
+      "from": [440, 300],
+      "to": [500, 300]
+    },
+    {
+      "type": "wire",
+      "id": "W1",
+      "points": [
+        [200, 100],
+        [300, 100]
+      ]
+    },
+    {
+      "type": "wire",
+      "id": "W2",
+      "points": [
+        [200, 100],
+        [200, 300],
+        [300, 300]
+      ]
+    },
+    {
+      "type": "wire",
+      "id": "W3",
+      "points": [
+        [380, 100],
+        [440, 100]
+      ]
+    },
+    {
+      "type": "wire",
+      "id": "W4",
+      "points": [
+        [380, 300],
+        [440, 300]
+      ]
+    },
+    {
+      "type": "wire",
+      "id": "W5",
+      "points": [
+        [500, 100],
+        [600, 100],
+        [600, 200]
+      ]
+    },
+    {
+      "type": "wire",
+      "id": "W6",
+      "points": [
+        [500, 300],
+        [600, 300],
+        [600, 200]
+      ]
+    },
+    {
+      "type": "wire",
+      "id": "W7",
+      "points": [
+        [600, 200],
+        [600, 400],
+        [100, 400],
+        [100, 300]
+      ]
+    }
+  ]
+}

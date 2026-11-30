@@ -1,0 +1,5 @@
+- [AI reintroduction](ai-reintroduction.md) — wait for the user's step-by-step direction before rebuilding AI features.
+- [AI code output](ai-code-output.md) — only provide code when requested or clearly needed; render it in a labeled copyable block.
+- [Nested engine workspace resolution](nested-engine-workspace-resolution.md) — root artifacts need explicit Vite resolution for source modules in the separate engine workspace.
+- [Chat review context boundaries](chat-review-context-boundaries.md) — keep reviewer instructions outside the transcript so context checks reflect the user's last real message.
+- [Circuit spec delivery](circuit-spec-delivery.md) — return requested specs in chat; do not edit the playground unless asked.

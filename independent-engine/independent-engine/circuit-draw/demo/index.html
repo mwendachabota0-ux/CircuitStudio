@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CircuitDraw Playground</title>
+  </head>
+  <body>
+    <main class="playground">
+      <section id="drawing-screen">
+        <header class="page-header">
+          <div>
+            <p class="eyebrow">Standalone renderer</p>
+            <h1>CircuitDraw Playground</h1>
+            <p class="subtitle">Edit a circuit spec, validate it, and preview the generated SVG.</p>
+          </div>
+          <div class="page-header-actions">
+            <a class="button-link" href="./groq-vision-review.html">Groq visual review</a>
+            <button id="show-chatbots" type="button">Chatbots</button>
+          </div>
+        </header>
+        <div class="workspace">
+          <section class="editor-panel" aria-labelledby="editor-heading">
+            <div class="panel-heading">
+              <h2 id="editor-heading">Circuit spec</h2>
+              <span>JSON</span>
+            </div>
+            <textarea id="spec-input" spellcheck="false" aria-label="Circuit spec JSON"></textarea>
+            <div class="editor-actions">
+              <p id="status" role="status" aria-live="polite"></p>
+              <button id="draw-button" type="button">Draw circuit</button>
+            </div>
+          </section>
+          <section class="preview-panel" aria-labelledby="preview-heading">
+            <div class="panel-heading">
+              <h2 id="preview-heading">SVG preview</h2>
+            </div>
+            <div class="preview-toolbar">
+              <span id="preview-state">Ready</span>
+              <div class="zoom-controls" role="group" aria-label="SVG preview zoom">
+                <button id="zoom-out" type="button" aria-label="Zoom out" title="Zoom out">−</button>
+                <output id="zoom-level" aria-live="polite">100%</output>
+                <button id="zoom-in" type="button" aria-label="Zoom in" title="Zoom in">+</button>
+                <button id="zoom-fit" type="button" title="Fit preview">Fit</button>
+              </div>
+            </div>
+            <div
+              id="preview"
+              class="preview"
+              role="region"
+              tabindex="0"
+              aria-label="Schematic viewer. Scroll or pinch to zoom at the pointer. Drag or use arrow keys to pan; use plus and minus to zoom; press zero to fit."
+            ></div>
+          </section>
+        </div>
+      </section>
+      <section id="chatbots-screen" class="chatbots-screen" hidden aria-labelledby="chatbots-heading">
+        <header class="page-header">
+          <div>
+            <p class="eyebrow">Chat assistants</p>
+            <h1 id="chatbots-heading" tabindex="-1">Choose an assistant</h1>
+            <p class="subtitle">Chats are saved in this browser and stay separate by provider.</p>
+          </div>
+          <button id="back-to-drawing" type="button">Back to drawing</button>
+        </header>
+        <div id="chatbot-picker">
+          <div class="chatbot-options" role="group" aria-label="Choose a chatbot provider">
+            <button class="chatbot-option" type="button" data-provider="gemini" aria-pressed="false">
+              <span class="chatbot-option-name">Gemini</span>
+              <span>Chat with Gemini</span>
+            </button>
+            <button class="chatbot-option" type="button" data-provider="groq" aria-pressed="false">
+              <span class="chatbot-option-name">Groq</span>
+              <span>Chat with Groq</span>
+            </button>
+          </div>
+          <p id="chatbot-selection-status" class="chatbot-selection-status" role="status" aria-live="polite">
+            Choose a provider, or return to your last chat after visiting the drawing screen.
+          </p>
+        </div>
+        <section id="chat-screen" class="chat-screen" hidden aria-labelledby="chat-heading">
+          <header class="chat-panel-header">
+            <div>
+              <p id="active-chat-provider" class="eyebrow">Gemini</p>
+              <h2 id="chat-heading" tabindex="-1">Chat</h2>
+            </div>
+            <div class="chat-header-actions">
+              <button id="switch-chat-provider" class="button-secondary" type="button">Switch provider</button>
+              <button id="copy-chat" class="button-secondary" type="button">Copy conversation</button>
+              <button id="new-chat" class="button-secondary" type="button">New chat</button>
+            </div>
+          </header>
+          <div
+            id="chat-messages"
+            class="chat-messages"
+            role="log"
+            aria-live="polite"
+            aria-label="Chat conversation"
+          ></div>
+          <p id="chat-status" class="chat-status" role="status" aria-live="polite"></p>
+          <form id="chat-form" class="chat-form">
+            <label class="sr-only" for="chat-input">Your message</label>
+            <textarea
+              id="chat-input"
+              name="message"
+              rows="3"
+              placeholder="Ask about a circuit or paste a circuit spec…"
+              required
+            ></textarea>
+            <div class="chat-composer-footer">
+              <p class="chat-hint">Long descriptions are supported and may take longer. Chats save in this browser; Shift+Enter adds a new line.</p>
+              <button id="send-chat" type="submit">Send</button>
+            </div>
+          </form>
+        </section>
+      </section>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

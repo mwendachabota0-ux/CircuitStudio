@@ -1,14 +1,14 @@
 # CircuitSpec review loop
 
-**Updated:** 2026-11-30  
+**Updated:** 2026-12-01
 **Status:** Implemented; signed-in manual verification remains pending.
 
 ## User flow
 
 1. A successful Playground Gemini build is parsed and staged as a proposal. The JSON remains copyable, but the schematic preview is hidden and nothing is applied.
 2. The user chooses **Ready for review** to run CircuitDraw structural and topology checks on that candidate.
-3. A passing report reveals the schematic preview. Blocking findings are shown with the full report and can be sent to Gemini for a revised candidate.
-4. Gemini iteration includes the complete current CircuitSpec, original request and design goals, review findings, and prior session history. Returned candidates remain staged.
+3. A passing report reveals the schematic preview. Blocking findings are shown with the full report; the user can add a note and send both to the same Playground Gemini build flow for a revised candidate.
+4. Gemini iteration includes the complete current CircuitSpec, original request and design goals, exact review findings, optional user feedback, and prior session history. Returned candidates remain staged. If Gemini returns no complete CircuitSpec, the existing staged draft stays available.
 5. The user may request an optional image-based review. It uses the existing shared Groq vision route and package; image review findings are advisory.
 6. The user explicitly chooses **Apply to workbench**. Applying is available only after structural checks pass; image review is optional. If the workbench changed since staging, the user must confirm before the candidate replaces it.
 7. The review session remains saved after apply. Later Build edits continue the same Gemini conversation from the applied CircuitSpec rather than starting a fresh Playground one-shot.

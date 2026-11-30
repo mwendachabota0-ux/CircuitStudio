@@ -79,6 +79,7 @@ import {
   normalizeVisionLearningFields,
   prioritizeVisionFindings,
 } from '../lib/circuit-builder-vision';
+import { buildCircuitProposalCorrectionRequest } from '../lib/circuit-builder-proposal-feedback';
 import {
   enforceBuilderResponseMode,
   isBuildApprovalDeclined,
@@ -1121,6 +1122,7 @@ export function CircuitBuilderChat({
   const [reviewImageDataUrl, setReviewImageDataUrl] = useState<string | null>(null);
   const [reviewImageError, setReviewImageError] = useState('');
   const [visionReviewPending, setVisionReviewPending] = useState(false);
+  const [proposalCorrectionFeedback, setProposalCorrectionFeedback] = useState('');
   const [goodLearningDialogOpen, setGoodLearningDialogOpen] = useState(false);
   const [applyChangedWorkbenchOpen, setApplyChangedWorkbenchOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -3138,7 +3140,13 @@ export function CircuitBuilderChat({
     void sendStandbyBuildToPlayground(standby);
   };
 
-  const sendStandbyBuildToPlayground = async (standby: StandbyBuildWork) => {
+  const sendStandbyBuildToPlayground = async (
+    standby: StandbyBuildWork,
+    options: {
+      preserveProposalWhenNoSpec?: boolean;
+      originalRequest?: string;
+    } = {},
+  ) => {
     if (playgroundBuildPending) return;
 
     const description = formatPlaygroundBuildDescription(standby.request);
@@ -3207,6 +3215,22 @@ export function CircuitBuilderChat({
             extracted.accompanyingReply,
           );
 
+      if (!candidateSpec && options.preserveProposalWhenNoSpec) {
+        setLastRequest(standby.request);
+        setSaved((current) => ({
+          ...current,
+          standbyBuildWork: null,
+          messages: [...current.messages, resultMessage].slice(-60),
+        }));
+        setMode('build');
+        setPlaygroundBuildError(
+          'Gemini did not return a complete corrected CircuitSpec. Your staged draft is unchanged; add feedback and try again.',
+        );
+        setProposalError('No corrected CircuitSpec was returned. The existing staged draft is unchanged.');
+        return;
+      }
+
+      setProposalCorrectionFeedback('');
       setProposal(
         candidateSpec
           ? {
@@ -3225,7 +3249,7 @@ export function CircuitBuilderChat({
       setReviewSession(
         candidateSpec
           ? {
-              originalRequest: standby.request.message.slice(0, 3000),
+              originalRequest: (options.originalRequest ?? standby.request.message).slice(0, 3000),
               designBrief: standby.request.brief ?? saved.brief,
               phase: 'ready',
               workbenchBaseFingerprint: getCircuitSpecFingerprint(
@@ -3473,6 +3497,50 @@ export function CircuitBuilderChat({
   const displayedProposalValidation = !hasFreshCircuitDrawReport
     ? null
     : reviewSession?.validation ?? proposalValidation;
+  const reviseProposalFromDrawingFindings = async () => {
+    const currentProposal = proposal;
+    const currentReviewSession = reviewSession;
+    const validation = displayedProposalValidation ?? currentReviewSession?.validation;
+    if (
+      !currentProposal ||
+      !currentReviewSession ||
+      currentReviewSession.phase !== 'findings' ||
+      !validation?.errors.length ||
+      playgroundBuildPending ||
+      visionReviewPending ||
+      chatMutation.isPending ||
+      requestCycleActive
+    ) return;
+
+    const originalRequest = currentReviewSession.originalRequest ||
+      lastRequest?.message ||
+      saved.brief.goal ||
+      currentProposal.spec.title;
+    const history = saved.messages
+      .slice(-8)
+      .map(({ role, content }) => ({ role, content }));
+    const request = buildCircuitProposalCorrectionRequest({
+      proposal: currentProposal.spec,
+      originalRequest,
+      validationFindings: validation.errors,
+      additionalFeedback: proposalCorrectionFeedback,
+      history,
+      brief: saved.brief,
+    });
+
+    setPlaygroundBuildError('');
+    setProposalError('');
+    setMode('build');
+    setSaved((current) => ({
+      ...current,
+      messages: [...current.messages, newMessage('user', request.message)].slice(-60),
+    }));
+    setProposalCorrectionFeedback('');
+    await sendStandbyBuildToPlayground(
+      { request },
+      { preserveProposalWhenNoSpec: true, originalRequest },
+    );
+  };
   const displayedTopologyErrors = displayedProposalValidation?.topologyErrors ?? [];
   const displayedTopologyWarnings = displayedProposalValidation?.topologyWarnings ?? [];
   const displayedStructuralErrors = displayedProposalValidation?.errors.filter(
@@ -4047,7 +4115,7 @@ export function CircuitBuilderChat({
                   <p className="builder-chat__eyebrow">Circuit Draft</p>
                   <h3>{proposal.summary}</h3>
                 </div>
-                <button type="button" className="builder-chat__icon-link" aria-label="Discard proposal" onClick={discardProposal} disabled={visionReviewPending} data-testid="button-discard-proposal">
+                <button type="button" className="builder-chat__icon-link" aria-label="Discard proposal" onClick={discardProposal} disabled={visionReviewPending || playgroundBuildPending} data-testid="button-discard-proposal">
                   <X aria-hidden="true" />
                 </button>
               </div>
@@ -4208,15 +4276,44 @@ export function CircuitBuilderChat({
                   )}
 
                   {reviewSession.phase === 'findings' && (
-                    <button
-                      type="button"
-                      className="builder-chat__review-primary"
-                      onClick={readyForReview}
-                      disabled={visionReviewPending || requestCycleActive}
-                      data-testid="button-run-circuitdraw-validation-again"
-                    >
-                      Check again
-                    </button>
+                    <>
+                      <button
+                        type="button"
+                        className="builder-chat__review-primary"
+                        onClick={readyForReview}
+                        disabled={visionReviewPending || requestCycleActive || playgroundBuildPending}
+                        data-testid="button-run-circuitdraw-validation-again"
+                      >
+                        Check again
+                      </button>
+                      {!!displayedProposalValidation?.errors.length && (
+                        <div className="builder-chat__proposal-correction" data-testid="panel-proposal-correction-feedback">
+                          <p>Drawing errors are included automatically. Add a note for Gemini, then review its revised draft before applying.</p>
+                          <label className="builder-chat__rating-note" htmlFor="proposal-correction-feedback">
+                            <span>Feedback for Gemini (optional)</span>
+                            <textarea
+                              id="proposal-correction-feedback"
+                              value={proposalCorrectionFeedback}
+                              maxLength={1500}
+                              rows={3}
+                              onChange={(event) => setProposalCorrectionFeedback(event.target.value)}
+                              placeholder="What should Gemini change?"
+                              disabled={playgroundBuildPending || visionReviewPending}
+                              data-testid="input-proposal-correction-feedback"
+                            />
+                          </label>
+                          <button
+                            type="button"
+                            className="builder-chat__review-primary"
+                            onClick={() => void reviseProposalFromDrawingFindings()}
+                            disabled={playgroundBuildPending || visionReviewPending || requestCycleActive || chatMutation.isPending}
+                            data-testid="button-revise-proposal-with-gemini"
+                          >
+                            {playgroundBuildPending ? 'Revising with Gemini…' : 'Revise with Gemini'}
+                          </button>
+                        </div>
+                      )}
+                    </>
                   )}
 
                   {hasReviewableProposal && (
@@ -4362,7 +4459,7 @@ export function CircuitBuilderChat({
                 </section>
               )}
               <div className="builder-chat__proposal-actions">
-                <button type="button" className="builder-chat__text-link is-muted" onClick={discardProposal} disabled={visionReviewPending} data-testid="button-discard-proposal-link">Discard</button>
+                <button type="button" className="builder-chat__text-link is-muted" onClick={discardProposal} disabled={visionReviewPending || playgroundBuildPending} data-testid="button-discard-proposal-link">Discard</button>
                 <button
                   type="button"
                   className="builder-chat__apply"

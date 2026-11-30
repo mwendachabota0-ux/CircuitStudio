@@ -327,7 +327,7 @@ paths:
       operationId: reviewCircuitBuilderImage
       tags: [tutor]
       summary: Review a rendered circuit image with Groq Vision
-      description: Runs the existing Playground visual-review flow for a signed-in Circuit Studio user. This is a visual critique, not electrical validation or safety certification.
+      description: Uses Groq for visual feedback and returns a signed, review-bound authorization. Gemini lesson generation does not run here. This is a visual critique, not electrical validation or safety certification.
       requestBody:
         required: true
         content:
@@ -366,7 +366,56 @@ paths:
               schema:
                 $ref: "#/components/schemas/ApiError"
         "503":
-          description: Groq is not configured
+          description: Groq or lesson authorization signing is unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /circuit-builder/vision-review-learning:
+    post:
+      operationId: saveCircuitBuilderVisionReviewLearning
+      tags: [account]
+      summary: Save an opted-in visual review lesson
+      description: After the signed-in user opts in, uses Gemini to prepare a privacy-safe lesson from a completed Good or Excellent visual review and saves it.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CircuitBuilderVisionReviewLearningInput"
+      responses:
+        "200":
+          description: The opted-in lesson was saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CircuitBuilderProposalReviewLearningResponse"
+        "400":
+          description: The review is invalid or does not qualify for a lesson
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "401":
+          description: Authentication is required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "429":
+          description: Review-learning rate limit reached
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "502":
+          description: Gemini could not prepare a privacy-safe lesson
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "503":
+          description: The opted-in lesson could not be saved
           content:
             application/json:
               schema:
@@ -1214,14 +1263,31 @@ components:
           maximum: 8388608
         review:
           $ref: "#/components/schemas/CircuitVisionReview"
-        learningToken:
+        lessonAuthorization:
           type: string
-          maxLength: 12000
-        learningError:
+          minLength: 1
+          maxLength: 4000
+          description: Signed authorization bound to this exact review; it does not generate or save a lesson.
+      required: [model, imageBytes, review, lessonAuthorization]
+      additionalProperties: false
+    CircuitBuilderVisionReviewLearningInput:
+      type: object
+      properties:
+        authorization:
+          type: string
+          minLength: 1
+          maxLength: 4000
+        reviewId:
+          type: string
+          format: uuid
+        originalGoal:
           type: string
           maxLength: 1000
-          description: The visual review completed, but reusable drawing guidance could not be prepared.
-      required: [model, imageBytes, review]
+        spec:
+          $ref: "#/components/schemas/CircuitSpec"
+        review:
+          $ref: "#/components/schemas/CircuitVisionReview"
+      required: [authorization, reviewId, originalGoal, spec, review]
       additionalProperties: false
     CircuitBuilderVisionFeedback:
       type: object
@@ -1263,6 +1329,11 @@ components:
         visionLearningToken:
           type: string
           maxLength: 12000
+          description: Legacy lesson token retained only for reading old saved sessions.
+        visionLearningAuthorization:
+          type: string
+          maxLength: 4000
+          description: Signed authorization bound to a visual review; contains no prepared lesson.
         visionLearningStatus:
           type: string
           enum: [awaiting-apply, awaiting-consent, saving, saved, declined, error]

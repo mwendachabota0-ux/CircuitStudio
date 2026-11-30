@@ -15,12 +15,11 @@ export interface CircuitVisionReviewResponse {
        */
     imageBytes: number;
     review: CircuitVisionReview;
-    /** @maxLength 12000 */
-    learningToken?: string;
     /**
-       * The visual review completed, but reusable drawing guidance could not be prepared.
-       * @maxLength 1000
+       * Signed authorization bound to this exact review; it does not generate or save a lesson.
+       * @minLength 1
+       * @maxLength 4000
        */
-    learningError?: string;
+    lessonAuthorization: string;
 }
 //# sourceMappingURL=circuitVisionReviewResponse.d.ts.map

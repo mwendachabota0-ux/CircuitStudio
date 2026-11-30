@@ -1,4 +1,9 @@
-import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
+import {
+  createHash,
+  createHmac,
+  randomUUID,
+  timingSafeEqual,
+} from "node:crypto";
 import type { CircuitBuilderReviewInsightCandidate } from "./circuitBuilderMemory";
 
 const REVIEW_LEARNING_TOKEN_TTL_MS = 30 * 60 * 1000;
@@ -9,6 +14,7 @@ export type CircuitBuilderProposalReviewLearningPayload = {
   expiresAt: number;
   privateNote: string | null;
   sharedInsights: CircuitBuilderReviewInsightCandidate[];
+  visionReviewFingerprint?: string;
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -31,6 +37,34 @@ function signature(encodedPayload: string, secret: string): string {
     .digest("base64url");
 }
 
+function stableJson(value: unknown): string {
+  if (Array.isArray(value)) {
+    return `[${value.map(stableJson).join(",")}]`;
+  }
+  if (isRecord(value)) {
+    const entries = Object.keys(value)
+      .filter((key) => value[key] !== undefined)
+      .sort()
+      .map((key) => `${JSON.stringify(key)}:${stableJson(value[key])}`);
+    return `{${entries.join(",")}}`;
+  }
+  return JSON.stringify(value) ?? "null";
+}
+
+export function createCircuitBuilderVisionReviewFingerprint(options: {
+  originalGoal: string;
+  spec: unknown;
+  review: unknown;
+}): string {
+  return createHash("sha256")
+    .update(stableJson({
+      originalGoal: options.originalGoal,
+      spec: options.spec,
+      review: options.review,
+    }))
+    .digest("hex");
+}
+
 function userSubject(userId: string, secret: string): string {
   return createHmac("sha256", secret)
     .update(`proposal-review-user:${userId}`)
@@ -44,16 +78,26 @@ export function createCircuitBuilderProposalReviewLearningToken(options: {
   sharedInsights: CircuitBuilderReviewInsightCandidate[];
   now?: number;
   eventId?: string;
+  visionReviewFingerprint?: string;
+  expiresInMs?: number;
 }): string | null {
   const secret = options.secret?.trim();
   if (!secret || secret.length < 32 || !options.userId.trim()) return null;
+  if (
+    options.visionReviewFingerprint !== undefined &&
+    !/^[a-f0-9]{64}$/.test(options.visionReviewFingerprint)
+  ) return null;
 
   const payload: CircuitBuilderProposalReviewLearningPayload = {
     subject: userSubject(options.userId, secret),
     eventId: options.eventId ?? randomUUID(),
-    expiresAt: (options.now ?? Date.now()) + REVIEW_LEARNING_TOKEN_TTL_MS,
+    expiresAt: (options.now ?? Date.now()) +
+      (options.expiresInMs ?? REVIEW_LEARNING_TOKEN_TTL_MS),
     privateNote: options.privateNote?.slice(0, 300) || null,
     sharedInsights: options.sharedInsights.filter(isInsight).slice(0, 2),
+    ...(options.visionReviewFingerprint
+      ? { visionReviewFingerprint: options.visionReviewFingerprint }
+      : {}),
   };
   const encodedPayload = Buffer.from(JSON.stringify(payload)).toString("base64url");
   return `${encodedPayload}.${signature(encodedPayload, secret)}`;
@@ -94,7 +138,10 @@ export function verifyCircuitBuilderProposalReviewLearningToken(
         (typeof decoded.privateNote !== "string" || decoded.privateNote.length > 300)) ||
       !Array.isArray(decoded.sharedInsights) ||
       decoded.sharedInsights.length > 2 ||
-      !decoded.sharedInsights.every(isInsight)
+      !decoded.sharedInsights.every(isInsight) ||
+      (decoded.visionReviewFingerprint !== undefined &&
+        (typeof decoded.visionReviewFingerprint !== "string" ||
+          !/^[a-f0-9]{64}$/.test(decoded.visionReviewFingerprint)))
     ) return null;
 
     return {
@@ -103,6 +150,9 @@ export function verifyCircuitBuilderProposalReviewLearningToken(
       expiresAt: decoded.expiresAt,
       privateNote: decoded.privateNote as string | null,
       sharedInsights: decoded.sharedInsights,
+      ...(typeof decoded.visionReviewFingerprint === "string"
+        ? { visionReviewFingerprint: decoded.visionReviewFingerprint }
+        : {}),
     };
   } catch {
     return null;

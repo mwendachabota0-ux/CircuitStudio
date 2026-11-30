@@ -62,6 +62,7 @@ export * from './circuitBuilderSharedReviewInsight';
 export * from './circuitBuilderSharedReviewInsightKind';
 export * from './circuitBuilderSuggestedAction';
 export * from './circuitBuilderVisionFeedback';
+export * from './circuitBuilderVisionReviewLearningInput';
 export * from './circuitBuildProposal';
 export * from './circuitDesignBrief';
 export * from './circuitElement';

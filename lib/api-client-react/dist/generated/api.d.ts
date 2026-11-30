@@ -1,5 +1,5 @@
 import type { QueryKey, UseMutationOptions, UseMutationResult, UseQueryOptions, UseQueryResult } from '@tanstack/react-query';
-import type { AiKeySelectionRequest, AiStatus, AiUsage, ApiError, CircuitBuildChatInput, CircuitBuildChatResponse, CircuitBuilderFeedbackInput, CircuitBuilderFeedbackResponse, CircuitBuilderHistoryDeletion, CircuitBuilderHistoryImportInput, CircuitBuilderHistoryImportResponse, CircuitBuilderHistorySession, CircuitBuilderHistorySyncInput, CircuitBuilderHistorySyncResponse, CircuitBuilderMemory, CircuitBuilderMemoryInput, CircuitBuilderProposalReviewLearningInput, CircuitBuilderProposalReviewLearningResponse, CircuitBuilderRepairLessonInput, CircuitBuilderRepairLessonResult, CircuitBuilderSharedReviewInsight, CircuitPrompt, CircuitProposalReview, CircuitProposalReviewInput, CircuitReviewRequest, CircuitReviewResponse, CircuitSpec, CircuitSymbolSearchResponse, CircuitVisionReviewInput, CircuitVisionReviewResponse, GetCircuitSymbolDataParams, HealthStatus, KicadSymbolData, PlaygroundCircuitBuildInput, PlaygroundCircuitBuildResponse, SearchCircuitSymbolsParams, TutorRequest, TutorResponse } from './api.schemas';
+import type { AiKeySelectionRequest, AiStatus, AiUsage, ApiError, CircuitBuildChatInput, CircuitBuildChatResponse, CircuitBuilderFeedbackInput, CircuitBuilderFeedbackResponse, CircuitBuilderHistoryDeletion, CircuitBuilderHistoryImportInput, CircuitBuilderHistoryImportResponse, CircuitBuilderHistorySession, CircuitBuilderHistorySyncInput, CircuitBuilderHistorySyncResponse, CircuitBuilderMemory, CircuitBuilderMemoryInput, CircuitBuilderProposalReviewLearningInput, CircuitBuilderProposalReviewLearningResponse, CircuitBuilderRepairLessonInput, CircuitBuilderRepairLessonResult, CircuitBuilderSharedReviewInsight, CircuitBuilderVisionReviewLearningInput, CircuitPrompt, CircuitProposalReview, CircuitProposalReviewInput, CircuitReviewRequest, CircuitReviewResponse, CircuitSpec, CircuitSymbolSearchResponse, CircuitVisionReviewInput, CircuitVisionReviewResponse, GetCircuitSymbolDataParams, HealthStatus, KicadSymbolData, PlaygroundCircuitBuildInput, PlaygroundCircuitBuildResponse, SearchCircuitSymbolsParams, TutorRequest, TutorResponse } from './api.schemas';
 import { customFetch } from '../custom-fetch';
 import type { ErrorType, BodyType } from '../custom-fetch';
 type AwaitedInput<T> = PromiseLike<T> | T;
@@ -195,6 +195,30 @@ export declare const useReviewCircuitBuilderImage: <TError = ErrorType<ApiError>
     mutation?: UseMutationOptions<Awaited<ReturnType<typeof reviewCircuitBuilderImage>>, TError, ReviewCircuitBuilderImageMutationVariables, TContext>;
     request?: SecondParameter<typeof customFetch>;
 }) => UseMutationResult<Awaited<ReturnType<typeof reviewCircuitBuilderImage>>, TError, ReviewCircuitBuilderImageMutationVariables, TContext>;
+export declare const getSaveCircuitBuilderVisionReviewLearningUrl: () => string;
+/**
+ * After the signed-in user opts in, uses Gemini to prepare a privacy-safe lesson from a completed Good or Excellent visual review and saves it.
+ * @summary Save an opted-in visual review lesson
+ */
+export declare const saveCircuitBuilderVisionReviewLearning: (circuitBuilderVisionReviewLearningInput: CircuitBuilderVisionReviewLearningInput, options?: Parameters<typeof customFetch>[1]) => Promise<CircuitBuilderProposalReviewLearningResponse>;
+export declare const getSaveCircuitBuilderVisionReviewLearningMutationKey: () => readonly ["saveCircuitBuilderVisionReviewLearning"];
+export declare const getSaveCircuitBuilderVisionReviewLearningMutationOptions: <TError = ErrorType<ApiError>, TContext = unknown>(options?: {
+    mutation?: UseMutationOptions<Awaited<ReturnType<typeof saveCircuitBuilderVisionReviewLearning>>, TError, SaveCircuitBuilderVisionReviewLearningMutationVariables, TContext>;
+    request?: SecondParameter<typeof customFetch>;
+}) => UseMutationOptions<Awaited<ReturnType<typeof saveCircuitBuilderVisionReviewLearning>>, TError, SaveCircuitBuilderVisionReviewLearningMutationVariables, TContext>;
+export type SaveCircuitBuilderVisionReviewLearningMutationResult = NonNullable<Awaited<ReturnType<typeof saveCircuitBuilderVisionReviewLearning>>>;
+export type SaveCircuitBuilderVisionReviewLearningMutationBody = BodyType<CircuitBuilderVisionReviewLearningInput>;
+export type SaveCircuitBuilderVisionReviewLearningMutationError = ErrorType<ApiError>;
+export type SaveCircuitBuilderVisionReviewLearningMutationVariables = {
+    data: BodyType<CircuitBuilderVisionReviewLearningInput>;
+};
+/**
+* @summary Save an opted-in visual review lesson
+*/
+export declare const useSaveCircuitBuilderVisionReviewLearning: <TError = ErrorType<ApiError>, TContext = unknown>(options?: {
+    mutation?: UseMutationOptions<Awaited<ReturnType<typeof saveCircuitBuilderVisionReviewLearning>>, TError, SaveCircuitBuilderVisionReviewLearningMutationVariables, TContext>;
+    request?: SecondParameter<typeof customFetch>;
+}) => UseMutationResult<Awaited<ReturnType<typeof saveCircuitBuilderVisionReviewLearning>>, TError, SaveCircuitBuilderVisionReviewLearningMutationVariables, TContext>;
 export declare const getListCircuitBuilderMemoriesUrl: () => string;
 /**
  * @summary List saved Circuit Studio assumptions

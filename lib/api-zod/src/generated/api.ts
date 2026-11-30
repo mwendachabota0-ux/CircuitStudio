@@ -944,7 +944,7 @@ export const GeneratePlaygroundCircuitSpecResponse = zod.object({
 
 
 /**
- * Runs the existing Playground visual-review flow for a signed-in Circuit Studio user. This is a visual critique, not electrical validation or safety certification.
+ * Uses Groq for visual feedback and returns a signed, review-bound authorization. Gemini lesson generation does not run here. This is a visual critique, not electrical validation or safety certification.
  * @summary Review a rendered circuit image with Groq Vision
  */
 export const reviewCircuitBuilderImageBodyImageMax = 12000000;
@@ -1105,9 +1105,7 @@ export const reviewCircuitBuilderImageResponseReviewUncertaintiesItemMax = 1000;
 
 export const reviewCircuitBuilderImageResponseReviewUncertaintiesMax = 30;
 
-export const reviewCircuitBuilderImageResponseLearningTokenMax = 12000;
-
-export const reviewCircuitBuilderImageResponseLearningErrorMax = 1000;
+export const reviewCircuitBuilderImageResponseLessonAuthorizationMax = 4000;
 
 
 
@@ -1133,8 +1131,193 @@ export const ReviewCircuitBuilderImageResponse = zod.object({
 })).max(reviewCircuitBuilderImageResponseReviewFindingsMax),
   "uncertainties": zod.array(zod.string().max(reviewCircuitBuilderImageResponseReviewUncertaintiesItemMax)).max(reviewCircuitBuilderImageResponseReviewUncertaintiesMax)
 }),
-  "learningToken": zod.string().max(reviewCircuitBuilderImageResponseLearningTokenMax).optional(),
-  "learningError": zod.string().max(reviewCircuitBuilderImageResponseLearningErrorMax).optional().describe('The visual review completed, but reusable drawing guidance could not be prepared.')
+  "lessonAuthorization": zod.string().min(1).max(reviewCircuitBuilderImageResponseLessonAuthorizationMax).describe('Signed authorization bound to this exact review; it does not generate or save a lesson.')
+})
+
+
+/**
+ * After the signed-in user opts in, uses Gemini to prepare a privacy-safe lesson from a completed Good or Excellent visual review and saves it.
+ * @summary Save an opted-in visual review lesson
+ */
+export const saveCircuitBuilderVisionReviewLearningBodyAuthorizationMax = 4000;
+
+export const saveCircuitBuilderVisionReviewLearningBodyOriginalGoalMax = 1000;
+
+export const saveCircuitBuilderVisionReviewLearningBodySpecElementsItemFromMin = 2;
+export const saveCircuitBuilderVisionReviewLearningBodySpecElementsItemFromMax = 2;
+
+export const saveCircuitBuilderVisionReviewLearningBodySpecElementsItemToMin = 2;
+export const saveCircuitBuilderVisionReviewLearningBodySpecElementsItemToMax = 2;
+
+export const saveCircuitBuilderVisionReviewLearningBodySpecElementsItemAtMin = 2;
+export const saveCircuitBuilderVisionReviewLearningBodySpecElementsItemAtMax = 2;
+
+export const saveCircuitBuilderVisionReviewLearningBodySpecElementsItemSymbolIdRegExp = new RegExp('^[^:\\s]+:[^:\\s]+$');
+
+
+
+
+export const saveCircuitBuilderVisionReviewLearningBodySpecElementsItemSymbolDataUnitsItemPinsItemPointMin = 2;
+export const saveCircuitBuilderVisionReviewLearningBodySpecElementsItemSymbolDataUnitsItemPinsItemPointMax = 2;
+
+export const saveCircuitBuilderVisionReviewLearningBodySpecElementsItemSymbolDataUnitsItemPinsItemBodyPointMin = 2;
+export const saveCircuitBuilderVisionReviewLearningBodySpecElementsItemSymbolDataUnitsItemPinsItemBodyPointMax = 2;
+
+export const saveCircuitBuilderVisionReviewLearningBodySpecElementsItemSymbolDataUnitsItemPinsMax = 512;
+
+export const saveCircuitBuilderVisionReviewLearningBodySpecElementsItemSymbolDataUnitsItemGraphicsItemPointsItemMin = 2;
+export const saveCircuitBuilderVisionReviewLearningBodySpecElementsItemSymbolDataUnitsItemGraphicsItemPointsItemMax = 2;
+
+export const saveCircuitBuilderVisionReviewLearningBodySpecElementsItemSymbolDataUnitsItemGraphicsItemRadiusMin = 0;
+
+export const saveCircuitBuilderVisionReviewLearningBodySpecElementsItemSymbolDataUnitsItemGraphicsItemFontSizeMin = 0;
+
+export const saveCircuitBuilderVisionReviewLearningBodySpecElementsItemSymbolDataUnitsItemGraphicsItemStrokeWidthMin = 0;
+
+export const saveCircuitBuilderVisionReviewLearningBodySpecElementsItemSymbolDataUnitsItemGraphicsMax = 2048;
+
+export const saveCircuitBuilderVisionReviewLearningBodySpecElementsItemSymbolDataUnitsMax = 256;
+
+export const saveCircuitBuilderVisionReviewLearningBodySpecElementsItemPointsItemMin = 2;
+export const saveCircuitBuilderVisionReviewLearningBodySpecElementsItemPointsItemMax = 2;
+
+export const saveCircuitBuilderVisionReviewLearningBodySpecElementsItemLabelNudgeMin = 2;
+export const saveCircuitBuilderVisionReviewLearningBodySpecElementsItemLabelNudgeMax = 2;
+
+export const saveCircuitBuilderVisionReviewLearningBodySpecElementsItemLabelAtMin = 2;
+export const saveCircuitBuilderVisionReviewLearningBodySpecElementsItemLabelAtMax = 2;
+
+export const saveCircuitBuilderVisionReviewLearningBodyReviewSummaryMax = 3000;
+
+export const saveCircuitBuilderVisionReviewLearningBodyReviewScoresReadabilityMax = 5;
+
+export const saveCircuitBuilderVisionReviewLearningBodyReviewScoresLayoutAndSpacingMax = 5;
+
+export const saveCircuitBuilderVisionReviewLearningBodyReviewScoresElectricalConventionsMax = 5;
+
+export const saveCircuitBuilderVisionReviewLearningBodyReviewScoresConnectionClarityMax = 5;
+
+export const saveCircuitBuilderVisionReviewLearningBodyReviewScoresOverallFinishMax = 5;
+
+export const saveCircuitBuilderVisionReviewLearningBodyReviewStrengthsItemMax = 1000;
+
+export const saveCircuitBuilderVisionReviewLearningBodyReviewStrengthsMax = 30;
+
+export const saveCircuitBuilderVisionReviewLearningBodyReviewFindingsItemCategoryMax = 120;
+
+export const saveCircuitBuilderVisionReviewLearningBodyReviewFindingsItemObservationMax = 1200;
+
+export const saveCircuitBuilderVisionReviewLearningBodyReviewFindingsItemRecommendationMax = 1200;
+
+export const saveCircuitBuilderVisionReviewLearningBodyReviewFindingsMax = 40;
+
+export const saveCircuitBuilderVisionReviewLearningBodyReviewUncertaintiesItemMax = 1000;
+
+export const saveCircuitBuilderVisionReviewLearningBodyReviewUncertaintiesMax = 30;
+
+
+
+export const SaveCircuitBuilderVisionReviewLearningBody = zod.object({
+  "authorization": zod.string().min(1).max(saveCircuitBuilderVisionReviewLearningBodyAuthorizationMax),
+  "reviewId": zod.string().uuid(),
+  "originalGoal": zod.string().max(saveCircuitBuilderVisionReviewLearningBodyOriginalGoalMax),
+  "spec": zod.object({
+  "title": zod.string(),
+  "width": zod.number().optional(),
+  "height": zod.number().optional(),
+  "elements": zod.array(zod.object({
+  "type": zod.string(),
+  "id": zod.string().optional(),
+  "label": zod.string().optional(),
+  "value": zod.string().optional(),
+  "from": zod.array(zod.number()).min(saveCircuitBuilderVisionReviewLearningBodySpecElementsItemFromMin).max(saveCircuitBuilderVisionReviewLearningBodySpecElementsItemFromMax).optional(),
+  "to": zod.array(zod.number()).min(saveCircuitBuilderVisionReviewLearningBodySpecElementsItemToMin).max(saveCircuitBuilderVisionReviewLearningBodySpecElementsItemToMax).optional(),
+  "at": zod.array(zod.number()).min(saveCircuitBuilderVisionReviewLearningBodySpecElementsItemAtMin).max(saveCircuitBuilderVisionReviewLearningBodySpecElementsItemAtMax).optional(),
+  "symbolId": zod.string().regex(saveCircuitBuilderVisionReviewLearningBodySpecElementsItemSymbolIdRegExp).optional(),
+  "unit": zod.number().int().min(1).optional(),
+  "bodyStyle": zod.number().int().min(1).optional(),
+  "rotation": zod.number().optional().describe('Any finite rotation angle in degrees, including fractional and negative angles.'),
+  "symbolData": zod.object({
+  "id": zod.string(),
+  "units": zod.array(zod.object({
+  "unit": zod.number().int().min(1),
+  "bodyStyle": zod.number().int().min(1),
+  "pins": zod.array(zod.object({
+  "number": zod.string(),
+  "name": zod.string(),
+  "electricalType": zod.string(),
+  "shape": zod.string(),
+  "point": zod.array(zod.number()).min(saveCircuitBuilderVisionReviewLearningBodySpecElementsItemSymbolDataUnitsItemPinsItemPointMin).max(saveCircuitBuilderVisionReviewLearningBodySpecElementsItemSymbolDataUnitsItemPinsItemPointMax),
+  "bodyPoint": zod.array(zod.number()).min(saveCircuitBuilderVisionReviewLearningBodySpecElementsItemSymbolDataUnitsItemPinsItemBodyPointMin).max(saveCircuitBuilderVisionReviewLearningBodySpecElementsItemSymbolDataUnitsItemPinsItemBodyPointMax),
+  "showName": zod.boolean(),
+  "showNumber": zod.boolean()
+})).max(saveCircuitBuilderVisionReviewLearningBodySpecElementsItemSymbolDataUnitsItemPinsMax),
+  "graphics": zod.array(zod.object({
+  "type": zod.enum(['polyline', 'rectangle', 'circle', 'arc', 'bezier', 'text']),
+  "points": zod.array(zod.array(zod.number()).min(saveCircuitBuilderVisionReviewLearningBodySpecElementsItemSymbolDataUnitsItemGraphicsItemPointsItemMin).max(saveCircuitBuilderVisionReviewLearningBodySpecElementsItemSymbolDataUnitsItemGraphicsItemPointsItemMax)).optional(),
+  "radius": zod.number().min(saveCircuitBuilderVisionReviewLearningBodySpecElementsItemSymbolDataUnitsItemGraphicsItemRadiusMin).optional(),
+  "text": zod.string().optional(),
+  "fontSize": zod.number().min(saveCircuitBuilderVisionReviewLearningBodySpecElementsItemSymbolDataUnitsItemGraphicsItemFontSizeMin).optional(),
+  "strokeWidth": zod.number().min(saveCircuitBuilderVisionReviewLearningBodySpecElementsItemSymbolDataUnitsItemGraphicsItemStrokeWidthMin).optional(),
+  "fillType": zod.enum(['none', 'background', 'outline']).optional(),
+  "closed": zod.boolean().optional()
+})).max(saveCircuitBuilderVisionReviewLearningBodySpecElementsItemSymbolDataUnitsItemGraphicsMax)
+})).min(1).max(saveCircuitBuilderVisionReviewLearningBodySpecElementsItemSymbolDataUnitsMax)
+}).optional(),
+  "points": zod.array(zod.array(zod.number()).min(saveCircuitBuilderVisionReviewLearningBodySpecElementsItemPointsItemMin).max(saveCircuitBuilderVisionReviewLearningBodySpecElementsItemPointsItemMax)).optional(),
+  "x": zod.number().optional(),
+  "y": zod.number().optional(),
+  "w": zod.number().optional(),
+  "h": zod.number().optional(),
+  "height": zod.number().optional(),
+  "open": zod.boolean().optional(),
+  "closed": zod.boolean().optional(),
+  "flip": zod.boolean().optional(),
+  "circle": zod.boolean().optional(),
+  "swap": zod.boolean().optional(),
+  "style": zod.string().optional(),
+  "labelPos": zod.string().optional(),
+  "labelNudge": zod.array(zod.number()).min(saveCircuitBuilderVisionReviewLearningBodySpecElementsItemLabelNudgeMin).max(saveCircuitBuilderVisionReviewLearningBodySpecElementsItemLabelNudgeMax).optional(),
+  "labelAt": zod.array(zod.number()).min(saveCircuitBuilderVisionReviewLearningBodySpecElementsItemLabelAtMin).max(saveCircuitBuilderVisionReviewLearningBodySpecElementsItemLabelAtMax).optional(),
+  "labelAnchor": zod.string().optional(),
+  "text": zod.string().optional(),
+  "anchor": zod.string().optional(),
+  "size": zod.number().optional(),
+  "bold": zod.boolean().optional(),
+  "muted": zod.boolean().optional()
+}))
+}),
+  "review": zod.object({
+  "verdict": zod.enum(['bad', 'good', 'excellent', 'uncertain', 'needs_improvement']).describe('New reviews use bad, good, excellent, or uncertain. needs_improvement is accepted only for older saved sessions.'),
+  "summary": zod.string().max(saveCircuitBuilderVisionReviewLearningBodyReviewSummaryMax),
+  "scores": zod.object({
+  "readability": zod.number().int().min(1).max(saveCircuitBuilderVisionReviewLearningBodyReviewScoresReadabilityMax),
+  "layout_and_spacing": zod.number().int().min(1).max(saveCircuitBuilderVisionReviewLearningBodyReviewScoresLayoutAndSpacingMax),
+  "electrical_conventions": zod.number().int().min(1).max(saveCircuitBuilderVisionReviewLearningBodyReviewScoresElectricalConventionsMax),
+  "connection_clarity": zod.number().int().min(1).max(saveCircuitBuilderVisionReviewLearningBodyReviewScoresConnectionClarityMax),
+  "overall_finish": zod.number().int().min(1).max(saveCircuitBuilderVisionReviewLearningBodyReviewScoresOverallFinishMax)
+}),
+  "strengths": zod.array(zod.string().max(saveCircuitBuilderVisionReviewLearningBodyReviewStrengthsItemMax)).max(saveCircuitBuilderVisionReviewLearningBodyReviewStrengthsMax),
+  "findings": zod.array(zod.object({
+  "severity": zod.enum(['critical', 'major', 'minor', 'note']),
+  "category": zod.string().max(saveCircuitBuilderVisionReviewLearningBodyReviewFindingsItemCategoryMax),
+  "observation": zod.string().max(saveCircuitBuilderVisionReviewLearningBodyReviewFindingsItemObservationMax),
+  "recommendation": zod.string().max(saveCircuitBuilderVisionReviewLearningBodyReviewFindingsItemRecommendationMax).describe('A concise improvement target, not step-by-step repair instructions.')
+})).max(saveCircuitBuilderVisionReviewLearningBodyReviewFindingsMax),
+  "uncertainties": zod.array(zod.string().max(saveCircuitBuilderVisionReviewLearningBodyReviewUncertaintiesItemMax)).max(saveCircuitBuilderVisionReviewLearningBodyReviewUncertaintiesMax)
+})
+})
+
+export const saveCircuitBuilderVisionReviewLearningResponseRecordedSharedInsightsMin = 0;
+
+export const saveCircuitBuilderVisionReviewLearningResponsePublishedSharedInsightsMin = 0;
+
+
+
+export const SaveCircuitBuilderVisionReviewLearningResponse = zod.object({
+  "saved": zod.boolean(),
+  "recordedSharedInsights": zod.number().int().min(saveCircuitBuilderVisionReviewLearningResponseRecordedSharedInsightsMin),
+  "publishedSharedInsights": zod.number().int().min(saveCircuitBuilderVisionReviewLearningResponsePublishedSharedInsightsMin)
 })
 
 
@@ -2025,6 +2208,8 @@ export const listCircuitBuilderHistoryResponseSavedReviewSessionVisionErrorMax =
 
 export const listCircuitBuilderHistoryResponseSavedReviewSessionVisionLearningTokenMax = 12000;
 
+export const listCircuitBuilderHistoryResponseSavedReviewSessionVisionLearningAuthorizationMax = 4000;
+
 export const listCircuitBuilderHistoryResponseSavedReviewSessionVisionLearningErrorMax = 1000;
 
 export const listCircuitBuilderHistoryResponseSavedReviewSessionWorkbenchBaseFingerprintMax = 128;
@@ -2628,7 +2813,8 @@ export const ListCircuitBuilderHistoryResponseItem = zod.object({
   "visionModel": zod.string().max(listCircuitBuilderHistoryResponseSavedReviewSessionVisionModelMax).optional(),
   "visionError": zod.string().max(listCircuitBuilderHistoryResponseSavedReviewSessionVisionErrorMax).optional(),
   "visionReviewId": zod.string().uuid().optional(),
-  "visionLearningToken": zod.string().max(listCircuitBuilderHistoryResponseSavedReviewSessionVisionLearningTokenMax).optional(),
+  "visionLearningToken": zod.string().max(listCircuitBuilderHistoryResponseSavedReviewSessionVisionLearningTokenMax).optional().describe('Legacy lesson token retained only for reading old saved sessions.'),
+  "visionLearningAuthorization": zod.string().max(listCircuitBuilderHistoryResponseSavedReviewSessionVisionLearningAuthorizationMax).optional().describe('Signed authorization bound to a visual review; contains no prepared lesson.'),
   "visionLearningStatus": zod.enum(['awaiting-apply', 'awaiting-consent', 'saving', 'saved', 'declined', 'error']).optional(),
   "visionLearningError": zod.string().max(listCircuitBuilderHistoryResponseSavedReviewSessionVisionLearningErrorMax).optional(),
   "workbenchBaseFingerprint": zod.string().max(listCircuitBuilderHistoryResponseSavedReviewSessionWorkbenchBaseFingerprintMax).optional()
@@ -3216,6 +3402,8 @@ export const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionMo
 export const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionErrorMax = 1000;
 
 export const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionLearningTokenMax = 12000;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionLearningAuthorizationMax = 4000;
 
 export const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionLearningErrorMax = 1000;
 
@@ -3823,7 +4011,8 @@ export const SyncCircuitBuilderHistoryBody = zod.object({
   "visionModel": zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionModelMax).optional(),
   "visionError": zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionErrorMax).optional(),
   "visionReviewId": zod.string().uuid().optional(),
-  "visionLearningToken": zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionLearningTokenMax).optional(),
+  "visionLearningToken": zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionLearningTokenMax).optional().describe('Legacy lesson token retained only for reading old saved sessions.'),
+  "visionLearningAuthorization": zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionLearningAuthorizationMax).optional().describe('Signed authorization bound to a visual review; contains no prepared lesson.'),
   "visionLearningStatus": zod.enum(['awaiting-apply', 'awaiting-consent', 'saving', 'saved', 'declined', 'error']).optional(),
   "visionLearningError": zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionLearningErrorMax).optional(),
   "workbenchBaseFingerprint": zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionWorkbenchBaseFingerprintMax).optional()

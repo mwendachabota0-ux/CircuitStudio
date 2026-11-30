@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   createCircuitBuilderProposalReviewLearningToken,
+  createCircuitBuilderVisionReviewFingerprint,
   verifyCircuitBuilderProposalReviewLearningToken,
 } from "./circuitBuilderProposalReviewLearning.ts";
 
@@ -76,4 +77,46 @@ test("review-learning tokens reject account changes, edits, expiry, and weak sec
     }),
     null,
   );
+});
+
+test("visual-review consent tokens bind the exact review without storing lesson content", () => {
+  const reviewInput = {
+    originalGoal: "Create an LED indicator.",
+    spec: { title: "Indicator", elements: [{ type: "resistor", value: "1k" }] },
+    review: { verdict: "good", summary: "Clear, readable layout." },
+  };
+  const fingerprint = createCircuitBuilderVisionReviewFingerprint(reviewInput);
+  const reorderedFingerprint = createCircuitBuilderVisionReviewFingerprint({
+    review: { summary: "Clear, readable layout.", verdict: "good" },
+    spec: { elements: [{ value: "1k", type: "resistor" }], title: "Indicator" },
+    originalGoal: "Create an LED indicator.",
+  });
+  assert.equal(fingerprint, reorderedFingerprint);
+  assert.notEqual(
+    fingerprint,
+    createCircuitBuilderVisionReviewFingerprint({
+      ...reviewInput,
+      originalGoal: "Create another circuit.",
+    }),
+  );
+
+  const token = createCircuitBuilderProposalReviewLearningToken({
+    secret,
+    userId: "user-one",
+    privateNote: null,
+    sharedInsights: [],
+    eventId: "57b963b6-5486-4bc1-89d7-13d12c7a0fa2",
+    visionReviewFingerprint: fingerprint,
+    expiresInMs: 7 * 24 * 60 * 60 * 1000,
+    now: 1_000,
+  });
+  assert.ok(token);
+  const payload = verifyCircuitBuilderProposalReviewLearningToken(
+    token,
+    secret,
+    "user-one",
+    1_001,
+  );
+  assert.equal(payload?.visionReviewFingerprint, fingerprint);
+  assert.doesNotMatch(token, /Create an LED|1k|Clear, readable/);
 });

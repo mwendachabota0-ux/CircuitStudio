@@ -24,8 +24,16 @@ export interface CircuitBuilderReviewLoopSession {
     /** @maxLength 1000 */
     visionError?: string;
     visionReviewId?: string;
-    /** @maxLength 12000 */
+    /**
+       * Legacy lesson token retained only for reading old saved sessions.
+       * @maxLength 12000
+       */
     visionLearningToken?: string;
+    /**
+       * Signed authorization bound to a visual review; contains no prepared lesson.
+       * @maxLength 4000
+       */
+    visionLearningAuthorization?: string;
     visionLearningStatus?: CircuitBuilderReviewLoopSessionVisionLearningStatus;
     /** @maxLength 1000 */
     visionLearningError?: string;

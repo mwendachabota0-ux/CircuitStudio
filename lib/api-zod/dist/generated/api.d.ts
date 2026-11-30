@@ -4728,8 +4728,7 @@ export declare const reviewCircuitBuilderImageResponseReviewFindingsItemRecommen
 export declare const reviewCircuitBuilderImageResponseReviewFindingsMax = 40;
 export declare const reviewCircuitBuilderImageResponseReviewUncertaintiesItemMax = 1000;
 export declare const reviewCircuitBuilderImageResponseReviewUncertaintiesMax = 30;
-export declare const reviewCircuitBuilderImageResponseLearningTokenMax = 12000;
-export declare const reviewCircuitBuilderImageResponseLearningErrorMax = 1000;
+export declare const reviewCircuitBuilderImageResponseLessonAuthorizationMax = 4000;
 export declare const ReviewCircuitBuilderImageResponse: zod.ZodObject<{
     model: zod.ZodString;
     imageBytes: zod.ZodNumber;
@@ -4810,8 +4809,7 @@ export declare const ReviewCircuitBuilderImageResponse: zod.ZodObject<{
         }[];
         uncertainties: string[];
     }>;
-    learningToken: zod.ZodOptional<zod.ZodString>;
-    learningError: zod.ZodOptional<zod.ZodString>;
+    lessonAuthorization: zod.ZodString;
 }, "strip", zod.ZodTypeAny, {
     review: {
         summary: string;
@@ -4834,8 +4832,7 @@ export declare const ReviewCircuitBuilderImageResponse: zod.ZodObject<{
     };
     model: string;
     imageBytes: number;
-    learningToken?: string | undefined;
-    learningError?: string | undefined;
+    lessonAuthorization: string;
 }, {
     review: {
         summary: string;
@@ -4858,8 +4855,777 @@ export declare const ReviewCircuitBuilderImageResponse: zod.ZodObject<{
     };
     model: string;
     imageBytes: number;
-    learningToken?: string | undefined;
-    learningError?: string | undefined;
+    lessonAuthorization: string;
+}>;
+/**
+ * After the signed-in user opts in, uses Gemini to prepare a privacy-safe lesson from a completed Good or Excellent visual review and saves it.
+ * @summary Save an opted-in visual review lesson
+ */
+export declare const saveCircuitBuilderVisionReviewLearningBodyAuthorizationMax = 4000;
+export declare const saveCircuitBuilderVisionReviewLearningBodyOriginalGoalMax = 1000;
+export declare const saveCircuitBuilderVisionReviewLearningBodySpecElementsItemFromMin = 2;
+export declare const saveCircuitBuilderVisionReviewLearningBodySpecElementsItemFromMax = 2;
+export declare const saveCircuitBuilderVisionReviewLearningBodySpecElementsItemToMin = 2;
+export declare const saveCircuitBuilderVisionReviewLearningBodySpecElementsItemToMax = 2;
+export declare const saveCircuitBuilderVisionReviewLearningBodySpecElementsItemAtMin = 2;
+export declare const saveCircuitBuilderVisionReviewLearningBodySpecElementsItemAtMax = 2;
+export declare const saveCircuitBuilderVisionReviewLearningBodySpecElementsItemSymbolIdRegExp: RegExp;
+export declare const saveCircuitBuilderVisionReviewLearningBodySpecElementsItemSymbolDataUnitsItemPinsItemPointMin = 2;
+export declare const saveCircuitBuilderVisionReviewLearningBodySpecElementsItemSymbolDataUnitsItemPinsItemPointMax = 2;
+export declare const saveCircuitBuilderVisionReviewLearningBodySpecElementsItemSymbolDataUnitsItemPinsItemBodyPointMin = 2;
+export declare const saveCircuitBuilderVisionReviewLearningBodySpecElementsItemSymbolDataUnitsItemPinsItemBodyPointMax = 2;
+export declare const saveCircuitBuilderVisionReviewLearningBodySpecElementsItemSymbolDataUnitsItemPinsMax = 512;
+export declare const saveCircuitBuilderVisionReviewLearningBodySpecElementsItemSymbolDataUnitsItemGraphicsItemPointsItemMin = 2;
+export declare const saveCircuitBuilderVisionReviewLearningBodySpecElementsItemSymbolDataUnitsItemGraphicsItemPointsItemMax = 2;
+export declare const saveCircuitBuilderVisionReviewLearningBodySpecElementsItemSymbolDataUnitsItemGraphicsItemRadiusMin = 0;
+export declare const saveCircuitBuilderVisionReviewLearningBodySpecElementsItemSymbolDataUnitsItemGraphicsItemFontSizeMin = 0;
+export declare const saveCircuitBuilderVisionReviewLearningBodySpecElementsItemSymbolDataUnitsItemGraphicsItemStrokeWidthMin = 0;
+export declare const saveCircuitBuilderVisionReviewLearningBodySpecElementsItemSymbolDataUnitsItemGraphicsMax = 2048;
+export declare const saveCircuitBuilderVisionReviewLearningBodySpecElementsItemSymbolDataUnitsMax = 256;
+export declare const saveCircuitBuilderVisionReviewLearningBodySpecElementsItemPointsItemMin = 2;
+export declare const saveCircuitBuilderVisionReviewLearningBodySpecElementsItemPointsItemMax = 2;
+export declare const saveCircuitBuilderVisionReviewLearningBodySpecElementsItemLabelNudgeMin = 2;
+export declare const saveCircuitBuilderVisionReviewLearningBodySpecElementsItemLabelNudgeMax = 2;
+export declare const saveCircuitBuilderVisionReviewLearningBodySpecElementsItemLabelAtMin = 2;
+export declare const saveCircuitBuilderVisionReviewLearningBodySpecElementsItemLabelAtMax = 2;
+export declare const saveCircuitBuilderVisionReviewLearningBodyReviewSummaryMax = 3000;
+export declare const saveCircuitBuilderVisionReviewLearningBodyReviewScoresReadabilityMax = 5;
+export declare const saveCircuitBuilderVisionReviewLearningBodyReviewScoresLayoutAndSpacingMax = 5;
+export declare const saveCircuitBuilderVisionReviewLearningBodyReviewScoresElectricalConventionsMax = 5;
+export declare const saveCircuitBuilderVisionReviewLearningBodyReviewScoresConnectionClarityMax = 5;
+export declare const saveCircuitBuilderVisionReviewLearningBodyReviewScoresOverallFinishMax = 5;
+export declare const saveCircuitBuilderVisionReviewLearningBodyReviewStrengthsItemMax = 1000;
+export declare const saveCircuitBuilderVisionReviewLearningBodyReviewStrengthsMax = 30;
+export declare const saveCircuitBuilderVisionReviewLearningBodyReviewFindingsItemCategoryMax = 120;
+export declare const saveCircuitBuilderVisionReviewLearningBodyReviewFindingsItemObservationMax = 1200;
+export declare const saveCircuitBuilderVisionReviewLearningBodyReviewFindingsItemRecommendationMax = 1200;
+export declare const saveCircuitBuilderVisionReviewLearningBodyReviewFindingsMax = 40;
+export declare const saveCircuitBuilderVisionReviewLearningBodyReviewUncertaintiesItemMax = 1000;
+export declare const saveCircuitBuilderVisionReviewLearningBodyReviewUncertaintiesMax = 30;
+export declare const SaveCircuitBuilderVisionReviewLearningBody: zod.ZodObject<{
+    authorization: zod.ZodString;
+    reviewId: zod.ZodString;
+    originalGoal: zod.ZodString;
+    spec: zod.ZodObject<{
+        title: zod.ZodString;
+        width: zod.ZodOptional<zod.ZodNumber>;
+        height: zod.ZodOptional<zod.ZodNumber>;
+        elements: zod.ZodArray<zod.ZodObject<{
+            type: zod.ZodString;
+            id: zod.ZodOptional<zod.ZodString>;
+            label: zod.ZodOptional<zod.ZodString>;
+            value: zod.ZodOptional<zod.ZodString>;
+            from: zod.ZodOptional<zod.ZodArray<zod.ZodNumber, "many">>;
+            to: zod.ZodOptional<zod.ZodArray<zod.ZodNumber, "many">>;
+            at: zod.ZodOptional<zod.ZodArray<zod.ZodNumber, "many">>;
+            symbolId: zod.ZodOptional<zod.ZodString>;
+            unit: zod.ZodOptional<zod.ZodNumber>;
+            bodyStyle: zod.ZodOptional<zod.ZodNumber>;
+            rotation: zod.ZodOptional<zod.ZodNumber>;
+            symbolData: zod.ZodOptional<zod.ZodObject<{
+                id: zod.ZodString;
+                units: zod.ZodArray<zod.ZodObject<{
+                    unit: zod.ZodNumber;
+                    bodyStyle: zod.ZodNumber;
+                    pins: zod.ZodArray<zod.ZodObject<{
+                        number: zod.ZodString;
+                        name: zod.ZodString;
+                        electricalType: zod.ZodString;
+                        shape: zod.ZodString;
+                        point: zod.ZodArray<zod.ZodNumber, "many">;
+                        bodyPoint: zod.ZodArray<zod.ZodNumber, "many">;
+                        showName: zod.ZodBoolean;
+                        showNumber: zod.ZodBoolean;
+                    }, "strip", zod.ZodTypeAny, {
+                        number: string;
+                        name: string;
+                        electricalType: string;
+                        shape: string;
+                        point: number[];
+                        bodyPoint: number[];
+                        showName: boolean;
+                        showNumber: boolean;
+                    }, {
+                        number: string;
+                        name: string;
+                        electricalType: string;
+                        shape: string;
+                        point: number[];
+                        bodyPoint: number[];
+                        showName: boolean;
+                        showNumber: boolean;
+                    }>, "many">;
+                    graphics: zod.ZodArray<zod.ZodObject<{
+                        type: zod.ZodEnum<["polyline", "rectangle", "circle", "arc", "bezier", "text"]>;
+                        points: zod.ZodOptional<zod.ZodArray<zod.ZodArray<zod.ZodNumber, "many">, "many">>;
+                        radius: zod.ZodOptional<zod.ZodNumber>;
+                        text: zod.ZodOptional<zod.ZodString>;
+                        fontSize: zod.ZodOptional<zod.ZodNumber>;
+                        strokeWidth: zod.ZodOptional<zod.ZodNumber>;
+                        fillType: zod.ZodOptional<zod.ZodEnum<["none", "background", "outline"]>>;
+                        closed: zod.ZodOptional<zod.ZodBoolean>;
+                    }, "strip", zod.ZodTypeAny, {
+                        type: "polyline" | "rectangle" | "circle" | "arc" | "bezier" | "text";
+                        text?: string | undefined;
+                        points?: number[][] | undefined;
+                        radius?: number | undefined;
+                        fontSize?: number | undefined;
+                        strokeWidth?: number | undefined;
+                        fillType?: "none" | "background" | "outline" | undefined;
+                        closed?: boolean | undefined;
+                    }, {
+                        type: "polyline" | "rectangle" | "circle" | "arc" | "bezier" | "text";
+                        text?: string | undefined;
+                        points?: number[][] | undefined;
+                        radius?: number | undefined;
+                        fontSize?: number | undefined;
+                        strokeWidth?: number | undefined;
+                        fillType?: "none" | "background" | "outline" | undefined;
+                        closed?: boolean | undefined;
+                    }>, "many">;
+                }, "strip", zod.ZodTypeAny, {
+                    unit: number;
+                    bodyStyle: number;
+                    pins: {
+                        number: string;
+                        name: string;
+                        electricalType: string;
+                        shape: string;
+                        point: number[];
+                        bodyPoint: number[];
+                        showName: boolean;
+                        showNumber: boolean;
+                    }[];
+                    graphics: {
+                        type: "polyline" | "rectangle" | "circle" | "arc" | "bezier" | "text";
+                        text?: string | undefined;
+                        points?: number[][] | undefined;
+                        radius?: number | undefined;
+                        fontSize?: number | undefined;
+                        strokeWidth?: number | undefined;
+                        fillType?: "none" | "background" | "outline" | undefined;
+                        closed?: boolean | undefined;
+                    }[];
+                }, {
+                    unit: number;
+                    bodyStyle: number;
+                    pins: {
+                        number: string;
+                        name: string;
+                        electricalType: string;
+                        shape: string;
+                        point: number[];
+                        bodyPoint: number[];
+                        showName: boolean;
+                        showNumber: boolean;
+                    }[];
+                    graphics: {
+                        type: "polyline" | "rectangle" | "circle" | "arc" | "bezier" | "text";
+                        text?: string | undefined;
+                        points?: number[][] | undefined;
+                        radius?: number | undefined;
+                        fontSize?: number | undefined;
+                        strokeWidth?: number | undefined;
+                        fillType?: "none" | "background" | "outline" | undefined;
+                        closed?: boolean | undefined;
+                    }[];
+                }>, "many">;
+            }, "strip", zod.ZodTypeAny, {
+                id: string;
+                units: {
+                    unit: number;
+                    bodyStyle: number;
+                    pins: {
+                        number: string;
+                        name: string;
+                        electricalType: string;
+                        shape: string;
+                        point: number[];
+                        bodyPoint: number[];
+                        showName: boolean;
+                        showNumber: boolean;
+                    }[];
+                    graphics: {
+                        type: "polyline" | "rectangle" | "circle" | "arc" | "bezier" | "text";
+                        text?: string | undefined;
+                        points?: number[][] | undefined;
+                        radius?: number | undefined;
+                        fontSize?: number | undefined;
+                        strokeWidth?: number | undefined;
+                        fillType?: "none" | "background" | "outline" | undefined;
+                        closed?: boolean | undefined;
+                    }[];
+                }[];
+            }, {
+                id: string;
+                units: {
+                    unit: number;
+                    bodyStyle: number;
+                    pins: {
+                        number: string;
+                        name: string;
+                        electricalType: string;
+                        shape: string;
+                        point: number[];
+                        bodyPoint: number[];
+                        showName: boolean;
+                        showNumber: boolean;
+                    }[];
+                    graphics: {
+                        type: "polyline" | "rectangle" | "circle" | "arc" | "bezier" | "text";
+                        text?: string | undefined;
+                        points?: number[][] | undefined;
+                        radius?: number | undefined;
+                        fontSize?: number | undefined;
+                        strokeWidth?: number | undefined;
+                        fillType?: "none" | "background" | "outline" | undefined;
+                        closed?: boolean | undefined;
+                    }[];
+                }[];
+            }>>;
+            points: zod.ZodOptional<zod.ZodArray<zod.ZodArray<zod.ZodNumber, "many">, "many">>;
+            x: zod.ZodOptional<zod.ZodNumber>;
+            y: zod.ZodOptional<zod.ZodNumber>;
+            w: zod.ZodOptional<zod.ZodNumber>;
+            h: zod.ZodOptional<zod.ZodNumber>;
+            height: zod.ZodOptional<zod.ZodNumber>;
+            open: zod.ZodOptional<zod.ZodBoolean>;
+            closed: zod.ZodOptional<zod.ZodBoolean>;
+            flip: zod.ZodOptional<zod.ZodBoolean>;
+            circle: zod.ZodOptional<zod.ZodBoolean>;
+            swap: zod.ZodOptional<zod.ZodBoolean>;
+            style: zod.ZodOptional<zod.ZodString>;
+            labelPos: zod.ZodOptional<zod.ZodString>;
+            labelNudge: zod.ZodOptional<zod.ZodArray<zod.ZodNumber, "many">>;
+            labelAt: zod.ZodOptional<zod.ZodArray<zod.ZodNumber, "many">>;
+            labelAnchor: zod.ZodOptional<zod.ZodString>;
+            text: zod.ZodOptional<zod.ZodString>;
+            anchor: zod.ZodOptional<zod.ZodString>;
+            size: zod.ZodOptional<zod.ZodNumber>;
+            bold: zod.ZodOptional<zod.ZodBoolean>;
+            muted: zod.ZodOptional<zod.ZodBoolean>;
+        }, "strip", zod.ZodTypeAny, {
+            type: string;
+            value?: string | undefined;
+            at?: number[] | undefined;
+            height?: number | undefined;
+            id?: string | undefined;
+            label?: string | undefined;
+            from?: number[] | undefined;
+            to?: number[] | undefined;
+            symbolId?: string | undefined;
+            unit?: number | undefined;
+            bodyStyle?: number | undefined;
+            rotation?: number | undefined;
+            circle?: boolean | undefined;
+            text?: string | undefined;
+            points?: number[][] | undefined;
+            closed?: boolean | undefined;
+            symbolData?: {
+                id: string;
+                units: {
+                    unit: number;
+                    bodyStyle: number;
+                    pins: {
+                        number: string;
+                        name: string;
+                        electricalType: string;
+                        shape: string;
+                        point: number[];
+                        bodyPoint: number[];
+                        showName: boolean;
+                        showNumber: boolean;
+                    }[];
+                    graphics: {
+                        type: "polyline" | "rectangle" | "circle" | "arc" | "bezier" | "text";
+                        text?: string | undefined;
+                        points?: number[][] | undefined;
+                        radius?: number | undefined;
+                        fontSize?: number | undefined;
+                        strokeWidth?: number | undefined;
+                        fillType?: "none" | "background" | "outline" | undefined;
+                        closed?: boolean | undefined;
+                    }[];
+                }[];
+            } | undefined;
+            x?: number | undefined;
+            y?: number | undefined;
+            w?: number | undefined;
+            h?: number | undefined;
+            open?: boolean | undefined;
+            flip?: boolean | undefined;
+            swap?: boolean | undefined;
+            style?: string | undefined;
+            labelPos?: string | undefined;
+            labelNudge?: number[] | undefined;
+            labelAt?: number[] | undefined;
+            labelAnchor?: string | undefined;
+            anchor?: string | undefined;
+            size?: number | undefined;
+            bold?: boolean | undefined;
+            muted?: boolean | undefined;
+        }, {
+            type: string;
+            value?: string | undefined;
+            at?: number[] | undefined;
+            height?: number | undefined;
+            id?: string | undefined;
+            label?: string | undefined;
+            from?: number[] | undefined;
+            to?: number[] | undefined;
+            symbolId?: string | undefined;
+            unit?: number | undefined;
+            bodyStyle?: number | undefined;
+            rotation?: number | undefined;
+            circle?: boolean | undefined;
+            text?: string | undefined;
+            points?: number[][] | undefined;
+            closed?: boolean | undefined;
+            symbolData?: {
+                id: string;
+                units: {
+                    unit: number;
+                    bodyStyle: number;
+                    pins: {
+                        number: string;
+                        name: string;
+                        electricalType: string;
+                        shape: string;
+                        point: number[];
+                        bodyPoint: number[];
+                        showName: boolean;
+                        showNumber: boolean;
+                    }[];
+                    graphics: {
+                        type: "polyline" | "rectangle" | "circle" | "arc" | "bezier" | "text";
+                        text?: string | undefined;
+                        points?: number[][] | undefined;
+                        radius?: number | undefined;
+                        fontSize?: number | undefined;
+                        strokeWidth?: number | undefined;
+                        fillType?: "none" | "background" | "outline" | undefined;
+                        closed?: boolean | undefined;
+                    }[];
+                }[];
+            } | undefined;
+            x?: number | undefined;
+            y?: number | undefined;
+            w?: number | undefined;
+            h?: number | undefined;
+            open?: boolean | undefined;
+            flip?: boolean | undefined;
+            swap?: boolean | undefined;
+            style?: string | undefined;
+            labelPos?: string | undefined;
+            labelNudge?: number[] | undefined;
+            labelAt?: number[] | undefined;
+            labelAnchor?: string | undefined;
+            anchor?: string | undefined;
+            size?: number | undefined;
+            bold?: boolean | undefined;
+            muted?: boolean | undefined;
+        }>, "many">;
+    }, "strip", zod.ZodTypeAny, {
+        title: string;
+        elements: {
+            type: string;
+            value?: string | undefined;
+            at?: number[] | undefined;
+            height?: number | undefined;
+            id?: string | undefined;
+            label?: string | undefined;
+            from?: number[] | undefined;
+            to?: number[] | undefined;
+            symbolId?: string | undefined;
+            unit?: number | undefined;
+            bodyStyle?: number | undefined;
+            rotation?: number | undefined;
+            circle?: boolean | undefined;
+            text?: string | undefined;
+            points?: number[][] | undefined;
+            closed?: boolean | undefined;
+            symbolData?: {
+                id: string;
+                units: {
+                    unit: number;
+                    bodyStyle: number;
+                    pins: {
+                        number: string;
+                        name: string;
+                        electricalType: string;
+                        shape: string;
+                        point: number[];
+                        bodyPoint: number[];
+                        showName: boolean;
+                        showNumber: boolean;
+                    }[];
+                    graphics: {
+                        type: "polyline" | "rectangle" | "circle" | "arc" | "bezier" | "text";
+                        text?: string | undefined;
+                        points?: number[][] | undefined;
+                        radius?: number | undefined;
+                        fontSize?: number | undefined;
+                        strokeWidth?: number | undefined;
+                        fillType?: "none" | "background" | "outline" | undefined;
+                        closed?: boolean | undefined;
+                    }[];
+                }[];
+            } | undefined;
+            x?: number | undefined;
+            y?: number | undefined;
+            w?: number | undefined;
+            h?: number | undefined;
+            open?: boolean | undefined;
+            flip?: boolean | undefined;
+            swap?: boolean | undefined;
+            style?: string | undefined;
+            labelPos?: string | undefined;
+            labelNudge?: number[] | undefined;
+            labelAt?: number[] | undefined;
+            labelAnchor?: string | undefined;
+            anchor?: string | undefined;
+            size?: number | undefined;
+            bold?: boolean | undefined;
+            muted?: boolean | undefined;
+        }[];
+        width?: number | undefined;
+        height?: number | undefined;
+    }, {
+        title: string;
+        elements: {
+            type: string;
+            value?: string | undefined;
+            at?: number[] | undefined;
+            height?: number | undefined;
+            id?: string | undefined;
+            label?: string | undefined;
+            from?: number[] | undefined;
+            to?: number[] | undefined;
+            symbolId?: string | undefined;
+            unit?: number | undefined;
+            bodyStyle?: number | undefined;
+            rotation?: number | undefined;
+            circle?: boolean | undefined;
+            text?: string | undefined;
+            points?: number[][] | undefined;
+            closed?: boolean | undefined;
+            symbolData?: {
+                id: string;
+                units: {
+                    unit: number;
+                    bodyStyle: number;
+                    pins: {
+                        number: string;
+                        name: string;
+                        electricalType: string;
+                        shape: string;
+                        point: number[];
+                        bodyPoint: number[];
+                        showName: boolean;
+                        showNumber: boolean;
+                    }[];
+                    graphics: {
+                        type: "polyline" | "rectangle" | "circle" | "arc" | "bezier" | "text";
+                        text?: string | undefined;
+                        points?: number[][] | undefined;
+                        radius?: number | undefined;
+                        fontSize?: number | undefined;
+                        strokeWidth?: number | undefined;
+                        fillType?: "none" | "background" | "outline" | undefined;
+                        closed?: boolean | undefined;
+                    }[];
+                }[];
+            } | undefined;
+            x?: number | undefined;
+            y?: number | undefined;
+            w?: number | undefined;
+            h?: number | undefined;
+            open?: boolean | undefined;
+            flip?: boolean | undefined;
+            swap?: boolean | undefined;
+            style?: string | undefined;
+            labelPos?: string | undefined;
+            labelNudge?: number[] | undefined;
+            labelAt?: number[] | undefined;
+            labelAnchor?: string | undefined;
+            anchor?: string | undefined;
+            size?: number | undefined;
+            bold?: boolean | undefined;
+            muted?: boolean | undefined;
+        }[];
+        width?: number | undefined;
+        height?: number | undefined;
+    }>;
+    review: zod.ZodObject<{
+        verdict: zod.ZodEnum<["bad", "good", "excellent", "uncertain", "needs_improvement"]>;
+        summary: zod.ZodString;
+        scores: zod.ZodObject<{
+            readability: zod.ZodNumber;
+            layout_and_spacing: zod.ZodNumber;
+            electrical_conventions: zod.ZodNumber;
+            connection_clarity: zod.ZodNumber;
+            overall_finish: zod.ZodNumber;
+        }, "strip", zod.ZodTypeAny, {
+            readability: number;
+            layout_and_spacing: number;
+            electrical_conventions: number;
+            connection_clarity: number;
+            overall_finish: number;
+        }, {
+            readability: number;
+            layout_and_spacing: number;
+            electrical_conventions: number;
+            connection_clarity: number;
+            overall_finish: number;
+        }>;
+        strengths: zod.ZodArray<zod.ZodString, "many">;
+        findings: zod.ZodArray<zod.ZodObject<{
+            severity: zod.ZodEnum<["critical", "major", "minor", "note"]>;
+            category: zod.ZodString;
+            observation: zod.ZodString;
+            recommendation: zod.ZodString;
+        }, "strip", zod.ZodTypeAny, {
+            severity: "critical" | "major" | "minor" | "note";
+            category: string;
+            observation: string;
+            recommendation: string;
+        }, {
+            severity: "critical" | "major" | "minor" | "note";
+            category: string;
+            observation: string;
+            recommendation: string;
+        }>, "many">;
+        uncertainties: zod.ZodArray<zod.ZodString, "many">;
+    }, "strip", zod.ZodTypeAny, {
+        summary: string;
+        verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
+        scores: {
+            readability: number;
+            layout_and_spacing: number;
+            electrical_conventions: number;
+            connection_clarity: number;
+            overall_finish: number;
+        };
+        strengths: string[];
+        findings: {
+            severity: "critical" | "major" | "minor" | "note";
+            category: string;
+            observation: string;
+            recommendation: string;
+        }[];
+        uncertainties: string[];
+    }, {
+        summary: string;
+        verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
+        scores: {
+            readability: number;
+            layout_and_spacing: number;
+            electrical_conventions: number;
+            connection_clarity: number;
+            overall_finish: number;
+        };
+        strengths: string[];
+        findings: {
+            severity: "critical" | "major" | "minor" | "note";
+            category: string;
+            observation: string;
+            recommendation: string;
+        }[];
+        uncertainties: string[];
+    }>;
+}, "strip", zod.ZodTypeAny, {
+    spec: {
+        title: string;
+        elements: {
+            type: string;
+            value?: string | undefined;
+            at?: number[] | undefined;
+            height?: number | undefined;
+            id?: string | undefined;
+            label?: string | undefined;
+            from?: number[] | undefined;
+            to?: number[] | undefined;
+            symbolId?: string | undefined;
+            unit?: number | undefined;
+            bodyStyle?: number | undefined;
+            rotation?: number | undefined;
+            circle?: boolean | undefined;
+            text?: string | undefined;
+            points?: number[][] | undefined;
+            closed?: boolean | undefined;
+            symbolData?: {
+                id: string;
+                units: {
+                    unit: number;
+                    bodyStyle: number;
+                    pins: {
+                        number: string;
+                        name: string;
+                        electricalType: string;
+                        shape: string;
+                        point: number[];
+                        bodyPoint: number[];
+                        showName: boolean;
+                        showNumber: boolean;
+                    }[];
+                    graphics: {
+                        type: "polyline" | "rectangle" | "circle" | "arc" | "bezier" | "text";
+                        text?: string | undefined;
+                        points?: number[][] | undefined;
+                        radius?: number | undefined;
+                        fontSize?: number | undefined;
+                        strokeWidth?: number | undefined;
+                        fillType?: "none" | "background" | "outline" | undefined;
+                        closed?: boolean | undefined;
+                    }[];
+                }[];
+            } | undefined;
+            x?: number | undefined;
+            y?: number | undefined;
+            w?: number | undefined;
+            h?: number | undefined;
+            open?: boolean | undefined;
+            flip?: boolean | undefined;
+            swap?: boolean | undefined;
+            style?: string | undefined;
+            labelPos?: string | undefined;
+            labelNudge?: number[] | undefined;
+            labelAt?: number[] | undefined;
+            labelAnchor?: string | undefined;
+            anchor?: string | undefined;
+            size?: number | undefined;
+            bold?: boolean | undefined;
+            muted?: boolean | undefined;
+        }[];
+        width?: number | undefined;
+        height?: number | undefined;
+    };
+    originalGoal: string;
+    review: {
+        summary: string;
+        verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
+        scores: {
+            readability: number;
+            layout_and_spacing: number;
+            electrical_conventions: number;
+            connection_clarity: number;
+            overall_finish: number;
+        };
+        strengths: string[];
+        findings: {
+            severity: "critical" | "major" | "minor" | "note";
+            category: string;
+            observation: string;
+            recommendation: string;
+        }[];
+        uncertainties: string[];
+    };
+    reviewId: string;
+    authorization: string;
+}, {
+    spec: {
+        title: string;
+        elements: {
+            type: string;
+            value?: string | undefined;
+            at?: number[] | undefined;
+            height?: number | undefined;
+            id?: string | undefined;
+            label?: string | undefined;
+            from?: number[] | undefined;
+            to?: number[] | undefined;
+            symbolId?: string | undefined;
+            unit?: number | undefined;
+            bodyStyle?: number | undefined;
+            rotation?: number | undefined;
+            circle?: boolean | undefined;
+            text?: string | undefined;
+            points?: number[][] | undefined;
+            closed?: boolean | undefined;
+            symbolData?: {
+                id: string;
+                units: {
+                    unit: number;
+                    bodyStyle: number;
+                    pins: {
+                        number: string;
+                        name: string;
+                        electricalType: string;
+                        shape: string;
+                        point: number[];
+                        bodyPoint: number[];
+                        showName: boolean;
+                        showNumber: boolean;
+                    }[];
+                    graphics: {
+                        type: "polyline" | "rectangle" | "circle" | "arc" | "bezier" | "text";
+                        text?: string | undefined;
+                        points?: number[][] | undefined;
+                        radius?: number | undefined;
+                        fontSize?: number | undefined;
+                        strokeWidth?: number | undefined;
+                        fillType?: "none" | "background" | "outline" | undefined;
+                        closed?: boolean | undefined;
+                    }[];
+                }[];
+            } | undefined;
+            x?: number | undefined;
+            y?: number | undefined;
+            w?: number | undefined;
+            h?: number | undefined;
+            open?: boolean | undefined;
+            flip?: boolean | undefined;
+            swap?: boolean | undefined;
+            style?: string | undefined;
+            labelPos?: string | undefined;
+            labelNudge?: number[] | undefined;
+            labelAt?: number[] | undefined;
+            labelAnchor?: string | undefined;
+            anchor?: string | undefined;
+            size?: number | undefined;
+            bold?: boolean | undefined;
+            muted?: boolean | undefined;
+        }[];
+        width?: number | undefined;
+        height?: number | undefined;
+    };
+    originalGoal: string;
+    review: {
+        summary: string;
+        verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
+        scores: {
+            readability: number;
+            layout_and_spacing: number;
+            electrical_conventions: number;
+            connection_clarity: number;
+            overall_finish: number;
+        };
+        strengths: string[];
+        findings: {
+            severity: "critical" | "major" | "minor" | "note";
+            category: string;
+            observation: string;
+            recommendation: string;
+        }[];
+        uncertainties: string[];
+    };
+    reviewId: string;
+    authorization: string;
+}>;
+export declare const saveCircuitBuilderVisionReviewLearningResponseRecordedSharedInsightsMin = 0;
+export declare const saveCircuitBuilderVisionReviewLearningResponsePublishedSharedInsightsMin = 0;
+export declare const SaveCircuitBuilderVisionReviewLearningResponse: zod.ZodObject<{
+    saved: zod.ZodBoolean;
+    recordedSharedInsights: zod.ZodNumber;
+    publishedSharedInsights: zod.ZodNumber;
+}, "strip", zod.ZodTypeAny, {
+    saved: boolean;
+    recordedSharedInsights: number;
+    publishedSharedInsights: number;
+}, {
+    saved: boolean;
+    recordedSharedInsights: number;
+    publishedSharedInsights: number;
 }>;
 /**
  * @summary List saved Circuit Studio assumptions
@@ -6221,12 +6987,12 @@ export declare const SaveCircuitBuilderRepairLessonResponse: zod.ZodObject<{
     shared: zod.ZodBoolean;
     lesson: zod.ZodNullable<zod.ZodString>;
 }, "strip", zod.ZodTypeAny, {
-    lesson: string | null;
     saved: boolean;
+    lesson: string | null;
     shared: boolean;
 }, {
-    lesson: string | null;
     saved: boolean;
+    lesson: string | null;
     shared: boolean;
 }>;
 /**
@@ -6568,6 +7334,7 @@ export declare const listCircuitBuilderHistoryResponseSavedReviewSessionVisionRe
 export declare const listCircuitBuilderHistoryResponseSavedReviewSessionVisionModelMax = 128;
 export declare const listCircuitBuilderHistoryResponseSavedReviewSessionVisionErrorMax = 1000;
 export declare const listCircuitBuilderHistoryResponseSavedReviewSessionVisionLearningTokenMax = 12000;
+export declare const listCircuitBuilderHistoryResponseSavedReviewSessionVisionLearningAuthorizationMax = 4000;
 export declare const listCircuitBuilderHistoryResponseSavedReviewSessionVisionLearningErrorMax = 1000;
 export declare const listCircuitBuilderHistoryResponseSavedReviewSessionWorkbenchBaseFingerprintMax = 128;
 export declare const listCircuitBuilderHistoryResponseCurrentSpecElementsItemFromMin = 2;
@@ -11383,6 +12150,7 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
             visionError: zod.ZodOptional<zod.ZodString>;
             visionReviewId: zod.ZodOptional<zod.ZodString>;
             visionLearningToken: zod.ZodOptional<zod.ZodString>;
+            visionLearningAuthorization: zod.ZodOptional<zod.ZodString>;
             visionLearningStatus: zod.ZodOptional<zod.ZodEnum<["awaiting-apply", "awaiting-consent", "saving", "saved", "declined", "error"]>>;
             visionLearningError: zod.ZodOptional<zod.ZodString>;
             workbenchBaseFingerprint: zod.ZodOptional<zod.ZodString>;
@@ -11425,6 +12193,7 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
             visionError?: string | undefined;
             visionReviewId?: string | undefined;
             visionLearningToken?: string | undefined;
+            visionLearningAuthorization?: string | undefined;
             visionLearningStatus?: "saved" | "awaiting-apply" | "awaiting-consent" | "saving" | "declined" | "error" | undefined;
             visionLearningError?: string | undefined;
             workbenchBaseFingerprint?: string | undefined;
@@ -11467,6 +12236,7 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
             visionError?: string | undefined;
             visionReviewId?: string | undefined;
             visionLearningToken?: string | undefined;
+            visionLearningAuthorization?: string | undefined;
             visionLearningStatus?: "saved" | "awaiting-apply" | "awaiting-consent" | "saving" | "declined" | "error" | undefined;
             visionLearningError?: string | undefined;
             workbenchBaseFingerprint?: string | undefined;
@@ -12019,6 +12789,7 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
             visionError?: string | undefined;
             visionReviewId?: string | undefined;
             visionLearningToken?: string | undefined;
+            visionLearningAuthorization?: string | undefined;
             visionLearningStatus?: "saved" | "awaiting-apply" | "awaiting-consent" | "saving" | "declined" | "error" | undefined;
             visionLearningError?: string | undefined;
             workbenchBaseFingerprint?: string | undefined;
@@ -12571,6 +13342,7 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
             visionError?: string | undefined;
             visionReviewId?: string | undefined;
             visionLearningToken?: string | undefined;
+            visionLearningAuthorization?: string | undefined;
             visionLearningStatus?: "saved" | "awaiting-apply" | "awaiting-consent" | "saving" | "declined" | "error" | undefined;
             visionLearningError?: string | undefined;
             workbenchBaseFingerprint?: string | undefined;
@@ -13096,7 +13868,6 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
         height?: number | undefined;
     };
     mode: "chat" | "build";
-    updatedAt: number;
     saved: {
         brief: {
             goal: string;
@@ -13645,11 +14416,13 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
             visionError?: string | undefined;
             visionReviewId?: string | undefined;
             visionLearningToken?: string | undefined;
+            visionLearningAuthorization?: string | undefined;
             visionLearningStatus?: "saved" | "awaiting-apply" | "awaiting-consent" | "saving" | "declined" | "error" | undefined;
             visionLearningError?: string | undefined;
             workbenchBaseFingerprint?: string | undefined;
         } | undefined;
     };
+    updatedAt: number;
     createdAt: number;
 }, {
     title: string;
@@ -13721,7 +14494,6 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
         height?: number | undefined;
     };
     mode: "chat" | "build";
-    updatedAt: number;
     saved: {
         brief: {
             goal: string;
@@ -14270,11 +15042,13 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
             visionError?: string | undefined;
             visionReviewId?: string | undefined;
             visionLearningToken?: string | undefined;
+            visionLearningAuthorization?: string | undefined;
             visionLearningStatus?: "saved" | "awaiting-apply" | "awaiting-consent" | "saving" | "declined" | "error" | undefined;
             visionLearningError?: string | undefined;
             workbenchBaseFingerprint?: string | undefined;
         } | undefined;
     };
+    updatedAt: number;
     createdAt: number;
 }>;
 export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObject<{
@@ -19065,6 +19839,7 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
             visionError: zod.ZodOptional<zod.ZodString>;
             visionReviewId: zod.ZodOptional<zod.ZodString>;
             visionLearningToken: zod.ZodOptional<zod.ZodString>;
+            visionLearningAuthorization: zod.ZodOptional<zod.ZodString>;
             visionLearningStatus: zod.ZodOptional<zod.ZodEnum<["awaiting-apply", "awaiting-consent", "saving", "saved", "declined", "error"]>>;
             visionLearningError: zod.ZodOptional<zod.ZodString>;
             workbenchBaseFingerprint: zod.ZodOptional<zod.ZodString>;
@@ -19107,6 +19882,7 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
             visionError?: string | undefined;
             visionReviewId?: string | undefined;
             visionLearningToken?: string | undefined;
+            visionLearningAuthorization?: string | undefined;
             visionLearningStatus?: "saved" | "awaiting-apply" | "awaiting-consent" | "saving" | "declined" | "error" | undefined;
             visionLearningError?: string | undefined;
             workbenchBaseFingerprint?: string | undefined;
@@ -19149,6 +19925,7 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
             visionError?: string | undefined;
             visionReviewId?: string | undefined;
             visionLearningToken?: string | undefined;
+            visionLearningAuthorization?: string | undefined;
             visionLearningStatus?: "saved" | "awaiting-apply" | "awaiting-consent" | "saving" | "declined" | "error" | undefined;
             visionLearningError?: string | undefined;
             workbenchBaseFingerprint?: string | undefined;
@@ -19701,6 +20478,7 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
             visionError?: string | undefined;
             visionReviewId?: string | undefined;
             visionLearningToken?: string | undefined;
+            visionLearningAuthorization?: string | undefined;
             visionLearningStatus?: "saved" | "awaiting-apply" | "awaiting-consent" | "saving" | "declined" | "error" | undefined;
             visionLearningError?: string | undefined;
             workbenchBaseFingerprint?: string | undefined;
@@ -20253,6 +21031,7 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
             visionError?: string | undefined;
             visionReviewId?: string | undefined;
             visionLearningToken?: string | undefined;
+            visionLearningAuthorization?: string | undefined;
             visionLearningStatus?: "saved" | "awaiting-apply" | "awaiting-consent" | "saving" | "declined" | "error" | undefined;
             visionLearningError?: string | undefined;
             workbenchBaseFingerprint?: string | undefined;
@@ -20778,7 +21557,6 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
         height?: number | undefined;
     };
     mode: "chat" | "build";
-    updatedAt: number;
     saved: {
         brief: {
             goal: string;
@@ -21327,11 +22105,13 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
             visionError?: string | undefined;
             visionReviewId?: string | undefined;
             visionLearningToken?: string | undefined;
+            visionLearningAuthorization?: string | undefined;
             visionLearningStatus?: "saved" | "awaiting-apply" | "awaiting-consent" | "saving" | "declined" | "error" | undefined;
             visionLearningError?: string | undefined;
             workbenchBaseFingerprint?: string | undefined;
         } | undefined;
     };
+    updatedAt: number;
     createdAt: number;
 }, {
     title: string;
@@ -21403,7 +22183,6 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
         height?: number | undefined;
     };
     mode: "chat" | "build";
-    updatedAt: number;
     saved: {
         brief: {
             goal: string;
@@ -21952,11 +22731,13 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
             visionError?: string | undefined;
             visionReviewId?: string | undefined;
             visionLearningToken?: string | undefined;
+            visionLearningAuthorization?: string | undefined;
             visionLearningStatus?: "saved" | "awaiting-apply" | "awaiting-consent" | "saving" | "declined" | "error" | undefined;
             visionLearningError?: string | undefined;
             workbenchBaseFingerprint?: string | undefined;
         } | undefined;
     };
+    updatedAt: number;
     createdAt: number;
 }>, "many">;
 /**
@@ -22238,6 +23019,7 @@ export declare const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSession
 export declare const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionModelMax = 128;
 export declare const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionErrorMax = 1000;
 export declare const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionLearningTokenMax = 12000;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionLearningAuthorizationMax = 4000;
 export declare const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionLearningErrorMax = 1000;
 export declare const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionWorkbenchBaseFingerprintMax = 128;
 export declare const syncCircuitBuilderHistoryBodySessionsItemCurrentSpecElementsItemFromMin = 2;
@@ -27055,6 +27837,7 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                 visionError: zod.ZodOptional<zod.ZodString>;
                 visionReviewId: zod.ZodOptional<zod.ZodString>;
                 visionLearningToken: zod.ZodOptional<zod.ZodString>;
+                visionLearningAuthorization: zod.ZodOptional<zod.ZodString>;
                 visionLearningStatus: zod.ZodOptional<zod.ZodEnum<["awaiting-apply", "awaiting-consent", "saving", "saved", "declined", "error"]>>;
                 visionLearningError: zod.ZodOptional<zod.ZodString>;
                 workbenchBaseFingerprint: zod.ZodOptional<zod.ZodString>;
@@ -27097,6 +27880,7 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                 visionError?: string | undefined;
                 visionReviewId?: string | undefined;
                 visionLearningToken?: string | undefined;
+                visionLearningAuthorization?: string | undefined;
                 visionLearningStatus?: "saved" | "awaiting-apply" | "awaiting-consent" | "saving" | "declined" | "error" | undefined;
                 visionLearningError?: string | undefined;
                 workbenchBaseFingerprint?: string | undefined;
@@ -27139,6 +27923,7 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                 visionError?: string | undefined;
                 visionReviewId?: string | undefined;
                 visionLearningToken?: string | undefined;
+                visionLearningAuthorization?: string | undefined;
                 visionLearningStatus?: "saved" | "awaiting-apply" | "awaiting-consent" | "saving" | "declined" | "error" | undefined;
                 visionLearningError?: string | undefined;
                 workbenchBaseFingerprint?: string | undefined;
@@ -27691,6 +28476,7 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                 visionError?: string | undefined;
                 visionReviewId?: string | undefined;
                 visionLearningToken?: string | undefined;
+                visionLearningAuthorization?: string | undefined;
                 visionLearningStatus?: "saved" | "awaiting-apply" | "awaiting-consent" | "saving" | "declined" | "error" | undefined;
                 visionLearningError?: string | undefined;
                 workbenchBaseFingerprint?: string | undefined;
@@ -28243,6 +29029,7 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                 visionError?: string | undefined;
                 visionReviewId?: string | undefined;
                 visionLearningToken?: string | undefined;
+                visionLearningAuthorization?: string | undefined;
                 visionLearningStatus?: "saved" | "awaiting-apply" | "awaiting-consent" | "saving" | "declined" | "error" | undefined;
                 visionLearningError?: string | undefined;
                 workbenchBaseFingerprint?: string | undefined;
@@ -28768,7 +29555,6 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
             height?: number | undefined;
         };
         mode: "chat" | "build";
-        updatedAt: number;
         saved: {
             brief: {
                 goal: string;
@@ -29317,11 +30103,13 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                 visionError?: string | undefined;
                 visionReviewId?: string | undefined;
                 visionLearningToken?: string | undefined;
+                visionLearningAuthorization?: string | undefined;
                 visionLearningStatus?: "saved" | "awaiting-apply" | "awaiting-consent" | "saving" | "declined" | "error" | undefined;
                 visionLearningError?: string | undefined;
                 workbenchBaseFingerprint?: string | undefined;
             } | undefined;
         };
+        updatedAt: number;
         createdAt: number;
     }, {
         title: string;
@@ -29393,7 +30181,6 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
             height?: number | undefined;
         };
         mode: "chat" | "build";
-        updatedAt: number;
         saved: {
             brief: {
                 goal: string;
@@ -29942,11 +30729,13 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                 visionError?: string | undefined;
                 visionReviewId?: string | undefined;
                 visionLearningToken?: string | undefined;
+                visionLearningAuthorization?: string | undefined;
                 visionLearningStatus?: "saved" | "awaiting-apply" | "awaiting-consent" | "saving" | "declined" | "error" | undefined;
                 visionLearningError?: string | undefined;
                 workbenchBaseFingerprint?: string | undefined;
             } | undefined;
         };
+        updatedAt: number;
         createdAt: number;
     }>, "many">;
 }, "strip", zod.ZodTypeAny, {
@@ -30020,7 +30809,6 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
             height?: number | undefined;
         };
         mode: "chat" | "build";
-        updatedAt: number;
         saved: {
             brief: {
                 goal: string;
@@ -30569,11 +31357,13 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                 visionError?: string | undefined;
                 visionReviewId?: string | undefined;
                 visionLearningToken?: string | undefined;
+                visionLearningAuthorization?: string | undefined;
                 visionLearningStatus?: "saved" | "awaiting-apply" | "awaiting-consent" | "saving" | "declined" | "error" | undefined;
                 visionLearningError?: string | undefined;
                 workbenchBaseFingerprint?: string | undefined;
             } | undefined;
         };
+        updatedAt: number;
         createdAt: number;
     }[];
 }, {
@@ -30647,7 +31437,6 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
             height?: number | undefined;
         };
         mode: "chat" | "build";
-        updatedAt: number;
         saved: {
             brief: {
                 goal: string;
@@ -31196,11 +31985,13 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                 visionError?: string | undefined;
                 visionReviewId?: string | undefined;
                 visionLearningToken?: string | undefined;
+                visionLearningAuthorization?: string | undefined;
                 visionLearningStatus?: "saved" | "awaiting-apply" | "awaiting-consent" | "saving" | "declined" | "error" | undefined;
                 visionLearningError?: string | undefined;
                 workbenchBaseFingerprint?: string | undefined;
             } | undefined;
         };
+        updatedAt: number;
         createdAt: number;
     }[];
 }>;

@@ -41,6 +41,7 @@ import type {
   CircuitBuilderRepairLessonInput,
   CircuitBuilderRepairLessonResult,
   CircuitBuilderSharedReviewInsight,
+  CircuitBuilderVisionReviewLearningInput,
   CircuitPrompt,
   CircuitProposalReview,
   CircuitProposalReviewInput,
@@ -698,7 +699,7 @@ export const getReviewCircuitBuilderImageUrl = () => {
 }
 
 /**
- * Runs the existing Playground visual-review flow for a signed-in Circuit Studio user. This is a visual critique, not electrical validation or safety certification.
+ * Uses Groq for visual feedback and returns a signed, review-bound authorization. Gemini lesson generation does not run here. This is a visual critique, not electrical validation or safety certification.
  * @summary Review a rendered circuit image with Groq Vision
  */
 export const reviewCircuitBuilderImage = async (circuitVisionReviewInput: CircuitVisionReviewInput, options?: Parameters<typeof customFetch>[1]): Promise<CircuitVisionReviewResponse> => {
@@ -776,6 +777,95 @@ export const useReviewCircuitBuilderImage = <TError = ErrorType<ApiError>,
         TContext
       > => {
       return useMutation(getReviewCircuitBuilderImageMutationOptions(options));
+    }
+
+export const getSaveCircuitBuilderVisionReviewLearningUrl = () => {
+
+
+
+
+  return `/api/circuit-builder/vision-review-learning`
+}
+
+/**
+ * After the signed-in user opts in, uses Gemini to prepare a privacy-safe lesson from a completed Good or Excellent visual review and saves it.
+ * @summary Save an opted-in visual review lesson
+ */
+export const saveCircuitBuilderVisionReviewLearning = async (circuitBuilderVisionReviewLearningInput: CircuitBuilderVisionReviewLearningInput, options?: Parameters<typeof customFetch>[1]): Promise<CircuitBuilderProposalReviewLearningResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<CircuitBuilderProposalReviewLearningResponse>(getSaveCircuitBuilderVisionReviewLearningUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(circuitBuilderVisionReviewLearningInput)
+  }
+);}
+
+
+
+
+
+export const getSaveCircuitBuilderVisionReviewLearningMutationKey = () => ['saveCircuitBuilderVisionReviewLearning'] as const;
+
+export const getSaveCircuitBuilderVisionReviewLearningMutationOptions = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveCircuitBuilderVisionReviewLearning>>, TError,SaveCircuitBuilderVisionReviewLearningMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveCircuitBuilderVisionReviewLearning>>, TError,SaveCircuitBuilderVisionReviewLearningMutationVariables, TContext> => {
+
+const mutationKey = getSaveCircuitBuilderVisionReviewLearningMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveCircuitBuilderVisionReviewLearning>>, SaveCircuitBuilderVisionReviewLearningMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  saveCircuitBuilderVisionReviewLearning(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveCircuitBuilderVisionReviewLearningMutationResult = NonNullable<Awaited<ReturnType<typeof saveCircuitBuilderVisionReviewLearning>>>
+    export type SaveCircuitBuilderVisionReviewLearningMutationBody = BodyType<CircuitBuilderVisionReviewLearningInput>
+    export type SaveCircuitBuilderVisionReviewLearningMutationError = ErrorType<ApiError>
+    export type SaveCircuitBuilderVisionReviewLearningMutationVariables = {data: BodyType<CircuitBuilderVisionReviewLearningInput>}
+
+    /**
+ * @summary Save an opted-in visual review lesson
+ */
+export const useSaveCircuitBuilderVisionReviewLearning = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveCircuitBuilderVisionReviewLearning>>, TError,SaveCircuitBuilderVisionReviewLearningMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof saveCircuitBuilderVisionReviewLearning>>,
+        TError,
+        SaveCircuitBuilderVisionReviewLearningMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSaveCircuitBuilderVisionReviewLearningMutationOptions(options));
     }
 
 export const getListCircuitBuilderMemoriesUrl = () => {

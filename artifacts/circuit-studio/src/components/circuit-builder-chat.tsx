@@ -8,7 +8,7 @@ import {
   getListDeletedCircuitBuilderHistoryQueryKey,
   getListCircuitBuilderMemoriesQueryKey,
   getReviewCircuitBuilderImageMutationKey,
-  getSaveCircuitBuilderProposalReviewLearningMutationKey,
+  getSaveCircuitBuilderVisionReviewLearningMutationKey,
   chatWithCircuitBuilder,
   getCircuitSymbolData,
   reviewCircuitBuilderImage,
@@ -20,7 +20,7 @@ import {
   useDeleteCircuitBuilderHistory,
   useReviewCircuitBuilderImage,
   useSaveCircuitBuilderFeedback,
-  useSaveCircuitBuilderProposalReviewLearning,
+  useSaveCircuitBuilderVisionReviewLearning,
   useSaveCircuitBuilderRepairLesson,
   useSyncCircuitBuilderHistory,
 } from '@workspace/api-client-react';
@@ -1096,9 +1096,9 @@ export function CircuitBuilderChat({
     },
   });
   const feedbackMutation = useSaveCircuitBuilderFeedback();
-  const reviewLearningMutation = useSaveCircuitBuilderProposalReviewLearning({
+  const reviewLearningMutation = useSaveCircuitBuilderVisionReviewLearning({
     mutation: {
-      mutationKey: getSaveCircuitBuilderProposalReviewLearningMutationKey(),
+      mutationKey: getSaveCircuitBuilderVisionReviewLearningMutationKey(),
     },
   });
   const repairLessonMutation = useSaveCircuitBuilderRepairLesson();
@@ -1249,16 +1249,36 @@ export function CircuitBuilderChat({
   };
   const saveVisionReviewLearning = (
     reviewId: string,
-    token: string,
     sessionId = activeSessionId,
   ) => {
-    const attemptKey = `${sessionId}:${reviewId}:${token}`;
+    const session = saved.reviewSession;
+    if (
+      !session ||
+      session.visionReviewId !== reviewId ||
+      !session.visionReview ||
+      !session.visionLearningAuthorization ||
+      !currentSpec
+    ) return;
+
+    const attemptKey = `${sessionId}:${reviewId}`;
     if (reviewLearningSaveAttemptRef.current === attemptKey) return;
     reviewLearningSaveAttemptRef.current = attemptKey;
-    void reviewLearningMutation.mutateAsync({ data: { token } })
+    void reviewLearningMutation.mutateAsync({
+      data: {
+        authorization: session.visionLearningAuthorization,
+        reviewId,
+        originalGoal: (
+          session.designBrief.goal.trim() || session.originalRequest
+        ).slice(0, 1000),
+        spec: currentSpec,
+        review: session.visionReview,
+      },
+    })
       .then(() => {
         updateSavedReviewLearning(reviewId, {
           visionLearningStatus: 'saved',
+          visionLearningToken: undefined,
+          visionLearningAuthorization: undefined,
           visionLearningError: undefined,
         });
         void queryClient.invalidateQueries({
@@ -1269,17 +1289,25 @@ export function CircuitBuilderChat({
         if (reviewLearningSaveAttemptRef.current === attemptKey) {
           reviewLearningSaveAttemptRef.current = null;
         }
+        const message = error instanceof Error
+          ? error.message.slice(0, 1000)
+          : 'The drawing lesson could not be saved. Retry or choose Not now.';
+        const authorizationExpired =
+          /authorization is invalid or expired/i.test(message);
         updateSavedReviewLearning(reviewId, {
           visionLearningStatus: 'error',
-          visionLearningError: error instanceof Error
-            ? error.message.slice(0, 1000)
-            : 'The drawing lesson could not be saved. Retry when you are online.',
+          visionLearningToken: undefined,
+          ...(authorizationExpired
+            ? { visionLearningAuthorization: undefined }
+            : {}),
+          visionLearningError: message,
         });
       });
   };
 
   const learningConsentNeedsAttention = Boolean(
-    reviewSession?.visionReview?.verdict === 'good' &&
+    (reviewSession?.visionReview?.verdict === 'good' ||
+      reviewSession?.visionReview?.verdict === 'excellent') &&
     ['awaiting-consent', 'saving', 'error'].includes(
       reviewSession.visionLearningStatus ?? '',
     ),
@@ -1295,23 +1323,6 @@ export function CircuitBuilderChat({
       setGoodLearningDialogOpen(false);
     }
   }, [learningConsentNeedsAttention, reviewSession?.visionLearningStatus]);
-
-  useEffect(() => {
-    const session = saved.reviewSession;
-    const reviewId = session?.visionReviewId;
-    const token = session?.visionLearningToken;
-    if (
-      session?.visionLearningStatus !== 'saving' ||
-      !reviewId ||
-      !token
-    ) return;
-
-    saveVisionReviewLearning(reviewId, token, activeSessionId);
-  }, [
-    activeSessionId,
-    saveVisionReviewLearning,
-    saved.reviewSession,
-  ]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -2123,6 +2134,7 @@ export function CircuitBuilderChat({
       visionError: undefined,
       visionReviewId: undefined,
       visionLearningToken: undefined,
+      visionLearningAuthorization: undefined,
       visionLearningStatus: undefined,
       visionLearningError: undefined,
     });
@@ -2175,6 +2187,7 @@ export function CircuitBuilderChat({
       visionModel: undefined,
       visionReviewId: undefined,
       visionLearningToken: undefined,
+      visionLearningAuthorization: undefined,
       visionLearningStatus: undefined,
       visionLearningError: undefined,
     });
@@ -2197,19 +2210,13 @@ export function CircuitBuilderChat({
         visionModel: result.model,
         visionError: undefined,
         visionReviewId: reviewId,
-        visionLearningToken: result.learningToken,
         visionLearningStatus: getInitialVisionLearningStatus(
           result.review.verdict,
-          Boolean(result.learningToken),
         ),
-        visionLearningError: result.learningError,
+        visionLearningToken: undefined,
+        visionLearningAuthorization: result.lessonAuthorization,
+        visionLearningError: undefined,
       });
-      if (
-        result.review.verdict === 'excellent' &&
-        result.learningToken
-      ) {
-        saveVisionReviewLearning(reviewId, result.learningToken, sessionIdAtStart);
-      }
     } catch (error) {
       if (activeSessionIdRef.current !== sessionIdAtStart) return;
       const message = abortController.signal.aborted
@@ -3392,6 +3399,7 @@ export function CircuitBuilderChat({
             visionModel: undefined,
             visionReviewId: undefined,
             visionLearningToken: undefined,
+            visionLearningAuthorization: undefined,
             visionLearningStatus: undefined,
             visionLearningError: undefined,
           }),
@@ -3418,18 +3426,19 @@ export function CircuitBuilderChat({
     });
     onApplySpec(proposal.spec);
     if (reviewSession) {
-      const shouldAskToSaveGoodLesson =
-        reviewSession.visionReview?.verdict === 'good' &&
+      const shouldAskToSaveVisualLesson =
+        (reviewSession.visionReview?.verdict === 'good' ||
+          reviewSession.visionReview?.verdict === 'excellent') &&
         (reviewSession.visionLearningStatus === 'awaiting-apply' ||
           reviewSession.visionLearningStatus === undefined);
       setReviewSession({
         ...reviewSession,
         workbenchBaseFingerprint: getCircuitSpecFingerprint(proposal.spec),
-        ...(shouldAskToSaveGoodLesson
+        ...(shouldAskToSaveVisualLesson
           ? { visionLearningStatus: 'awaiting-consent' as const }
           : {}),
       });
-      if (shouldAskToSaveGoodLesson) setGoodLearningDialogOpen(true);
+      if (shouldAskToSaveVisualLesson) setGoodLearningDialogOpen(true);
     }
     if (proposalRepairLesson) void saveRepairLesson(proposalRepairLesson);
     setProposalPreviewOpen(false);
@@ -4298,7 +4307,10 @@ export function CircuitBuilderChat({
                               This uncertain visual result does not block Apply. CircuitDraw validation is still required.
                             </p>
                           )}
-                          {reviewSession.visionReview.verdict === 'excellent' && (
+                          {reviewSession.visionReview.verdict === 'excellent' &&
+                            ['saved', 'saving', 'error'].includes(
+                              reviewSession.visionLearningStatus ?? '',
+                            ) && (
                             <p
                               className="builder-chat__vision-learning"
                               role="status"
@@ -4310,16 +4322,14 @@ export function CircuitBuilderChat({
                                 : reviewSession.visionLearningStatus === 'saving'
                                   ? 'Saving a reusable drawing lesson…'
                                   : reviewSession.visionLearningError ||
-                                    'The visual review is complete, but a reusable lesson could not be prepared. Run the review again to retry.'}
+                                    'The lesson could not be saved. Retry or choose Not now.'}
                             </p>
                           )}
-                          {reviewSession.visionLearningError &&
-                            reviewSession.visionReview.verdict !== 'excellent' &&
-                            reviewSession.visionReview.verdict !== 'good' && (
+                          {reviewSession.visionLearningError && (
                               <p className="builder-chat__review-error" role="status">
                                 {reviewSession.visionLearningError}
                               </p>
-                            )}
+                          )}
                           <button
                             type="button"
                             className="builder-chat__review-primary"
@@ -4493,7 +4503,27 @@ export function CircuitBuilderChat({
       </Dialog>
       <Dialog
         open={goodLearningDialogOpen}
-        onOpenChange={(open) => setGoodLearningDialogOpen(open)}
+        onOpenChange={(open) => {
+          if (open) {
+            setGoodLearningDialogOpen(true);
+            return;
+          }
+          if (reviewLearningMutation.isPending) return;
+          if (
+            reviewSession?.visionReviewId &&
+            ['awaiting-consent', 'error'].includes(
+              reviewSession.visionLearningStatus ?? '',
+            )
+          ) {
+            updateSavedReviewLearning(reviewSession.visionReviewId, {
+              visionLearningStatus: 'declined',
+              visionLearningToken: undefined,
+              visionLearningAuthorization: undefined,
+              visionLearningError: undefined,
+            });
+          }
+          setGoodLearningDialogOpen(false);
+        }}
       >
         <DialogContent
           className="builder-chat__clear-dialog"
@@ -4514,13 +4544,13 @@ export function CircuitBuilderChat({
               {reviewSession.visionLearningError}
             </p>
           )}
-          {reviewSession?.visionLearningStatus === 'awaiting-consent' &&
-            !reviewSession.visionLearningToken &&
-            !reviewSession.visionLearningError && (
-              <p className="builder-chat__review-error" role="status">
-                A reusable lesson is not ready. You can run the visual review again; the applied circuit will stay unchanged.
-              </p>
-            )}
+          {['awaiting-consent', 'error'].includes(
+            reviewSession?.visionLearningStatus ?? '',
+          ) && !reviewSession?.visionLearningAuthorization && (
+            <p className="builder-chat__review-error" role="status">
+              Run the visual review again to enable saving this lesson.
+            </p>
+          )}
           <DialogFooter className="builder-chat__clear-footer">
             <button
               type="button"
@@ -4530,11 +4560,14 @@ export function CircuitBuilderChat({
                 const session = reviewSession;
                 if (
                   session?.visionReviewId &&
-                  session.visionLearningStatus === 'awaiting-consent'
+                  ['awaiting-consent', 'error'].includes(
+                    session.visionLearningStatus ?? '',
+                  )
                 ) {
                   updateSavedReviewLearning(session.visionReviewId, {
                     visionLearningStatus: 'declined',
                     visionLearningToken: undefined,
+                    visionLearningAuthorization: undefined,
                     visionLearningError: undefined,
                   });
                 }
@@ -4542,7 +4575,8 @@ export function CircuitBuilderChat({
               }}
               data-testid="button-decline-good-visual-learning"
             >
-              {reviewSession?.visionLearningStatus === 'awaiting-consent'
+              {reviewSession?.visionLearningStatus === 'awaiting-consent' ||
+              reviewSession?.visionLearningStatus === 'error'
                 ? 'Not now'
                 : 'Close'}
             </button>
@@ -4551,27 +4585,20 @@ export function CircuitBuilderChat({
               className="builder-chat__clear-confirm"
               disabled={
                 reviewLearningMutation.isPending ||
-                !reviewSession?.visionLearningToken
+                !reviewSession?.visionReviewId ||
+                !reviewSession.visionReview ||
+                !reviewSession.visionLearningAuthorization ||
+                !currentSpec
               }
               onClick={() => {
                 const session = reviewSession;
                 if (!session?.visionReviewId) return;
-                if (!session.visionLearningToken) {
-                  updateSavedReviewLearning(session.visionReviewId, {
-                    visionLearningStatus: 'error',
-                    visionLearningError: session.visionLearningError ||
-                      'A reusable lesson is not ready. Run the visual review again to retry.',
-                  });
-                  return;
-                }
                 updateSavedReviewLearning(session.visionReviewId, {
                   visionLearningStatus: 'saving',
+                  visionLearningToken: undefined,
                   visionLearningError: undefined,
                 });
-                saveVisionReviewLearning(
-                  session.visionReviewId,
-                  session.visionLearningToken,
-                );
+                saveVisionReviewLearning(session.visionReviewId);
               }}
               data-testid="button-save-good-visual-learning"
             >

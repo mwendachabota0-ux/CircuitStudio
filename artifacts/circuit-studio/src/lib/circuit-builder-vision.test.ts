@@ -93,14 +93,13 @@ test('prepares a Gemini revision with the exact proposal and goal as context', (
   assert.match(request.message, /Do not apply/i);
 });
 
-test('Excellent reviews auto-save while Good reviews wait for apply and consent', () => {
-  assert.equal(getInitialVisionLearningStatus('excellent', true), 'saving');
-  assert.equal(getInitialVisionLearningStatus('excellent', false), 'error');
-  assert.equal(getInitialVisionLearningStatus('good', true), 'awaiting-apply');
-  assert.equal(getInitialVisionLearningStatus('uncertain', true), undefined);
+test('Good and Excellent reviews wait for the user to apply before asking to save a lesson', () => {
+  assert.equal(getInitialVisionLearningStatus('excellent'), 'awaiting-apply');
+  assert.equal(getInitialVisionLearningStatus('good'), 'awaiting-apply');
+  assert.equal(getInitialVisionLearningStatus('uncertain'), undefined);
 });
 
-test('restores a pending lesson token and status from a saved review session', () => {
+test('migrates legacy automatic lesson saves back to an explicit user choice', () => {
   const restored = normalizeVisionLearningFields({
     visionReviewId: '00000000-0000-4000-8000-000000000001',
     visionLearningToken: 'signed-review-token',
@@ -109,12 +108,40 @@ test('restores a pending lesson token and status from a saved review session', (
   }, 'excellent');
 
   assert.equal(restored.visionReviewId, '00000000-0000-4000-8000-000000000001');
-  assert.equal(restored.visionLearningToken, 'signed-review-token');
-  assert.equal(restored.visionLearningStatus, 'saving');
-  assert.equal(restored.visionLearningError, 'temporary network issue');
+  assert.equal(restored.visionLearningToken, undefined);
+  assert.equal(restored.visionLearningAuthorization, undefined);
+  assert.equal(restored.visionLearningStatus, 'awaiting-apply');
+  assert.equal(restored.visionLearningError, undefined);
   assert.equal(
     normalizeVisionLearningFields({ visionLearningToken: 'token' }, 'excellent')
       .visionLearningStatus,
-    'saving',
+    'awaiting-apply',
+  );
+  assert.equal(
+    normalizeVisionLearningFields({
+      visionLearningToken: 'token',
+      visionLearningStatus: 'saving',
+    }, 'excellent').visionLearningStatus,
+    'awaiting-apply',
+  );
+  assert.equal(
+    normalizeVisionLearningFields({
+      visionLearningStatus: 'error',
+    }, 'good').visionLearningStatus,
+    'awaiting-consent',
+  );
+  assert.equal(
+    normalizeVisionLearningFields({
+      visionLearningAuthorization: 'signed-review-authorization',
+      visionLearningStatus: 'saving',
+    }, 'good').visionLearningAuthorization,
+    'signed-review-authorization',
+  );
+  assert.equal(
+    normalizeVisionLearningFields({
+      visionLearningAuthorization: 'signed-review-authorization',
+      visionLearningStatus: 'saving',
+    }, 'excellent').visionLearningStatus,
+    'awaiting-consent',
   );
 });

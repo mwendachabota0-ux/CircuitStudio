@@ -28,3 +28,11 @@ After Groq Vision reviews a drawing, send its findings and the current CircuitSp
 **Why:** The user confirmed that the existing Playground stages are correct and asked for only the post-vision handoff to change.
 
 **How to apply:** Keep the Groq visual review stage intact, convert its prioritized findings into advisory Gemini build context, and stage the returned proposal through the Playground path without marking the current proposal as rejected.
+
+## Optional visual-review lessons
+
+Only ask Gemini to prepare a reusable drawing lesson after the user clicks **Save lesson**. A visual review or applying its circuit must not trigger lesson generation or saving. **Not now**, closing the prompt, or declining must make no Gemini lesson request and save no lesson.
+
+**Why:** The user explicitly wants control over whether a good circuit drawing is saved as a lesson and does not want Gemini used for lesson preparation unless they choose Save lesson.
+
+**How to apply:** Keep lesson generation and persistence behind the explicit Save lesson action. Offer the choice only after a Good or Excellent visual review is applied, and keep Save and Not now equally available if generation fails.

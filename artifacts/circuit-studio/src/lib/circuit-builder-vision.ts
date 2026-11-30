@@ -37,10 +37,8 @@ export function canApplyCircuitProposal(
 
 export function getInitialVisionLearningStatus(
   verdict: string | undefined,
-  hasLearningToken: boolean,
 ): CircuitBuilderReviewLoopSession['visionLearningStatus'] | undefined {
-  if (verdict === 'excellent') return hasLearningToken ? 'saving' : 'error';
-  if (verdict === 'good' || verdict === 'needs_improvement') return 'awaiting-apply';
+  if (verdict === 'good' || verdict === 'excellent') return 'awaiting-apply';
   return undefined;
 }
 
@@ -52,21 +50,33 @@ export function normalizeVisionLearningFields(
       /^[0-9a-f-]{36}$/i.test(value.visionReviewId)
     ? value.visionReviewId
     : undefined;
-  const learningToken = typeof value.visionLearningToken === 'string' &&
-      value.visionLearningToken.length > 0 &&
-      value.visionLearningToken.length <= 12_000
-    ? value.visionLearningToken
+  const learningAuthorization =
+    typeof value.visionLearningAuthorization === 'string' &&
+      value.visionLearningAuthorization.length > 0 &&
+      value.visionLearningAuthorization.length <= 4_000
+    ? value.visionLearningAuthorization
     : undefined;
   const savedStatus = learningStatuses.find(
     (status) => status === value.visionLearningStatus,
   );
-  const visionLearningStatus = savedStatus ??
-    getInitialVisionLearningStatus(verdict, Boolean(learningToken));
+  const eligibleForLearning = verdict === 'good' || verdict === 'excellent';
+  const legacyInProgressStatus = !learningAuthorization &&
+    (savedStatus === 'saving' || savedStatus === 'error');
+  const legacyConsentStatus = verdict === 'excellent'
+    ? 'awaiting-apply'
+    : 'awaiting-consent';
+  const visionLearningStatus = savedStatus === 'saving' && learningAuthorization
+    ? 'awaiting-consent'
+    : legacyInProgressStatus && eligibleForLearning
+      ? legacyConsentStatus
+      : savedStatus ?? getInitialVisionLearningStatus(verdict);
   return {
     ...(reviewId ? { visionReviewId: reviewId } : {}),
-    ...(learningToken ? { visionLearningToken: learningToken } : {}),
+    ...(learningAuthorization
+      ? { visionLearningAuthorization: learningAuthorization }
+      : {}),
     ...(visionLearningStatus ? { visionLearningStatus } : {}),
-    ...(typeof value.visionLearningError === 'string'
+    ...(learningAuthorization && typeof value.visionLearningError === 'string'
       ? { visionLearningError: value.visionLearningError.slice(0, 1000) }
       : {}),
   };

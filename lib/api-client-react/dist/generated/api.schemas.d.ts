@@ -370,13 +370,24 @@ export interface CircuitVisionReviewResponse {
        */
     imageBytes: number;
     review: CircuitVisionReview;
-    /** @maxLength 12000 */
-    learningToken?: string;
     /**
-       * The visual review completed, but reusable drawing guidance could not be prepared.
-       * @maxLength 1000
+       * Signed authorization bound to this exact review; it does not generate or save a lesson.
+       * @minLength 1
+       * @maxLength 4000
        */
-    learningError?: string;
+    lessonAuthorization: string;
+}
+export interface CircuitBuilderVisionReviewLearningInput {
+    /**
+       * @minLength 1
+       * @maxLength 4000
+       */
+    authorization: string;
+    reviewId: string;
+    /** @maxLength 1000 */
+    originalGoal: string;
+    spec: CircuitSpec;
+    review: CircuitVisionReview;
 }
 export type CircuitBuilderReviewLoopSessionPhase = typeof CircuitBuilderReviewLoopSessionPhase[keyof typeof CircuitBuilderReviewLoopSessionPhase];
 export declare const CircuitBuilderReviewLoopSessionPhase: {
@@ -433,8 +444,16 @@ export interface CircuitBuilderReviewLoopSession {
     /** @maxLength 1000 */
     visionError?: string;
     visionReviewId?: string;
-    /** @maxLength 12000 */
+    /**
+       * Legacy lesson token retained only for reading old saved sessions.
+       * @maxLength 12000
+       */
     visionLearningToken?: string;
+    /**
+       * Signed authorization bound to a visual review; contains no prepared lesson.
+       * @maxLength 4000
+       */
+    visionLearningAuthorization?: string;
     visionLearningStatus?: CircuitBuilderReviewLoopSessionVisionLearningStatus;
     /** @maxLength 1000 */
     visionLearningError?: string;

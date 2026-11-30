@@ -3582,14 +3582,12 @@ export function CircuitBuilderChat({
           </button>
         </div>
       </header>
-
       <CircuitBuilderMemoryDialog
         open={memoryOpen}
         onOpenChange={setMemoryOpen}
         historyImportStatus={historyImportStatus}
         onRetryHistoryImport={() => void runHistoryImport()}
       />
-
       {historyOpen && (
         <section
           className="builder-chat__history"
@@ -3647,7 +3645,6 @@ export function CircuitBuilderChat({
           </div>
         </section>
       )}
-
       {historySaveError && !historyOpen && (
         <p className="builder-chat__history-error" role="status">
           {historySaveError}{' '}
@@ -3656,7 +3653,6 @@ export function CircuitBuilderChat({
           </button>
         </p>
       )}
-
       <div className="builder-chat__mode-row">
         <div className="builder-chat__mode-tabs" role="tablist" aria-label="Conversation mode" data-testid="group-builder-modes">
           <button type="button" role="tab" aria-selected={mode === 'chat'} className={mode === 'chat' ? 'is-active' : ''} onClick={() => setMode('chat')} disabled={!historyHydrated || chatMutation.isPending || requestCycleActive || playgroundBuildPending} data-testid="button-builder-mode-chat">
@@ -3725,7 +3721,6 @@ export function CircuitBuilderChat({
           </div>
         </div>
       )}
-
       <div className="builder-chat__body">
         <div className="builder-chat__conversation">
           <div ref={threadRef} className="builder-chat__thread" role="log" aria-live="polite" aria-label="Conversation" data-testid="list-builder-messages">
@@ -4049,7 +4044,7 @@ export function CircuitBuilderChat({
             <section className="builder-chat__proposal" aria-label="Proposed circuit draft" data-testid="panel-builder-proposal">
               <div className="builder-chat__proposal-head">
                 <div>
-                  <p className="builder-chat__eyebrow">Draft ready · review before applying</p>
+                  <p className="builder-chat__eyebrow">Draft</p>
                   <h3>{proposal.summary}</h3>
                 </div>
                 <button type="button" className="builder-chat__icon-link" aria-label="Discard proposal" onClick={discardProposal} disabled={visionReviewPending} data-testid="button-discard-proposal">

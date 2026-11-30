@@ -32,7 +32,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import NotFound from '@/pages/not-found';
 import exampleCircuit from './exampleCircuit.json';
 import { areCircuitSpecsEqual, parseCircuitSpecJson } from './lib/circuit-spec-editor';
-import { validateWithCircuitDraw } from './lib/circuit-validation';
+import { getWorkbenchValidationReport } from './lib/circuit-validation';
 import {
   buildBomCsv,
   buildBomRows,
@@ -730,6 +730,7 @@ function Studio({ userId }: { userId: string }) {
   const [jsonEditorDirty, setJsonEditorDirty] = useState(false);
   const [jsonRepairRequest, setJsonRepairRequest] = useState<JsonRepairRequest | null>(null);
   const jsonRepairRequestIdRef = useRef(0);
+  const [checkedSpecSignature, setCheckedSpecSignature] = useState<string | null>(null);
   const [hasStagedBuilderProposal, setHasStagedBuilderProposal] = useState(false);
   const [schematicFeedbackHost, setSchematicFeedbackHost] = useState<HTMLDivElement | null>(null);
   const libraryReady = true;
@@ -745,6 +746,8 @@ function Studio({ userId }: { userId: string }) {
   const repairLessonMutation = useSaveCircuitBuilderRepairLesson();
   const { user } = useUser();
   const { signOut } = useClerk();
+  const specSignature = useMemo(() => JSON.stringify(spec), [spec]);
+  const currentSpecChecked = checkedSpecSignature === specSignature;
 
   useEffect(() => {
     try {
@@ -768,21 +771,12 @@ function Studio({ userId }: { userId: string }) {
   }, [toast]);
 
   const report = useMemo<ValidationReport>(() => {
-    if (!libraryReady || !window.CircuitDraw) {
-      return {
-        errors: ['CircuitDraw is not ready, so validation could not run.'],
-        warnings: [],
-      };
-    }
-    try {
-      return validateWithCircuitDraw(window.CircuitDraw, spec);
-    } catch (error) {
-      return {
-        errors: [error instanceof Error ? error.message : 'CircuitDraw validation could not run.'],
-        warnings: [],
-      };
-    }
-  }, [libraryReady, spec]);
+    return getWorkbenchValidationReport(
+      libraryReady ? window.CircuitDraw : undefined,
+      spec,
+      currentSpecChecked,
+    );
+  }, [currentSpecChecked, libraryReady, spec]);
   const bomRows = useMemo(
     () => buildBomRows(spec.elements ?? [], bomOverrides),
     [spec.elements, bomOverrides],
@@ -834,6 +828,7 @@ function Studio({ userId }: { userId: string }) {
   };
 
   const acceptSpec = (next: CircuitSpec) => {
+    setCheckedSpecSignature(null);
     jsonDraftTextRef.current = JSON.stringify(next, null, 2);
     setSpec(next);
     setJsonText(jsonDraftTextRef.current);
@@ -856,6 +851,7 @@ function Studio({ userId }: { userId: string }) {
   };
 
   const onJsonChange = (value: string) => {
+    setCheckedSpecSignature(null);
     jsonDraftTextRef.current = value;
     setJsonText(value);
     const result = parseCircuitSpecJson(value);
@@ -1040,6 +1036,19 @@ function Studio({ userId }: { userId: string }) {
             <div className="canvas-toolbar">
               <div className="canvas-name"><span className="section-icon"><CircuitBoard /></span><strong>{spec.title || 'Untitled circuit'}</strong>{import.meta.env.DEV && <span>{elementCount} elements</span>}</div>
               <div className="toolbar-actions">
+                <button
+                  className="toolbar-link-button"
+                  type="button"
+                  aria-pressed={currentSpecChecked}
+                  title={currentSpecChecked ? 'Hide drawing check' : 'Check this drawing on request'}
+                  data-testid="button-check-drawing"
+                  onClick={() => setCheckedSpecSignature(
+                    currentSpecChecked ? null : specSignature,
+                  )}
+                >
+                  {currentSpecChecked ? <X /> : <ScanSearch />}
+                  {currentSpecChecked ? 'Hide check' : 'Check drawing'}
+                </button>
                 <button className="toolbar-link-button" data-testid="button-load-example" onClick={loadExample} title="Load the FM transmitter example" disabled={!!jsonRepairRequest}><CircuitBoard /> Load example</button>
                 <div className="download-menu">
                   <button className="toolbar-link-button toolbar-icon-button" type="button" aria-label="Open downloads" title="Downloads" aria-expanded={downloadMenuOpen} aria-haspopup="menu" data-testid="button-download-menu" onClick={() => setDownloadMenuOpen((open) => !open)} disabled={!svg && !bomRows.length}><Download aria-hidden="true" /></button>

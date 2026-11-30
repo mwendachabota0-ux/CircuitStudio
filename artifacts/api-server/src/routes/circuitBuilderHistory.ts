@@ -13,6 +13,7 @@ import {
   circuitBuilderHistoryDeletions,
   db,
 } from "@workspace/db";
+import { normalizeCircuitBuilderHistorySavedState } from "../lib/circuitBuilderHistoryNormalization.ts";
 
 const router: IRouter = Router();
 
@@ -48,7 +49,7 @@ router.get(
           createdAt: record.createdAt.getTime(),
           updatedAt: record.updatedAt.getTime(),
           mode: record.mode,
-          saved: record.savedState,
+          saved: normalizeCircuitBuilderHistorySavedState(record.savedState),
           currentSpec: record.currentSpec,
         })),
       ),

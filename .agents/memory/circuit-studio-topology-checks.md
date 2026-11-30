@@ -7,6 +7,12 @@ Circuit Studio should identify known circuit topology faults, use exact validato
 
 When an automatic repair fails but a rejected proposal exists, manual Retry must continue from that proposal and include its blocking findings instead of restarting the original build. Keep the rejected preview visible until a new repair succeeds. Before sending any retry, trim oversized history messages to the API's per-message limit while preserving their beginning and end.
 
+For the active workbench draft, run structural checks only after the user explicitly requests “Check drawing.” Keep the starter example and other current drafts quiet on load and edit; AI-generated proposals must still be checked before staging.
+
+**Why:** The user saw an incorrect repair warning on the default example before interacting and asked to disable automatic repair checks.
+
+**How to apply:** Gate current-workbench checks behind an explicit action. Do not remove structural checks from generated proposals or manual retries.
+
 After three automatic repair attempts fail, distinguish wiring failures from circuit-composition failures. For wiring-only blockers, offer a full rewire that discards existing wires and routing markers while preserving components, labels, values, positions, and canvas metadata. For recognized missing/unsupported component or spec-shape blockers, offer a separate full rebuild from the original request. Both actions stage a proposal; never overwrite the workbench until the user applies it. If a recovery result is later accepted, retain the rejected proposal and findings as evidence for a repair lesson.
 
 Automatic retries start off by default. Keep manual retries available, and persist automatic retries as on only after the user opts in.

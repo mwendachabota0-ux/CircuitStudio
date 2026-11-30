@@ -26,6 +26,15 @@ export function validateWithCircuitDraw<TSpec>(
   return engine.validate(spec, { requireConnectedWireEnds: true });
 }
 
+export function getWorkbenchValidationReport<TSpec>(
+  engine: CircuitDrawValidationEngine<TSpec> | null | undefined,
+  spec: TSpec,
+  requested: boolean,
+): CircuitDrawValidationReport {
+  if (!requested) return { errors: [], warnings: [] };
+  return validateWithCircuitDraw(engine, spec);
+}
+
 export function isCircuitDrawValid(report: CircuitDrawValidationReport): boolean {
   return report.errors.length === 0;
 }

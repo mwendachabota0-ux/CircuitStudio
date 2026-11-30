@@ -99,7 +99,7 @@ test('Good and Excellent reviews wait for the user to apply before asking to sav
   assert.equal(getInitialVisionLearningStatus('uncertain'), undefined);
 });
 
-test('migrates legacy automatic lesson saves back to an explicit user choice', () => {
+test('clears legacy lesson failures that no longer have a valid save authorization', () => {
   const restored = normalizeVisionLearningFields({
     visionReviewId: '00000000-0000-4000-8000-000000000001',
     visionLearningToken: 'signed-review-token',
@@ -128,7 +128,13 @@ test('migrates legacy automatic lesson saves back to an explicit user choice', (
     normalizeVisionLearningFields({
       visionLearningStatus: 'error',
     }, 'good').visionLearningStatus,
-    'awaiting-consent',
+    'awaiting-apply',
+  );
+  assert.equal(
+    normalizeVisionLearningFields({
+      visionLearningStatus: 'awaiting-consent',
+    }, 'excellent').visionLearningStatus,
+    'awaiting-apply',
   );
   assert.equal(
     normalizeVisionLearningFields({

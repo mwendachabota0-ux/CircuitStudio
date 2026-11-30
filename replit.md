@@ -60,6 +60,7 @@ Circuit Studio helps makers and engineers draft a clear schematic before moving 
 ## User preferences
 
 - In Chat mode, inferred circuit intent must stay in Chat and ask permission before preparing a schematic. A direct build/draw/create request, manually selecting Build, or explicitly accepting the permission question counts as approval. Builder and working-note textareas must stay editable during every AI status, and responses must not overwrite text entered after a request starts.
+- Ask before saving a reusable lesson from a Good or Excellent visual review. Call Gemini to prepare that lesson only after the user chooses “Save lesson”; “Not now” must not trigger lesson generation.
 
 ## Gotchas
 

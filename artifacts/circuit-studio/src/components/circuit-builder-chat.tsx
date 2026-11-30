@@ -3043,9 +3043,7 @@ export function CircuitBuilderChat({
       const resultMessage = extracted.spec
         ? newMessage(
             'assistant',
-            candidateSpec
-              ? 'Playground Gemini returned a CircuitSpec and staged it for review. Its preview is hidden until you choose Ready for review; it has not been applied to your workbench.'
-              : 'Playground Gemini returned CircuitSpec text that could not be staged. You can still copy it below.',
+            extracted.accompanyingReply,
             undefined,
             {
               playgroundCircuitSpec: extracted.spec,
@@ -3056,9 +3054,7 @@ export function CircuitBuilderChat({
           )
         : newMessage(
             'assistant',
-            'Playground Gemini needs more detail before it can return a CircuitSpec. Its reply is shown below; your workbench was not changed.',
-            undefined,
-            { playgroundCircuitReply: extracted.accompanyingReply },
+            extracted.accompanyingReply,
           );
 
       setProposal(
@@ -3521,18 +3517,20 @@ export function CircuitBuilderChat({
                 playgroundSpecCopyState?.messageId === message.id
                   ? playgroundSpecCopyState.state
                   : 'idle';
+              const visibleMessageContent = message.playgroundCircuitSpec
+                ? message.playgroundCircuitReply ?? ''
+                : message.playgroundCircuitReply ?? message.content;
               return (
               <article className={`builder-chat__message is-${message.role}`} key={message.id} data-testid={`message-builder-${message.role}-${index}`}>
                 <span className="builder-chat__message-label">{message.role === 'assistant' ? 'Studio' : 'You'}</span>
-                <p>{message.content}</p>
-                {(message.playgroundCircuitSpec || message.playgroundCircuitReply) && (
+                {visibleMessageContent && <p>{visibleMessageContent}</p>}
+                {message.playgroundCircuitSpec && (
                   <section
                     className="builder-chat__playground-output"
-                    aria-label={message.playgroundCircuitSpec ? 'Generated CircuitSpec' : 'Playground Gemini reply'}
+                    aria-label="CircuitSpec code"
                     data-testid={`panel-playground-output-${index}`}
                   >
                     <div className="builder-chat__playground-output-head">
-                      <strong>{message.playgroundCircuitSpec ? 'CircuitSpec' : 'Playground Gemini reply'}</strong>
                       <button
                         type="button"
                         className="builder-chat__playground-copy"
@@ -3544,38 +3542,12 @@ export function CircuitBuilderChat({
                           : <Copy aria-hidden="true" />}
                         {outputCopyState === 'copied'
                           ? 'Copied'
-                          : message.playgroundCircuitSpec
-                            ? 'Copy CircuitSpec'
-                            : 'Copy reply'}
+                          : outputCopyState === 'error'
+                            ? 'Retry copy'
+                            : 'Copy'}
                       </button>
                     </div>
-                    {message.playgroundCircuitReply && (
-                      <p className="builder-chat__playground-reply">
-                        {message.playgroundCircuitReply}
-                      </p>
-                    )}
-                    {message.playgroundCircuitSpec && (
-                      <div
-                        className="builder-chat__preview-empty"
-                        role="note"
-                        data-testid={`status-playground-preview-hidden-${index}`}
-                      >
-                        Preview hidden until structural review begins in the staged proposal.
-                      </div>
-                    )}
-                    {message.playgroundCircuitSpec && (
-                      <pre>{message.playgroundCircuitSpec}</pre>
-                    )}
-                    {outputCopyState === 'error' && (
-                      <span className="builder-chat__playground-copy-error" role="status">
-                        Clipboard access failed.
-                      </span>
-                    )}
-                    {message.playgroundCircuitSpec && (
-                      <span className="builder-chat__playground-disclaimer">
-                        Staged for review · not applied to the workbench
-                      </span>
-                    )}
+                    <pre>{message.playgroundCircuitSpec}</pre>
                   </section>
                 )}
                 {suggestedActions.length > 0 && (

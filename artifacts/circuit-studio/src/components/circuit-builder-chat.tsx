@@ -3793,11 +3793,13 @@ export function CircuitBuilderChat({
                 playgroundSpecCopyState?.messageId === message.id
                   ? playgroundSpecCopyState.state
                   : 'idle';
-              const visibleMessageContent = message.playgroundCircuitSpec
-                ? getConcisePlaygroundReply(message.playgroundCircuitReply ?? '')
-                : message.playgroundCircuitReply
-                  ? getConcisePlaygroundReply(message.playgroundCircuitReply)
-                  : message.content;
+              const visibleMessageContent = message.buildApprovalRequest
+                ? BUILD_MODE_STANDBY_MESSAGE
+                : message.playgroundCircuitSpec
+                  ? getConcisePlaygroundReply(message.playgroundCircuitReply ?? '')
+                  : message.playgroundCircuitReply
+                    ? getConcisePlaygroundReply(message.playgroundCircuitReply)
+                    : message.content;
               return (
               <article className={`builder-chat__message is-${message.role}`} key={message.id} data-testid={`message-builder-${message.role}-${index}`}>
                 <span className="builder-chat__message-label">{message.role === 'assistant' ? 'Studio' : 'You'}</span>

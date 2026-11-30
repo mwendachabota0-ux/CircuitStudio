@@ -2176,6 +2176,22 @@ export function CircuitBuilderChat({
       setProposalSvg('');
       return;
     }
+    if (reviewSession) {
+      if (
+        ['preview', 'visual-review'].includes(reviewSession.phase) &&
+        reviewSession.validation?.errors.length === 0 &&
+        window.CircuitDraw
+      ) {
+        try {
+          setProposalSvg(window.CircuitDraw.render(proposal.spec));
+        } catch {
+          setProposalSvg('');
+        }
+      } else {
+        setProposalSvg('');
+      }
+      return;
+    }
     const inspection = inspectProposal(
       proposal.spec,
       undefined,
@@ -2183,7 +2199,7 @@ export function CircuitBuilderChat({
     );
     setProposalSvg(inspection.svg);
     if (!proposalValidation) setProposalValidation(inspection.validation);
-  }, [proposal]);
+  }, [proposal, reviewSession]);
 
   useEffect(() => {
     setRejectedProposalSvg(renderRejectedProposalPreview(rejectedProposalSpec));
@@ -2440,18 +2456,43 @@ export function CircuitBuilderChat({
     if (!proposal || !reviewSession || reviewContinuationPending || visionReviewPending) return;
     setReviewLoopError('');
     setProposalError('');
-    const inspection = inspectProposal(
-      proposal.spec,
-      asCircuitTopology(proposal.topology),
-      'ai-build',
-    );
-    setProposalValidation(inspection.validation);
     setProposalSvg('');
     setProposalPreviewOpen(false);
+    if (!window.CircuitDraw) {
+      setReviewLoopError('CircuitDraw is not ready, so validation could not run. Your CircuitSpec is unchanged.');
+      return;
+    }
+    let validation: ValidationReport;
+    try {
+      validation = window.CircuitDraw.validate(proposal.spec);
+    } catch (error) {
+      setReviewLoopError(
+        error instanceof Error
+          ? `CircuitDraw validation could not run: ${error.message}`
+          : 'CircuitDraw validation could not run. Your CircuitSpec is unchanged.',
+      );
+      return;
+    }
+    setProposalValidation(validation);
+    if (validation.errors.length === 0) {
+      try {
+        const svg = window.CircuitDraw.render(proposal.spec);
+        setProposalSvg(svg);
+        if (!svg) {
+          setReviewLoopError('CircuitDraw reported that the circuit is valid, but it did not return a preview.');
+        }
+      } catch (error) {
+        setReviewLoopError(
+          error instanceof Error
+            ? `CircuitDraw reported that the circuit is valid, but preview rendering failed: ${error.message}`
+            : 'CircuitDraw reported that the circuit is valid, but preview rendering failed.',
+        );
+      }
+    }
     setReviewSession({
       ...reviewSession,
-      phase: 'findings',
-      validation: inspection.validation,
+      phase: validation.errors.length === 0 ? 'preview' : 'findings',
+      validation,
       visionReview: undefined,
       visionModel: undefined,
       visionError: undefined,
@@ -2521,7 +2562,6 @@ export function CircuitBuilderChat({
     const sessionIdAtStart = activeSessionId;
     const abortController = new AbortController();
     reviewLoopAbortControllerRef.current = abortController;
-    const latestResponseRef: { current: CircuitBuildChatResponse | null } = { current: null };
     setReviewLoopError('');
     if (continuingAppliedReview) setPlaygroundBuildError('');
     setReviewContinuationPending(true);
@@ -2540,30 +2580,6 @@ export function CircuitBuilderChat({
         ].slice(-60),
       }));
     }
-
-    const prepareResponse = (response: CircuitBuildChatResponse) => {
-      const prepared = materializeProposalTopology(
-        enforceBuilderResponseMode(response, 'build'),
-      );
-      const candidate = prepared.proposal?.spec;
-      if (!candidate || !window.CircuitDraw) return prepared;
-      const beforeConnectivity = getConnectivitySignature(candidate, true);
-      const autoFixed = window.CircuitDraw.autoFix(candidate);
-      const afterConnectivity = getConnectivitySignature(autoFixed.spec, true);
-      if (
-        autoFixed.changes.length &&
-        !hasStablePinConnectivitySignature(beforeConnectivity, afterConnectivity)
-      ) return prepared;
-      return autoFixed.changes.length
-        ? {
-            ...prepared,
-            proposal: {
-              ...prepared.proposal!,
-              spec: preserveTopologyMaterializationErrors(candidate, autoFixed.spec),
-            },
-          }
-        : prepared;
-    };
 
     const saveAssistantResponse = (response: CircuitBuildChatResponse | null) => {
       const nextBrief = response?.brief ?? activeBrief ?? session.designBrief;
@@ -2584,51 +2600,18 @@ export function CircuitBuilderChat({
     };
 
     try {
-      const result = await runCircuitBuildAttempts({
-        initialRequest: request,
-        send: (workingRequest) => chatWithCircuitBuilder(workingRequest, {
-          signal: abortController.signal,
-        }),
-        getProposal: (response) => response.proposal?.spec ?? null,
-        prepareResponse,
-        inspectProposal: (candidate, response) =>
-          inspectProposal(
-            candidate,
-            asCircuitTopology(response.proposal?.topology),
-            'ai-build',
-          ),
-        getConnectivitySignature: (candidate) =>
-          getConnectivitySignature(candidate as CircuitSpec, true),
-        makeRepairRequest: (response, findings) =>
-          buildRepairRequest(
-            request,
-            session.designBrief,
-            findings,
-            response.proposal?.spec ?? activeSpec,
-          ),
-        makeOutputRepairRequest: buildOutputRepairRequest,
-        autoRetryEnabled: false,
+      const response = await chatWithCircuitBuilder(request, {
         signal: abortController.signal,
-        onResponse: (response) => {
-          latestResponseRef.current = response;
-        },
       });
       void queryClient.invalidateQueries({ queryKey: getGetAiUsageQueryKey() });
       if (activeSessionIdRef.current !== sessionIdAtStart) return;
-      saveAssistantResponse(result.response);
-      const candidate = result.response.proposal;
-      const inspection = result.proposalInspection;
-      if (!candidate || !inspection) {
+      saveAssistantResponse(response);
+      const candidate = response.proposal;
+      if (!candidate?.spec) {
         const message =
           'Gemini did not return an updated CircuitSpec. Your active spec and reports are unchanged; you can retry or continue in Chat.';
         setReviewLoopError(message);
         if (continuingAppliedReview) setPlaygroundBuildError(message);
-        if (continuation?.draftRevisionAtStart !== undefined && continuation.request) {
-          composerRef.current?.clearDraftIfUnchanged(
-            continuation.draftRevisionAtStart,
-            continuation.request.message,
-          );
-        }
         return;
       }
       if (continuingAppliedReview) setPlaygroundBuildError('');
@@ -2638,17 +2621,19 @@ export function CircuitBuilderChat({
           continuation.request.message,
         );
       }
-      const validationResult = inspection.validation;
       setProposal(candidate);
-      setProposalValidation(validationResult);
-      setProposalSvg(inspection.svg);
+      setProposalValidation(null);
+      setProposalSvg('');
       setProposalError('');
       setProposalRepairLesson(null);
+      setReviewImageDataUrl(null);
+      setReviewImageError('');
+      setProposalPreviewOpen(false);
       setReviewSession({
         ...session,
-        designBrief: result.response.brief ?? session.designBrief,
-        phase: validationResult.errors.length ? 'findings' : 'preview',
-        validation: validationResult,
+        designBrief: response.brief ?? session.designBrief,
+        phase: 'ready',
+        validation: undefined,
         visionReview: undefined,
         visionModel: undefined,
         visionError: undefined,
@@ -2664,67 +2649,10 @@ export function CircuitBuilderChat({
         if (continuingAppliedReview) setPlaygroundBuildError(message);
         return;
       }
-      const rejectedSpec = error instanceof CircuitBuildAttemptError
-        ? asCircuitSpec(error.rejectedProposal)
-        : null;
-      if (rejectedSpec && error instanceof CircuitBuildAttemptError) {
-        const latestResponse = latestResponseRef.current;
-        const inspection = inspectProposal(
-          rejectedSpec,
-          asCircuitTopology(latestResponse?.proposal?.topology),
-          'ai-build',
-        );
-        const validationResult: ValidationReport = {
-          ...inspection.validation,
-          errors: [...new Set([
-            ...inspection.validation.errors,
-            ...error.validationFindings,
-          ])],
-          warnings: [...new Set([
-            ...inspection.validation.warnings,
-            ...error.validationWarnings,
-          ])],
-        };
-        saveAssistantResponse(latestResponse);
-        setProposal({
-          summary: latestResponse?.proposal?.summary ?? `${rejectedSpec.title} · structural review`,
-          spec: rejectedSpec,
-          ...(latestResponse?.proposal?.topology
-            ? { topology: latestResponse.proposal.topology }
-            : {}),
-        });
-        setProposalValidation(validationResult);
-        setProposalSvg('');
-        setProposalError('');
-        setProposalRepairLesson(null);
-        setReviewSession({
-          ...session,
-          designBrief: latestResponse?.brief ?? session.designBrief,
-          phase: 'findings',
-          validation: validationResult,
-          visionReview: undefined,
-          visionModel: undefined,
-          visionError: undefined,
-          workbenchBaseFingerprint: getCircuitSpecFingerprint(activeSpec),
-        });
-        setRepairStatus('staged');
-        if (continuingAppliedReview) {
-          if (continuation?.draftRevisionAtStart !== undefined && continuation.request) {
-            composerRef.current?.clearDraftIfUnchanged(
-              continuation.draftRevisionAtStart,
-              continuation.request.message,
-            );
-          }
-          setPlaygroundBuildError('');
-          onTaskComplete('build');
-        }
-        return;
-      }
       void queryClient.invalidateQueries({ queryKey: getGetAiUsageQueryKey() });
-      const cause = error instanceof CircuitBuildAttemptError ? error.cause : error;
       const message =
-        cause instanceof Error
-          ? cause.message
+        error instanceof Error
+          ? error.message
           : 'Gemini could not continue this circuit. Your spec and reports remain available; try again.';
       setReviewLoopError(message);
       if (continuingAppliedReview) setPlaygroundBuildError(message);
@@ -4665,7 +4593,7 @@ export function CircuitBuilderChat({
                 </button>
               </div>
               <div className="builder-chat__preview-toolbar">
-                <span>{mayShowProposalPreview ? 'Schematic preview' : 'Preview hidden until a valid review candidate is returned'}</span>
+              <span>{mayShowProposalPreview ? 'Schematic preview' : 'Preview hidden until CircuitDraw reports a valid circuit'}</span>
                 {mayShowProposalPreview && proposalSvg && (
                   <button
                     type="button"
@@ -4686,69 +4614,104 @@ export function CircuitBuilderChat({
                   : <div className="builder-chat__preview-empty" data-testid="status-builder-preview-error">
                     {reviewSession
                       ? reviewSession.phase === 'ready'
-                        ? 'Run the structural review first. The generated drawing remains hidden until Gemini returns a structurally valid candidate.'
+                        ? 'Run CircuitDraw.validate first. The generated drawing remains hidden until CircuitDraw reports no errors.'
                         : reviewSession.phase === 'findings'
-                          ? 'The drawing stays hidden while findings are being sent back to Gemini.'
+                          ? 'The drawing stays hidden while CircuitDraw reports errors.'
                           : 'Preview unavailable until the returned proposal can be rendered.' 
                       : 'Preview unavailable until the proposal is valid.'}
                   </div>}
               </div>
               {(!reviewSession || reviewSession.phase !== 'ready') && (
-                <div className={`builder-chat__validation${displayedProposalValidation?.errors.length ? ' has-errors' : displayedProposalValidation?.warnings.length ? ' has-warnings' : ' is-valid'}`} data-testid="status-builder-validation">
-                {displayedStructuralErrors.length > 0 && (
-                  <div className="builder-chat__validation-group is-error">
-                    <strong>Blocking pin or wire findings</strong>
-                    <ul>{displayedStructuralErrors.map((item, index) => <li className="is-error" key={`structural-${index}`}>{item}</li>)}</ul>
-                  </div>
+              <div className={`builder-chat__validation${displayedProposalValidation?.errors.length ? ' has-errors' : displayedProposalValidation?.warnings.length ? ' has-warnings' : reviewSession && displayedProposalValidation ? ' is-valid' : ''}`} data-testid="status-builder-validation">
+                {reviewSession ? (
+                  <>
+                    {displayedProposalValidation ? (
+                      <>
+                        {displayedProposalValidation.errors.length === 0 ? (
+                          <div className="builder-chat__validation-group">
+                            <CheckCircle2 aria-hidden="true" />
+                            <strong>Circuit is valid.</strong>
+                          </div>
+                        ) : (
+                          <div className="builder-chat__validation-group is-error">
+                            <strong>CircuitDraw reported {displayedProposalValidation.errors.length} error{displayedProposalValidation.errors.length === 1 ? '' : 's'}</strong>
+                            <ul>{displayedProposalValidation.errors.map((item, index) => (
+                              <li className="is-error" key={`circuitdraw-error-${index}`}>{item}</li>
+                            ))}</ul>
+                          </div>
+                        )}
+                        {displayedProposalValidation.warnings.length > 0 && (
+                          <div className="builder-chat__validation-group is-topology">
+                            <strong>CircuitDraw warnings</strong>
+                            <ul>{displayedProposalValidation.warnings.map((item, index) => (
+                              <li key={`circuitdraw-warning-${index}`}>{item}</li>
+                            ))}</ul>
+                          </div>
+                        )}
+                        <details
+                          className="builder-chat__playground-validation-output"
+                          data-testid="details-full-circuitdraw-report"
+                        >
+                          <summary>Full CircuitDraw.validate report</summary>
+                          <pre>{JSON.stringify(displayedProposalValidation, null, 2)}</pre>
+                        </details>
+                      </>
+                    ) : (
+                      <p>CircuitDraw has not returned a validation report yet.</p>
+                    )}
+                    <p className="builder-chat__validation-disclaimer">
+                      This is the direct CircuitDraw.validate report. It does not simulate circuit behavior or prove electrical safety.
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    {displayedStructuralErrors.length > 0 && (
+                      <div className="builder-chat__validation-group is-error">
+                        <strong>Blocking pin or wire findings</strong>
+                        <ul>{displayedStructuralErrors.map((item, index) => <li className="is-error" key={`structural-${index}`}>{item}</li>)}</ul>
+                      </div>
+                    )}
+                    {displayedTopologyErrors.length > 0 && (
+                      <div className="builder-chat__validation-group is-error">
+                        <strong>Blocking circuit connection findings</strong>
+                        <ul>{displayedTopologyErrors.map((item, index) => <li className="is-error" key={`topology-error-${index}`}>{item}</li>)}</ul>
+                      </div>
+                    )}
+                    {isExternalCircuitFixProposal && (
+                      <div className="builder-chat__validation-group">
+                        <strong>No structural checks run on this user-supplied correction.</strong>
+                      </div>
+                    )}
+                    {!isExternalCircuitFixProposal &&
+                      !displayedStructuralErrors.length &&
+                      !displayedTopologyErrors.length &&
+                      !displayedTopologyWarnings.length &&
+                      !displayedLayoutWarnings.length && (
+                      <div className="builder-chat__validation-group">
+                        {displayedProposalValidation ? <CheckCircle2 aria-hidden="true" /> : null}
+                        <strong>{displayedProposalValidation
+                          ? 'Pin and wire structure passed; no tested direct short was detected.'
+                          : 'Structural findings are not available yet.'}</strong>
+                      </div>
+                    )}
+                    {displayedTopologyWarnings.length > 0 && (
+                      <div className="builder-chat__validation-group is-topology">
+                        <strong>Circuit connection warnings</strong>
+                        <ul>{displayedTopologyWarnings.map((item, index) => <li key={`topology-warning-${index}`}>{item}</li>)}</ul>
+                      </div>
+                    )}
+                    {displayedLayoutWarnings.length > 0 && (
+                      <div className="builder-chat__validation-group">
+                        <strong>Pin, wire, and drawing findings</strong>
+                        <ul>{displayedLayoutWarnings.map((item, index) => <li key={`layout-warning-${index}`}>{item}</li>)}</ul>
+                      </div>
+                    )}
+                    {proposalError && <p>{proposalError}</p>}
+                    <p className="builder-chat__validation-disclaimer">{isExternalCircuitFixProposal
+                      ? 'User-provided corrections are shown without structural pass/fail checks. Review them before applying.'
+                      : 'Structural checks apply to AI-generated Build proposals only. They do not simulate the circuit or prove electrical correctness or safety.'}</p>
+                  </>
                 )}
-                {displayedTopologyErrors.length > 0 && (
-                  <div className="builder-chat__validation-group is-error">
-                    <strong>Blocking circuit connection findings</strong>
-                    <ul>{displayedTopologyErrors.map((item, index) => <li className="is-error" key={`topology-error-${index}`}>{item}</li>)}</ul>
-                  </div>
-                )}
-                {isExternalCircuitFixProposal && (
-                  <div className="builder-chat__validation-group">
-                    <strong>No structural checks run on this user-supplied correction.</strong>
-                  </div>
-                )}
-                {!isExternalCircuitFixProposal &&
-                  !displayedStructuralErrors.length &&
-                  !displayedTopologyErrors.length &&
-                  !displayedTopologyWarnings.length &&
-                  !displayedLayoutWarnings.length && (
-                  <div className="builder-chat__validation-group">
-                    {displayedProposalValidation ? <CheckCircle2 aria-hidden="true" /> : null}
-                    <strong>{displayedProposalValidation
-                      ? 'Pin and wire structure passed; no tested direct short was detected.'
-                      : 'Structural findings are not available yet.'}</strong>
-                  </div>
-                )}
-                {displayedTopologyWarnings.length > 0 && (
-                  <div className="builder-chat__validation-group is-topology">
-                    <strong>Circuit connection warnings</strong>
-                    <ul>{displayedTopologyWarnings.map((item, index) => <li key={`topology-warning-${index}`}>{item}</li>)}</ul>
-                  </div>
-                )}
-                {displayedLayoutWarnings.length > 0 && (
-                  <div className="builder-chat__validation-group">
-                    <strong>Pin, wire, and drawing findings</strong>
-                    <ul>{displayedLayoutWarnings.map((item, index) => <li key={`layout-warning-${index}`}>{item}</li>)}</ul>
-                  </div>
-                )}
-                {reviewSession?.phase === 'findings' && displayedProposalValidation && (
-                  <details
-                    className="builder-chat__playground-validation-output"
-                    data-testid="details-full-circuitdraw-report"
-                  >
-                    <summary>Full CircuitDraw validation report</summary>
-                    <pre>{JSON.stringify(displayedProposalValidation, null, 2)}</pre>
-                  </details>
-                )}
-                {proposalError && <p>{proposalError}</p>}
-                <p className="builder-chat__validation-disclaimer">{isExternalCircuitFixProposal
-                  ? 'User-provided corrections are shown without structural pass/fail checks. Review them before applying.'
-                  : 'Structural checks apply to AI-generated Build proposals only. They do not simulate the circuit or prove electrical correctness or safety.'}</p>
               </div>
               )}
               {!reviewSession && <div className="builder-chat__quality-review" data-testid="panel-proposal-quality-review">

@@ -1215,6 +1215,9 @@ components:
         phase:
           type: string
           enum: [ready, findings, preview, visual-review]
+        validationEngineVersion:
+          type: integer
+          enum: [1]
         validation:
           $ref: "#/components/schemas/CircuitBuilderRepairValidation"
         visionReview:

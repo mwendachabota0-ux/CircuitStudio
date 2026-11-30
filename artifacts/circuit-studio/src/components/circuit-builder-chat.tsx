@@ -821,6 +821,13 @@ function extractPlaygroundSpec(reply: string): {
   return { spec: null, accompanyingReply: reply.trim() };
 }
 
+function getConcisePlaygroundReply(reply: string): string {
+  const internalReportHeading =
+    /(?:^|\n)\s*(?:#{1,6}\s*)?(?:\*\*)?validation\s*(?:&|and)\s*repair\s+summary\b/i;
+  const match = internalReportHeading.exec(reply);
+  return match ? reply.slice(0, match.index).trim() : reply.trim();
+}
+
 function isCircuitBuildRequest(value: unknown): value is CircuitBuildChatInput {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
   const request = value as Partial<CircuitBuildChatInput>;
@@ -3518,8 +3525,10 @@ export function CircuitBuilderChat({
                   ? playgroundSpecCopyState.state
                   : 'idle';
               const visibleMessageContent = message.playgroundCircuitSpec
-                ? message.playgroundCircuitReply ?? ''
-                : message.playgroundCircuitReply ?? message.content;
+                ? getConcisePlaygroundReply(message.playgroundCircuitReply ?? '')
+                : message.playgroundCircuitReply
+                  ? getConcisePlaygroundReply(message.playgroundCircuitReply)
+                  : message.content;
               return (
               <article className={`builder-chat__message is-${message.role}`} key={message.id} data-testid={`message-builder-${message.role}-${index}`}>
                 <span className="builder-chat__message-label">{message.role === 'assistant' ? 'Studio' : 'You'}</span>
@@ -3531,9 +3540,14 @@ export function CircuitBuilderChat({
                     data-testid={`panel-playground-output-${index}`}
                   >
                     <div className="builder-chat__playground-output-head">
+                      <details className="builder-chat__playground-code">
+                        <summary>View CircuitSpec</summary>
+                        <pre>{message.playgroundCircuitSpec}</pre>
+                      </details>
                       <button
                         type="button"
                         className="builder-chat__playground-copy"
+                        aria-label="Copy CircuitSpec"
                         onClick={() => void copyPlaygroundOutput(message)}
                         data-testid={`button-copy-playground-output-${index}`}
                       >
@@ -3547,7 +3561,6 @@ export function CircuitBuilderChat({
                             : 'Copy'}
                       </button>
                     </div>
-                    <pre>{message.playgroundCircuitSpec}</pre>
                   </section>
                 )}
                 {suggestedActions.length > 0 && (

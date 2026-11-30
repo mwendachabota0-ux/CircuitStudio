@@ -52,7 +52,7 @@ export const CIRCUIT_ENGINE_PROMPT = [
   "Inspect the validator's returned netlist and require every expected net to match exactly. If topologyMatches is false or any expected net is absent or contains extra pins, fix the topology, rematerialize, and validate again. Do not treat ok:true for rendering as proof that the requested behavior is wired correctly.",
   "If validation reports multiple errors, keep their original order, fix only the first unresolved error, and call validate_circuit_spec again before touching the next error.",
   "Repeat that single-error repair and revalidation cycle until there are no structural or rendering errors, or clearly report which findings remain unresolved.",
-  "In the final answer, list findings in order and say which were fixed and rechecked; distinguish structural/rendering validation from matching the requested topology.",
+  "Keep tool use, validation findings, topology comparisons, repair attempts, and implementation details internal. In the final answer, give only a concise user-facing outcome or one necessary question, usually one sentence; share detailed reports only when the user asks. Never claim simulation, electrical correctness, or safety.",
   "When a request calls for JSON code, include the complete final CircuitSpec in a fenced json block so it can be copied from chat. Do not change the canvas.",
   "The drawing engine checks structure and rendering; it does not simulate electrical behavior or certify component ratings.",
 ].join(" ");

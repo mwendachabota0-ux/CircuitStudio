@@ -337,12 +337,27 @@
   min-height: 36px;
   padding: 6px 9px;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 10px;
   border-bottom: 1px solid var(--chat-rule);
   color: var(--chat-ink);
   font-size: 9px;
+}
+
+.builder-chat__playground-code {
+  flex: 1;
+  min-width: 0;
+}
+
+.builder-chat__playground-code summary {
+  min-height: 26px;
+  display: flex;
+  align-items: center;
+  color: var(--chat-ink);
+  font-size: 9px;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 .builder-chat__playground-copy {

@@ -4044,7 +4044,7 @@ export function CircuitBuilderChat({
             <section className="builder-chat__proposal" aria-label="Proposed circuit draft" data-testid="panel-builder-proposal">
               <div className="builder-chat__proposal-head">
                 <div>
-                  <p className="builder-chat__eyebrow">Draft</p>
+                  <p className="builder-chat__eyebrow">Circuit Draft</p>
                   <h3>{proposal.summary}</h3>
                 </div>
                 <button type="button" className="builder-chat__icon-link" aria-label="Discard proposal" onClick={discardProposal} disabled={visionReviewPending} data-testid="button-discard-proposal">

@@ -1108,7 +1108,7 @@ export function CircuitBuilderChat({
     query: { queryKey: getGetAiUsageQueryKey(), retry: 1 },
   });
   const [historyBootstrap] = useState(() => readBuilderHistoryBootstrap(storageKey, currentSpec));
-  const [autoRetryEnabled, setAutoRetryEnabled] = useState(
+  const [autoRetryEnabled] = useState(
     () => readAutoRetryPreference(autoRetryStorageKey),
   );
   const [sessions, setSessions] = useState<BuilderHistoryEntry[]>(historyBootstrap.sessions);
@@ -3730,21 +3730,6 @@ export function CircuitBuilderChat({
             <Wrench aria-hidden="true" /> Build
           </button>
         </div>
-        <button
-          type="button"
-          className={`builder-chat__auto-retry${autoRetryEnabled ? ' is-on' : ''}`}
-          aria-pressed={autoRetryEnabled}
-          aria-label={`Automatic fixes ${autoRetryEnabled ? 'on' : 'off'}`}
-          title={autoRetryEnabled
-            ? 'Try to correct drawing issues automatically.'
-            : 'Show drawing issues so you can decide what to do next.'}
-          onClick={() => setAutoRetryEnabled((enabled) => !enabled)}
-          disabled={chatMutation.isPending || requestCycleActive || playgroundBuildPending}
-          data-testid="button-auto-retry-toggle"
-        >
-          <span>Auto-fix</span>
-          <strong>{autoRetryEnabled ? 'On' : 'Off'}</strong>
-        </button>
         <p className="builder-chat__sr-only" role="status" aria-live="polite" data-testid="status-builder-mode">{mode === 'chat' ? 'Clarify the idea, no edits proposed' : 'Shape an editable draft for review'}</p>
       </div>
       {playgroundBuildError && (

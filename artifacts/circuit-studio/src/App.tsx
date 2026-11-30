@@ -1036,19 +1036,6 @@ function Studio({ userId }: { userId: string }) {
             <div className="canvas-toolbar">
               <div className="canvas-name"><span className="section-icon"><CircuitBoard /></span><strong>{spec.title || 'Untitled circuit'}</strong>{import.meta.env.DEV && <span>{elementCount} elements</span>}</div>
               <div className="toolbar-actions">
-                <button
-                  className="toolbar-link-button"
-                  type="button"
-                  aria-pressed={currentSpecChecked}
-                  title={currentSpecChecked ? 'Hide drawing check' : 'Check this drawing on request'}
-                  data-testid="button-check-drawing"
-                  onClick={() => setCheckedSpecSignature(
-                    currentSpecChecked ? null : specSignature,
-                  )}
-                >
-                  {currentSpecChecked ? <X /> : <ScanSearch />}
-                  {currentSpecChecked ? 'Hide check' : 'Check drawing'}
-                </button>
                 <button className="toolbar-link-button" data-testid="button-load-example" onClick={loadExample} title="Load the FM transmitter example" disabled={!!jsonRepairRequest}><CircuitBoard /> Load example</button>
                 <div className="download-menu">
                   <button className="toolbar-link-button toolbar-icon-button" type="button" aria-label="Open downloads" title="Downloads" aria-expanded={downloadMenuOpen} aria-haspopup="menu" data-testid="button-download-menu" onClick={() => setDownloadMenuOpen((open) => !open)} disabled={!svg && !bomRows.length}><Download aria-hidden="true" /></button>

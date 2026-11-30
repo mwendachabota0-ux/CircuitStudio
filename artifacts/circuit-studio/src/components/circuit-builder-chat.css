@@ -150,37 +150,6 @@
 }
 
 .builder-chat__mode-tabs button svg { width: 13px; height: 13px; }
-.builder-chat__auto-retry {
-  min-height: 28px;
-  margin-left: auto;
-  padding: 4px 8px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  border: 1px solid #d9d8ce;
-  border-radius: 7px;
-  background: #fffefa;
-  color: #66736d;
-  font-size: 9px;
-  font-weight: 600;
-  white-space: nowrap;
-  transition: background .16s ease, border-color .16s ease, color .16s ease;
-}
-
-.builder-chat__auto-retry:hover { border-color: #a8b7a9; }
-.builder-chat__auto-retry strong {
-  color: #7a847e;
-  font: inherit;
-}
-
-.builder-chat__auto-retry.is-on {
-  border-color: #b7d2bf;
-  background: #edf5ed;
-  color: #356a50;
-}
-
-.builder-chat__auto-retry.is-on strong { color: #176b55; }
-.builder-chat__auto-retry:disabled { cursor: not-allowed; opacity: .55; }
 .builder-chat__repair-notice {
   display: flex;
   align-items: center;
@@ -1490,7 +1459,6 @@
 @media (max-width: 430px) {
   .builder-chat__usage { max-width: 116px; font-size: 8px; }
   .builder-chat__mode-row { align-items: center; flex-wrap: wrap; }
-  .builder-chat__auto-retry { margin-left: auto; }
   .builder-chat__composer-foot { align-items: flex-end; }
   .builder-chat__composer-foot > span { max-width: 190px; }
   .builder-chat__brief-content { grid-template-columns: 1fr; }

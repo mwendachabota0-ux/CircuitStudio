@@ -15,13 +15,28 @@ const plan = {
   ],
   steps: [
     {
-      title: "Create the supply and control section",
-      task: "Build the supply and transistor control stage.",
+      title: "Establish the 9 V supply",
+      task: "Add the requested 9 V source to the draft.",
       requirementIds: ["R1"],
     },
     {
-      title: "Add the relay and verify the full circuit",
-      task: "Add the relay section and check all stated connections.",
+      title: "Add the control stage",
+      task: "Create the transistor control stage using the existing supply.",
+      requirementIds: ["R1"],
+    },
+    {
+      title: "Add the isolated relay coil",
+      task: "Add the relay coil and keep it separate from its contacts.",
+      requirementIds: ["R2"],
+    },
+    {
+      title: "Connect the relay contacts",
+      task: "Add the contact connections without joining them to the coil.",
+      requirementIds: ["R2"],
+    },
+    {
+      title: "Validate the complete circuit",
+      task: "Check the full circuit and all stated supply and relay requirements.",
       requirementIds: ["R1", "R2"],
     },
   ],
@@ -58,6 +73,28 @@ test("a valid plan assigns every explicit requirement to ordered steps", () => {
   assert.deepEqual(parseCircuitBuildBreakdown(plan), plan);
 });
 
+test("the planner can choose the phase count to fit the request", () => {
+  const onePhasePlan = {
+    ...plan,
+    steps: [{
+      title: "Build and validate the requested circuit",
+      task: "Complete the supply and relay requirements in one coherent draft.",
+      requirementIds: ["R1", "R2"],
+    }],
+  };
+  assert.equal(parseCircuitBuildBreakdown(onePhasePlan).steps.length, 1);
+
+  const twelvePhasePlan = {
+    ...plan,
+    steps: Array.from({ length: 12 }, (_, index) => ({
+      title: `Circuit phase ${index + 1}`,
+      task: `Complete coherent circuit phase ${index + 1}.`,
+      requirementIds: index === 11 ? ["R1", "R2"] : [index % 2 === 0 ? "R1" : "R2"],
+    })),
+  };
+  assert.equal(parseCircuitBuildBreakdown(twelvePhasePlan).steps.length, 12);
+});
+
 test("a plan is rejected when it drops a requirement or refers to an unknown one", () => {
   assert.throws(
     () => parseCircuitBuildBreakdown({
@@ -77,7 +114,7 @@ test("a plan is rejected when it drops a requirement or refers to an unknown one
 
 test("each Gemini phase prompt carries all requirements and the previous full spec", () => {
   const previousSpec = '{"title":"Working draft","elements":[]}';
-  const prompt = buildCircuitBuildStepPrompt(plan, 1, previousSpec);
+  const prompt = buildCircuitBuildStepPrompt(plan, 4, previousSpec);
 
   assert.match(prompt, /R1: Use a 9 V battery/);
   assert.match(prompt, /R2: Keep the relay coil separate/);

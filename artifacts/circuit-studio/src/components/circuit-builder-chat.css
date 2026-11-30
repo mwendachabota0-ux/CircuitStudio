@@ -368,6 +368,72 @@
   color: var(--chat-ink) !important;
 }
 
+.builder-chat__playground-inspection {
+  display: grid;
+  gap: 7px;
+  padding: 8px 10px 10px;
+  border-top: 1px solid var(--chat-rule);
+  background: #fbfaf6;
+}
+
+.builder-chat__playground-inspection .builder-chat__preview-toolbar {
+  margin-top: 0;
+}
+
+.builder-chat__playground-inspection .builder-chat__preview-toolbar strong {
+  overflow: hidden;
+  color: var(--chat-ink);
+  font: 600 9px var(--app-font-sans);
+  letter-spacing: normal;
+  text-overflow: ellipsis;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.builder-chat__playground-preview {
+  min-height: 125px;
+  max-height: 230px;
+}
+
+.builder-chat__playground-preview .builder-chat__svg {
+  min-height: 125px;
+}
+
+.builder-chat__playground-preview .builder-chat__svg svg {
+  max-height: 220px;
+}
+
+.builder-chat__playground-inspection .builder-chat__validation {
+  margin-top: 0;
+}
+
+.builder-chat__playground-validation-output {
+  width: 100%;
+  border-top: 1px solid var(--chat-rule);
+}
+
+.builder-chat__playground-validation-output summary {
+  padding: 7px 0 2px;
+  color: var(--chat-muted);
+  font-size: 8px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.builder-chat__playground-validation-output pre {
+  max-height: 220px;
+  overflow: auto;
+  margin: 5px 0 0;
+  padding: 8px;
+  border: 1px solid var(--chat-rule);
+  border-radius: 5px;
+  background: #f5f3ed;
+  color: var(--chat-ink);
+  font: 8px/1.5 var(--app-font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .builder-chat__playground-output pre {
   max-height: min(420px, 52vh);
   overflow: auto;

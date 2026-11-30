@@ -5,7 +5,6 @@ const MAX_GROQ_ATTEMPTS = 3;
 const GROQ_REQUEST_TIMEOUT_MS = 45_000;
 
 export const CIRCUIT_BUILD_BREAKDOWN_THRESHOLD_CHARS = 4_000;
-export const MAX_CIRCUIT_BUILD_BREAKDOWN_STEPS = 4;
 
 export type CircuitBuildRequirement = {
   id: string;
@@ -88,8 +87,7 @@ export function parseCircuitBuildBreakdown(
     requirementsValue.length === 0 ||
     requirementsValue.length > 24 ||
     !Array.isArray(stepsValue) ||
-    stepsValue.length < 2 ||
-    stepsValue.length > MAX_CIRCUIT_BUILD_BREAKDOWN_STEPS
+    stepsValue.length === 0
   ) {
     throw new Error("The Groq plan is incomplete or too large.");
   }
@@ -248,7 +246,7 @@ export async function createCircuitBuildBreakdown(
                 "Turn a long circuit request into a faithful, dependency-ordered plan for another model to execute in stages.",
                 "Do not design the circuit, choose unspecified values, change constraints, infer ratings, or decide electrical safety.",
                 "Extract every explicit requirement, preserving component names, pin names, values, units, quantities, connections, exclusions, and requested output exactly. Assign stable IDs R1, R2, and so on.",
-                "Create 2 to 4 cumulative phases for one evolving circuit. Each phase must extend the same complete draft, not create an unrelated circuit. Assign every requirement ID to at least one phase. Put full-circuit checks in the final phase.",
+                "First understand the full request, then assess its workload: distinct subsystems, component and connection groups, dependencies, and how much each phase must validate. Choose the number of phases that best fits that workload; there is no preferred or fixed phase count. Use small, doable, meaningful cumulative phases for one evolving circuit. Make each phase one coherent subsystem or closely related group of parts and connections; split complex work rather than bundling several major features. Every phase extends the same complete draft, not an unrelated circuit. Do not add filler phases, invent requirements, or split simple details arbitrarily. Assign every requirement ID to at least one phase, and put full-circuit checks in the final phase.",
                 "If a critical detail is missing, preserve it as an explicit unresolved requirement; do not fill it with a guess.",
                 'Return only one JSON object: {"summary":"...","requirements":[{"id":"R1","text":"..."}],"steps":[{"title":"...","task":"...","requirementIds":["R1"]}]}.',
               ].join(" "),

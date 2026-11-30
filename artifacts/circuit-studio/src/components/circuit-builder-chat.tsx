@@ -323,6 +323,154 @@ function inspectProposal(
   }
 }
 
+type PlaygroundCircuitInspection = {
+  title: string;
+  svg: string;
+  validation: ValidationReport | null;
+  validationError: string | null;
+  previewError: string | null;
+};
+
+function inspectPlaygroundCircuitSpec(specJson: string): PlaygroundCircuitInspection {
+  let spec: unknown;
+  try {
+    spec = JSON.parse(specJson);
+  } catch {
+    return {
+      title: 'Generated circuit',
+      svg: '',
+      validation: null,
+      validationError: 'The returned CircuitSpec could not be parsed.',
+      previewError: 'The returned CircuitSpec could not be parsed.',
+    };
+  }
+
+  if (!isCircuitSpec(spec)) {
+    return {
+      title: 'Generated circuit',
+      svg: '',
+      validation: null,
+      validationError: 'The response is not a complete CircuitSpec.',
+      previewError: 'The response is not a complete CircuitSpec.',
+    };
+  }
+
+  if (typeof window === 'undefined' || !window.CircuitDraw) {
+    return {
+      title: spec.title,
+      svg: '',
+      validation: null,
+      validationError: 'CircuitDraw is not ready, so validation could not run.',
+      previewError: 'CircuitDraw is not ready, so a preview could not be rendered.',
+    };
+  }
+
+  let validation: ValidationReport | null = null;
+  let validationError: string | null = null;
+  let svg = '';
+  let previewError: string | null = null;
+
+  try {
+    validation = window.CircuitDraw.validate(spec, { requireConnectedWireEnds: true });
+  } catch (error) {
+    validationError = error instanceof Error
+      ? error.message
+      : 'CircuitDraw validation could not run.';
+  }
+
+  try {
+    svg = window.CircuitDraw.render(spec, { allowStructuralErrors: true });
+    if (!svg) previewError = 'CircuitDraw did not return a schematic preview.';
+  } catch (error) {
+    previewError = error instanceof Error
+      ? error.message
+      : 'CircuitDraw could not render this schematic.';
+  }
+
+  return { title: spec.title, svg, validation, validationError, previewError };
+}
+
+function PlaygroundCircuitPreview({
+  specJson,
+  messageIndex,
+}: {
+  specJson: string;
+  messageIndex: number;
+}) {
+  const inspection = useMemo(() => inspectPlaygroundCircuitSpec(specJson), [specJson]);
+  const validation = inspection.validation;
+  const errors = validation
+    ? [...new Set([...validation.errors, ...(validation.topologyErrors ?? [])])]
+    : [];
+  const warnings = validation
+    ? [...new Set([...validation.warnings, ...(validation.topologyWarnings ?? [])])]
+    : [];
+
+  return (
+    <section
+      className="builder-chat__playground-inspection"
+      aria-label="CircuitDraw preview and validation"
+      data-testid={`panel-playground-inspection-${messageIndex}`}
+    >
+      <div className="builder-chat__preview-toolbar">
+        <span>Schematic preview</span>
+        <strong>{inspection.title}</strong>
+      </div>
+      <div
+        className="builder-chat__preview builder-chat__playground-preview"
+        data-testid={`preview-playground-circuit-${messageIndex}`}
+      >
+        {inspection.svg
+          ? <div
+              className="builder-chat__svg"
+              role="img"
+              aria-label={`Circuit preview: ${inspection.title}`}
+              dangerouslySetInnerHTML={{ __html: inspection.svg }}
+            />
+          : <p className="builder-chat__preview-empty" role="status">
+              {inspection.previewError ?? 'Preview unavailable.'}
+            </p>}
+      </div>
+      <div
+        className={`builder-chat__validation${errors.length ? ' has-errors' : warnings.length ? ' has-warnings' : ''}`}
+        role="status"
+        data-testid={`status-playground-validation-${messageIndex}`}
+      >
+        {inspection.validationError && <p>{inspection.validationError}</p>}
+        {validation && errors.length === 0 && (
+          <div className="builder-chat__validation-group">
+            <CheckCircle2 aria-hidden="true" />
+            <strong>{warnings.length
+              ? `CircuitDraw validation passed with ${warnings.length} warning${warnings.length === 1 ? '' : 's'}.`
+              : 'CircuitDraw validation passed with no findings.'}</strong>
+          </div>
+        )}
+        {errors.length > 0 && (
+          <div className="builder-chat__validation-group is-error">
+            <strong>{errors.length} CircuitDraw error{errors.length === 1 ? '' : 's'}</strong>
+            <ul>{errors.map((item, index) => <li key={`playground-error-${index}`}>{item}</li>)}</ul>
+          </div>
+        )}
+        {warnings.length > 0 && (
+          <div className="builder-chat__validation-group is-topology">
+            <strong>{warnings.length} CircuitDraw warning{warnings.length === 1 ? '' : 's'}</strong>
+            <ul>{warnings.map((item, index) => <li key={`playground-warning-${index}`}>{item}</li>)}</ul>
+          </div>
+        )}
+        {validation && (
+          <details className="builder-chat__playground-validation-output">
+            <summary>Full CircuitDraw.validate output</summary>
+            <pre>{JSON.stringify(validation, null, 2)}</pre>
+          </details>
+        )}
+        <p className="builder-chat__validation-disclaimer">
+          Structural validation does not simulate circuit behavior or verify electrical safety. This preview is not applied to your workbench.
+        </p>
+      </div>
+    </section>
+  );
+}
+
 function materializeProposalTopology(
   response: CircuitBuildChatResponse,
 ): CircuitBuildChatResponse {
@@ -598,11 +746,11 @@ function readSavedState(key: string): SavedState {
 }
 
 function readAutoRetryPreference(key: string): boolean {
-  if (typeof window === 'undefined') return true;
+  if (typeof window === 'undefined') return false;
   try {
-    return window.localStorage.getItem(key) !== 'false';
+    return window.localStorage.getItem(key) === 'true';
   } catch {
-    return true;
+    return false;
   }
 }
 
@@ -886,7 +1034,7 @@ export function CircuitBuilderChat({
   const storageKey = getBuilderHistoryStorageKey(userId);
   const historyStorageKey = `${storageKey}:history-v1`;
   const activeSessionStorageKey = `${storageKey}:active-session-v1`;
-  const autoRetryStorageKey = `${storageKey}:auto-retry-v1`;
+  const autoRetryStorageKey = `${storageKey}:auto-retry-v2`;
   const queryClient = useQueryClient();
   const historyQuery = useListCircuitBuilderHistory({
     query: {
@@ -2582,9 +2730,8 @@ export function CircuitBuilderChat({
     }));
 
     if (requestMode === 'build') {
-      // Build-mode submissions go to Playground Gemini only. The legacy
-      // runRequest path stages a Studio proposal and runs preview, review,
-      // validation, and repair work, which is intentionally paused here.
+      // Keep Gemini-backed Playground builds separate from the legacy Studio
+      // repair flow; returned specs are previewed and checked without applying them.
       clearProposalQualityReview();
       const standby: StandbyBuildWork = { request };
       composerRef.current?.clearDraftIfUnchanged(draftRevisionAtStart, normalizedContent);
@@ -3443,6 +3590,12 @@ export function CircuitBuilderChat({
                       <p className="builder-chat__playground-reply">
                         {message.playgroundCircuitReply}
                       </p>
+                    )}
+                    {message.playgroundCircuitSpec && (
+                      <PlaygroundCircuitPreview
+                        specJson={message.playgroundCircuitSpec}
+                        messageIndex={index}
+                      />
                     )}
                     {message.playgroundCircuitSpec && (
                       <pre>{message.playgroundCircuitSpec}</pre>

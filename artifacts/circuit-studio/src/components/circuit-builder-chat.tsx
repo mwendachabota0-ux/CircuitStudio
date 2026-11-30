@@ -3314,7 +3314,7 @@ export function CircuitBuilderChat({
     );
   };
 
-  const reviseProposalFromVision = async () => {
+  const reviseProposalFromVision = () => {
     const currentProposal = proposal;
     const session = reviewSession;
     const visualReview = session?.visionReview;
@@ -3343,22 +3343,24 @@ export function CircuitBuilderChat({
       brief: saved.brief,
     });
 
-    setRejectedProposalSpec(revisionSpec);
-    setRejectedProposalSvg(renderRejectedProposalPreview(revisionSpec));
+    // Vision revisions use the same Playground Gemini path as Build, not the legacy repair UI.
+    const standby: StandbyBuildWork = { request };
+    setMode('build');
+    setPlaygroundBuildError('');
+    setRejectedProposalSpec(null);
+    setRejectedProposalSvg('');
+    setRetryFeedback(null);
+    setRepairDiagnostics([]);
+    setRetryAttempt(0);
+    setRetryKind(null);
     setSaved((current) => ({
       ...current,
+      standbyBuildWork: standby,
       messages: [...current.messages, newMessage('user', request.message)].slice(-60),
     }));
     discardProposal();
-    await runRequest(
-      request,
-      composerRef.current?.getDraftRevision() ?? 0,
-      undefined,
-      true,
-      true,
-      undefined,
-      revisionSpec,
-    );
+    clearProposalQualityReview();
+    void sendStandbyBuildToPlayground(standby);
   };
 
   const applyProposal = (confirmReplacingWorkbench = false) => {

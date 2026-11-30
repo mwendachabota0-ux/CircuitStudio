@@ -20,3 +20,11 @@ After a staged CircuitSpec is explicitly applied, later Build edits must continu
 **Why:** The user specified that every post-apply edit should use the current applied CircuitSpec in the same Gemini conversation rather than restarting generation.
 
 **How to apply:** Keep the review session after apply and use the latest active spec and saved session context for follow-up Build requests.
+
+## Visual-feedback revisions
+
+After Groq Vision reviews a drawing, send its findings and the current CircuitSpec to the same Playground Gemini Build flow used for normal builds. Do not route this revision through the legacy Studio repair runner or show its rejected-proposal/correction interface for the Playground revision.
+
+**Why:** The user confirmed that the existing Playground stages are correct and asked for only the post-vision handoff to change.
+
+**How to apply:** Keep the Groq visual review stage intact, convert its prioritized findings into advisory Gemini build context, and stage the returned proposal through the Playground path without marking the current proposal as rejected.

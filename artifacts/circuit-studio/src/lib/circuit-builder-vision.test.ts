@@ -78,6 +78,13 @@ test('prepares a Gemini revision with the exact proposal and goal as context', (
   assert.equal(request.mode, 'build');
   assert.equal(request.currentSpec, proposal);
   assert.equal(request.visionFeedback?.originalGoal, goal);
+  assert.match(request.message, /Original goal: Build an LED indicator\./);
+  assert.match(request.message, /\[CRITICAL\] Connections/);
+  assert.ok(
+    request.message.indexOf('[CRITICAL]') <
+      request.message.indexOf('[MINOR]'),
+  );
+  assert.match(request.message, /not electrical validation or safety certification/i);
   assert.deepEqual(
     request.visionFeedback?.review.findings.map((finding) => finding.severity),
     ['critical', 'major', 'minor'],

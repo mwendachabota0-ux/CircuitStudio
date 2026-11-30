@@ -84,11 +84,30 @@ export function buildVisionRevisionRequest(input: {
     ...input.review,
     findings: prioritizeVisionFindings(input.review.findings),
   };
+  const visualFeedback = [
+    `Visual verdict: ${revision.verdict}. ${revision.summary.slice(0, 1600)}`,
+    revision.findings.length
+      ? `Prioritized visual findings:\n${revision.findings
+          .slice(0, 12)
+          .map((finding, index) =>
+            `${index + 1}. [${finding.severity.toUpperCase()}] ${finding.category.slice(0, 120)}: ${finding.observation.slice(0, 500)} Improvement target: ${finding.recommendation.slice(0, 500)}`,
+          )
+          .join('\n')}`
+      : '',
+    revision.uncertainties.length
+      ? `Visual uncertainties:\n${revision.uncertainties
+          .slice(0, 8)
+          .map((item) => item.slice(0, 300))
+          .join('\n')}`
+      : '',
+  ].filter(Boolean).join('\n\n').slice(0, 9000);
   return {
     message: [
-      'Revise this staged circuit proposal using the visual review as advisory, prioritized context.',
-      'Respect the original goal and all stated requirements. Address material visual findings where they warrant a change; minor styling notes may be set aside.',
-      'Return a new staged proposal for review. Do not apply it to the workbench.',
+      'Revise the current CircuitSpec using the following advisory visual feedback from the Playground review flow.',
+      `Original goal: ${originalGoal}`,
+      'Preserve the goal, explicit requirements, component identities, and stated values. Address material visual findings where they warrant a change; minor or note-level preferences may be set aside when cosmetic or unnecessary.',
+      visualFeedback,
+      'Return a complete CircuitSpec for a new staged proposal. Do not apply it to the workbench. Visual review is not electrical validation or safety certification.',
     ].join(' '),
     mode: 'build',
     currentSpec: input.proposal,

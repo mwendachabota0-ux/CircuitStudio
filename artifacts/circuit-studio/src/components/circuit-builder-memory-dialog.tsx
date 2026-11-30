@@ -26,7 +26,7 @@ const categoryLabels: Record<CircuitBuilderMemory['category'], string> = {
   'work-style': 'How you like to work',
   'design-decision': 'Circuit decision',
   'past-context': 'Project context',
-  'repair-lesson': 'Repair lesson',
+  'repair-lesson': 'Drawing note',
   'design-feedback': 'Proposal feedback',
 };
 
@@ -117,8 +117,10 @@ export function CircuitBuilderMemoryDialog({
         return next;
       });
       await refreshMemories();
-    } catch {
-      setActionError('Could not save memory. Try again.');
+    } catch (saveError) {
+      setActionError(import.meta.env.DEV && saveError instanceof Error
+        ? saveError.message
+        : 'Could not save memory. Try again.');
     }
   };
 
@@ -132,8 +134,10 @@ export function CircuitBuilderMemoryDialog({
         return next;
       });
       await refreshMemories();
-    } catch {
-      setActionError('Could not remove memory. Try again.');
+    } catch (removeError) {
+      setActionError(import.meta.env.DEV && removeError instanceof Error
+        ? removeError.message
+        : 'Could not remove memory. Try again.');
     }
   };
 
@@ -144,8 +148,10 @@ export function CircuitBuilderMemoryDialog({
       setDrafts({});
       setConfirmClear(false);
       await refreshMemories();
-    } catch {
-      setActionError('Could not clear memories. Try again.');
+    } catch (clearError) {
+      setActionError(import.meta.env.DEV && clearError instanceof Error
+        ? clearError.message
+        : 'Could not clear memories. Try again.');
     }
   };
 
@@ -182,13 +188,10 @@ export function CircuitBuilderMemoryDialog({
               aria-label="Saved memory details"
               data-testid="memory-help"
             >
-              <p>Memories save separately from chats. Checked repairs can save a lesson.</p>
+              <p>Saved notes are separate from your chat history.</p>
               <p>Proposal feedback and AI review notes are private to this account and may guide similar future requests. Edit or remove them here.</p>
-              <p>Generalized review guidance is shared with everyone only after it appears across at least three reviews. It excludes raw circuits and requests.</p>
-              <p>
-                First import scans up to 12 recent sessions for reusable assumptions.
-                Chats are not saved or used to train Gemini.
-              </p>
+              <p>General drawing guidance may be shared after repeated feedback; it excludes your circuit and request.</p>
+              <p>Chat history is saved to your account and is not shared as drawing guidance.</p>
             </div>
           )}
         </DialogHeader>
@@ -225,7 +228,9 @@ export function CircuitBuilderMemoryDialog({
         )}
         {memoriesQuery.isError && (
           <p className="builder-memory-dialog__error" role="alert">
-            Could not load memories. Reopen to try again.
+            {import.meta.env.DEV && memoriesQuery.error instanceof Error
+              ? memoriesQuery.error.message
+              : 'Could not load memories. Reopen to try again.'}
           </p>
         )}
         {memoriesQuery.data?.length === 0 && !memoriesQuery.isLoading && (
@@ -280,8 +285,8 @@ export function CircuitBuilderMemoryDialog({
 
         <section className="builder-memory-dialog__shared" aria-labelledby="shared-review-insights-title">
           <div className="builder-memory-dialog__shared-heading">
-            <h3 id="shared-review-insights-title">Shared AI review guidance</h3>
-            <p>Generalized lessons and commendations available to every user.</p>
+            <h3 id="shared-review-insights-title">Shared drawing guidance</h3>
+            <p>General suggestions that can help improve future drawings.</p>
           </div>
           {sharedInsightsQuery.isLoading && (
             <p className="builder-memory-dialog__empty" role="status">
@@ -290,12 +295,16 @@ export function CircuitBuilderMemoryDialog({
           )}
           {sharedInsightsQuery.isError && (
             <p className="builder-memory-dialog__error" role="alert">
-              Could not load shared guidance. Reopen to try again.
+              {import.meta.env.DEV && sharedInsightsQuery.error instanceof Error
+                ? sharedInsightsQuery.error.message
+                : 'Could not load shared guidance. Reopen to try again.'}
             </p>
           )}
           {sharedInsightsQuery.data?.length === 0 && !sharedInsightsQuery.isLoading && (
             <p className="builder-memory-dialog__empty">
-              No shared insights have reached the three-review threshold yet.
+              {import.meta.env.DEV
+                ? 'No shared drawing guidance has reached the review threshold yet.'
+                : 'No shared drawing guidance yet.'}
             </p>
           )}
           {!!sharedInsightsQuery.data?.length && (
@@ -307,7 +316,7 @@ export function CircuitBuilderMemoryDialog({
                 >
                   <div className="builder-memory-dialog__shared-meta">
                     <span>{insight.kind === 'commendation' ? 'Commendation' : 'Drawing lesson'}</span>
-                    <span>Seen in {insight.reviewCount} reviews</span>
+                    {import.meta.env.DEV && <span>Seen in {insight.reviewCount} reviews</span>}
                   </div>
                   <p>{insight.content}</p>
                 </article>

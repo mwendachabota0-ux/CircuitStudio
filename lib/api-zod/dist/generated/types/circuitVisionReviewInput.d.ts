@@ -5,6 +5,7 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { CircuitSpec } from './circuitSpec';
 export interface CircuitVisionReviewInput {
     /**
        * PNG, JPEG, or WebP data URL; decoded images are limited to 8 MiB.
@@ -13,5 +14,9 @@ export interface CircuitVisionReviewInput {
     image: string;
     /** @maxLength 12000 */
     context?: string;
+    /** @maxLength 1000 */
+    originalGoal: string;
+    spec: CircuitSpec;
+    reviewId: string;
 }
 //# sourceMappingURL=circuitVisionReviewInput.d.ts.map

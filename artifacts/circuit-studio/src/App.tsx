@@ -241,7 +241,7 @@ function Landing() {
         <div className="hero-visual" aria-label="A sample transistor circuit schematic">
           <span className="hero-index">FIG. 01 — SIGNAL PATH</span>
           <div className="bench-card">
-            <div className="bench-caption"><span>DESIGN STUDY / 004</span><span className="bench-light">DRAWING CHECKED</span></div>
+            <div className="bench-caption"><span>CIRCUIT EXAMPLE</span><span className="bench-light">SCHEMATIC PREVIEW</span></div>
             <div className="hero-schematic">
               <svg viewBox="0 0 760 360" role="img" aria-label="Illustrated FM transmitter circuit">
                 <g fill="none" stroke="#286b58" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
@@ -266,7 +266,7 @@ function Landing() {
                 </g>
               </svg>
             </div>
-            <div className="bench-foot"><span>FM MIC TRANSMITTER</span><span>8 PARTS · 2 NET NOTES</span></div>
+            <div className="bench-foot"><span>FM MIC TRANSMITTER</span></div>
           </div>
           <div className="floating-tag"><strong>YOUR IDEA, MAPPED</strong>Readable by design. Editable by you.</div>
         </div>
@@ -276,8 +276,8 @@ function Landing() {
         <div className="strip-inner">
           <span className="strip-label">A focused set of tools</span>
           <span className="strip-item">Idea to schematic</span>
-          <span className="strip-item"><Code2 /> Editable circuit spec</span>
-          <span className="strip-item"><ScanSearch /> Structure checks</span>
+          <span className="strip-item"><Code2 /> Editable drawing</span>
+          <span className="strip-item"><ScanSearch /> Connection checks</span>
           <span className="strip-item"><ArrowDownRight /> Exports when ready</span>
         </div>
       </div>
@@ -388,15 +388,16 @@ function AiStatusControls() {
       : statusQuery.isError || !statusQuery.data?.available
         ? 'unavailable'
         : 'available';
+  const debugStatusMessage = import.meta.env.DEV && statusQuery.error instanceof Error
+    ? `AI status check failed: ${statusQuery.error.message}`
+    : 'AI is temporarily unavailable';
   const statusMessage = state === 'working'
-    ? 'AI is working on a task'
+    ? 'AI is working'
     : state === 'checking'
-      ? 'Checking whether Gemini is responsive'
-      : state === 'unavailable'
-        ? 'AI is not responding right now'
-        : statusQuery.data?.canUseAi
-          ? 'AI is responsive. This check does not generate content or use tokens.'
-          : 'Gemini is responsive; account AI access could not be confirmed.';
+      ? 'Checking AI availability'
+      : state === 'unavailable' || !statusQuery.data?.canUseAi
+        ? debugStatusMessage
+        : 'AI is ready';
   const notificationTitle = !notificationsSupported
     ? 'Desktop notifications are not supported by this browser'
     : notificationPermission === 'granted'
@@ -822,13 +823,13 @@ function Studio({ userId }: { userId: string }) {
         queryClient.invalidateQueries({ queryKey: getGetAiUsageQueryKey() }),
       ]);
       setToast(result.shared
-        ? 'A generalized correction lesson is now available to all Circuit Studio users.'
+        ? 'A general drawing lesson was shared.'
         : result.saved
-          ? 'A reusable repair lesson was saved to your account.'
-          : 'CircuitSpec edit received. No reusable repair lesson was identified.');
+          ? 'A drawing lesson was saved for you.'
+          : 'Circuit data updated.');
     }).catch(() => {
       learnedSpecPairsRef.current.delete(signature);
-      setToast('CircuitSpec edit received, but its repair lesson could not be saved.');
+      setToast('Circuit data updated, but its drawing lesson could not be saved.');
     });
   };
 
@@ -872,7 +873,7 @@ function Studio({ userId }: { userId: string }) {
         parseError: parsed.error,
         baseSpec: getBuilderCompatibleSpec(spec, initialSpec),
       });
-      setToast('Studio AI is interpreting your JSON edit and will stage any repair for review.');
+      setToast('Preparing a corrected version for review.');
       return;
     }
 
@@ -881,11 +882,11 @@ function Studio({ userId }: { userId: string }) {
     acceptSpec(parsed.spec);
 
     if (!changed) {
-      setToast('CircuitSpec edit applied. The preview and Studio AI now use this draft.');
+      setToast('Circuit data applied.');
       return;
     }
 
-    setToast('CircuitSpec edit applied.');
+    setToast('Circuit data applied.');
     shareCircuitSpecLearning(beforeSpec, parsed.spec, []);
   };
 
@@ -900,6 +901,14 @@ function Studio({ userId }: { userId: string }) {
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
   const fileBase = (spec.title || 'circuit').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'circuit';
+  const copyCircuitData = async () => {
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(spec, null, 2));
+      setToast('Circuit data copied.');
+    } catch {
+      setToast('Could not copy circuit data. Check clipboard permissions and try again.');
+    }
+  };
   const exportJson = () => download(`${fileBase}.json`, JSON.stringify(spec, null, 2), 'application/json');
   const exportBomCsv = () => {
     if (!bomRows.length) return;
@@ -1029,7 +1038,7 @@ function Studio({ userId }: { userId: string }) {
 
           <div className="panel canvas-panel">
             <div className="canvas-toolbar">
-              <div className="canvas-name"><span className="section-icon"><CircuitBoard /></span><strong>{spec.title || 'Untitled circuit'}</strong><span>{elementCount} elements</span></div>
+              <div className="canvas-name"><span className="section-icon"><CircuitBoard /></span><strong>{spec.title || 'Untitled circuit'}</strong>{import.meta.env.DEV && <span>{elementCount} elements</span>}</div>
               <div className="toolbar-actions">
                 <button className="toolbar-link-button" data-testid="button-load-example" onClick={loadExample} title="Load the FM transmitter example" disabled={!!jsonRepairRequest}><CircuitBoard /> Load example</button>
                 <div className="download-menu">
@@ -1047,10 +1056,10 @@ function Studio({ userId }: { userId: string }) {
             <div className="schematic-stage">
               {!libraryReady ? <div className="schematic-paper canvas-empty"><div className="loading-skeleton" /><p>Loading schematic…</p></div>
                 : svg ? <>
-                    {report.errors.length > 0 && <span className="schematic-repair-badge" data-testid="status-schematic-repair">Needs repair</span>}
+                    {report.errors.length > 0 && <span className="schematic-repair-badge" data-testid="status-schematic-repair">Needs attention</span>}
                     <SchematicViewer svg={svg} onFullscreenError={() => setToast('Fullscreen mode is unavailable in this browser.')} />
                   </>
-                  : report.errors.length ? <div className="schematic-paper canvas-empty"><h3>This schematic needs repair</h3><p>Fix the errors to preview it.</p></div>
+                  : report.errors.length ? <div className="schematic-paper canvas-empty"><h3>This drawing needs attention</h3><p>Fix the issues to preview it.</p></div>
                     : <div className="schematic-paper canvas-empty"><div className="empty-icon"><CircuitBoard /></div><h3>Ready to draw</h3><p>Your schematic will appear here.</p></div>}
             </div>
             <div
@@ -1058,7 +1067,7 @@ function Studio({ userId }: { userId: string }) {
               ref={setSchematicFeedbackHost}
               data-testid="slot-schematic-feedback"
             />
-            <div className="canvas-foot"><span data-testid="status-canvas">{report.errors.length ? svg ? 'Needs repair' : 'Drawing paused' : 'Vector schematic'}</span><span>Canvas {spec.width || 'auto'} × {spec.height || 'auto'}</span></div>
+            <div className="canvas-foot"><span data-testid="status-canvas">{report.errors.length ? svg ? 'Needs attention' : 'Preview paused' : 'Preview ready'}</span>{import.meta.env.DEV && <span>Canvas {spec.width || 'auto'} × {spec.height || 'auto'}</span>}</div>
           </div>
         </section>
 
@@ -1133,18 +1142,18 @@ function Studio({ userId }: { userId: string }) {
           <p className="bom-footnote">BOM details are saved on this device. Verify each exact part, rating, pinout, package, and footprint against its datasheet before building.</p>
         </section>}
 
-        <section className="panel review-panel" aria-label="CircuitDraw validation report">
-          <div className="panel-heading"><h2 className="section-title"><span className="section-icon"><BookOpenCheck /></span>A second set of eyes</h2><span className="count-badge">CircuitDraw report</span></div>
+        <section className="panel review-panel" aria-label="Drawing check">
+          <div className="panel-heading"><h2 className="section-title"><span className="section-icon"><BookOpenCheck /></span>Drawing check</h2></div>
           <div className="review-content">
             {jsonError || jsonEditorDirty
-              ? <p className="review-prompt">Apply your JSON edit to validate the current CircuitSpec.</p>
+              ? <p className="review-prompt">Apply your changes to refresh this check.</p>
               : report.errors.length === 0
                 ? <div className="review-validation-summary" role="status" data-testid="text-circuitdraw-review">
-                    <strong>Circuit is valid.</strong>
-                    {report.warnings.length > 0 && <span>{report.warnings.length} advisory warning{report.warnings.length === 1 ? '' : 's'}.</span>}
+                    <strong>No drawing issues found.</strong>
+                    {report.warnings.length > 0 && <span>{report.warnings.length} note{report.warnings.length === 1 ? '' : 's'} to review.</span>}
                   </div>
                 : <div className="review-error" role="alert" data-testid="text-circuitdraw-review">
-                    <strong>CircuitDraw reported {report.errors.length} error{report.errors.length === 1 ? '' : 's'}.</strong>
+                    <strong>This drawing needs attention.</strong>
                     <ul>{report.errors.map((item, index) => <li key={`review-error-${index}`}>{item}</li>)}</ul>
                   </div>}
             {report.warnings.length > 0 && !jsonError && !jsonEditorDirty && (
@@ -1152,57 +1161,55 @@ function Studio({ userId }: { userId: string }) {
                 {report.warnings.map((item, index) => <li key={`review-warning-${index}`}>{item}</li>)}
               </ul>
             )}
-            {!jsonError && !jsonEditorDirty && (
+            {!jsonError && !jsonEditorDirty && import.meta.env.DEV && (
               <details className="review-validation-output" data-testid="details-circuitdraw-review-report">
-                <summary>Full CircuitDraw.validate report</summary>
+                <summary>Technical check details</summary>
                 <pre>{JSON.stringify(report, null, 2)}</pre>
               </details>
             )}
-            <p className="safety-note"><strong>Important:</strong> CircuitDraw checks drawing structure and connections. It is not electrical simulation or a safety certification.</p>
+            <p className="safety-note"><strong>Note:</strong> This checks the drawing, not circuit behavior or build safety.</p>
           </div>
         </section>
 
-        <section className="details-grid" aria-label="Circuit details">
+        <section className="details-grid" aria-label="Advanced circuit editing">
           <div className="panel details-panel">
-          <div className="panel-heading"><h2 className="section-title"><span className="section-icon"><CheckCircle2 /></span>Structure check</h2><span className="count-badge" data-testid="status-validation-count">CircuitDraw</span></div>
-            <div className="validation-content">
-              <div className={`validation-banner ${report.errors.length ? 'error' : 'neutral'}`} data-testid="status-validation"><span>{report.errors.length
-                ? `CircuitDraw reported ${report.errors.length} structural error${report.errors.length === 1 ? '' : 's'}.`
-                : 'Circuit is valid according to CircuitDraw.'}</span></div>
-              {(report.errors.length > 0 || report.warnings.length > 0) && <ul className="validation-list">{report.errors.map((item, index) => <li className="error" key={`e-${index}`} data-testid={`validation-error-${index}`}>{item}</li>)}{report.warnings.map((item, index) => <li key={`w-${index}`} data-testid={`validation-warning-${index}`}>{item}</li>)}</ul>}
+            <div className="panel-heading">
+              <h2 className="section-title"><span className="section-icon"><Code2 /></span>Advanced circuit data</h2>
+              <span className="count-badge">JSON</span>
+              <button className="quiet-button" type="button" data-testid="button-copy-circuit-data" onClick={() => void copyCircuitData()}>
+                <Clipboard /> Copy
+              </button>
             </div>
-            <p className="safety-note"><strong>Important:</strong> CircuitDraw checks drawing structure and connections. It does not establish electrical correctness, simulation, legal RF compliance, or build safety.</p>
-          </div>
-
-          <div className="panel details-panel">
-            <div className="panel-heading"><h2 className="section-title"><span className="section-icon"><Code2 /></span>Editable CircuitSpec</h2><span className="count-badge">JSON</span></div>
-            <textarea className="json-editor" data-testid="input-circuit-json" aria-label="Editable CircuitSpec JSON" spellCheck={false} value={jsonText} disabled={!!jsonRepairRequest || hasStagedBuilderProposal} onChange={(event) => onJsonChange(event.target.value)} />
-            <p className="json-learning-note">Meaningful edits may contribute a generalized drawing lesson. Your raw circuit and chat are not shared.</p>
-            <div className="editor-footer">
-              {(hasStagedBuilderProposal || jsonRepairRequest || jsonError || jsonEditorDirty) && (
-                <span className={`editor-status${jsonError || jsonEditorDirty ? ' is-pending' : ''}`} data-testid="status-json">
-                  {hasStagedBuilderProposal
-                    ? 'Review or discard the staged proposal before applying JSON edits.'
-                    : jsonRepairRequest
-                    ? 'Studio AI is interpreting this edit…'
-                    : jsonError
-                      ? `${jsonError} Click Apply edit to ask Studio AI.`
-                      : 'Unapplied edits'}
-                </span>
-              )}
-              <div className="editor-actions">
-                <button
-                  className="editor-apply-button"
-                  type="button"
-                  data-testid="button-apply-json-edit"
-                  disabled={hasStagedBuilderProposal || !!jsonRepairRequest || (!jsonEditorDirty && !jsonError)}
-                  onClick={applyJsonEdit}
-                >
-                  <Check aria-hidden="true" /> Apply edit
-                </button>
-                <button className="quiet-button" type="button" data-testid="button-export-json" onClick={exportJson}><FileCode2 /> Export JSON</button>
+            <details className="json-editor-details">
+              <summary>View or edit circuit data</summary>
+              <textarea className="json-editor" data-testid="input-circuit-json" aria-label="Editable circuit data in JSON format" spellCheck={false} value={jsonText} disabled={!!jsonRepairRequest || hasStagedBuilderProposal} onChange={(event) => onJsonChange(event.target.value)} />
+              <p className="json-learning-note">Your circuit and chat stay private. General drawing lessons may be shared without the original circuit.</p>
+              <div className="editor-footer">
+                {(hasStagedBuilderProposal || jsonRepairRequest || jsonError || jsonEditorDirty) && (
+                  <span className={`editor-status${jsonError || jsonEditorDirty ? ' is-pending' : ''}`} data-testid="status-json">
+                    {hasStagedBuilderProposal
+                      ? 'Review or discard the proposal before applying edits.'
+                      : jsonRepairRequest
+                      ? 'Preparing a corrected version…'
+                      : jsonError
+                        ? `${jsonError} Click Apply edit to ask Studio AI.`
+                        : 'Unapplied edits'}
+                  </span>
+                )}
+                <div className="editor-actions">
+                  <button
+                    className="editor-apply-button"
+                    type="button"
+                    data-testid="button-apply-json-edit"
+                    disabled={hasStagedBuilderProposal || !!jsonRepairRequest || (!jsonEditorDirty && !jsonError)}
+                    onClick={applyJsonEdit}
+                  >
+                    <Check aria-hidden="true" /> Apply edit
+                  </button>
+                  <button className="quiet-button" type="button" data-testid="button-export-json" onClick={exportJson}><FileCode2 /> Export JSON</button>
+                </div>
               </div>
-            </div>
+            </details>
           </div>
         </section>
 
@@ -1262,9 +1269,11 @@ function Tutor({ userId }: { userId: string }) {
   const usageQuery = useGetAiUsage({ query: { queryKey: getGetAiUsageQueryKey() } });
   const usage = usageQuery.data as AiUsage | undefined;
   const currentSpec = useMemo(() => readDraft(userId), [userId]);
-  const requestError = askTutor.error instanceof Error
-    ? askTutor.error.message
-    : askTutor.error ? 'The tutor could not complete this request. Please try again.' : '';
+  const requestError = askTutor.error
+    ? import.meta.env.DEV && askTutor.error instanceof Error
+      ? askTutor.error.message
+      : 'The tutor could not complete this request. Your workbench is unchanged. Try again.'
+    : '';
 
   const handleImage = (file?: File) => {
     setImageError('');
@@ -1348,7 +1357,7 @@ function Tutor({ userId }: { userId: string }) {
           <div><p className="eyebrow">Ask carefully. Keep what you learn.</p><h1>Understand the circuit in front of you.</h1><p className="subheading">Ask a question or attach a clear image. Your workbench draft stays untouched unless you choose to apply a proposal.</p></div>
         </div>
 
-        <div className="tutor-layout">
+        <div className={`tutor-layout${import.meta.env.DEV ? ' has-dev-diagnostics' : ''}`}>
           <section className="panel tutor-compose-panel">
             <div className="tutor-intro"><span className="tutor-emblem"><Bot /></span><div><p className="eyebrow">Circuit tutor</p><h2>What are you curious about?</h2></div></div>
             <Form {...questionForm}>
@@ -1396,11 +1405,11 @@ function Tutor({ userId }: { userId: string }) {
             </Form>
             {formError && <p className="prompt-error" role="alert">{formError}</p>}
             {!usageQuery.isLoading && usage && usage.configuredKeyNumbers.length === 0 && <div className="ai-unavailable" role="status" data-testid="status-ai-unavailable"><span><strong>AI unavailable</strong><small>Your draft is still available.</small></span></div>}
-            {usageQuery.isError && <div className="usage-error" role="alert" data-testid="status-usage-error"><span>AI availability could not be checked. Retry to check again.</span><button type="button" onClick={() => usageQuery.refetch()}>Retry</button></div>}
+            {usageQuery.isError && <div className="usage-error" role="alert" data-testid="status-usage-error"><span>{import.meta.env.DEV && usageQuery.error instanceof Error ? usageQuery.error.message : 'AI availability could not be checked. Retry to check again.'}</span><button type="button" onClick={() => usageQuery.refetch()}>Retry</button></div>}
             {requestError && <div className="tutor-error" role="alert" data-testid="status-tutor-error"><span>{requestError}</span><button type="button" onClick={() => formRef.current?.requestSubmit()}>Retry</button></div>}
           </section>
 
-          <aside className="panel usage-panel">
+          {import.meta.env.DEV && <aside className="panel usage-panel">
             <div className="panel-heading"><h2 className="section-title"><span className="section-icon"><ListChecks /></span>AI usage and keys</h2></div>
             {usageQuery.isLoading ? <div className="usage-skeleton" role="status"><span /><span /><span /></div>
               : usage ? <div className="usage-content" data-testid="status-ai-usage">
@@ -1410,13 +1419,13 @@ function Tutor({ userId }: { userId: string }) {
                   {usage.configuredKeyNumbers.map((keyNumber) => <option value={keyNumber} key={keyNumber}>Key {keyNumber}</option>)}
                 </select>
                 {selectKey.isPending && <p className="usage-feedback" role="status">Switching account key…</p>}
-                {selectKey.isError && <p className="prompt-error" role="alert">Key selection failed. Try again.</p>}
+                {selectKey.isError && <p className="prompt-error" role="alert">{import.meta.env.DEV && selectKey.error instanceof Error ? selectKey.error.message : 'Key selection failed. Try again.'}</p>}
                 <p className="usage-policy" data-testid="text-ai-usage-policy">No app-side token cap</p>
                 <p className="usage-detail">{usage.tokensUsed.toLocaleString()} used · {usage.tokensReserved.toLocaleString()} reserved</p>
                 <p className="usage-footnote">Provider costs apply. Keys stay on the server.</p>
               </div>
                 : <div className="usage-fallback" role="status"><p>Usage unavailable. Your workbench is saved.</p><button type="button" className="quiet-button" onClick={() => usageQuery.refetch()}>Retry</button></div>}
-          </aside>
+          </aside>}
         </div>
 
         <section className="tutor-response-area" aria-live="polite">
@@ -1431,6 +1440,16 @@ function Tutor({ userId }: { userId: string }) {
 }
 
 function TutorAnswer({ response, onApply, applied, libraryReady }: { response: TutorResponse; onApply: () => void; applied: boolean; libraryReady: boolean }) {
+  const [specCopyState, setSpecCopyState] = useState<'idle' | 'copied' | 'error'>('idle');
+  const copyProposedSpec = async () => {
+    if (!response.proposedEdit) return;
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(response.proposedEdit.spec, null, 2));
+      setSpecCopyState('copied');
+    } catch {
+      setSpecCopyState('error');
+    }
+  };
   const proposalPreview = useMemo(() => {
     const proposedSpec = response.proposedEdit?.spec;
     if (!proposedSpec || !libraryReady || !window.CircuitDraw) return { state: 'loading' as const, svg: '', errors: [], warnings: [] };
@@ -1448,10 +1467,10 @@ function TutorAnswer({ response, onApply, applied, libraryReady }: { response: T
     { title: 'Inferred', icon: Lightbulb, items: response.inferred, className: 'inferred' },
     { title: 'Unknown', icon: CircleHelp, items: response.unknowns, className: 'unknown' },
     { title: 'Missing values', icon: ListChecks, items: response.missingValues, className: 'missing' },
-  ];
+  ].filter(({ items }) => items.length > 0);
   return (
     <article className="panel tutor-answer" data-testid="panel-tutor-answer">
-      <div className="answer-heading"><span className="answer-mark"><BookOpenCheck /></span><div><p className="eyebrow">A careful explanation</p><h2>Here’s what we can say</h2></div></div>
+      <div className="answer-heading"><span className="answer-mark"><BookOpenCheck /></span><div><h2>Here’s what we can say</h2></div></div>
       <p className="answer-prose" data-testid="text-tutor-answer">{response.answer}</p>
       <div className="answer-categories">
         {categories.map(({ title, icon: Icon, items, className }) => <section className={`answer-category ${className}`} key={title}>
@@ -1468,11 +1487,17 @@ function TutorAnswer({ response, onApply, applied, libraryReady }: { response: T
               : <div className="proposal-preview-svg" dangerouslySetInnerHTML={{ __html: proposalPreview.svg }} />}
           {proposalPreview.state === 'ready' && proposalPreview.warnings.length > 0 && <ul className="proposal-preview-warnings">{proposalPreview.warnings.map((warning, index) => <li key={`proposal-warning-${index}`}>{warning}</li>)}</ul>}
         </div>
-        <details className="spec-details" open>
-          <summary>Inspect exact proposed CircuitSpec</summary>
-          <pre data-testid="text-proposed-circuit-spec">{JSON.stringify(response.proposedEdit.spec, null, 2)}</pre>
-        </details>
-          <div className="proposal-actions"><p>Your draft changes only when applied. Structural checks are reserved for AI-generated Build proposals.</p><button type="button" className="primary-button" data-testid="button-apply-proposal" onClick={onApply} disabled={proposalPreview.state !== 'ready'}><Check /> Apply proposal</button></div>
+        <div className="spec-details-row">
+          <details className="spec-details" data-testid="details-proposed-circuit-data">
+            <summary>View circuit data (JSON)</summary>
+            <pre data-testid="text-proposed-circuit-spec">{JSON.stringify(response.proposedEdit.spec, null, 2)}</pre>
+          </details>
+          <button type="button" className="quiet-button" onClick={() => void copyProposedSpec()} data-testid="button-copy-proposed-circuit-data">
+            <Clipboard /> {specCopyState === 'copied' ? 'Copied' : specCopyState === 'error' ? 'Try copy again' : 'Copy JSON'}
+          </button>
+        </div>
+        {specCopyState === 'error' && <p className="prompt-error" role="status">Could not copy circuit data. Check clipboard permissions and try again.</p>}
+        <div className="proposal-actions"><p>Your draft changes only when you apply it.</p><button type="button" className="primary-button" data-testid="button-apply-proposal" onClick={onApply} disabled={proposalPreview.state !== 'ready'}><Check /> Apply proposal</button></div>
         {applied && <p className="proposal-applied" role="status">Proposal saved to your workbench draft.</p>}
       </section>}
       <p className="answer-disclaimer">Verify circuit behavior and safety before building.</p>

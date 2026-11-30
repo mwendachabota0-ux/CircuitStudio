@@ -5,6 +5,7 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { CircuitSpec } from './circuitSpec';
 
 export interface CircuitVisionReviewInput {
   /**
@@ -14,4 +15,8 @@ export interface CircuitVisionReviewInput {
   image: string;
   /** @maxLength 12000 */
   context?: string;
+  /** @maxLength 1000 */
+  originalGoal: string;
+  spec: CircuitSpec;
+  reviewId: string;
 }

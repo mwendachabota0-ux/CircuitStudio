@@ -9,6 +9,7 @@ import type { CircuitVisionReviewFinding } from './circuitVisionReviewFinding';
 import type { CircuitVisionReviewScores } from './circuitVisionReviewScores';
 import type { CircuitVisionReviewVerdict } from './circuitVisionReviewVerdict';
 export interface CircuitVisionReview {
+    /** New reviews use bad, good, excellent, or uncertain. needs_improvement is accepted only for older saved sessions. */
     verdict: CircuitVisionReviewVerdict;
     /** @maxLength 3000 */
     summary: string;

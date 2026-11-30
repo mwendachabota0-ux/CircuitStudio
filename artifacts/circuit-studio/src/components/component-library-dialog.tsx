@@ -778,6 +778,7 @@ export function ComponentLibraryDialog({
           ) : source === 'kicad' && kicadSearch.isError ? (
             <div className="component-library-dialog__empty" role="alert" data-testid="component-library-error">
               <h3>Could not load symbols</h3>
+              {import.meta.env.DEV && kicadSearch.error instanceof Error && <p>{kicadSearch.error.message}</p>}
               <button type="button" onClick={() => void kicadSearch.refetch()}>
                 Retry
               </button>

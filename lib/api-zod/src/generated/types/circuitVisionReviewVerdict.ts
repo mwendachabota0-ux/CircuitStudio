@@ -6,11 +6,16 @@
  * OpenAPI spec version: 0.1.0
  */
 
+/**
+ * New reviews use bad, good, excellent, or uncertain. needs_improvement is accepted only for older saved sessions.
+ */
 export type CircuitVisionReviewVerdict = typeof CircuitVisionReviewVerdict[keyof typeof CircuitVisionReviewVerdict];
 
 
 export const CircuitVisionReviewVerdict = {
+  bad: 'bad',
   good: 'good',
-  needs_improvement: 'needs_improvement',
+  excellent: 'excellent',
   uncertain: 'uncertain',
+  needs_improvement: 'needs_improvement',
 } as const;

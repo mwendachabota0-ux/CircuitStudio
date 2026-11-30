@@ -1058,6 +1058,8 @@ components:
             $ref: "#/components/schemas/CircuitBuildChatMessage"
         brief:
           $ref: "#/components/schemas/CircuitDesignBrief"
+        visionFeedback:
+          $ref: "#/components/schemas/CircuitBuilderVisionFeedback"
       required: [message, mode, currentSpec]
       additionalProperties: false
     PlaygroundCircuitBuildInput:
@@ -1113,7 +1115,15 @@ components:
         context:
           type: string
           maxLength: 12000
-      required: [image]
+        originalGoal:
+          type: string
+          maxLength: 1000
+        spec:
+          $ref: "#/components/schemas/CircuitSpec"
+        reviewId:
+          type: string
+          format: uuid
+      required: [image, originalGoal, spec, reviewId]
       additionalProperties: false
     CircuitVisionReviewFinding:
       type: object
@@ -1130,6 +1140,7 @@ components:
         recommendation:
           type: string
           maxLength: 1200
+          description: A concise improvement target, not step-by-step repair instructions.
       required: [severity, category, observation, recommendation]
       additionalProperties: false
     CircuitVisionReview:
@@ -1137,7 +1148,8 @@ components:
       properties:
         verdict:
           type: string
-          enum: [good, needs_improvement, uncertain]
+          enum: [bad, good, excellent, uncertain, needs_improvement]
+          description: New reviews use bad, good, excellent, or uncertain. needs_improvement is accepted only for older saved sessions.
         summary:
           type: string
           maxLength: 3000
@@ -1202,7 +1214,20 @@ components:
           maximum: 8388608
         review:
           $ref: "#/components/schemas/CircuitVisionReview"
+        learningToken:
+          type: string
+          maxLength: 12000
       required: [model, imageBytes, review]
+      additionalProperties: false
+    CircuitBuilderVisionFeedback:
+      type: object
+      properties:
+        originalGoal:
+          type: string
+          maxLength: 1000
+        review:
+          $ref: "#/components/schemas/CircuitVisionReview"
+      required: [originalGoal, review]
       additionalProperties: false
     CircuitBuilderReviewLoopSession:
       type: object
@@ -1226,6 +1251,18 @@ components:
           type: string
           maxLength: 128
         visionError:
+          type: string
+          maxLength: 1000
+        visionReviewId:
+          type: string
+          format: uuid
+        visionLearningToken:
+          type: string
+          maxLength: 12000
+        visionLearningStatus:
+          type: string
+          enum: [awaiting-apply, awaiting-consent, saving, saved, declined, error]
+        visionLearningError:
           type: string
           maxLength: 1000
         workbenchBaseFingerprint:

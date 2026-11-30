@@ -101,20 +101,22 @@ const CircuitBuilderComposer = forwardRef<
   const composerHint = isHistoryLoading
     ? 'Loading history…'
     : isExternalRequestPending
-      ? 'Waiting for Playground Gemini…'
-    : isWorking
-    ? allowSendWhileWorking
-      ? 'Chat while the repair runs'
-      : 'Draft a follow-up while Studio works'
-    : briefEditing
-      ? 'Save or cancel notes first'
-      : hasProposal
-        ? 'Review or discard the proposal first'
-        : hasUnappliedJsonEdits
-          ? 'Apply your JSON edit first'
-        : mode === 'chat'
-          ? 'Enter to send · Shift+Enter for newline'
-          : 'Review the proposal; it won’t apply itself.';
+      ? import.meta.env.DEV
+        ? 'Waiting for Playground Gemini…'
+        : 'Preparing your circuit…'
+      : isWorking
+        ? allowSendWhileWorking
+          ? 'Chat while your drawing is being fixed'
+          : 'Draft a follow-up while Studio works'
+        : briefEditing
+          ? 'Save or cancel notes first'
+          : hasProposal
+            ? 'Review or discard the proposal first'
+            : hasUnappliedJsonEdits
+              ? 'Apply your JSON edit first'
+              : mode === 'chat'
+                ? 'Enter to send · Shift+Enter for newline'
+                : 'Review the proposal; it won’t apply itself.';
 
   const sendLabel = isHistoryLoading
     ? 'Loading'
@@ -124,8 +126,10 @@ const CircuitBuilderComposer = forwardRef<
     ? allowSendWhileWorking
       ? 'Send chat'
       : retryAttempt > 0
-      ? retryKind === 'repair' ? 'Repairing' : 'Retrying'
-      : 'Thinking'
+        ? import.meta.env.DEV
+          ? retryKind === 'repair' ? 'Repairing' : 'Retrying'
+          : 'Working'
+        : 'Thinking'
     : 'Send';
 
   return (
@@ -149,7 +153,7 @@ const CircuitBuilderComposer = forwardRef<
       <div className="builder-chat__composer-foot">
         <span>{composerHint}</span>
         <div className="builder-chat__composer-controls">
-          {activeKeyNumber !== undefined && (
+          {import.meta.env.DEV && activeKeyNumber !== undefined && (
             <span
               className="builder-chat__active-key"
               aria-label={`Current AI key number ${activeKeyNumber}`}

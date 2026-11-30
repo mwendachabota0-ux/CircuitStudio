@@ -1,5 +1,5 @@
 export type GroqVisionReview = {
-    verdict: "good" | "needs_improvement" | "uncertain";
+    verdict: "bad" | "good" | "excellent" | "uncertain";
     summary: string;
     scores: {
         readability: number;
@@ -28,6 +28,7 @@ export declare class GroqVisionReviewError extends Error {
     constructor(message: string, statusCode: number, retryable: boolean);
 }
 export declare function getGroqVisionKeys(): string[];
+export declare function parseVisionReview(value: unknown): GroqVisionReview;
 export declare function runWithRotatingKeys<T>(keys: string[], startIndex: number, operation: (key: string) => Promise<T>, shouldRotate: (error: unknown) => boolean, onRetry: (nextAttempt: number, error: unknown) => void, onCursorChange: (nextIndex: number) => void): Promise<T>;
 export declare function isShortWindowRateLimit(message: string): boolean;
 export declare function reviewCircuitImage(input: {

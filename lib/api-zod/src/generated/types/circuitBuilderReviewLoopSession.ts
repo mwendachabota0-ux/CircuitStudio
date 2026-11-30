@@ -7,6 +7,8 @@
  */
 import type { CircuitBuilderRepairValidation } from './circuitBuilderRepairValidation';
 import type { CircuitBuilderReviewLoopSessionPhase } from './circuitBuilderReviewLoopSessionPhase';
+import type { CircuitBuilderReviewLoopSessionValidationEngineVersion } from './circuitBuilderReviewLoopSessionValidationEngineVersion';
+import type { CircuitBuilderReviewLoopSessionVisionLearningStatus } from './circuitBuilderReviewLoopSessionVisionLearningStatus';
 import type { CircuitDesignBrief } from './circuitDesignBrief';
 import type { CircuitVisionReview } from './circuitVisionReview';
 
@@ -15,12 +17,19 @@ export interface CircuitBuilderReviewLoopSession {
   originalRequest: string;
   designBrief: CircuitDesignBrief;
   phase: CircuitBuilderReviewLoopSessionPhase;
+  validationEngineVersion?: CircuitBuilderReviewLoopSessionValidationEngineVersion;
   validation?: CircuitBuilderRepairValidation;
   visionReview?: CircuitVisionReview;
   /** @maxLength 128 */
   visionModel?: string;
   /** @maxLength 1000 */
   visionError?: string;
+  visionReviewId?: string;
+  /** @maxLength 12000 */
+  visionLearningToken?: string;
+  visionLearningStatus?: CircuitBuilderReviewLoopSessionVisionLearningStatus;
+  /** @maxLength 1000 */
+  visionLearningError?: string;
   /** @maxLength 128 */
   workbenchBaseFingerprint?: string;
 }

@@ -15,5 +15,7 @@ export interface CircuitVisionReviewResponse {
        */
     imageBytes: number;
     review: CircuitVisionReview;
+    /** @maxLength 12000 */
+    learningToken?: string;
 }
 //# sourceMappingURL=circuitVisionReviewResponse.d.ts.map

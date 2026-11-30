@@ -557,10 +557,10 @@ export declare const SearchCircuitSymbolsResponse: zod.ZodObject<{
         pinCount: zod.ZodNullable<zod.ZodNumber>;
         extends: zod.ZodOptional<zod.ZodString>;
     }, "strip", zod.ZodTypeAny, {
-        description: string;
         id: string;
         name: string;
         library: string;
+        description: string;
         shortDescription: string;
         longDescription: string;
         keywords: string;
@@ -568,10 +568,10 @@ export declare const SearchCircuitSymbolsResponse: zod.ZodObject<{
         pinCount: number | null;
         extends?: string | undefined;
     }, {
-        description: string;
         id: string;
         name: string;
         library: string;
+        description: string;
         shortDescription: string;
         longDescription: string;
         keywords: string;
@@ -587,10 +587,10 @@ export declare const SearchCircuitSymbolsResponse: zod.ZodObject<{
     libraries: string[];
     families: string[];
     results: {
-        description: string;
         id: string;
         name: string;
         library: string;
+        description: string;
         shortDescription: string;
         longDescription: string;
         keywords: string;
@@ -606,10 +606,10 @@ export declare const SearchCircuitSymbolsResponse: zod.ZodObject<{
     libraries: string[];
     families: string[];
     results: {
-        description: string;
         id: string;
         name: string;
         library: string;
+        description: string;
         shortDescription: string;
         longDescription: string;
         keywords: string;
@@ -2255,6 +2255,21 @@ export declare const chatWithCircuitBuilderBodyBriefAssumptionsItemMax = 300;
 export declare const chatWithCircuitBuilderBodyBriefAssumptionsMax = 12;
 export declare const chatWithCircuitBuilderBodyBriefOpenQuestionsItemMax = 300;
 export declare const chatWithCircuitBuilderBodyBriefOpenQuestionsMax = 12;
+export declare const chatWithCircuitBuilderBodyVisionFeedbackOriginalGoalMax = 1000;
+export declare const chatWithCircuitBuilderBodyVisionFeedbackReviewSummaryMax = 3000;
+export declare const chatWithCircuitBuilderBodyVisionFeedbackReviewScoresReadabilityMax = 5;
+export declare const chatWithCircuitBuilderBodyVisionFeedbackReviewScoresLayoutAndSpacingMax = 5;
+export declare const chatWithCircuitBuilderBodyVisionFeedbackReviewScoresElectricalConventionsMax = 5;
+export declare const chatWithCircuitBuilderBodyVisionFeedbackReviewScoresConnectionClarityMax = 5;
+export declare const chatWithCircuitBuilderBodyVisionFeedbackReviewScoresOverallFinishMax = 5;
+export declare const chatWithCircuitBuilderBodyVisionFeedbackReviewStrengthsItemMax = 1000;
+export declare const chatWithCircuitBuilderBodyVisionFeedbackReviewStrengthsMax = 30;
+export declare const chatWithCircuitBuilderBodyVisionFeedbackReviewFindingsItemCategoryMax = 120;
+export declare const chatWithCircuitBuilderBodyVisionFeedbackReviewFindingsItemObservationMax = 1200;
+export declare const chatWithCircuitBuilderBodyVisionFeedbackReviewFindingsItemRecommendationMax = 1200;
+export declare const chatWithCircuitBuilderBodyVisionFeedbackReviewFindingsMax = 40;
+export declare const chatWithCircuitBuilderBodyVisionFeedbackReviewUncertaintiesItemMax = 1000;
+export declare const chatWithCircuitBuilderBodyVisionFeedbackReviewUncertaintiesMax = 30;
 export declare const ChatWithCircuitBuilderBody: zod.ZodObject<{
     message: zod.ZodString;
     mode: zod.ZodEnum<["chat", "build"]>;
@@ -2735,6 +2750,128 @@ export declare const ChatWithCircuitBuilderBody: zod.ZodObject<{
         assumptions: string[];
         openQuestions: string[];
     }>>;
+    visionFeedback: zod.ZodOptional<zod.ZodObject<{
+        originalGoal: zod.ZodString;
+        review: zod.ZodObject<{
+            verdict: zod.ZodEnum<["bad", "good", "excellent", "uncertain", "needs_improvement"]>;
+            summary: zod.ZodString;
+            scores: zod.ZodObject<{
+                readability: zod.ZodNumber;
+                layout_and_spacing: zod.ZodNumber;
+                electrical_conventions: zod.ZodNumber;
+                connection_clarity: zod.ZodNumber;
+                overall_finish: zod.ZodNumber;
+            }, "strip", zod.ZodTypeAny, {
+                readability: number;
+                layout_and_spacing: number;
+                electrical_conventions: number;
+                connection_clarity: number;
+                overall_finish: number;
+            }, {
+                readability: number;
+                layout_and_spacing: number;
+                electrical_conventions: number;
+                connection_clarity: number;
+                overall_finish: number;
+            }>;
+            strengths: zod.ZodArray<zod.ZodString, "many">;
+            findings: zod.ZodArray<zod.ZodObject<{
+                severity: zod.ZodEnum<["critical", "major", "minor", "note"]>;
+                category: zod.ZodString;
+                observation: zod.ZodString;
+                recommendation: zod.ZodString;
+            }, "strip", zod.ZodTypeAny, {
+                severity: "critical" | "major" | "minor" | "note";
+                category: string;
+                observation: string;
+                recommendation: string;
+            }, {
+                severity: "critical" | "major" | "minor" | "note";
+                category: string;
+                observation: string;
+                recommendation: string;
+            }>, "many">;
+            uncertainties: zod.ZodArray<zod.ZodString, "many">;
+        }, "strip", zod.ZodTypeAny, {
+            summary: string;
+            verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
+            scores: {
+                readability: number;
+                layout_and_spacing: number;
+                electrical_conventions: number;
+                connection_clarity: number;
+                overall_finish: number;
+            };
+            strengths: string[];
+            findings: {
+                severity: "critical" | "major" | "minor" | "note";
+                category: string;
+                observation: string;
+                recommendation: string;
+            }[];
+            uncertainties: string[];
+        }, {
+            summary: string;
+            verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
+            scores: {
+                readability: number;
+                layout_and_spacing: number;
+                electrical_conventions: number;
+                connection_clarity: number;
+                overall_finish: number;
+            };
+            strengths: string[];
+            findings: {
+                severity: "critical" | "major" | "minor" | "note";
+                category: string;
+                observation: string;
+                recommendation: string;
+            }[];
+            uncertainties: string[];
+        }>;
+    }, "strip", zod.ZodTypeAny, {
+        originalGoal: string;
+        review: {
+            summary: string;
+            verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
+            scores: {
+                readability: number;
+                layout_and_spacing: number;
+                electrical_conventions: number;
+                connection_clarity: number;
+                overall_finish: number;
+            };
+            strengths: string[];
+            findings: {
+                severity: "critical" | "major" | "minor" | "note";
+                category: string;
+                observation: string;
+                recommendation: string;
+            }[];
+            uncertainties: string[];
+        };
+    }, {
+        originalGoal: string;
+        review: {
+            summary: string;
+            verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
+            scores: {
+                readability: number;
+                layout_and_spacing: number;
+                electrical_conventions: number;
+                connection_clarity: number;
+                overall_finish: number;
+            };
+            strengths: string[];
+            findings: {
+                severity: "critical" | "major" | "minor" | "note";
+                category: string;
+                observation: string;
+                recommendation: string;
+            }[];
+            uncertainties: string[];
+        };
+    }>>;
 }, "strip", zod.ZodTypeAny, {
     message: string;
     currentSpec: {
@@ -2815,6 +2952,28 @@ export declare const ChatWithCircuitBuilderBody: zod.ZodObject<{
         assumptions: string[];
         openQuestions: string[];
     } | undefined;
+    visionFeedback?: {
+        originalGoal: string;
+        review: {
+            summary: string;
+            verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
+            scores: {
+                readability: number;
+                layout_and_spacing: number;
+                electrical_conventions: number;
+                connection_clarity: number;
+                overall_finish: number;
+            };
+            strengths: string[];
+            findings: {
+                severity: "critical" | "major" | "minor" | "note";
+                category: string;
+                observation: string;
+                recommendation: string;
+            }[];
+            uncertainties: string[];
+        };
+    } | undefined;
 }, {
     message: string;
     currentSpec: {
@@ -2894,6 +3053,28 @@ export declare const ChatWithCircuitBuilderBody: zod.ZodObject<{
         requirements: string[];
         assumptions: string[];
         openQuestions: string[];
+    } | undefined;
+    visionFeedback?: {
+        originalGoal: string;
+        review: {
+            summary: string;
+            verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
+            scores: {
+                readability: number;
+                layout_and_spacing: number;
+                electrical_conventions: number;
+                connection_clarity: number;
+                overall_finish: number;
+            };
+            strengths: string[];
+            findings: {
+                severity: "critical" | "major" | "minor" | "note";
+                category: string;
+                observation: string;
+                recommendation: string;
+            }[];
+            uncertainties: string[];
+        };
     } | undefined;
 }>;
 export declare const chatWithCircuitBuilderResponseAnswerMax = 3000;
@@ -3906,14 +4087,628 @@ export declare const GeneratePlaygroundCircuitSpecResponse: zod.ZodObject<{
  */
 export declare const reviewCircuitBuilderImageBodyImageMax = 12000000;
 export declare const reviewCircuitBuilderImageBodyContextMax = 12000;
+export declare const reviewCircuitBuilderImageBodyOriginalGoalMax = 1000;
+export declare const reviewCircuitBuilderImageBodySpecElementsItemFromMin = 2;
+export declare const reviewCircuitBuilderImageBodySpecElementsItemFromMax = 2;
+export declare const reviewCircuitBuilderImageBodySpecElementsItemToMin = 2;
+export declare const reviewCircuitBuilderImageBodySpecElementsItemToMax = 2;
+export declare const reviewCircuitBuilderImageBodySpecElementsItemAtMin = 2;
+export declare const reviewCircuitBuilderImageBodySpecElementsItemAtMax = 2;
+export declare const reviewCircuitBuilderImageBodySpecElementsItemSymbolIdRegExp: RegExp;
+export declare const reviewCircuitBuilderImageBodySpecElementsItemSymbolDataUnitsItemPinsItemPointMin = 2;
+export declare const reviewCircuitBuilderImageBodySpecElementsItemSymbolDataUnitsItemPinsItemPointMax = 2;
+export declare const reviewCircuitBuilderImageBodySpecElementsItemSymbolDataUnitsItemPinsItemBodyPointMin = 2;
+export declare const reviewCircuitBuilderImageBodySpecElementsItemSymbolDataUnitsItemPinsItemBodyPointMax = 2;
+export declare const reviewCircuitBuilderImageBodySpecElementsItemSymbolDataUnitsItemPinsMax = 512;
+export declare const reviewCircuitBuilderImageBodySpecElementsItemSymbolDataUnitsItemGraphicsItemPointsItemMin = 2;
+export declare const reviewCircuitBuilderImageBodySpecElementsItemSymbolDataUnitsItemGraphicsItemPointsItemMax = 2;
+export declare const reviewCircuitBuilderImageBodySpecElementsItemSymbolDataUnitsItemGraphicsItemRadiusMin = 0;
+export declare const reviewCircuitBuilderImageBodySpecElementsItemSymbolDataUnitsItemGraphicsItemFontSizeMin = 0;
+export declare const reviewCircuitBuilderImageBodySpecElementsItemSymbolDataUnitsItemGraphicsItemStrokeWidthMin = 0;
+export declare const reviewCircuitBuilderImageBodySpecElementsItemSymbolDataUnitsItemGraphicsMax = 2048;
+export declare const reviewCircuitBuilderImageBodySpecElementsItemSymbolDataUnitsMax = 256;
+export declare const reviewCircuitBuilderImageBodySpecElementsItemPointsItemMin = 2;
+export declare const reviewCircuitBuilderImageBodySpecElementsItemPointsItemMax = 2;
+export declare const reviewCircuitBuilderImageBodySpecElementsItemLabelNudgeMin = 2;
+export declare const reviewCircuitBuilderImageBodySpecElementsItemLabelNudgeMax = 2;
+export declare const reviewCircuitBuilderImageBodySpecElementsItemLabelAtMin = 2;
+export declare const reviewCircuitBuilderImageBodySpecElementsItemLabelAtMax = 2;
 export declare const ReviewCircuitBuilderImageBody: zod.ZodObject<{
     image: zod.ZodString;
     context: zod.ZodOptional<zod.ZodString>;
+    originalGoal: zod.ZodString;
+    spec: zod.ZodObject<{
+        title: zod.ZodString;
+        width: zod.ZodOptional<zod.ZodNumber>;
+        height: zod.ZodOptional<zod.ZodNumber>;
+        elements: zod.ZodArray<zod.ZodObject<{
+            type: zod.ZodString;
+            id: zod.ZodOptional<zod.ZodString>;
+            label: zod.ZodOptional<zod.ZodString>;
+            value: zod.ZodOptional<zod.ZodString>;
+            from: zod.ZodOptional<zod.ZodArray<zod.ZodNumber, "many">>;
+            to: zod.ZodOptional<zod.ZodArray<zod.ZodNumber, "many">>;
+            at: zod.ZodOptional<zod.ZodArray<zod.ZodNumber, "many">>;
+            symbolId: zod.ZodOptional<zod.ZodString>;
+            unit: zod.ZodOptional<zod.ZodNumber>;
+            bodyStyle: zod.ZodOptional<zod.ZodNumber>;
+            rotation: zod.ZodOptional<zod.ZodNumber>;
+            symbolData: zod.ZodOptional<zod.ZodObject<{
+                id: zod.ZodString;
+                units: zod.ZodArray<zod.ZodObject<{
+                    unit: zod.ZodNumber;
+                    bodyStyle: zod.ZodNumber;
+                    pins: zod.ZodArray<zod.ZodObject<{
+                        number: zod.ZodString;
+                        name: zod.ZodString;
+                        electricalType: zod.ZodString;
+                        shape: zod.ZodString;
+                        point: zod.ZodArray<zod.ZodNumber, "many">;
+                        bodyPoint: zod.ZodArray<zod.ZodNumber, "many">;
+                        showName: zod.ZodBoolean;
+                        showNumber: zod.ZodBoolean;
+                    }, "strip", zod.ZodTypeAny, {
+                        number: string;
+                        name: string;
+                        electricalType: string;
+                        shape: string;
+                        point: number[];
+                        bodyPoint: number[];
+                        showName: boolean;
+                        showNumber: boolean;
+                    }, {
+                        number: string;
+                        name: string;
+                        electricalType: string;
+                        shape: string;
+                        point: number[];
+                        bodyPoint: number[];
+                        showName: boolean;
+                        showNumber: boolean;
+                    }>, "many">;
+                    graphics: zod.ZodArray<zod.ZodObject<{
+                        type: zod.ZodEnum<["polyline", "rectangle", "circle", "arc", "bezier", "text"]>;
+                        points: zod.ZodOptional<zod.ZodArray<zod.ZodArray<zod.ZodNumber, "many">, "many">>;
+                        radius: zod.ZodOptional<zod.ZodNumber>;
+                        text: zod.ZodOptional<zod.ZodString>;
+                        fontSize: zod.ZodOptional<zod.ZodNumber>;
+                        strokeWidth: zod.ZodOptional<zod.ZodNumber>;
+                        fillType: zod.ZodOptional<zod.ZodEnum<["none", "background", "outline"]>>;
+                        closed: zod.ZodOptional<zod.ZodBoolean>;
+                    }, "strip", zod.ZodTypeAny, {
+                        type: "polyline" | "rectangle" | "circle" | "arc" | "bezier" | "text";
+                        text?: string | undefined;
+                        points?: number[][] | undefined;
+                        radius?: number | undefined;
+                        fontSize?: number | undefined;
+                        strokeWidth?: number | undefined;
+                        fillType?: "none" | "background" | "outline" | undefined;
+                        closed?: boolean | undefined;
+                    }, {
+                        type: "polyline" | "rectangle" | "circle" | "arc" | "bezier" | "text";
+                        text?: string | undefined;
+                        points?: number[][] | undefined;
+                        radius?: number | undefined;
+                        fontSize?: number | undefined;
+                        strokeWidth?: number | undefined;
+                        fillType?: "none" | "background" | "outline" | undefined;
+                        closed?: boolean | undefined;
+                    }>, "many">;
+                }, "strip", zod.ZodTypeAny, {
+                    unit: number;
+                    bodyStyle: number;
+                    pins: {
+                        number: string;
+                        name: string;
+                        electricalType: string;
+                        shape: string;
+                        point: number[];
+                        bodyPoint: number[];
+                        showName: boolean;
+                        showNumber: boolean;
+                    }[];
+                    graphics: {
+                        type: "polyline" | "rectangle" | "circle" | "arc" | "bezier" | "text";
+                        text?: string | undefined;
+                        points?: number[][] | undefined;
+                        radius?: number | undefined;
+                        fontSize?: number | undefined;
+                        strokeWidth?: number | undefined;
+                        fillType?: "none" | "background" | "outline" | undefined;
+                        closed?: boolean | undefined;
+                    }[];
+                }, {
+                    unit: number;
+                    bodyStyle: number;
+                    pins: {
+                        number: string;
+                        name: string;
+                        electricalType: string;
+                        shape: string;
+                        point: number[];
+                        bodyPoint: number[];
+                        showName: boolean;
+                        showNumber: boolean;
+                    }[];
+                    graphics: {
+                        type: "polyline" | "rectangle" | "circle" | "arc" | "bezier" | "text";
+                        text?: string | undefined;
+                        points?: number[][] | undefined;
+                        radius?: number | undefined;
+                        fontSize?: number | undefined;
+                        strokeWidth?: number | undefined;
+                        fillType?: "none" | "background" | "outline" | undefined;
+                        closed?: boolean | undefined;
+                    }[];
+                }>, "many">;
+            }, "strip", zod.ZodTypeAny, {
+                id: string;
+                units: {
+                    unit: number;
+                    bodyStyle: number;
+                    pins: {
+                        number: string;
+                        name: string;
+                        electricalType: string;
+                        shape: string;
+                        point: number[];
+                        bodyPoint: number[];
+                        showName: boolean;
+                        showNumber: boolean;
+                    }[];
+                    graphics: {
+                        type: "polyline" | "rectangle" | "circle" | "arc" | "bezier" | "text";
+                        text?: string | undefined;
+                        points?: number[][] | undefined;
+                        radius?: number | undefined;
+                        fontSize?: number | undefined;
+                        strokeWidth?: number | undefined;
+                        fillType?: "none" | "background" | "outline" | undefined;
+                        closed?: boolean | undefined;
+                    }[];
+                }[];
+            }, {
+                id: string;
+                units: {
+                    unit: number;
+                    bodyStyle: number;
+                    pins: {
+                        number: string;
+                        name: string;
+                        electricalType: string;
+                        shape: string;
+                        point: number[];
+                        bodyPoint: number[];
+                        showName: boolean;
+                        showNumber: boolean;
+                    }[];
+                    graphics: {
+                        type: "polyline" | "rectangle" | "circle" | "arc" | "bezier" | "text";
+                        text?: string | undefined;
+                        points?: number[][] | undefined;
+                        radius?: number | undefined;
+                        fontSize?: number | undefined;
+                        strokeWidth?: number | undefined;
+                        fillType?: "none" | "background" | "outline" | undefined;
+                        closed?: boolean | undefined;
+                    }[];
+                }[];
+            }>>;
+            points: zod.ZodOptional<zod.ZodArray<zod.ZodArray<zod.ZodNumber, "many">, "many">>;
+            x: zod.ZodOptional<zod.ZodNumber>;
+            y: zod.ZodOptional<zod.ZodNumber>;
+            w: zod.ZodOptional<zod.ZodNumber>;
+            h: zod.ZodOptional<zod.ZodNumber>;
+            height: zod.ZodOptional<zod.ZodNumber>;
+            open: zod.ZodOptional<zod.ZodBoolean>;
+            closed: zod.ZodOptional<zod.ZodBoolean>;
+            flip: zod.ZodOptional<zod.ZodBoolean>;
+            circle: zod.ZodOptional<zod.ZodBoolean>;
+            swap: zod.ZodOptional<zod.ZodBoolean>;
+            style: zod.ZodOptional<zod.ZodString>;
+            labelPos: zod.ZodOptional<zod.ZodString>;
+            labelNudge: zod.ZodOptional<zod.ZodArray<zod.ZodNumber, "many">>;
+            labelAt: zod.ZodOptional<zod.ZodArray<zod.ZodNumber, "many">>;
+            labelAnchor: zod.ZodOptional<zod.ZodString>;
+            text: zod.ZodOptional<zod.ZodString>;
+            anchor: zod.ZodOptional<zod.ZodString>;
+            size: zod.ZodOptional<zod.ZodNumber>;
+            bold: zod.ZodOptional<zod.ZodBoolean>;
+            muted: zod.ZodOptional<zod.ZodBoolean>;
+        }, "strip", zod.ZodTypeAny, {
+            type: string;
+            value?: string | undefined;
+            at?: number[] | undefined;
+            height?: number | undefined;
+            id?: string | undefined;
+            label?: string | undefined;
+            from?: number[] | undefined;
+            to?: number[] | undefined;
+            symbolId?: string | undefined;
+            unit?: number | undefined;
+            bodyStyle?: number | undefined;
+            rotation?: number | undefined;
+            circle?: boolean | undefined;
+            text?: string | undefined;
+            points?: number[][] | undefined;
+            closed?: boolean | undefined;
+            symbolData?: {
+                id: string;
+                units: {
+                    unit: number;
+                    bodyStyle: number;
+                    pins: {
+                        number: string;
+                        name: string;
+                        electricalType: string;
+                        shape: string;
+                        point: number[];
+                        bodyPoint: number[];
+                        showName: boolean;
+                        showNumber: boolean;
+                    }[];
+                    graphics: {
+                        type: "polyline" | "rectangle" | "circle" | "arc" | "bezier" | "text";
+                        text?: string | undefined;
+                        points?: number[][] | undefined;
+                        radius?: number | undefined;
+                        fontSize?: number | undefined;
+                        strokeWidth?: number | undefined;
+                        fillType?: "none" | "background" | "outline" | undefined;
+                        closed?: boolean | undefined;
+                    }[];
+                }[];
+            } | undefined;
+            x?: number | undefined;
+            y?: number | undefined;
+            w?: number | undefined;
+            h?: number | undefined;
+            open?: boolean | undefined;
+            flip?: boolean | undefined;
+            swap?: boolean | undefined;
+            style?: string | undefined;
+            labelPos?: string | undefined;
+            labelNudge?: number[] | undefined;
+            labelAt?: number[] | undefined;
+            labelAnchor?: string | undefined;
+            anchor?: string | undefined;
+            size?: number | undefined;
+            bold?: boolean | undefined;
+            muted?: boolean | undefined;
+        }, {
+            type: string;
+            value?: string | undefined;
+            at?: number[] | undefined;
+            height?: number | undefined;
+            id?: string | undefined;
+            label?: string | undefined;
+            from?: number[] | undefined;
+            to?: number[] | undefined;
+            symbolId?: string | undefined;
+            unit?: number | undefined;
+            bodyStyle?: number | undefined;
+            rotation?: number | undefined;
+            circle?: boolean | undefined;
+            text?: string | undefined;
+            points?: number[][] | undefined;
+            closed?: boolean | undefined;
+            symbolData?: {
+                id: string;
+                units: {
+                    unit: number;
+                    bodyStyle: number;
+                    pins: {
+                        number: string;
+                        name: string;
+                        electricalType: string;
+                        shape: string;
+                        point: number[];
+                        bodyPoint: number[];
+                        showName: boolean;
+                        showNumber: boolean;
+                    }[];
+                    graphics: {
+                        type: "polyline" | "rectangle" | "circle" | "arc" | "bezier" | "text";
+                        text?: string | undefined;
+                        points?: number[][] | undefined;
+                        radius?: number | undefined;
+                        fontSize?: number | undefined;
+                        strokeWidth?: number | undefined;
+                        fillType?: "none" | "background" | "outline" | undefined;
+                        closed?: boolean | undefined;
+                    }[];
+                }[];
+            } | undefined;
+            x?: number | undefined;
+            y?: number | undefined;
+            w?: number | undefined;
+            h?: number | undefined;
+            open?: boolean | undefined;
+            flip?: boolean | undefined;
+            swap?: boolean | undefined;
+            style?: string | undefined;
+            labelPos?: string | undefined;
+            labelNudge?: number[] | undefined;
+            labelAt?: number[] | undefined;
+            labelAnchor?: string | undefined;
+            anchor?: string | undefined;
+            size?: number | undefined;
+            bold?: boolean | undefined;
+            muted?: boolean | undefined;
+        }>, "many">;
+    }, "strip", zod.ZodTypeAny, {
+        title: string;
+        elements: {
+            type: string;
+            value?: string | undefined;
+            at?: number[] | undefined;
+            height?: number | undefined;
+            id?: string | undefined;
+            label?: string | undefined;
+            from?: number[] | undefined;
+            to?: number[] | undefined;
+            symbolId?: string | undefined;
+            unit?: number | undefined;
+            bodyStyle?: number | undefined;
+            rotation?: number | undefined;
+            circle?: boolean | undefined;
+            text?: string | undefined;
+            points?: number[][] | undefined;
+            closed?: boolean | undefined;
+            symbolData?: {
+                id: string;
+                units: {
+                    unit: number;
+                    bodyStyle: number;
+                    pins: {
+                        number: string;
+                        name: string;
+                        electricalType: string;
+                        shape: string;
+                        point: number[];
+                        bodyPoint: number[];
+                        showName: boolean;
+                        showNumber: boolean;
+                    }[];
+                    graphics: {
+                        type: "polyline" | "rectangle" | "circle" | "arc" | "bezier" | "text";
+                        text?: string | undefined;
+                        points?: number[][] | undefined;
+                        radius?: number | undefined;
+                        fontSize?: number | undefined;
+                        strokeWidth?: number | undefined;
+                        fillType?: "none" | "background" | "outline" | undefined;
+                        closed?: boolean | undefined;
+                    }[];
+                }[];
+            } | undefined;
+            x?: number | undefined;
+            y?: number | undefined;
+            w?: number | undefined;
+            h?: number | undefined;
+            open?: boolean | undefined;
+            flip?: boolean | undefined;
+            swap?: boolean | undefined;
+            style?: string | undefined;
+            labelPos?: string | undefined;
+            labelNudge?: number[] | undefined;
+            labelAt?: number[] | undefined;
+            labelAnchor?: string | undefined;
+            anchor?: string | undefined;
+            size?: number | undefined;
+            bold?: boolean | undefined;
+            muted?: boolean | undefined;
+        }[];
+        width?: number | undefined;
+        height?: number | undefined;
+    }, {
+        title: string;
+        elements: {
+            type: string;
+            value?: string | undefined;
+            at?: number[] | undefined;
+            height?: number | undefined;
+            id?: string | undefined;
+            label?: string | undefined;
+            from?: number[] | undefined;
+            to?: number[] | undefined;
+            symbolId?: string | undefined;
+            unit?: number | undefined;
+            bodyStyle?: number | undefined;
+            rotation?: number | undefined;
+            circle?: boolean | undefined;
+            text?: string | undefined;
+            points?: number[][] | undefined;
+            closed?: boolean | undefined;
+            symbolData?: {
+                id: string;
+                units: {
+                    unit: number;
+                    bodyStyle: number;
+                    pins: {
+                        number: string;
+                        name: string;
+                        electricalType: string;
+                        shape: string;
+                        point: number[];
+                        bodyPoint: number[];
+                        showName: boolean;
+                        showNumber: boolean;
+                    }[];
+                    graphics: {
+                        type: "polyline" | "rectangle" | "circle" | "arc" | "bezier" | "text";
+                        text?: string | undefined;
+                        points?: number[][] | undefined;
+                        radius?: number | undefined;
+                        fontSize?: number | undefined;
+                        strokeWidth?: number | undefined;
+                        fillType?: "none" | "background" | "outline" | undefined;
+                        closed?: boolean | undefined;
+                    }[];
+                }[];
+            } | undefined;
+            x?: number | undefined;
+            y?: number | undefined;
+            w?: number | undefined;
+            h?: number | undefined;
+            open?: boolean | undefined;
+            flip?: boolean | undefined;
+            swap?: boolean | undefined;
+            style?: string | undefined;
+            labelPos?: string | undefined;
+            labelNudge?: number[] | undefined;
+            labelAt?: number[] | undefined;
+            labelAnchor?: string | undefined;
+            anchor?: string | undefined;
+            size?: number | undefined;
+            bold?: boolean | undefined;
+            muted?: boolean | undefined;
+        }[];
+        width?: number | undefined;
+        height?: number | undefined;
+    }>;
+    reviewId: zod.ZodString;
 }, "strip", zod.ZodTypeAny, {
     image: string;
+    spec: {
+        title: string;
+        elements: {
+            type: string;
+            value?: string | undefined;
+            at?: number[] | undefined;
+            height?: number | undefined;
+            id?: string | undefined;
+            label?: string | undefined;
+            from?: number[] | undefined;
+            to?: number[] | undefined;
+            symbolId?: string | undefined;
+            unit?: number | undefined;
+            bodyStyle?: number | undefined;
+            rotation?: number | undefined;
+            circle?: boolean | undefined;
+            text?: string | undefined;
+            points?: number[][] | undefined;
+            closed?: boolean | undefined;
+            symbolData?: {
+                id: string;
+                units: {
+                    unit: number;
+                    bodyStyle: number;
+                    pins: {
+                        number: string;
+                        name: string;
+                        electricalType: string;
+                        shape: string;
+                        point: number[];
+                        bodyPoint: number[];
+                        showName: boolean;
+                        showNumber: boolean;
+                    }[];
+                    graphics: {
+                        type: "polyline" | "rectangle" | "circle" | "arc" | "bezier" | "text";
+                        text?: string | undefined;
+                        points?: number[][] | undefined;
+                        radius?: number | undefined;
+                        fontSize?: number | undefined;
+                        strokeWidth?: number | undefined;
+                        fillType?: "none" | "background" | "outline" | undefined;
+                        closed?: boolean | undefined;
+                    }[];
+                }[];
+            } | undefined;
+            x?: number | undefined;
+            y?: number | undefined;
+            w?: number | undefined;
+            h?: number | undefined;
+            open?: boolean | undefined;
+            flip?: boolean | undefined;
+            swap?: boolean | undefined;
+            style?: string | undefined;
+            labelPos?: string | undefined;
+            labelNudge?: number[] | undefined;
+            labelAt?: number[] | undefined;
+            labelAnchor?: string | undefined;
+            anchor?: string | undefined;
+            size?: number | undefined;
+            bold?: boolean | undefined;
+            muted?: boolean | undefined;
+        }[];
+        width?: number | undefined;
+        height?: number | undefined;
+    };
+    originalGoal: string;
+    reviewId: string;
     context?: string | undefined;
 }, {
     image: string;
+    spec: {
+        title: string;
+        elements: {
+            type: string;
+            value?: string | undefined;
+            at?: number[] | undefined;
+            height?: number | undefined;
+            id?: string | undefined;
+            label?: string | undefined;
+            from?: number[] | undefined;
+            to?: number[] | undefined;
+            symbolId?: string | undefined;
+            unit?: number | undefined;
+            bodyStyle?: number | undefined;
+            rotation?: number | undefined;
+            circle?: boolean | undefined;
+            text?: string | undefined;
+            points?: number[][] | undefined;
+            closed?: boolean | undefined;
+            symbolData?: {
+                id: string;
+                units: {
+                    unit: number;
+                    bodyStyle: number;
+                    pins: {
+                        number: string;
+                        name: string;
+                        electricalType: string;
+                        shape: string;
+                        point: number[];
+                        bodyPoint: number[];
+                        showName: boolean;
+                        showNumber: boolean;
+                    }[];
+                    graphics: {
+                        type: "polyline" | "rectangle" | "circle" | "arc" | "bezier" | "text";
+                        text?: string | undefined;
+                        points?: number[][] | undefined;
+                        radius?: number | undefined;
+                        fontSize?: number | undefined;
+                        strokeWidth?: number | undefined;
+                        fillType?: "none" | "background" | "outline" | undefined;
+                        closed?: boolean | undefined;
+                    }[];
+                }[];
+            } | undefined;
+            x?: number | undefined;
+            y?: number | undefined;
+            w?: number | undefined;
+            h?: number | undefined;
+            open?: boolean | undefined;
+            flip?: boolean | undefined;
+            swap?: boolean | undefined;
+            style?: string | undefined;
+            labelPos?: string | undefined;
+            labelNudge?: number[] | undefined;
+            labelAt?: number[] | undefined;
+            labelAnchor?: string | undefined;
+            anchor?: string | undefined;
+            size?: number | undefined;
+            bold?: boolean | undefined;
+            muted?: boolean | undefined;
+        }[];
+        width?: number | undefined;
+        height?: number | undefined;
+    };
+    originalGoal: string;
+    reviewId: string;
     context?: string | undefined;
 }>;
 export declare const reviewCircuitBuilderImageResponseModelMax = 128;
@@ -3933,11 +4728,12 @@ export declare const reviewCircuitBuilderImageResponseReviewFindingsItemRecommen
 export declare const reviewCircuitBuilderImageResponseReviewFindingsMax = 40;
 export declare const reviewCircuitBuilderImageResponseReviewUncertaintiesItemMax = 1000;
 export declare const reviewCircuitBuilderImageResponseReviewUncertaintiesMax = 30;
+export declare const reviewCircuitBuilderImageResponseLearningTokenMax = 12000;
 export declare const ReviewCircuitBuilderImageResponse: zod.ZodObject<{
     model: zod.ZodString;
     imageBytes: zod.ZodNumber;
     review: zod.ZodObject<{
-        verdict: zod.ZodEnum<["good", "needs_improvement", "uncertain"]>;
+        verdict: zod.ZodEnum<["bad", "good", "excellent", "uncertain", "needs_improvement"]>;
         summary: zod.ZodString;
         scores: zod.ZodObject<{
             readability: zod.ZodNumber;
@@ -3965,20 +4761,20 @@ export declare const ReviewCircuitBuilderImageResponse: zod.ZodObject<{
             observation: zod.ZodString;
             recommendation: zod.ZodString;
         }, "strip", zod.ZodTypeAny, {
-            category: string;
             severity: "critical" | "major" | "minor" | "note";
+            category: string;
             observation: string;
             recommendation: string;
         }, {
-            category: string;
             severity: "critical" | "major" | "minor" | "note";
+            category: string;
             observation: string;
             recommendation: string;
         }>, "many">;
         uncertainties: zod.ZodArray<zod.ZodString, "many">;
     }, "strip", zod.ZodTypeAny, {
         summary: string;
-        verdict: "good" | "needs_improvement" | "uncertain";
+        verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
         scores: {
             readability: number;
             layout_and_spacing: number;
@@ -3988,15 +4784,15 @@ export declare const ReviewCircuitBuilderImageResponse: zod.ZodObject<{
         };
         strengths: string[];
         findings: {
-            category: string;
             severity: "critical" | "major" | "minor" | "note";
+            category: string;
             observation: string;
             recommendation: string;
         }[];
         uncertainties: string[];
     }, {
         summary: string;
-        verdict: "good" | "needs_improvement" | "uncertain";
+        verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
         scores: {
             readability: number;
             layout_and_spacing: number;
@@ -4006,19 +4802,18 @@ export declare const ReviewCircuitBuilderImageResponse: zod.ZodObject<{
         };
         strengths: string[];
         findings: {
-            category: string;
             severity: "critical" | "major" | "minor" | "note";
+            category: string;
             observation: string;
             recommendation: string;
         }[];
         uncertainties: string[];
     }>;
+    learningToken: zod.ZodOptional<zod.ZodString>;
 }, "strip", zod.ZodTypeAny, {
-    model: string;
-    imageBytes: number;
     review: {
         summary: string;
-        verdict: "good" | "needs_improvement" | "uncertain";
+        verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
         scores: {
             readability: number;
             layout_and_spacing: number;
@@ -4028,19 +4823,20 @@ export declare const ReviewCircuitBuilderImageResponse: zod.ZodObject<{
         };
         strengths: string[];
         findings: {
-            category: string;
             severity: "critical" | "major" | "minor" | "note";
+            category: string;
             observation: string;
             recommendation: string;
         }[];
         uncertainties: string[];
     };
+    model: string;
+    imageBytes: number;
+    learningToken?: string | undefined;
 }, {
-    model: string;
-    imageBytes: number;
     review: {
         summary: string;
-        verdict: "good" | "needs_improvement" | "uncertain";
+        verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
         scores: {
             readability: number;
             layout_and_spacing: number;
@@ -4050,13 +4846,16 @@ export declare const ReviewCircuitBuilderImageResponse: zod.ZodObject<{
         };
         strengths: string[];
         findings: {
-            category: string;
             severity: "critical" | "major" | "minor" | "note";
+            category: string;
             observation: string;
             recommendation: string;
         }[];
         uncertainties: string[];
     };
+    model: string;
+    imageBytes: number;
+    learningToken?: string | undefined;
 }>;
 /**
  * @summary List saved Circuit Studio assumptions
@@ -5636,6 +6435,21 @@ export declare const listCircuitBuilderHistoryResponseSavedRepairLastRequestBrie
 export declare const listCircuitBuilderHistoryResponseSavedRepairLastRequestBriefAssumptionsMax = 12;
 export declare const listCircuitBuilderHistoryResponseSavedRepairLastRequestBriefOpenQuestionsItemMax = 300;
 export declare const listCircuitBuilderHistoryResponseSavedRepairLastRequestBriefOpenQuestionsMax = 12;
+export declare const listCircuitBuilderHistoryResponseSavedRepairLastRequestVisionFeedbackOriginalGoalMax = 1000;
+export declare const listCircuitBuilderHistoryResponseSavedRepairLastRequestVisionFeedbackReviewSummaryMax = 3000;
+export declare const listCircuitBuilderHistoryResponseSavedRepairLastRequestVisionFeedbackReviewScoresReadabilityMax = 5;
+export declare const listCircuitBuilderHistoryResponseSavedRepairLastRequestVisionFeedbackReviewScoresLayoutAndSpacingMax = 5;
+export declare const listCircuitBuilderHistoryResponseSavedRepairLastRequestVisionFeedbackReviewScoresElectricalConventionsMax = 5;
+export declare const listCircuitBuilderHistoryResponseSavedRepairLastRequestVisionFeedbackReviewScoresConnectionClarityMax = 5;
+export declare const listCircuitBuilderHistoryResponseSavedRepairLastRequestVisionFeedbackReviewScoresOverallFinishMax = 5;
+export declare const listCircuitBuilderHistoryResponseSavedRepairLastRequestVisionFeedbackReviewStrengthsItemMax = 1000;
+export declare const listCircuitBuilderHistoryResponseSavedRepairLastRequestVisionFeedbackReviewStrengthsMax = 30;
+export declare const listCircuitBuilderHistoryResponseSavedRepairLastRequestVisionFeedbackReviewFindingsItemCategoryMax = 120;
+export declare const listCircuitBuilderHistoryResponseSavedRepairLastRequestVisionFeedbackReviewFindingsItemObservationMax = 1200;
+export declare const listCircuitBuilderHistoryResponseSavedRepairLastRequestVisionFeedbackReviewFindingsItemRecommendationMax = 1200;
+export declare const listCircuitBuilderHistoryResponseSavedRepairLastRequestVisionFeedbackReviewFindingsMax = 40;
+export declare const listCircuitBuilderHistoryResponseSavedRepairLastRequestVisionFeedbackReviewUncertaintiesItemMax = 1000;
+export declare const listCircuitBuilderHistoryResponseSavedRepairLastRequestVisionFeedbackReviewUncertaintiesMax = 30;
 export declare const listCircuitBuilderHistoryResponseSavedRepairLastProtectedElementsBaseSpecElementsItemFromMin = 2;
 export declare const listCircuitBuilderHistoryResponseSavedRepairLastProtectedElementsBaseSpecElementsItemFromMax = 2;
 export declare const listCircuitBuilderHistoryResponseSavedRepairLastProtectedElementsBaseSpecElementsItemToMin = 2;
@@ -5749,6 +6563,8 @@ export declare const listCircuitBuilderHistoryResponseSavedReviewSessionVisionRe
 export declare const listCircuitBuilderHistoryResponseSavedReviewSessionVisionReviewUncertaintiesMax = 30;
 export declare const listCircuitBuilderHistoryResponseSavedReviewSessionVisionModelMax = 128;
 export declare const listCircuitBuilderHistoryResponseSavedReviewSessionVisionErrorMax = 1000;
+export declare const listCircuitBuilderHistoryResponseSavedReviewSessionVisionLearningTokenMax = 12000;
+export declare const listCircuitBuilderHistoryResponseSavedReviewSessionVisionLearningErrorMax = 1000;
 export declare const listCircuitBuilderHistoryResponseSavedReviewSessionWorkbenchBaseFingerprintMax = 128;
 export declare const listCircuitBuilderHistoryResponseCurrentSpecElementsItemFromMin = 2;
 export declare const listCircuitBuilderHistoryResponseCurrentSpecElementsItemFromMax = 2;
@@ -7527,6 +8343,128 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                     assumptions: string[];
                     openQuestions: string[];
                 }>>;
+                visionFeedback: zod.ZodOptional<zod.ZodObject<{
+                    originalGoal: zod.ZodString;
+                    review: zod.ZodObject<{
+                        verdict: zod.ZodEnum<["bad", "good", "excellent", "uncertain", "needs_improvement"]>;
+                        summary: zod.ZodString;
+                        scores: zod.ZodObject<{
+                            readability: zod.ZodNumber;
+                            layout_and_spacing: zod.ZodNumber;
+                            electrical_conventions: zod.ZodNumber;
+                            connection_clarity: zod.ZodNumber;
+                            overall_finish: zod.ZodNumber;
+                        }, "strip", zod.ZodTypeAny, {
+                            readability: number;
+                            layout_and_spacing: number;
+                            electrical_conventions: number;
+                            connection_clarity: number;
+                            overall_finish: number;
+                        }, {
+                            readability: number;
+                            layout_and_spacing: number;
+                            electrical_conventions: number;
+                            connection_clarity: number;
+                            overall_finish: number;
+                        }>;
+                        strengths: zod.ZodArray<zod.ZodString, "many">;
+                        findings: zod.ZodArray<zod.ZodObject<{
+                            severity: zod.ZodEnum<["critical", "major", "minor", "note"]>;
+                            category: zod.ZodString;
+                            observation: zod.ZodString;
+                            recommendation: zod.ZodString;
+                        }, "strip", zod.ZodTypeAny, {
+                            severity: "critical" | "major" | "minor" | "note";
+                            category: string;
+                            observation: string;
+                            recommendation: string;
+                        }, {
+                            severity: "critical" | "major" | "minor" | "note";
+                            category: string;
+                            observation: string;
+                            recommendation: string;
+                        }>, "many">;
+                        uncertainties: zod.ZodArray<zod.ZodString, "many">;
+                    }, "strip", zod.ZodTypeAny, {
+                        summary: string;
+                        verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
+                        scores: {
+                            readability: number;
+                            layout_and_spacing: number;
+                            electrical_conventions: number;
+                            connection_clarity: number;
+                            overall_finish: number;
+                        };
+                        strengths: string[];
+                        findings: {
+                            severity: "critical" | "major" | "minor" | "note";
+                            category: string;
+                            observation: string;
+                            recommendation: string;
+                        }[];
+                        uncertainties: string[];
+                    }, {
+                        summary: string;
+                        verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
+                        scores: {
+                            readability: number;
+                            layout_and_spacing: number;
+                            electrical_conventions: number;
+                            connection_clarity: number;
+                            overall_finish: number;
+                        };
+                        strengths: string[];
+                        findings: {
+                            severity: "critical" | "major" | "minor" | "note";
+                            category: string;
+                            observation: string;
+                            recommendation: string;
+                        }[];
+                        uncertainties: string[];
+                    }>;
+                }, "strip", zod.ZodTypeAny, {
+                    originalGoal: string;
+                    review: {
+                        summary: string;
+                        verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
+                        scores: {
+                            readability: number;
+                            layout_and_spacing: number;
+                            electrical_conventions: number;
+                            connection_clarity: number;
+                            overall_finish: number;
+                        };
+                        strengths: string[];
+                        findings: {
+                            severity: "critical" | "major" | "minor" | "note";
+                            category: string;
+                            observation: string;
+                            recommendation: string;
+                        }[];
+                        uncertainties: string[];
+                    };
+                }, {
+                    originalGoal: string;
+                    review: {
+                        summary: string;
+                        verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
+                        scores: {
+                            readability: number;
+                            layout_and_spacing: number;
+                            electrical_conventions: number;
+                            connection_clarity: number;
+                            overall_finish: number;
+                        };
+                        strengths: string[];
+                        findings: {
+                            severity: "critical" | "major" | "minor" | "note";
+                            category: string;
+                            observation: string;
+                            recommendation: string;
+                        }[];
+                        uncertainties: string[];
+                    };
+                }>>;
             }, "strip", zod.ZodTypeAny, {
                 message: string;
                 currentSpec: {
@@ -7607,6 +8545,28 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                     assumptions: string[];
                     openQuestions: string[];
                 } | undefined;
+                visionFeedback?: {
+                    originalGoal: string;
+                    review: {
+                        summary: string;
+                        verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
+                        scores: {
+                            readability: number;
+                            layout_and_spacing: number;
+                            electrical_conventions: number;
+                            connection_clarity: number;
+                            overall_finish: number;
+                        };
+                        strengths: string[];
+                        findings: {
+                            severity: "critical" | "major" | "minor" | "note";
+                            category: string;
+                            observation: string;
+                            recommendation: string;
+                        }[];
+                        uncertainties: string[];
+                    };
+                } | undefined;
             }, {
                 message: string;
                 currentSpec: {
@@ -7686,6 +8646,28 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                     requirements: string[];
                     assumptions: string[];
                     openQuestions: string[];
+                } | undefined;
+                visionFeedback?: {
+                    originalGoal: string;
+                    review: {
+                        summary: string;
+                        verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
+                        scores: {
+                            readability: number;
+                            layout_and_spacing: number;
+                            electrical_conventions: number;
+                            connection_clarity: number;
+                            overall_finish: number;
+                        };
+                        strengths: string[];
+                        findings: {
+                            severity: "critical" | "major" | "minor" | "note";
+                            category: string;
+                            observation: string;
+                            recommendation: string;
+                        }[];
+                        uncertainties: string[];
+                    };
                 } | undefined;
             }>>;
             lastProtectedElementsBaseSpec: zod.ZodOptional<zod.ZodObject<{
@@ -9572,6 +10554,28 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                     assumptions: string[];
                     openQuestions: string[];
                 } | undefined;
+                visionFeedback?: {
+                    originalGoal: string;
+                    review: {
+                        summary: string;
+                        verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
+                        scores: {
+                            readability: number;
+                            layout_and_spacing: number;
+                            electrical_conventions: number;
+                            connection_clarity: number;
+                            overall_finish: number;
+                        };
+                        strengths: string[];
+                        findings: {
+                            severity: "critical" | "major" | "minor" | "note";
+                            category: string;
+                            observation: string;
+                            recommendation: string;
+                        }[];
+                        uncertainties: string[];
+                    };
+                } | undefined;
             } | undefined;
             lastProtectedElementsBaseSpec?: {
                 title: string;
@@ -10031,6 +11035,28 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                     assumptions: string[];
                     openQuestions: string[];
                 } | undefined;
+                visionFeedback?: {
+                    originalGoal: string;
+                    review: {
+                        summary: string;
+                        verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
+                        scores: {
+                            readability: number;
+                            layout_and_spacing: number;
+                            electrical_conventions: number;
+                            connection_clarity: number;
+                            overall_finish: number;
+                        };
+                        strengths: string[];
+                        findings: {
+                            severity: "critical" | "major" | "minor" | "note";
+                            category: string;
+                            observation: string;
+                            recommendation: string;
+                        }[];
+                        uncertainties: string[];
+                    };
+                } | undefined;
             } | undefined;
             lastProtectedElementsBaseSpec?: {
                 title: string;
@@ -10255,6 +11281,7 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                 openQuestions: string[];
             }>;
             phase: zod.ZodEnum<["ready", "findings", "preview", "visual-review"]>;
+            validationEngineVersion: zod.ZodOptional<zod.ZodLiteral<1>>;
             validation: zod.ZodOptional<zod.ZodObject<{
                 errors: zod.ZodArray<zod.ZodString, "many">;
                 warnings: zod.ZodArray<zod.ZodString, "many">;
@@ -10272,7 +11299,7 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                 topologyWarnings?: string[] | undefined;
             }>>;
             visionReview: zod.ZodOptional<zod.ZodObject<{
-                verdict: zod.ZodEnum<["good", "needs_improvement", "uncertain"]>;
+                verdict: zod.ZodEnum<["bad", "good", "excellent", "uncertain", "needs_improvement"]>;
                 summary: zod.ZodString;
                 scores: zod.ZodObject<{
                     readability: zod.ZodNumber;
@@ -10300,20 +11327,20 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                     observation: zod.ZodString;
                     recommendation: zod.ZodString;
                 }, "strip", zod.ZodTypeAny, {
-                    category: string;
                     severity: "critical" | "major" | "minor" | "note";
+                    category: string;
                     observation: string;
                     recommendation: string;
                 }, {
-                    category: string;
                     severity: "critical" | "major" | "minor" | "note";
+                    category: string;
                     observation: string;
                     recommendation: string;
                 }>, "many">;
                 uncertainties: zod.ZodArray<zod.ZodString, "many">;
             }, "strip", zod.ZodTypeAny, {
                 summary: string;
-                verdict: "good" | "needs_improvement" | "uncertain";
+                verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
                 scores: {
                     readability: number;
                     layout_and_spacing: number;
@@ -10323,15 +11350,15 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                 };
                 strengths: string[];
                 findings: {
-                    category: string;
                     severity: "critical" | "major" | "minor" | "note";
+                    category: string;
                     observation: string;
                     recommendation: string;
                 }[];
                 uncertainties: string[];
             }, {
                 summary: string;
-                verdict: "good" | "needs_improvement" | "uncertain";
+                verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
                 scores: {
                     readability: number;
                     layout_and_spacing: number;
@@ -10341,8 +11368,8 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                 };
                 strengths: string[];
                 findings: {
-                    category: string;
                     severity: "critical" | "major" | "minor" | "note";
+                    category: string;
                     observation: string;
                     recommendation: string;
                 }[];
@@ -10350,6 +11377,10 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
             }>>;
             visionModel: zod.ZodOptional<zod.ZodString>;
             visionError: zod.ZodOptional<zod.ZodString>;
+            visionReviewId: zod.ZodOptional<zod.ZodString>;
+            visionLearningToken: zod.ZodOptional<zod.ZodString>;
+            visionLearningStatus: zod.ZodOptional<zod.ZodEnum<["awaiting-apply", "awaiting-consent", "saving", "saved", "declined", "error"]>>;
+            visionLearningError: zod.ZodOptional<zod.ZodString>;
             workbenchBaseFingerprint: zod.ZodOptional<zod.ZodString>;
         }, "strip", zod.ZodTypeAny, {
             originalRequest: string;
@@ -10366,9 +11397,10 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                 topologyErrors?: string[] | undefined;
                 topologyWarnings?: string[] | undefined;
             } | undefined;
+            validationEngineVersion?: 1 | undefined;
             visionReview?: {
                 summary: string;
-                verdict: "good" | "needs_improvement" | "uncertain";
+                verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
                 scores: {
                     readability: number;
                     layout_and_spacing: number;
@@ -10378,8 +11410,8 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                 };
                 strengths: string[];
                 findings: {
-                    category: string;
                     severity: "critical" | "major" | "minor" | "note";
+                    category: string;
                     observation: string;
                     recommendation: string;
                 }[];
@@ -10387,6 +11419,10 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
             } | undefined;
             visionModel?: string | undefined;
             visionError?: string | undefined;
+            visionReviewId?: string | undefined;
+            visionLearningToken?: string | undefined;
+            visionLearningStatus?: "saved" | "awaiting-apply" | "awaiting-consent" | "saving" | "declined" | "error" | undefined;
+            visionLearningError?: string | undefined;
             workbenchBaseFingerprint?: string | undefined;
         }, {
             originalRequest: string;
@@ -10403,9 +11439,10 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                 topologyErrors?: string[] | undefined;
                 topologyWarnings?: string[] | undefined;
             } | undefined;
+            validationEngineVersion?: 1 | undefined;
             visionReview?: {
                 summary: string;
-                verdict: "good" | "needs_improvement" | "uncertain";
+                verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
                 scores: {
                     readability: number;
                     layout_and_spacing: number;
@@ -10415,8 +11452,8 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                 };
                 strengths: string[];
                 findings: {
-                    category: string;
                     severity: "critical" | "major" | "minor" | "note";
+                    category: string;
                     observation: string;
                     recommendation: string;
                 }[];
@@ -10424,6 +11461,10 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
             } | undefined;
             visionModel?: string | undefined;
             visionError?: string | undefined;
+            visionReviewId?: string | undefined;
+            visionLearningToken?: string | undefined;
+            visionLearningStatus?: "saved" | "awaiting-apply" | "awaiting-consent" | "saving" | "declined" | "error" | undefined;
+            visionLearningError?: string | undefined;
             workbenchBaseFingerprint?: string | undefined;
         }>>;
     }, "strip", zod.ZodTypeAny, {
@@ -10708,6 +11749,28 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                     assumptions: string[];
                     openQuestions: string[];
                 } | undefined;
+                visionFeedback?: {
+                    originalGoal: string;
+                    review: {
+                        summary: string;
+                        verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
+                        scores: {
+                            readability: number;
+                            layout_and_spacing: number;
+                            electrical_conventions: number;
+                            connection_clarity: number;
+                            overall_finish: number;
+                        };
+                        strengths: string[];
+                        findings: {
+                            severity: "critical" | "major" | "minor" | "note";
+                            category: string;
+                            observation: string;
+                            recommendation: string;
+                        }[];
+                        uncertainties: string[];
+                    };
+                } | undefined;
             } | undefined;
             lastProtectedElementsBaseSpec?: {
                 title: string;
@@ -10928,9 +11991,10 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                 topologyErrors?: string[] | undefined;
                 topologyWarnings?: string[] | undefined;
             } | undefined;
+            validationEngineVersion?: 1 | undefined;
             visionReview?: {
                 summary: string;
-                verdict: "good" | "needs_improvement" | "uncertain";
+                verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
                 scores: {
                     readability: number;
                     layout_and_spacing: number;
@@ -10940,8 +12004,8 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                 };
                 strengths: string[];
                 findings: {
-                    category: string;
                     severity: "critical" | "major" | "minor" | "note";
+                    category: string;
                     observation: string;
                     recommendation: string;
                 }[];
@@ -10949,6 +12013,10 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
             } | undefined;
             visionModel?: string | undefined;
             visionError?: string | undefined;
+            visionReviewId?: string | undefined;
+            visionLearningToken?: string | undefined;
+            visionLearningStatus?: "saved" | "awaiting-apply" | "awaiting-consent" | "saving" | "declined" | "error" | undefined;
+            visionLearningError?: string | undefined;
             workbenchBaseFingerprint?: string | undefined;
         } | undefined;
     }, {
@@ -11233,6 +12301,28 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                     assumptions: string[];
                     openQuestions: string[];
                 } | undefined;
+                visionFeedback?: {
+                    originalGoal: string;
+                    review: {
+                        summary: string;
+                        verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
+                        scores: {
+                            readability: number;
+                            layout_and_spacing: number;
+                            electrical_conventions: number;
+                            connection_clarity: number;
+                            overall_finish: number;
+                        };
+                        strengths: string[];
+                        findings: {
+                            severity: "critical" | "major" | "minor" | "note";
+                            category: string;
+                            observation: string;
+                            recommendation: string;
+                        }[];
+                        uncertainties: string[];
+                    };
+                } | undefined;
             } | undefined;
             lastProtectedElementsBaseSpec?: {
                 title: string;
@@ -11453,9 +12543,10 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                 topologyErrors?: string[] | undefined;
                 topologyWarnings?: string[] | undefined;
             } | undefined;
+            validationEngineVersion?: 1 | undefined;
             visionReview?: {
                 summary: string;
-                verdict: "good" | "needs_improvement" | "uncertain";
+                verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
                 scores: {
                     readability: number;
                     layout_and_spacing: number;
@@ -11465,8 +12556,8 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                 };
                 strengths: string[];
                 findings: {
-                    category: string;
                     severity: "critical" | "major" | "minor" | "note";
+                    category: string;
                     observation: string;
                     recommendation: string;
                 }[];
@@ -11474,6 +12565,10 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
             } | undefined;
             visionModel?: string | undefined;
             visionError?: string | undefined;
+            visionReviewId?: string | undefined;
+            visionLearningToken?: string | undefined;
+            visionLearningStatus?: "saved" | "awaiting-apply" | "awaiting-consent" | "saving" | "declined" | "error" | undefined;
+            visionLearningError?: string | undefined;
             workbenchBaseFingerprint?: string | undefined;
         } | undefined;
     }>;
@@ -12280,6 +13375,28 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                     assumptions: string[];
                     openQuestions: string[];
                 } | undefined;
+                visionFeedback?: {
+                    originalGoal: string;
+                    review: {
+                        summary: string;
+                        verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
+                        scores: {
+                            readability: number;
+                            layout_and_spacing: number;
+                            electrical_conventions: number;
+                            connection_clarity: number;
+                            overall_finish: number;
+                        };
+                        strengths: string[];
+                        findings: {
+                            severity: "critical" | "major" | "minor" | "note";
+                            category: string;
+                            observation: string;
+                            recommendation: string;
+                        }[];
+                        uncertainties: string[];
+                    };
+                } | undefined;
             } | undefined;
             lastProtectedElementsBaseSpec?: {
                 title: string;
@@ -12500,9 +13617,10 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                 topologyErrors?: string[] | undefined;
                 topologyWarnings?: string[] | undefined;
             } | undefined;
+            validationEngineVersion?: 1 | undefined;
             visionReview?: {
                 summary: string;
-                verdict: "good" | "needs_improvement" | "uncertain";
+                verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
                 scores: {
                     readability: number;
                     layout_and_spacing: number;
@@ -12512,8 +13630,8 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                 };
                 strengths: string[];
                 findings: {
-                    category: string;
                     severity: "critical" | "major" | "minor" | "note";
+                    category: string;
                     observation: string;
                     recommendation: string;
                 }[];
@@ -12521,6 +13639,10 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
             } | undefined;
             visionModel?: string | undefined;
             visionError?: string | undefined;
+            visionReviewId?: string | undefined;
+            visionLearningToken?: string | undefined;
+            visionLearningStatus?: "saved" | "awaiting-apply" | "awaiting-consent" | "saving" | "declined" | "error" | undefined;
+            visionLearningError?: string | undefined;
             workbenchBaseFingerprint?: string | undefined;
         } | undefined;
     };
@@ -12878,6 +14000,28 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                     assumptions: string[];
                     openQuestions: string[];
                 } | undefined;
+                visionFeedback?: {
+                    originalGoal: string;
+                    review: {
+                        summary: string;
+                        verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
+                        scores: {
+                            readability: number;
+                            layout_and_spacing: number;
+                            electrical_conventions: number;
+                            connection_clarity: number;
+                            overall_finish: number;
+                        };
+                        strengths: string[];
+                        findings: {
+                            severity: "critical" | "major" | "minor" | "note";
+                            category: string;
+                            observation: string;
+                            recommendation: string;
+                        }[];
+                        uncertainties: string[];
+                    };
+                } | undefined;
             } | undefined;
             lastProtectedElementsBaseSpec?: {
                 title: string;
@@ -13098,9 +14242,10 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                 topologyErrors?: string[] | undefined;
                 topologyWarnings?: string[] | undefined;
             } | undefined;
+            validationEngineVersion?: 1 | undefined;
             visionReview?: {
                 summary: string;
-                verdict: "good" | "needs_improvement" | "uncertain";
+                verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
                 scores: {
                     readability: number;
                     layout_and_spacing: number;
@@ -13110,8 +14255,8 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                 };
                 strengths: string[];
                 findings: {
-                    category: string;
                     severity: "critical" | "major" | "minor" | "note";
+                    category: string;
                     observation: string;
                     recommendation: string;
                 }[];
@@ -13119,6 +14264,10 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
             } | undefined;
             visionModel?: string | undefined;
             visionError?: string | undefined;
+            visionReviewId?: string | undefined;
+            visionLearningToken?: string | undefined;
+            visionLearningStatus?: "saved" | "awaiting-apply" | "awaiting-consent" | "saving" | "declined" | "error" | undefined;
+            visionLearningError?: string | undefined;
             workbenchBaseFingerprint?: string | undefined;
         } | undefined;
     };
@@ -14876,6 +16025,128 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                     assumptions: string[];
                     openQuestions: string[];
                 }>>;
+                visionFeedback: zod.ZodOptional<zod.ZodObject<{
+                    originalGoal: zod.ZodString;
+                    review: zod.ZodObject<{
+                        verdict: zod.ZodEnum<["bad", "good", "excellent", "uncertain", "needs_improvement"]>;
+                        summary: zod.ZodString;
+                        scores: zod.ZodObject<{
+                            readability: zod.ZodNumber;
+                            layout_and_spacing: zod.ZodNumber;
+                            electrical_conventions: zod.ZodNumber;
+                            connection_clarity: zod.ZodNumber;
+                            overall_finish: zod.ZodNumber;
+                        }, "strip", zod.ZodTypeAny, {
+                            readability: number;
+                            layout_and_spacing: number;
+                            electrical_conventions: number;
+                            connection_clarity: number;
+                            overall_finish: number;
+                        }, {
+                            readability: number;
+                            layout_and_spacing: number;
+                            electrical_conventions: number;
+                            connection_clarity: number;
+                            overall_finish: number;
+                        }>;
+                        strengths: zod.ZodArray<zod.ZodString, "many">;
+                        findings: zod.ZodArray<zod.ZodObject<{
+                            severity: zod.ZodEnum<["critical", "major", "minor", "note"]>;
+                            category: zod.ZodString;
+                            observation: zod.ZodString;
+                            recommendation: zod.ZodString;
+                        }, "strip", zod.ZodTypeAny, {
+                            severity: "critical" | "major" | "minor" | "note";
+                            category: string;
+                            observation: string;
+                            recommendation: string;
+                        }, {
+                            severity: "critical" | "major" | "minor" | "note";
+                            category: string;
+                            observation: string;
+                            recommendation: string;
+                        }>, "many">;
+                        uncertainties: zod.ZodArray<zod.ZodString, "many">;
+                    }, "strip", zod.ZodTypeAny, {
+                        summary: string;
+                        verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
+                        scores: {
+                            readability: number;
+                            layout_and_spacing: number;
+                            electrical_conventions: number;
+                            connection_clarity: number;
+                            overall_finish: number;
+                        };
+                        strengths: string[];
+                        findings: {
+                            severity: "critical" | "major" | "minor" | "note";
+                            category: string;
+                            observation: string;
+                            recommendation: string;
+                        }[];
+                        uncertainties: string[];
+                    }, {
+                        summary: string;
+                        verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
+                        scores: {
+                            readability: number;
+                            layout_and_spacing: number;
+                            electrical_conventions: number;
+                            connection_clarity: number;
+                            overall_finish: number;
+                        };
+                        strengths: string[];
+                        findings: {
+                            severity: "critical" | "major" | "minor" | "note";
+                            category: string;
+                            observation: string;
+                            recommendation: string;
+                        }[];
+                        uncertainties: string[];
+                    }>;
+                }, "strip", zod.ZodTypeAny, {
+                    originalGoal: string;
+                    review: {
+                        summary: string;
+                        verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
+                        scores: {
+                            readability: number;
+                            layout_and_spacing: number;
+                            electrical_conventions: number;
+                            connection_clarity: number;
+                            overall_finish: number;
+                        };
+                        strengths: string[];
+                        findings: {
+                            severity: "critical" | "major" | "minor" | "note";
+                            category: string;
+                            observation: string;
+                            recommendation: string;
+                        }[];
+                        uncertainties: string[];
+                    };
+                }, {
+                    originalGoal: string;
+                    review: {
+                        summary: string;
+                        verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
+                        scores: {
+                            readability: number;
+                            layout_and_spacing: number;
+                            electrical_conventions: number;
+                            connection_clarity: number;
+                            overall_finish: number;
+                        };
+                        strengths: string[];
+                        findings: {
+                            severity: "critical" | "major" | "minor" | "note";
+                            category: string;
+                            observation: string;
+                            recommendation: string;
+                        }[];
+                        uncertainties: string[];
+                    };
+                }>>;
             }, "strip", zod.ZodTypeAny, {
                 message: string;
                 currentSpec: {
@@ -14956,6 +16227,28 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                     assumptions: string[];
                     openQuestions: string[];
                 } | undefined;
+                visionFeedback?: {
+                    originalGoal: string;
+                    review: {
+                        summary: string;
+                        verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
+                        scores: {
+                            readability: number;
+                            layout_and_spacing: number;
+                            electrical_conventions: number;
+                            connection_clarity: number;
+                            overall_finish: number;
+                        };
+                        strengths: string[];
+                        findings: {
+                            severity: "critical" | "major" | "minor" | "note";
+                            category: string;
+                            observation: string;
+                            recommendation: string;
+                        }[];
+                        uncertainties: string[];
+                    };
+                } | undefined;
             }, {
                 message: string;
                 currentSpec: {
@@ -15035,6 +16328,28 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                     requirements: string[];
                     assumptions: string[];
                     openQuestions: string[];
+                } | undefined;
+                visionFeedback?: {
+                    originalGoal: string;
+                    review: {
+                        summary: string;
+                        verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
+                        scores: {
+                            readability: number;
+                            layout_and_spacing: number;
+                            electrical_conventions: number;
+                            connection_clarity: number;
+                            overall_finish: number;
+                        };
+                        strengths: string[];
+                        findings: {
+                            severity: "critical" | "major" | "minor" | "note";
+                            category: string;
+                            observation: string;
+                            recommendation: string;
+                        }[];
+                        uncertainties: string[];
+                    };
                 } | undefined;
             }>>;
             lastProtectedElementsBaseSpec: zod.ZodOptional<zod.ZodObject<{
@@ -16921,6 +18236,28 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                     assumptions: string[];
                     openQuestions: string[];
                 } | undefined;
+                visionFeedback?: {
+                    originalGoal: string;
+                    review: {
+                        summary: string;
+                        verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
+                        scores: {
+                            readability: number;
+                            layout_and_spacing: number;
+                            electrical_conventions: number;
+                            connection_clarity: number;
+                            overall_finish: number;
+                        };
+                        strengths: string[];
+                        findings: {
+                            severity: "critical" | "major" | "minor" | "note";
+                            category: string;
+                            observation: string;
+                            recommendation: string;
+                        }[];
+                        uncertainties: string[];
+                    };
+                } | undefined;
             } | undefined;
             lastProtectedElementsBaseSpec?: {
                 title: string;
@@ -17380,6 +18717,28 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                     assumptions: string[];
                     openQuestions: string[];
                 } | undefined;
+                visionFeedback?: {
+                    originalGoal: string;
+                    review: {
+                        summary: string;
+                        verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
+                        scores: {
+                            readability: number;
+                            layout_and_spacing: number;
+                            electrical_conventions: number;
+                            connection_clarity: number;
+                            overall_finish: number;
+                        };
+                        strengths: string[];
+                        findings: {
+                            severity: "critical" | "major" | "minor" | "note";
+                            category: string;
+                            observation: string;
+                            recommendation: string;
+                        }[];
+                        uncertainties: string[];
+                    };
+                } | undefined;
             } | undefined;
             lastProtectedElementsBaseSpec?: {
                 title: string;
@@ -17604,6 +18963,7 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                 openQuestions: string[];
             }>;
             phase: zod.ZodEnum<["ready", "findings", "preview", "visual-review"]>;
+            validationEngineVersion: zod.ZodOptional<zod.ZodLiteral<1>>;
             validation: zod.ZodOptional<zod.ZodObject<{
                 errors: zod.ZodArray<zod.ZodString, "many">;
                 warnings: zod.ZodArray<zod.ZodString, "many">;
@@ -17621,7 +18981,7 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                 topologyWarnings?: string[] | undefined;
             }>>;
             visionReview: zod.ZodOptional<zod.ZodObject<{
-                verdict: zod.ZodEnum<["good", "needs_improvement", "uncertain"]>;
+                verdict: zod.ZodEnum<["bad", "good", "excellent", "uncertain", "needs_improvement"]>;
                 summary: zod.ZodString;
                 scores: zod.ZodObject<{
                     readability: zod.ZodNumber;
@@ -17649,20 +19009,20 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                     observation: zod.ZodString;
                     recommendation: zod.ZodString;
                 }, "strip", zod.ZodTypeAny, {
-                    category: string;
                     severity: "critical" | "major" | "minor" | "note";
+                    category: string;
                     observation: string;
                     recommendation: string;
                 }, {
-                    category: string;
                     severity: "critical" | "major" | "minor" | "note";
+                    category: string;
                     observation: string;
                     recommendation: string;
                 }>, "many">;
                 uncertainties: zod.ZodArray<zod.ZodString, "many">;
             }, "strip", zod.ZodTypeAny, {
                 summary: string;
-                verdict: "good" | "needs_improvement" | "uncertain";
+                verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
                 scores: {
                     readability: number;
                     layout_and_spacing: number;
@@ -17672,15 +19032,15 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                 };
                 strengths: string[];
                 findings: {
-                    category: string;
                     severity: "critical" | "major" | "minor" | "note";
+                    category: string;
                     observation: string;
                     recommendation: string;
                 }[];
                 uncertainties: string[];
             }, {
                 summary: string;
-                verdict: "good" | "needs_improvement" | "uncertain";
+                verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
                 scores: {
                     readability: number;
                     layout_and_spacing: number;
@@ -17690,8 +19050,8 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                 };
                 strengths: string[];
                 findings: {
-                    category: string;
                     severity: "critical" | "major" | "minor" | "note";
+                    category: string;
                     observation: string;
                     recommendation: string;
                 }[];
@@ -17699,6 +19059,10 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
             }>>;
             visionModel: zod.ZodOptional<zod.ZodString>;
             visionError: zod.ZodOptional<zod.ZodString>;
+            visionReviewId: zod.ZodOptional<zod.ZodString>;
+            visionLearningToken: zod.ZodOptional<zod.ZodString>;
+            visionLearningStatus: zod.ZodOptional<zod.ZodEnum<["awaiting-apply", "awaiting-consent", "saving", "saved", "declined", "error"]>>;
+            visionLearningError: zod.ZodOptional<zod.ZodString>;
             workbenchBaseFingerprint: zod.ZodOptional<zod.ZodString>;
         }, "strip", zod.ZodTypeAny, {
             originalRequest: string;
@@ -17715,9 +19079,10 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                 topologyErrors?: string[] | undefined;
                 topologyWarnings?: string[] | undefined;
             } | undefined;
+            validationEngineVersion?: 1 | undefined;
             visionReview?: {
                 summary: string;
-                verdict: "good" | "needs_improvement" | "uncertain";
+                verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
                 scores: {
                     readability: number;
                     layout_and_spacing: number;
@@ -17727,8 +19092,8 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                 };
                 strengths: string[];
                 findings: {
-                    category: string;
                     severity: "critical" | "major" | "minor" | "note";
+                    category: string;
                     observation: string;
                     recommendation: string;
                 }[];
@@ -17736,6 +19101,10 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
             } | undefined;
             visionModel?: string | undefined;
             visionError?: string | undefined;
+            visionReviewId?: string | undefined;
+            visionLearningToken?: string | undefined;
+            visionLearningStatus?: "saved" | "awaiting-apply" | "awaiting-consent" | "saving" | "declined" | "error" | undefined;
+            visionLearningError?: string | undefined;
             workbenchBaseFingerprint?: string | undefined;
         }, {
             originalRequest: string;
@@ -17752,9 +19121,10 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                 topologyErrors?: string[] | undefined;
                 topologyWarnings?: string[] | undefined;
             } | undefined;
+            validationEngineVersion?: 1 | undefined;
             visionReview?: {
                 summary: string;
-                verdict: "good" | "needs_improvement" | "uncertain";
+                verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
                 scores: {
                     readability: number;
                     layout_and_spacing: number;
@@ -17764,8 +19134,8 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                 };
                 strengths: string[];
                 findings: {
-                    category: string;
                     severity: "critical" | "major" | "minor" | "note";
+                    category: string;
                     observation: string;
                     recommendation: string;
                 }[];
@@ -17773,6 +19143,10 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
             } | undefined;
             visionModel?: string | undefined;
             visionError?: string | undefined;
+            visionReviewId?: string | undefined;
+            visionLearningToken?: string | undefined;
+            visionLearningStatus?: "saved" | "awaiting-apply" | "awaiting-consent" | "saving" | "declined" | "error" | undefined;
+            visionLearningError?: string | undefined;
             workbenchBaseFingerprint?: string | undefined;
         }>>;
     }, "strip", zod.ZodTypeAny, {
@@ -18057,6 +19431,28 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                     assumptions: string[];
                     openQuestions: string[];
                 } | undefined;
+                visionFeedback?: {
+                    originalGoal: string;
+                    review: {
+                        summary: string;
+                        verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
+                        scores: {
+                            readability: number;
+                            layout_and_spacing: number;
+                            electrical_conventions: number;
+                            connection_clarity: number;
+                            overall_finish: number;
+                        };
+                        strengths: string[];
+                        findings: {
+                            severity: "critical" | "major" | "minor" | "note";
+                            category: string;
+                            observation: string;
+                            recommendation: string;
+                        }[];
+                        uncertainties: string[];
+                    };
+                } | undefined;
             } | undefined;
             lastProtectedElementsBaseSpec?: {
                 title: string;
@@ -18277,9 +19673,10 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                 topologyErrors?: string[] | undefined;
                 topologyWarnings?: string[] | undefined;
             } | undefined;
+            validationEngineVersion?: 1 | undefined;
             visionReview?: {
                 summary: string;
-                verdict: "good" | "needs_improvement" | "uncertain";
+                verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
                 scores: {
                     readability: number;
                     layout_and_spacing: number;
@@ -18289,8 +19686,8 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                 };
                 strengths: string[];
                 findings: {
-                    category: string;
                     severity: "critical" | "major" | "minor" | "note";
+                    category: string;
                     observation: string;
                     recommendation: string;
                 }[];
@@ -18298,6 +19695,10 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
             } | undefined;
             visionModel?: string | undefined;
             visionError?: string | undefined;
+            visionReviewId?: string | undefined;
+            visionLearningToken?: string | undefined;
+            visionLearningStatus?: "saved" | "awaiting-apply" | "awaiting-consent" | "saving" | "declined" | "error" | undefined;
+            visionLearningError?: string | undefined;
             workbenchBaseFingerprint?: string | undefined;
         } | undefined;
     }, {
@@ -18582,6 +19983,28 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                     assumptions: string[];
                     openQuestions: string[];
                 } | undefined;
+                visionFeedback?: {
+                    originalGoal: string;
+                    review: {
+                        summary: string;
+                        verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
+                        scores: {
+                            readability: number;
+                            layout_and_spacing: number;
+                            electrical_conventions: number;
+                            connection_clarity: number;
+                            overall_finish: number;
+                        };
+                        strengths: string[];
+                        findings: {
+                            severity: "critical" | "major" | "minor" | "note";
+                            category: string;
+                            observation: string;
+                            recommendation: string;
+                        }[];
+                        uncertainties: string[];
+                    };
+                } | undefined;
             } | undefined;
             lastProtectedElementsBaseSpec?: {
                 title: string;
@@ -18802,9 +20225,10 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                 topologyErrors?: string[] | undefined;
                 topologyWarnings?: string[] | undefined;
             } | undefined;
+            validationEngineVersion?: 1 | undefined;
             visionReview?: {
                 summary: string;
-                verdict: "good" | "needs_improvement" | "uncertain";
+                verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
                 scores: {
                     readability: number;
                     layout_and_spacing: number;
@@ -18814,8 +20238,8 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                 };
                 strengths: string[];
                 findings: {
-                    category: string;
                     severity: "critical" | "major" | "minor" | "note";
+                    category: string;
                     observation: string;
                     recommendation: string;
                 }[];
@@ -18823,6 +20247,10 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
             } | undefined;
             visionModel?: string | undefined;
             visionError?: string | undefined;
+            visionReviewId?: string | undefined;
+            visionLearningToken?: string | undefined;
+            visionLearningStatus?: "saved" | "awaiting-apply" | "awaiting-consent" | "saving" | "declined" | "error" | undefined;
+            visionLearningError?: string | undefined;
             workbenchBaseFingerprint?: string | undefined;
         } | undefined;
     }>;
@@ -19629,6 +21057,28 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                     assumptions: string[];
                     openQuestions: string[];
                 } | undefined;
+                visionFeedback?: {
+                    originalGoal: string;
+                    review: {
+                        summary: string;
+                        verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
+                        scores: {
+                            readability: number;
+                            layout_and_spacing: number;
+                            electrical_conventions: number;
+                            connection_clarity: number;
+                            overall_finish: number;
+                        };
+                        strengths: string[];
+                        findings: {
+                            severity: "critical" | "major" | "minor" | "note";
+                            category: string;
+                            observation: string;
+                            recommendation: string;
+                        }[];
+                        uncertainties: string[];
+                    };
+                } | undefined;
             } | undefined;
             lastProtectedElementsBaseSpec?: {
                 title: string;
@@ -19849,9 +21299,10 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                 topologyErrors?: string[] | undefined;
                 topologyWarnings?: string[] | undefined;
             } | undefined;
+            validationEngineVersion?: 1 | undefined;
             visionReview?: {
                 summary: string;
-                verdict: "good" | "needs_improvement" | "uncertain";
+                verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
                 scores: {
                     readability: number;
                     layout_and_spacing: number;
@@ -19861,8 +21312,8 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                 };
                 strengths: string[];
                 findings: {
-                    category: string;
                     severity: "critical" | "major" | "minor" | "note";
+                    category: string;
                     observation: string;
                     recommendation: string;
                 }[];
@@ -19870,6 +21321,10 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
             } | undefined;
             visionModel?: string | undefined;
             visionError?: string | undefined;
+            visionReviewId?: string | undefined;
+            visionLearningToken?: string | undefined;
+            visionLearningStatus?: "saved" | "awaiting-apply" | "awaiting-consent" | "saving" | "declined" | "error" | undefined;
+            visionLearningError?: string | undefined;
             workbenchBaseFingerprint?: string | undefined;
         } | undefined;
     };
@@ -20227,6 +21682,28 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                     assumptions: string[];
                     openQuestions: string[];
                 } | undefined;
+                visionFeedback?: {
+                    originalGoal: string;
+                    review: {
+                        summary: string;
+                        verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
+                        scores: {
+                            readability: number;
+                            layout_and_spacing: number;
+                            electrical_conventions: number;
+                            connection_clarity: number;
+                            overall_finish: number;
+                        };
+                        strengths: string[];
+                        findings: {
+                            severity: "critical" | "major" | "minor" | "note";
+                            category: string;
+                            observation: string;
+                            recommendation: string;
+                        }[];
+                        uncertainties: string[];
+                    };
+                } | undefined;
             } | undefined;
             lastProtectedElementsBaseSpec?: {
                 title: string;
@@ -20447,9 +21924,10 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                 topologyErrors?: string[] | undefined;
                 topologyWarnings?: string[] | undefined;
             } | undefined;
+            validationEngineVersion?: 1 | undefined;
             visionReview?: {
                 summary: string;
-                verdict: "good" | "needs_improvement" | "uncertain";
+                verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
                 scores: {
                     readability: number;
                     layout_and_spacing: number;
@@ -20459,8 +21937,8 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                 };
                 strengths: string[];
                 findings: {
-                    category: string;
                     severity: "critical" | "major" | "minor" | "note";
+                    category: string;
                     observation: string;
                     recommendation: string;
                 }[];
@@ -20468,6 +21946,10 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
             } | undefined;
             visionModel?: string | undefined;
             visionError?: string | undefined;
+            visionReviewId?: string | undefined;
+            visionLearningToken?: string | undefined;
+            visionLearningStatus?: "saved" | "awaiting-apply" | "awaiting-consent" | "saving" | "declined" | "error" | undefined;
+            visionLearningError?: string | undefined;
             workbenchBaseFingerprint?: string | undefined;
         } | undefined;
     };
@@ -20623,6 +22105,21 @@ export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastReq
 export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestBriefAssumptionsMax = 12;
 export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestBriefOpenQuestionsItemMax = 300;
 export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestBriefOpenQuestionsMax = 12;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestVisionFeedbackOriginalGoalMax = 1000;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestVisionFeedbackReviewSummaryMax = 3000;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestVisionFeedbackReviewScoresReadabilityMax = 5;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestVisionFeedbackReviewScoresLayoutAndSpacingMax = 5;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestVisionFeedbackReviewScoresElectricalConventionsMax = 5;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestVisionFeedbackReviewScoresConnectionClarityMax = 5;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestVisionFeedbackReviewScoresOverallFinishMax = 5;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestVisionFeedbackReviewStrengthsItemMax = 1000;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestVisionFeedbackReviewStrengthsMax = 30;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestVisionFeedbackReviewFindingsItemCategoryMax = 120;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestVisionFeedbackReviewFindingsItemObservationMax = 1200;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestVisionFeedbackReviewFindingsItemRecommendationMax = 1200;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestVisionFeedbackReviewFindingsMax = 40;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestVisionFeedbackReviewUncertaintiesItemMax = 1000;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestVisionFeedbackReviewUncertaintiesMax = 30;
 export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastProtectedElementsBaseSpecElementsItemFromMin = 2;
 export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastProtectedElementsBaseSpecElementsItemFromMax = 2;
 export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastProtectedElementsBaseSpecElementsItemToMin = 2;
@@ -20736,6 +22233,8 @@ export declare const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSession
 export declare const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionReviewUncertaintiesMax = 30;
 export declare const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionModelMax = 128;
 export declare const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionErrorMax = 1000;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionLearningTokenMax = 12000;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionLearningErrorMax = 1000;
 export declare const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionWorkbenchBaseFingerprintMax = 128;
 export declare const syncCircuitBuilderHistoryBodySessionsItemCurrentSpecElementsItemFromMin = 2;
 export declare const syncCircuitBuilderHistoryBodySessionsItemCurrentSpecElementsItemFromMax = 2;
@@ -22516,6 +24015,128 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                         assumptions: string[];
                         openQuestions: string[];
                     }>>;
+                    visionFeedback: zod.ZodOptional<zod.ZodObject<{
+                        originalGoal: zod.ZodString;
+                        review: zod.ZodObject<{
+                            verdict: zod.ZodEnum<["bad", "good", "excellent", "uncertain", "needs_improvement"]>;
+                            summary: zod.ZodString;
+                            scores: zod.ZodObject<{
+                                readability: zod.ZodNumber;
+                                layout_and_spacing: zod.ZodNumber;
+                                electrical_conventions: zod.ZodNumber;
+                                connection_clarity: zod.ZodNumber;
+                                overall_finish: zod.ZodNumber;
+                            }, "strip", zod.ZodTypeAny, {
+                                readability: number;
+                                layout_and_spacing: number;
+                                electrical_conventions: number;
+                                connection_clarity: number;
+                                overall_finish: number;
+                            }, {
+                                readability: number;
+                                layout_and_spacing: number;
+                                electrical_conventions: number;
+                                connection_clarity: number;
+                                overall_finish: number;
+                            }>;
+                            strengths: zod.ZodArray<zod.ZodString, "many">;
+                            findings: zod.ZodArray<zod.ZodObject<{
+                                severity: zod.ZodEnum<["critical", "major", "minor", "note"]>;
+                                category: zod.ZodString;
+                                observation: zod.ZodString;
+                                recommendation: zod.ZodString;
+                            }, "strip", zod.ZodTypeAny, {
+                                severity: "critical" | "major" | "minor" | "note";
+                                category: string;
+                                observation: string;
+                                recommendation: string;
+                            }, {
+                                severity: "critical" | "major" | "minor" | "note";
+                                category: string;
+                                observation: string;
+                                recommendation: string;
+                            }>, "many">;
+                            uncertainties: zod.ZodArray<zod.ZodString, "many">;
+                        }, "strip", zod.ZodTypeAny, {
+                            summary: string;
+                            verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
+                            scores: {
+                                readability: number;
+                                layout_and_spacing: number;
+                                electrical_conventions: number;
+                                connection_clarity: number;
+                                overall_finish: number;
+                            };
+                            strengths: string[];
+                            findings: {
+                                severity: "critical" | "major" | "minor" | "note";
+                                category: string;
+                                observation: string;
+                                recommendation: string;
+                            }[];
+                            uncertainties: string[];
+                        }, {
+                            summary: string;
+                            verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
+                            scores: {
+                                readability: number;
+                                layout_and_spacing: number;
+                                electrical_conventions: number;
+                                connection_clarity: number;
+                                overall_finish: number;
+                            };
+                            strengths: string[];
+                            findings: {
+                                severity: "critical" | "major" | "minor" | "note";
+                                category: string;
+                                observation: string;
+                                recommendation: string;
+                            }[];
+                            uncertainties: string[];
+                        }>;
+                    }, "strip", zod.ZodTypeAny, {
+                        originalGoal: string;
+                        review: {
+                            summary: string;
+                            verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
+                            scores: {
+                                readability: number;
+                                layout_and_spacing: number;
+                                electrical_conventions: number;
+                                connection_clarity: number;
+                                overall_finish: number;
+                            };
+                            strengths: string[];
+                            findings: {
+                                severity: "critical" | "major" | "minor" | "note";
+                                category: string;
+                                observation: string;
+                                recommendation: string;
+                            }[];
+                            uncertainties: string[];
+                        };
+                    }, {
+                        originalGoal: string;
+                        review: {
+                            summary: string;
+                            verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
+                            scores: {
+                                readability: number;
+                                layout_and_spacing: number;
+                                electrical_conventions: number;
+                                connection_clarity: number;
+                                overall_finish: number;
+                            };
+                            strengths: string[];
+                            findings: {
+                                severity: "critical" | "major" | "minor" | "note";
+                                category: string;
+                                observation: string;
+                                recommendation: string;
+                            }[];
+                            uncertainties: string[];
+                        };
+                    }>>;
                 }, "strip", zod.ZodTypeAny, {
                     message: string;
                     currentSpec: {
@@ -22596,6 +24217,28 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                         assumptions: string[];
                         openQuestions: string[];
                     } | undefined;
+                    visionFeedback?: {
+                        originalGoal: string;
+                        review: {
+                            summary: string;
+                            verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
+                            scores: {
+                                readability: number;
+                                layout_and_spacing: number;
+                                electrical_conventions: number;
+                                connection_clarity: number;
+                                overall_finish: number;
+                            };
+                            strengths: string[];
+                            findings: {
+                                severity: "critical" | "major" | "minor" | "note";
+                                category: string;
+                                observation: string;
+                                recommendation: string;
+                            }[];
+                            uncertainties: string[];
+                        };
+                    } | undefined;
                 }, {
                     message: string;
                     currentSpec: {
@@ -22675,6 +24318,28 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                         requirements: string[];
                         assumptions: string[];
                         openQuestions: string[];
+                    } | undefined;
+                    visionFeedback?: {
+                        originalGoal: string;
+                        review: {
+                            summary: string;
+                            verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
+                            scores: {
+                                readability: number;
+                                layout_and_spacing: number;
+                                electrical_conventions: number;
+                                connection_clarity: number;
+                                overall_finish: number;
+                            };
+                            strengths: string[];
+                            findings: {
+                                severity: "critical" | "major" | "minor" | "note";
+                                category: string;
+                                observation: string;
+                                recommendation: string;
+                            }[];
+                            uncertainties: string[];
+                        };
                     } | undefined;
                 }>>;
                 lastProtectedElementsBaseSpec: zod.ZodOptional<zod.ZodObject<{
@@ -24561,6 +26226,28 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                         assumptions: string[];
                         openQuestions: string[];
                     } | undefined;
+                    visionFeedback?: {
+                        originalGoal: string;
+                        review: {
+                            summary: string;
+                            verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
+                            scores: {
+                                readability: number;
+                                layout_and_spacing: number;
+                                electrical_conventions: number;
+                                connection_clarity: number;
+                                overall_finish: number;
+                            };
+                            strengths: string[];
+                            findings: {
+                                severity: "critical" | "major" | "minor" | "note";
+                                category: string;
+                                observation: string;
+                                recommendation: string;
+                            }[];
+                            uncertainties: string[];
+                        };
+                    } | undefined;
                 } | undefined;
                 lastProtectedElementsBaseSpec?: {
                     title: string;
@@ -25020,6 +26707,28 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                         assumptions: string[];
                         openQuestions: string[];
                     } | undefined;
+                    visionFeedback?: {
+                        originalGoal: string;
+                        review: {
+                            summary: string;
+                            verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
+                            scores: {
+                                readability: number;
+                                layout_and_spacing: number;
+                                electrical_conventions: number;
+                                connection_clarity: number;
+                                overall_finish: number;
+                            };
+                            strengths: string[];
+                            findings: {
+                                severity: "critical" | "major" | "minor" | "note";
+                                category: string;
+                                observation: string;
+                                recommendation: string;
+                            }[];
+                            uncertainties: string[];
+                        };
+                    } | undefined;
                 } | undefined;
                 lastProtectedElementsBaseSpec?: {
                     title: string;
@@ -25244,6 +26953,7 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                     openQuestions: string[];
                 }>;
                 phase: zod.ZodEnum<["ready", "findings", "preview", "visual-review"]>;
+                validationEngineVersion: zod.ZodOptional<zod.ZodLiteral<1>>;
                 validation: zod.ZodOptional<zod.ZodObject<{
                     errors: zod.ZodArray<zod.ZodString, "many">;
                     warnings: zod.ZodArray<zod.ZodString, "many">;
@@ -25261,7 +26971,7 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                     topologyWarnings?: string[] | undefined;
                 }>>;
                 visionReview: zod.ZodOptional<zod.ZodObject<{
-                    verdict: zod.ZodEnum<["good", "needs_improvement", "uncertain"]>;
+                    verdict: zod.ZodEnum<["bad", "good", "excellent", "uncertain", "needs_improvement"]>;
                     summary: zod.ZodString;
                     scores: zod.ZodObject<{
                         readability: zod.ZodNumber;
@@ -25289,20 +26999,20 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                         observation: zod.ZodString;
                         recommendation: zod.ZodString;
                     }, "strip", zod.ZodTypeAny, {
-                        category: string;
                         severity: "critical" | "major" | "minor" | "note";
+                        category: string;
                         observation: string;
                         recommendation: string;
                     }, {
-                        category: string;
                         severity: "critical" | "major" | "minor" | "note";
+                        category: string;
                         observation: string;
                         recommendation: string;
                     }>, "many">;
                     uncertainties: zod.ZodArray<zod.ZodString, "many">;
                 }, "strip", zod.ZodTypeAny, {
                     summary: string;
-                    verdict: "good" | "needs_improvement" | "uncertain";
+                    verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
                     scores: {
                         readability: number;
                         layout_and_spacing: number;
@@ -25312,15 +27022,15 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                     };
                     strengths: string[];
                     findings: {
-                        category: string;
                         severity: "critical" | "major" | "minor" | "note";
+                        category: string;
                         observation: string;
                         recommendation: string;
                     }[];
                     uncertainties: string[];
                 }, {
                     summary: string;
-                    verdict: "good" | "needs_improvement" | "uncertain";
+                    verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
                     scores: {
                         readability: number;
                         layout_and_spacing: number;
@@ -25330,8 +27040,8 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                     };
                     strengths: string[];
                     findings: {
-                        category: string;
                         severity: "critical" | "major" | "minor" | "note";
+                        category: string;
                         observation: string;
                         recommendation: string;
                     }[];
@@ -25339,6 +27049,10 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                 }>>;
                 visionModel: zod.ZodOptional<zod.ZodString>;
                 visionError: zod.ZodOptional<zod.ZodString>;
+                visionReviewId: zod.ZodOptional<zod.ZodString>;
+                visionLearningToken: zod.ZodOptional<zod.ZodString>;
+                visionLearningStatus: zod.ZodOptional<zod.ZodEnum<["awaiting-apply", "awaiting-consent", "saving", "saved", "declined", "error"]>>;
+                visionLearningError: zod.ZodOptional<zod.ZodString>;
                 workbenchBaseFingerprint: zod.ZodOptional<zod.ZodString>;
             }, "strip", zod.ZodTypeAny, {
                 originalRequest: string;
@@ -25355,9 +27069,10 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                     topologyErrors?: string[] | undefined;
                     topologyWarnings?: string[] | undefined;
                 } | undefined;
+                validationEngineVersion?: 1 | undefined;
                 visionReview?: {
                     summary: string;
-                    verdict: "good" | "needs_improvement" | "uncertain";
+                    verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
                     scores: {
                         readability: number;
                         layout_and_spacing: number;
@@ -25367,8 +27082,8 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                     };
                     strengths: string[];
                     findings: {
-                        category: string;
                         severity: "critical" | "major" | "minor" | "note";
+                        category: string;
                         observation: string;
                         recommendation: string;
                     }[];
@@ -25376,6 +27091,10 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                 } | undefined;
                 visionModel?: string | undefined;
                 visionError?: string | undefined;
+                visionReviewId?: string | undefined;
+                visionLearningToken?: string | undefined;
+                visionLearningStatus?: "saved" | "awaiting-apply" | "awaiting-consent" | "saving" | "declined" | "error" | undefined;
+                visionLearningError?: string | undefined;
                 workbenchBaseFingerprint?: string | undefined;
             }, {
                 originalRequest: string;
@@ -25392,9 +27111,10 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                     topologyErrors?: string[] | undefined;
                     topologyWarnings?: string[] | undefined;
                 } | undefined;
+                validationEngineVersion?: 1 | undefined;
                 visionReview?: {
                     summary: string;
-                    verdict: "good" | "needs_improvement" | "uncertain";
+                    verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
                     scores: {
                         readability: number;
                         layout_and_spacing: number;
@@ -25404,8 +27124,8 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                     };
                     strengths: string[];
                     findings: {
-                        category: string;
                         severity: "critical" | "major" | "minor" | "note";
+                        category: string;
                         observation: string;
                         recommendation: string;
                     }[];
@@ -25413,6 +27133,10 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                 } | undefined;
                 visionModel?: string | undefined;
                 visionError?: string | undefined;
+                visionReviewId?: string | undefined;
+                visionLearningToken?: string | undefined;
+                visionLearningStatus?: "saved" | "awaiting-apply" | "awaiting-consent" | "saving" | "declined" | "error" | undefined;
+                visionLearningError?: string | undefined;
                 workbenchBaseFingerprint?: string | undefined;
             }>>;
         }, "strip", zod.ZodTypeAny, {
@@ -25697,6 +27421,28 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                         assumptions: string[];
                         openQuestions: string[];
                     } | undefined;
+                    visionFeedback?: {
+                        originalGoal: string;
+                        review: {
+                            summary: string;
+                            verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
+                            scores: {
+                                readability: number;
+                                layout_and_spacing: number;
+                                electrical_conventions: number;
+                                connection_clarity: number;
+                                overall_finish: number;
+                            };
+                            strengths: string[];
+                            findings: {
+                                severity: "critical" | "major" | "minor" | "note";
+                                category: string;
+                                observation: string;
+                                recommendation: string;
+                            }[];
+                            uncertainties: string[];
+                        };
+                    } | undefined;
                 } | undefined;
                 lastProtectedElementsBaseSpec?: {
                     title: string;
@@ -25917,9 +27663,10 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                     topologyErrors?: string[] | undefined;
                     topologyWarnings?: string[] | undefined;
                 } | undefined;
+                validationEngineVersion?: 1 | undefined;
                 visionReview?: {
                     summary: string;
-                    verdict: "good" | "needs_improvement" | "uncertain";
+                    verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
                     scores: {
                         readability: number;
                         layout_and_spacing: number;
@@ -25929,8 +27676,8 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                     };
                     strengths: string[];
                     findings: {
-                        category: string;
                         severity: "critical" | "major" | "minor" | "note";
+                        category: string;
                         observation: string;
                         recommendation: string;
                     }[];
@@ -25938,6 +27685,10 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                 } | undefined;
                 visionModel?: string | undefined;
                 visionError?: string | undefined;
+                visionReviewId?: string | undefined;
+                visionLearningToken?: string | undefined;
+                visionLearningStatus?: "saved" | "awaiting-apply" | "awaiting-consent" | "saving" | "declined" | "error" | undefined;
+                visionLearningError?: string | undefined;
                 workbenchBaseFingerprint?: string | undefined;
             } | undefined;
         }, {
@@ -26222,6 +27973,28 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                         assumptions: string[];
                         openQuestions: string[];
                     } | undefined;
+                    visionFeedback?: {
+                        originalGoal: string;
+                        review: {
+                            summary: string;
+                            verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
+                            scores: {
+                                readability: number;
+                                layout_and_spacing: number;
+                                electrical_conventions: number;
+                                connection_clarity: number;
+                                overall_finish: number;
+                            };
+                            strengths: string[];
+                            findings: {
+                                severity: "critical" | "major" | "minor" | "note";
+                                category: string;
+                                observation: string;
+                                recommendation: string;
+                            }[];
+                            uncertainties: string[];
+                        };
+                    } | undefined;
                 } | undefined;
                 lastProtectedElementsBaseSpec?: {
                     title: string;
@@ -26442,9 +28215,10 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                     topologyErrors?: string[] | undefined;
                     topologyWarnings?: string[] | undefined;
                 } | undefined;
+                validationEngineVersion?: 1 | undefined;
                 visionReview?: {
                     summary: string;
-                    verdict: "good" | "needs_improvement" | "uncertain";
+                    verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
                     scores: {
                         readability: number;
                         layout_and_spacing: number;
@@ -26454,8 +28228,8 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                     };
                     strengths: string[];
                     findings: {
-                        category: string;
                         severity: "critical" | "major" | "minor" | "note";
+                        category: string;
                         observation: string;
                         recommendation: string;
                     }[];
@@ -26463,6 +28237,10 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                 } | undefined;
                 visionModel?: string | undefined;
                 visionError?: string | undefined;
+                visionReviewId?: string | undefined;
+                visionLearningToken?: string | undefined;
+                visionLearningStatus?: "saved" | "awaiting-apply" | "awaiting-consent" | "saving" | "declined" | "error" | undefined;
+                visionLearningError?: string | undefined;
                 workbenchBaseFingerprint?: string | undefined;
             } | undefined;
         }>;
@@ -27269,6 +29047,28 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                         assumptions: string[];
                         openQuestions: string[];
                     } | undefined;
+                    visionFeedback?: {
+                        originalGoal: string;
+                        review: {
+                            summary: string;
+                            verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
+                            scores: {
+                                readability: number;
+                                layout_and_spacing: number;
+                                electrical_conventions: number;
+                                connection_clarity: number;
+                                overall_finish: number;
+                            };
+                            strengths: string[];
+                            findings: {
+                                severity: "critical" | "major" | "minor" | "note";
+                                category: string;
+                                observation: string;
+                                recommendation: string;
+                            }[];
+                            uncertainties: string[];
+                        };
+                    } | undefined;
                 } | undefined;
                 lastProtectedElementsBaseSpec?: {
                     title: string;
@@ -27489,9 +29289,10 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                     topologyErrors?: string[] | undefined;
                     topologyWarnings?: string[] | undefined;
                 } | undefined;
+                validationEngineVersion?: 1 | undefined;
                 visionReview?: {
                     summary: string;
-                    verdict: "good" | "needs_improvement" | "uncertain";
+                    verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
                     scores: {
                         readability: number;
                         layout_and_spacing: number;
@@ -27501,8 +29302,8 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                     };
                     strengths: string[];
                     findings: {
-                        category: string;
                         severity: "critical" | "major" | "minor" | "note";
+                        category: string;
                         observation: string;
                         recommendation: string;
                     }[];
@@ -27510,6 +29311,10 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                 } | undefined;
                 visionModel?: string | undefined;
                 visionError?: string | undefined;
+                visionReviewId?: string | undefined;
+                visionLearningToken?: string | undefined;
+                visionLearningStatus?: "saved" | "awaiting-apply" | "awaiting-consent" | "saving" | "declined" | "error" | undefined;
+                visionLearningError?: string | undefined;
                 workbenchBaseFingerprint?: string | undefined;
             } | undefined;
         };
@@ -27867,6 +29672,28 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                         assumptions: string[];
                         openQuestions: string[];
                     } | undefined;
+                    visionFeedback?: {
+                        originalGoal: string;
+                        review: {
+                            summary: string;
+                            verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
+                            scores: {
+                                readability: number;
+                                layout_and_spacing: number;
+                                electrical_conventions: number;
+                                connection_clarity: number;
+                                overall_finish: number;
+                            };
+                            strengths: string[];
+                            findings: {
+                                severity: "critical" | "major" | "minor" | "note";
+                                category: string;
+                                observation: string;
+                                recommendation: string;
+                            }[];
+                            uncertainties: string[];
+                        };
+                    } | undefined;
                 } | undefined;
                 lastProtectedElementsBaseSpec?: {
                     title: string;
@@ -28087,9 +29914,10 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                     topologyErrors?: string[] | undefined;
                     topologyWarnings?: string[] | undefined;
                 } | undefined;
+                validationEngineVersion?: 1 | undefined;
                 visionReview?: {
                     summary: string;
-                    verdict: "good" | "needs_improvement" | "uncertain";
+                    verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
                     scores: {
                         readability: number;
                         layout_and_spacing: number;
@@ -28099,8 +29927,8 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                     };
                     strengths: string[];
                     findings: {
-                        category: string;
                         severity: "critical" | "major" | "minor" | "note";
+                        category: string;
                         observation: string;
                         recommendation: string;
                     }[];
@@ -28108,6 +29936,10 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                 } | undefined;
                 visionModel?: string | undefined;
                 visionError?: string | undefined;
+                visionReviewId?: string | undefined;
+                visionLearningToken?: string | undefined;
+                visionLearningStatus?: "saved" | "awaiting-apply" | "awaiting-consent" | "saving" | "declined" | "error" | undefined;
+                visionLearningError?: string | undefined;
                 workbenchBaseFingerprint?: string | undefined;
             } | undefined;
         };
@@ -28467,6 +30299,28 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                         assumptions: string[];
                         openQuestions: string[];
                     } | undefined;
+                    visionFeedback?: {
+                        originalGoal: string;
+                        review: {
+                            summary: string;
+                            verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
+                            scores: {
+                                readability: number;
+                                layout_and_spacing: number;
+                                electrical_conventions: number;
+                                connection_clarity: number;
+                                overall_finish: number;
+                            };
+                            strengths: string[];
+                            findings: {
+                                severity: "critical" | "major" | "minor" | "note";
+                                category: string;
+                                observation: string;
+                                recommendation: string;
+                            }[];
+                            uncertainties: string[];
+                        };
+                    } | undefined;
                 } | undefined;
                 lastProtectedElementsBaseSpec?: {
                     title: string;
@@ -28687,9 +30541,10 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                     topologyErrors?: string[] | undefined;
                     topologyWarnings?: string[] | undefined;
                 } | undefined;
+                validationEngineVersion?: 1 | undefined;
                 visionReview?: {
                     summary: string;
-                    verdict: "good" | "needs_improvement" | "uncertain";
+                    verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
                     scores: {
                         readability: number;
                         layout_and_spacing: number;
@@ -28699,8 +30554,8 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                     };
                     strengths: string[];
                     findings: {
-                        category: string;
                         severity: "critical" | "major" | "minor" | "note";
+                        category: string;
                         observation: string;
                         recommendation: string;
                     }[];
@@ -28708,6 +30563,10 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                 } | undefined;
                 visionModel?: string | undefined;
                 visionError?: string | undefined;
+                visionReviewId?: string | undefined;
+                visionLearningToken?: string | undefined;
+                visionLearningStatus?: "saved" | "awaiting-apply" | "awaiting-consent" | "saving" | "declined" | "error" | undefined;
+                visionLearningError?: string | undefined;
                 workbenchBaseFingerprint?: string | undefined;
             } | undefined;
         };
@@ -29067,6 +30926,28 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                         assumptions: string[];
                         openQuestions: string[];
                     } | undefined;
+                    visionFeedback?: {
+                        originalGoal: string;
+                        review: {
+                            summary: string;
+                            verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
+                            scores: {
+                                readability: number;
+                                layout_and_spacing: number;
+                                electrical_conventions: number;
+                                connection_clarity: number;
+                                overall_finish: number;
+                            };
+                            strengths: string[];
+                            findings: {
+                                severity: "critical" | "major" | "minor" | "note";
+                                category: string;
+                                observation: string;
+                                recommendation: string;
+                            }[];
+                            uncertainties: string[];
+                        };
+                    } | undefined;
                 } | undefined;
                 lastProtectedElementsBaseSpec?: {
                     title: string;
@@ -29287,9 +31168,10 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                     topologyErrors?: string[] | undefined;
                     topologyWarnings?: string[] | undefined;
                 } | undefined;
+                validationEngineVersion?: 1 | undefined;
                 visionReview?: {
                     summary: string;
-                    verdict: "good" | "needs_improvement" | "uncertain";
+                    verdict: "bad" | "good" | "excellent" | "uncertain" | "needs_improvement";
                     scores: {
                         readability: number;
                         layout_and_spacing: number;
@@ -29299,8 +31181,8 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                     };
                     strengths: string[];
                     findings: {
-                        category: string;
                         severity: "critical" | "major" | "minor" | "note";
+                        category: string;
                         observation: string;
                         recommendation: string;
                     }[];
@@ -29308,6 +31190,10 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                 } | undefined;
                 visionModel?: string | undefined;
                 visionError?: string | undefined;
+                visionReviewId?: string | undefined;
+                visionLearningToken?: string | undefined;
+                visionLearningStatus?: "saved" | "awaiting-apply" | "awaiting-consent" | "saving" | "declined" | "error" | undefined;
+                visionLearningError?: string | undefined;
                 workbenchBaseFingerprint?: string | undefined;
             } | undefined;
         };

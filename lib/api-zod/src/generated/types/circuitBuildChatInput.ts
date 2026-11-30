@@ -7,6 +7,7 @@
  */
 import type { CircuitBuildChatInputMode } from './circuitBuildChatInputMode';
 import type { CircuitBuildChatMessage } from './circuitBuildChatMessage';
+import type { CircuitBuilderVisionFeedback } from './circuitBuilderVisionFeedback';
 import type { CircuitDesignBrief } from './circuitDesignBrief';
 import type { CircuitSpec } from './circuitSpec';
 
@@ -20,4 +21,5 @@ export interface CircuitBuildChatInput {
   /** @maxItems 8 */
   history?: CircuitBuildChatMessage[];
   brief?: CircuitDesignBrief;
+  visionFeedback?: CircuitBuilderVisionFeedback;
 }

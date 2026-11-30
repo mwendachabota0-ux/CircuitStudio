@@ -208,7 +208,7 @@ const initialMessage: ThreadMessage = {
   createdAt: 0,
 };
 const BUILD_MODE_STANDBY_MESSAGE =
-  "This request is on standby. Click Build mode above when you're ready to send it to Playground Gemini for a copyable CircuitSpec.";
+  "This request is saved. Switch to Build when you’re ready to create an editable circuit draft.";
 const isStringList = (value: unknown): value is string[] =>
   Array.isArray(value) && value.every((item) => typeof item === 'string');
 
@@ -503,7 +503,7 @@ function PlaygroundCircuitPreview({
   return (
     <section
       className="builder-chat__playground-inspection"
-      aria-label="CircuitDraw preview and validation"
+      aria-label="Circuit preview and drawing check"
       data-testid={`panel-playground-inspection-${messageIndex}`}
     >
       <div className="builder-chat__preview-toolbar">
@@ -530,35 +530,37 @@ function PlaygroundCircuitPreview({
         role="status"
         data-testid={`status-playground-validation-${messageIndex}`}
       >
-        {inspection.validationError && <p>{inspection.validationError}</p>}
+        {inspection.validationError && (
+          <p>{import.meta.env.DEV ? inspection.validationError : 'The drawing could not be checked.'}</p>
+        )}
         {validation && errors.length === 0 && (
           <div className="builder-chat__validation-group">
             <CheckCircle2 aria-hidden="true" />
             <strong>{warnings.length
-              ? `CircuitDraw validation passed with ${warnings.length} warning${warnings.length === 1 ? '' : 's'}.`
-              : 'CircuitDraw validation passed with no findings.'}</strong>
+              ? `Drawing check passed. ${warnings.length} note${warnings.length === 1 ? '' : 's'} to review.`
+              : 'No drawing issues found.'}</strong>
           </div>
         )}
         {errors.length > 0 && (
           <div className="builder-chat__validation-group is-error">
-            <strong>{errors.length} CircuitDraw error{errors.length === 1 ? '' : 's'}</strong>
+            <strong>Drawing issues to fix</strong>
             <ul>{errors.map((item, index) => <li key={`playground-error-${index}`}>{item}</li>)}</ul>
           </div>
         )}
         {warnings.length > 0 && (
           <div className="builder-chat__validation-group is-topology">
-            <strong>{warnings.length} CircuitDraw warning{warnings.length === 1 ? '' : 's'}</strong>
+            <strong>Notes to review</strong>
             <ul>{warnings.map((item, index) => <li key={`playground-warning-${index}`}>{item}</li>)}</ul>
           </div>
         )}
-        {validation && (
+        {validation && import.meta.env.DEV && (
           <details className="builder-chat__playground-validation-output">
-            <summary>Full CircuitDraw.validate output</summary>
+            <summary>Technical check details</summary>
             <pre>{JSON.stringify(validation, null, 2)}</pre>
           </details>
         )}
         <p className="builder-chat__validation-disclaimer">
-          Structural validation does not simulate circuit behavior or verify electrical safety. This preview is not applied to your workbench.
+          This checks the drawing only—not circuit behavior or electrical safety. This preview has not been applied to your workbench.
         </p>
       </div>
     </section>
@@ -1354,7 +1356,7 @@ export function CircuitBuilderChat({
     }
   }, [historySyncMutation.mutateAsync]);
   const saveRepairLesson = useCallback(async (draft: ProposalRepairLesson): Promise<boolean> => {
-    setRepairLessonNotice({ kind: 'saving', message: 'Saving repair lesson…' });
+    setRepairLessonNotice({ kind: 'saving', message: 'Saving a drawing note…' });
     const useEvidence = !draft.content?.trim();
     const data: CircuitBuilderRepairLessonInput = useEvidence
       ? {
@@ -1378,25 +1380,25 @@ export function CircuitBuilderChat({
         result.shared
           ? {
               kind: result.saved ? 'saved' : 'known',
-              message: 'A generalized repair lesson is available to all Circuit Studio users.',
+              message: 'A general drawing lesson was shared.',
             }
           : result.lesson
           ? {
               kind: result.saved ? 'saved' : 'known',
               message: result.saved
-                  ? 'Repair lesson saved for similar issues.'
-                : 'This repair lesson is already saved.',
+                  ? 'A drawing lesson was saved for you.'
+                : 'This drawing lesson was already saved.',
             }
           : {
               kind: 'none',
-              message: 'No reusable repair lesson found.',
+              message: 'No drawing note was saved.',
             },
       );
       return true;
     } catch (error) {
       setRepairLessonNotice({
         kind: 'error',
-        message: 'Circuit applied, but its repair lesson could not be saved.',
+        message: 'Circuit applied, but its drawing note could not be saved.',
       });
       return false;
     }
@@ -2005,11 +2007,13 @@ export function CircuitBuilderChat({
       try {
         const svg = window.CircuitDraw.render(proposal.spec);
         setProposalSvg(svg);
-        if (!svg) setProposalError('CircuitDraw validated the spec but did not return a schematic preview.');
+        if (!svg) setProposalError(import.meta.env.DEV
+          ? 'CircuitDraw validated the spec but did not return a schematic preview.'
+          : 'The schematic preview is unavailable.');
       } catch (error) {
-        setProposalError(error instanceof Error
+        setProposalError(import.meta.env.DEV && error instanceof Error
           ? `CircuitDraw validated the spec but preview rendering failed: ${error.message}`
-          : 'CircuitDraw validated the spec but preview rendering failed.');
+          : 'The schematic preview is unavailable.');
       }
     }
     setReviewSession({
@@ -3099,9 +3103,12 @@ export function CircuitBuilderChat({
       setMode('build');
     } catch (error) {
       setMode('build');
-      setPlaygroundBuildError(
-        `${error instanceof Error ? error.message : 'Playground Gemini could not complete the request.'} Your build request is still saved. Click Build again to retry.`,
-      );
+      const debugMessage = error instanceof Error
+        ? error.message
+        : 'Playground Gemini could not complete the request.';
+      setPlaygroundBuildError(import.meta.env.DEV
+        ? `${debugMessage} Your build request is still saved. Click Build again to retry.`
+        : 'We could not create the circuit. Your request is saved; try again.');
     } finally {
       setPlaygroundBuildPending(false);
       void queryClient.invalidateQueries({
@@ -3241,11 +3248,16 @@ export function CircuitBuilderChat({
     setExternalFixCopyState('idle');
   };
 
-  const errorMessage = retryFeedback?.message ?? (
+  const debugErrorMessage = retryFeedback?.message ?? (
     chatMutation.error instanceof Error
       ? chatMutation.error.message
       : 'The request did not go through. Your message is still here.'
   );
+  const errorMessage = import.meta.env.DEV
+    ? debugErrorMessage
+    : retryFeedback
+      ? 'We could not prepare the circuit. Your message is saved; try again or adjust your request.'
+      : 'The request could not be completed. Your message is still here.';
   const retryRecoveryKind = getRetryRecoveryKind(
     repairDiagnostics,
     retryFeedback?.validationFindings ?? [],
@@ -3449,15 +3461,15 @@ export function CircuitBuilderChat({
           type="button"
           className={`builder-chat__auto-retry${autoRetryEnabled ? ' is-on' : ''}`}
           aria-pressed={autoRetryEnabled}
-          aria-label={`Automatic retries ${autoRetryEnabled ? 'on' : 'off'}`}
+          aria-label={`Automatic fixes ${autoRetryEnabled ? 'on' : 'off'}`}
           title={autoRetryEnabled
-            ? 'On: allow up to three automatic retries. Turn off to inspect a rejected CircuitSpec and its findings without automatic retries.'
-            : 'Off: make one attempt, then show any rejected CircuitSpec and findings for manual editing or retry.'}
+            ? 'Try to correct drawing issues automatically.'
+            : 'Show drawing issues so you can decide what to do next.'}
           onClick={() => setAutoRetryEnabled((enabled) => !enabled)}
           disabled={chatMutation.isPending || requestCycleActive || playgroundBuildPending}
           data-testid="button-auto-retry-toggle"
         >
-          <span>Auto-retry</span>
+          <span>Auto-fix</span>
           <strong>{autoRetryEnabled ? 'On' : 'Off'}</strong>
         </button>
         <p className="builder-chat__sr-only" role="status" aria-live="polite" data-testid="status-builder-mode">{mode === 'chat' ? 'Clarify the idea, no edits proposed' : 'Shape an editable draft for review'}</p>
@@ -3476,7 +3488,7 @@ export function CircuitBuilderChat({
         dismissedRepairNoticeKey !== repairNoticeKey && (
         <div className="builder-chat__repair-notice" data-testid="panel-repair-current-draft">
           <div>
-            <strong>{validationFindings.length} structural issue{validationFindings.length === 1 ? '' : 's'} found</strong>
+            <strong>{validationFindings.length} drawing issue{validationFindings.length === 1 ? '' : 's'} found</strong>
             <p>Studio will check the fix. Your drawing changes only when you apply it.</p>
           </div>
           <div className="builder-chat__repair-notice-actions">
@@ -3489,7 +3501,7 @@ export function CircuitBuilderChat({
               data-testid="button-repair-current-draft"
             >
               <Wrench aria-hidden="true" />
-              {requestCycleActive ? 'Repairing…' : 'Repair draft with AI'}
+              {requestCycleActive ? 'Fixing…' : 'Fix with AI'}
             </button>
             <button
               type="button"
@@ -3536,18 +3548,18 @@ export function CircuitBuilderChat({
                 {message.playgroundCircuitSpec && (
                   <section
                     className="builder-chat__playground-output"
-                    aria-label="CircuitSpec code"
+                    aria-label="Circuit data in JSON format"
                     data-testid={`panel-playground-output-${index}`}
                   >
                     <div className="builder-chat__playground-output-head">
                       <details className="builder-chat__playground-code">
-                        <summary>View CircuitSpec</summary>
+                        <summary>View circuit data (JSON)</summary>
                         <pre>{message.playgroundCircuitSpec}</pre>
                       </details>
                       <button
                         type="button"
                         className="builder-chat__playground-copy"
-                        aria-label="Copy CircuitSpec"
+                        aria-label="Copy circuit data"
                         onClick={() => void copyPlaygroundOutput(message)}
                         data-testid={`button-copy-playground-output-${index}`}
                       >
@@ -3588,13 +3600,17 @@ export function CircuitBuilderChat({
                 <span className="builder-chat__thinking-mark"><Sparkles aria-hidden="true" /></span>
                 <span><i /><i /><i /></span>
                 <small>{playgroundBuildPending
-                  ? 'Asking Playground Gemini for a CircuitSpec'
+                  ? import.meta.env.DEV
+                    ? 'Asking Playground Gemini for a CircuitSpec'
+                    : 'Preparing your circuit'
                   : retryAttempt > 0
-                  ? retryKind === 'format'
-                    ? `Fixing response format · retry ${retryAttempt} of ${MAX_AUTO_RETRIES}`
-                    : retryKind === 'repair'
-                    ? `Preparing proposal · retry ${retryAttempt} of ${MAX_AUTO_RETRIES}`
-                    : `Automatic retry ${retryAttempt} of ${MAX_AUTO_RETRIES}`
+                  ? import.meta.env.DEV
+                    ? retryKind === 'format'
+                      ? `Fixing response format · retry ${retryAttempt} of ${MAX_AUTO_RETRIES}`
+                      : retryKind === 'repair'
+                        ? `Preparing proposal · retry ${retryAttempt} of ${MAX_AUTO_RETRIES}`
+                        : `Automatic retry ${retryAttempt} of ${MAX_AUTO_RETRIES}`
+                    : 'Trying again…'
                   : mode === 'build' ? 'Working through a draft' : 'Thinking it through'}</small>
                 {repairStopAvailable && (
                   <button
@@ -3620,30 +3636,30 @@ export function CircuitBuilderChat({
                 {rejectedProposalSpec && (
                   <section
                     className="builder-chat__quality-review builder-chat__rejected-review"
-                    aria-label="CircuitDraw validation of the rejected proposal"
+                    aria-label="Drawing check for the rejected proposal"
                     data-testid="panel-rejected-proposal-review"
                   >
-                    <strong>CircuitDraw.validate report</strong>
+                    <strong>Drawing check</strong>
                     {proposalQualityReview.kind === 'idle' && (
-                      <p role="status">Running the direct CircuitDraw validation report.</p>
+                      <p role="status">Checking the drawing…</p>
                     )}
                     {proposalQualityReview.kind === 'ready' && (
                       <>
                         <p>{proposalQualityReview.validation.errors.length === 0
                           ? 'Circuit is valid.'
-                          : `CircuitDraw reported ${proposalQualityReview.validation.errors.length} error${proposalQualityReview.validation.errors.length === 1 ? '' : 's'}.`}</p>
+                          : `The drawing has ${proposalQualityReview.validation.errors.length} issue${proposalQualityReview.validation.errors.length === 1 ? '' : 's'}.`}</p>
                         {proposalQualityReview.validation.errors.length > 0 && (
                           <ul>{proposalQualityReview.validation.errors.map((item, index) => <li key={`rejected-validation-error-${index}`}>{item}</li>)}</ul>
                         )}
                         {proposalQualityReview.validation.warnings.length > 0 && (
                           <ul>{proposalQualityReview.validation.warnings.map((item, index) => <li key={`rejected-validation-warning-${index}`}>{item}</li>)}</ul>
                         )}
-                        <details>
-                          <summary>Full CircuitDraw.validate report</summary>
+                        {import.meta.env.DEV && <details>
+                          <summary>Technical check details</summary>
                           <pre>{JSON.stringify(proposalQualityReview.validation, null, 2)}</pre>
-                        </details>
+                        </details>}
                         <button type="button" className="builder-chat__text-link" onClick={retryProposalQualityReview}>
-                          Run validation again
+                          Check again
                         </button>
                       </>
                     )}
@@ -3652,7 +3668,7 @@ export function CircuitBuilderChat({
                 <div className="builder-chat__retry-actions">
                   {retryFeedback.canRetryManually && (
                     <button type="button" className="builder-chat__text-link" onClick={retryRequest} disabled={!lastRequest || hasUnappliedJsonEdits} data-testid="button-retry-builder-chat">
-                      {rejectedProposalSpec && retryFeedback.validationFindings?.length ? 'Continue repair' : 'Retry'}
+                      {rejectedProposalSpec && retryFeedback.validationFindings?.length ? 'Try fixing again' : 'Try again'}
                     </button>
                   )}
                   {retryRecoveryKind && (
@@ -3671,7 +3687,7 @@ export function CircuitBuilderChat({
               {!!retryFeedback.validationFindings?.length && (
                 <details className="builder-chat__validation-findings" data-testid="list-builder-validation-findings">
                   <summary>
-                    <strong>{retryFeedback.validationFindings.length} blocking validation error{retryFeedback.validationFindings.length === 1 ? '' : 's'}</strong>
+                    <strong>{retryFeedback.validationFindings.length} issue{retryFeedback.validationFindings.length === 1 ? '' : 's'} to fix</strong>
                   </summary>
                   <ol>{retryFeedback.validationFindings.map((finding, index) => <li key={`failure-${index}`}>{finding}</li>)}</ol>
                 </details>
@@ -3679,7 +3695,7 @@ export function CircuitBuilderChat({
               {!!retryFeedback.validationWarnings?.length && (
                 <details className="builder-chat__validation-findings is-warning" data-testid="list-builder-validation-warnings">
                   <summary>
-                    <strong>{retryFeedback.validationWarnings.length} advisory warning{retryFeedback.validationWarnings.length === 1 ? '' : 's'} (not blocking)</strong>
+                    <strong>{retryFeedback.validationWarnings.length} note{retryFeedback.validationWarnings.length === 1 ? '' : 's'} to review</strong>
                   </summary>
                   <ol>{retryFeedback.validationWarnings.map((warning, index) => <li key={`warning-${index}`}>{warning}</li>)}</ol>
                 </details>
@@ -3719,7 +3735,7 @@ export function CircuitBuilderChat({
               )}
               {rejectedProposalSpec && (
                 <details className="builder-chat__rejected" data-testid="details-rejected-proposal">
-                  <summary>Inspect rejected CircuitSpec (read-only; not applied)</summary>
+                  <summary>View rejected circuit data (not applied)</summary>
                   <div className="builder-chat__rejected-copy-row">
                     <button
                       type="button"
@@ -3728,7 +3744,7 @@ export function CircuitBuilderChat({
                       data-testid="button-copy-rejected-spec"
                     >
                       {rejectedSpecCopyState === 'copied' ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
-                      {rejectedSpecCopyState === 'copied' ? 'Copied' : 'Copy CircuitSpec'}
+                      {rejectedSpecCopyState === 'copied' ? 'Copied' : 'Copy circuit data'}
                     </button>
                     {rejectedSpecCopyState === 'error' && (
                       <span className="builder-chat__rejected-copy-error" role="status">
@@ -3757,12 +3773,12 @@ export function CircuitBuilderChat({
               {showExternalFixPaste && externalFixContext && (
                 <section
                   className="builder-chat__external-fix"
-                  aria-label="Paste an external CircuitSpec fix"
+                  aria-label="Paste an external circuit correction"
                   data-testid="panel-external-circuit-fix"
                 >
-                  <h3>Paste the corrected CircuitSpec</h3>
-                  <p>Paste a complete correction to preview it. A generalized drawing lesson may be shared with all Circuit Studio users; your raw circuit and chat stay private. The drawing changes only if you apply the staged replacement.</p>
-                  <label htmlFor="external-circuit-fix-json">Corrected CircuitSpec JSON</label>
+                  <h3>Paste a circuit correction</h3>
+                  <p>Preview before applying. A general drawing lesson may be shared; your circuit and chat stay private.</p>
+                  <label htmlFor="external-circuit-fix-json">Circuit data (JSON)</label>
                   <textarea
                     id="external-circuit-fix-json"
                     value={externalFixDraft}
@@ -3786,7 +3802,7 @@ export function CircuitBuilderChat({
                     disabled={chatMutation.isPending || requestCycleActive || playgroundBuildPending || externalFixValidationPending}
                     spellCheck={false}
                     rows={8}
-                    placeholder="Paste the complete CircuitSpec JSON (code fences are okay)."
+                    placeholder="Paste the complete circuit data in JSON format."
                     data-testid="input-external-circuit-fix"
                   />
                   {externalFixFeedback && (
@@ -3803,19 +3819,20 @@ export function CircuitBuilderChat({
                   >
                     {externalFixValidationPending ? 'Preparing preview…' : 'Preview replacement now'}
                   </button>
-                  <p className="builder-chat__external-fix-note">User-supplied corrections are not subject to structural pass/fail checks. Review the preview before applying it; any saved lesson remains advisory.</p>
+                  <p className="builder-chat__external-fix-note">Pasted corrections are not automatically checked for circuit behavior or safety. Review the preview carefully.</p>
                 </section>
               )}
             </>
           )}
           {aiUnavailable && (
             <div className="builder-chat__unavailable" role="status" data-testid="status-builder-ai-unavailable">
-              <span><strong>Gemini is not configured.</strong> Your message and brief remain editable; AI requests may fail until a key is configured.</span>
+              <span><strong>{import.meta.env.DEV ? 'Gemini is not configured.' : 'AI is temporarily unavailable.'}</strong> Your message and notes are saved; try again later.</span>
             </div>
           )}
           {usageQuery.isError && (
             <div className="builder-chat__usage-error" role="status" data-testid="status-builder-usage-error">
-              AI availability could not be checked. <button className="builder-chat__text-link" type="button" onClick={() => usageQuery.refetch()} data-testid="button-retry-usage-inline">Try again</button>
+              {import.meta.env.DEV && usageQuery.error instanceof Error ? usageQuery.error.message : 'AI availability could not be checked.'}{' '}
+              <button className="builder-chat__text-link" type="button" onClick={() => usageQuery.refetch()} data-testid="button-retry-usage-inline">Try again</button>
             </div>
           )}
 
@@ -3823,7 +3840,7 @@ export function CircuitBuilderChat({
             <section className="builder-chat__proposal" aria-label="Proposed circuit draft" data-testid="panel-builder-proposal">
               <div className="builder-chat__proposal-head">
                 <div>
-                  <p className="builder-chat__eyebrow">Staged proposal · review before applying</p>
+                  <p className="builder-chat__eyebrow">Draft ready · review before applying</p>
                   <h3>{proposal.summary}</h3>
                 </div>
                 <button type="button" className="builder-chat__icon-link" aria-label="Discard proposal" onClick={discardProposal} disabled={visionReviewPending} data-testid="button-discard-proposal">
@@ -3852,7 +3869,9 @@ export function CircuitBuilderChat({
                     {proposalSvg
                       ? <div className="builder-chat__svg" dangerouslySetInnerHTML={{ __html: proposalSvg }} />
                       : <div className="builder-chat__preview-empty" data-testid="status-builder-preview-error">
-                        CircuitDraw passed, but the schematic preview could not be rendered.
+                        {import.meta.env.DEV
+                          ? 'CircuitDraw passed, but the schematic preview could not be rendered.'
+                          : 'The schematic preview is unavailable.'}
                       </div>}
                   </div>
                 </>
@@ -3866,11 +3885,11 @@ export function CircuitBuilderChat({
                         {displayedProposalValidation.errors.length === 0 ? (
                           <div className="builder-chat__validation-group">
                             <CheckCircle2 aria-hidden="true" />
-                            <strong>Circuit is valid.</strong>
+                            <strong>Drawing check passed.</strong>
                           </div>
                         ) : (
                           <div className="builder-chat__validation-group is-error">
-                            <strong>CircuitDraw reported {displayedProposalValidation.errors.length} error{displayedProposalValidation.errors.length === 1 ? '' : 's'}</strong>
+                            <strong>Drawing issues to fix</strong>
                             <ul>{displayedProposalValidation.errors.map((item, index) => (
                               <li className="is-error" key={`circuitdraw-error-${index}`}>{item}</li>
                             ))}</ul>
@@ -3878,41 +3897,41 @@ export function CircuitBuilderChat({
                         )}
                         {displayedProposalValidation.warnings.length > 0 && (
                           <div className="builder-chat__validation-group is-topology">
-                            <strong>CircuitDraw warnings</strong>
+                            <strong>Notes to review</strong>
                             <ul>{displayedProposalValidation.warnings.map((item, index) => (
                               <li key={`circuitdraw-warning-${index}`}>{item}</li>
                             ))}</ul>
                           </div>
                         )}
-                        <details
+                        {import.meta.env.DEV && <details
                           className="builder-chat__playground-validation-output"
                           data-testid="details-full-circuitdraw-report"
                         >
-                          <summary>Full CircuitDraw.validate report</summary>
+                          <summary>Technical check details</summary>
                           <pre>{JSON.stringify(displayedProposalValidation, null, 2)}</pre>
-                        </details>
+                        </details>}
                       </>
                     ) : (
-                      <p>CircuitDraw has not returned a validation report yet.</p>
+                      <p>Drawing check is not available yet.</p>
                     )}
                   </>
                 ) : (
                   <>
                     {displayedStructuralErrors.length > 0 && (
                       <div className="builder-chat__validation-group is-error">
-                        <strong>Blocking pin or wire findings</strong>
+                        <strong>Pin and wire issues</strong>
                         <ul>{displayedStructuralErrors.map((item, index) => <li className="is-error" key={`structural-${index}`}>{item}</li>)}</ul>
                       </div>
                     )}
                     {displayedTopologyErrors.length > 0 && (
                       <div className="builder-chat__validation-group is-error">
-                        <strong>Blocking circuit connection findings</strong>
+                        <strong>Connection issues</strong>
                         <ul>{displayedTopologyErrors.map((item, index) => <li className="is-error" key={`topology-error-${index}`}>{item}</li>)}</ul>
                       </div>
                     )}
                     {isExternalCircuitFixProposal && (
                       <div className="builder-chat__validation-group">
-                        <strong>This correction is checked directly by CircuitDraw before it can be applied.</strong>
+                        <strong>This correction will be checked before it can be applied.</strong>
                       </div>
                     )}
                     {!isExternalCircuitFixProposal &&
@@ -3923,25 +3942,25 @@ export function CircuitBuilderChat({
                       <div className="builder-chat__validation-group">
                         {displayedProposalValidation ? <CheckCircle2 aria-hidden="true" /> : null}
                         <strong>{displayedProposalValidation
-                          ? 'Pin and wire structure passed; no tested direct short was detected.'
-                          : 'Structural findings are not available yet.'}</strong>
+                          ? 'No blocking drawing issues were found.'
+                          : 'Drawing check is not available yet.'}</strong>
                       </div>
                     )}
                     {displayedTopologyWarnings.length > 0 && (
                       <div className="builder-chat__validation-group is-topology">
-                        <strong>Circuit connection warnings</strong>
+                        <strong>Connection notes</strong>
                         <ul>{displayedTopologyWarnings.map((item, index) => <li key={`topology-warning-${index}`}>{item}</li>)}</ul>
                       </div>
                     )}
                     {displayedLayoutWarnings.length > 0 && (
                       <div className="builder-chat__validation-group">
-                        <strong>Pin, wire, and drawing findings</strong>
+                        <strong>Drawing notes</strong>
                         <ul>{displayedLayoutWarnings.map((item, index) => <li key={`layout-warning-${index}`}>{item}</li>)}</ul>
                       </div>
                     )}
                     {proposalError && <p>{proposalError}</p>}
                     <p className="builder-chat__validation-disclaimer">
-                      CircuitDraw checks structure and connections. It does not simulate circuit behavior or prove electrical safety.
+                      This checks the drawing only—not circuit behavior or electrical safety.
                     </p>
                   </>
                 )}
@@ -3950,20 +3969,20 @@ export function CircuitBuilderChat({
               {reviewSession && (
                 <section
                   className="builder-chat__review-loop"
-                  aria-label="CircuitSpec review loop"
+                  aria-label="Circuit review"
                   data-testid="panel-circuitspec-review-loop"
                 >
                   <div className="builder-chat__review-loop-heading">
                     <div>
-                      <strong>Step 2 · CircuitDraw validation</strong>
+                      <strong>Drawing check</strong>
                       <span>
                         {reviewSession.phase === 'ready'
-                          ? 'Ready to validate'
+                          ? 'Ready for a check'
                           : reviewSession.phase === 'findings'
-                            ? 'CircuitDraw report'
+                            ? 'Review the drawing issues'
                             : reviewSession.phase === 'visual-review'
-                              ? 'Visual report available'
-                              : 'CircuitDraw reports no errors'}
+                              ? 'Visual review available'
+                              : 'No blocking issues found'}
                       </span>
                     </div>
                   </div>
@@ -3980,7 +3999,7 @@ export function CircuitBuilderChat({
                       disabled={visionReviewPending || requestCycleActive}
                       data-testid="button-ready-for-review"
                     >
-                      Ready for review
+                      Check drawing
                     </button>
                   )}
 
@@ -3992,13 +4011,13 @@ export function CircuitBuilderChat({
                       disabled={visionReviewPending || requestCycleActive}
                       data-testid="button-run-circuitdraw-validation-again"
                     >
-                      Run CircuitDraw validation again
+                      Check again
                     </button>
                   )}
 
                   {reviewCanApply && (
                     <>
-                      <h4>Step 3 · Vision review</h4>
+                      <h4>Optional visual review</h4>
                       <button
                         type="button"
                         className="builder-chat__review-secondary"
@@ -4006,7 +4025,7 @@ export function CircuitBuilderChat({
                         disabled={!proposalSvg || visionReviewPending}
                         data-testid="button-create-review-image"
                       >
-                        Create image for vision review
+                        Prepare visual review
                       </button>
                       {reviewImageDataUrl && (
                         <div className="builder-chat__review-image">
@@ -4018,7 +4037,7 @@ export function CircuitBuilderChat({
                             disabled={visionReviewPending}
                             data-testid="button-send-image-to-groq"
                           >
-                            {visionReviewPending ? 'Groq Vision is reviewing…' : 'Send image to Groq Vision'}
+                            {visionReviewPending ? 'Reviewing drawing…' : 'Review drawing'}
                           </button>
                         </div>
                       )}
@@ -4032,7 +4051,7 @@ export function CircuitBuilderChat({
                                   ? 'Visual review: improvements suggested'
                                   : 'Visual review: uncertain'}
                             </strong>
-                            {reviewSession.visionModel && <span>{reviewSession.visionModel}</span>}
+                            {import.meta.env.DEV && reviewSession.visionModel && <span>{reviewSession.visionModel}</span>}
                           </div>
                           <p>{reviewSession.visionReview.summary}</p>
                           <dl className="builder-chat__vision-scores">
@@ -4073,13 +4092,15 @@ export function CircuitBuilderChat({
 
                   {visionReviewPending && (
                     <div className="builder-chat__review-pending" role="status" aria-live="polite">
-                      Groq Vision is reviewing the image you chose to send.
+                      {import.meta.env.DEV ? 'Groq Vision is reviewing the image you chose to send.' : 'Reviewing your drawing…'}
                       <button type="button" className="builder-chat__text-link" onClick={stopVisionReview} data-testid="button-stop-circuit-review">Stop review</button>
                     </div>
                   )}
                   {(reviewImageError || reviewSession.visionError) && (
                     <p className="builder-chat__review-error" role="alert" data-testid="status-circuit-review-error">
-                      {reviewImageError || reviewSession.visionError}
+                      {import.meta.env.DEV
+                        ? reviewImageError || reviewSession.visionError
+                        : 'Visual review could not be completed. Your circuit is unchanged.'}
                     </p>
                   )}
                 </section>
@@ -4124,7 +4145,7 @@ export function CircuitBuilderChat({
             briefEditing={briefEditing}
             hasProposal={!!proposal}
             hasUnappliedJsonEdits={hasUnappliedJsonEdits}
-            activeKeyNumber={usageQuery.data?.activeKeyNumber}
+            activeKeyNumber={import.meta.env.DEV ? usageQuery.data?.activeKeyNumber : undefined}
             retryAttempt={retryAttempt}
             retryKind={retryKind}
             isHistoryLoading={!historyHydrated}
@@ -4142,7 +4163,7 @@ export function CircuitBuilderChat({
               : <button className="builder-chat__text-link" type="button" onClick={editBrief} data-testid="button-edit-brief">{hasBrief ? 'Edit' : 'Add notes'}</button>}
           </div>
           <div className="builder-chat__brief-scroll" data-testid="scroll-builder-brief">
-            <p className="builder-chat__brief-help">This is the circuit’s running brief: its goal, requirements, assumptions, and unanswered questions. The AI uses it to stay on track; saved edits are preserved while it adds new details.</p>
+            <p className="builder-chat__brief-help">Keep the goal, requirements, assumptions, and open questions together as you refine the circuit.</p>
             {briefEditing ? (
               <div className="builder-chat__brief-editor">
                 <label htmlFor="builder-brief-goal">Goal</label>

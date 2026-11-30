@@ -12,7 +12,10 @@ export interface CircuitVisionReviewFinding {
     category: string;
     /** @maxLength 1200 */
     observation: string;
-    /** @maxLength 1200 */
+    /**
+       * A concise improvement target, not step-by-step repair instructions.
+       * @maxLength 1200
+       */
     recommendation: string;
 }
 //# sourceMappingURL=circuitVisionReviewFinding.d.ts.map

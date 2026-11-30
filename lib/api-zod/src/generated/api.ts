@@ -580,6 +580,36 @@ export const chatWithCircuitBuilderBodyBriefOpenQuestionsItemMax = 300;
 
 export const chatWithCircuitBuilderBodyBriefOpenQuestionsMax = 12;
 
+export const chatWithCircuitBuilderBodyVisionFeedbackOriginalGoalMax = 1000;
+
+export const chatWithCircuitBuilderBodyVisionFeedbackReviewSummaryMax = 3000;
+
+export const chatWithCircuitBuilderBodyVisionFeedbackReviewScoresReadabilityMax = 5;
+
+export const chatWithCircuitBuilderBodyVisionFeedbackReviewScoresLayoutAndSpacingMax = 5;
+
+export const chatWithCircuitBuilderBodyVisionFeedbackReviewScoresElectricalConventionsMax = 5;
+
+export const chatWithCircuitBuilderBodyVisionFeedbackReviewScoresConnectionClarityMax = 5;
+
+export const chatWithCircuitBuilderBodyVisionFeedbackReviewScoresOverallFinishMax = 5;
+
+export const chatWithCircuitBuilderBodyVisionFeedbackReviewStrengthsItemMax = 1000;
+
+export const chatWithCircuitBuilderBodyVisionFeedbackReviewStrengthsMax = 30;
+
+export const chatWithCircuitBuilderBodyVisionFeedbackReviewFindingsItemCategoryMax = 120;
+
+export const chatWithCircuitBuilderBodyVisionFeedbackReviewFindingsItemObservationMax = 1200;
+
+export const chatWithCircuitBuilderBodyVisionFeedbackReviewFindingsItemRecommendationMax = 1200;
+
+export const chatWithCircuitBuilderBodyVisionFeedbackReviewFindingsMax = 40;
+
+export const chatWithCircuitBuilderBodyVisionFeedbackReviewUncertaintiesItemMax = 1000;
+
+export const chatWithCircuitBuilderBodyVisionFeedbackReviewUncertaintiesMax = 30;
+
 
 
 export const ChatWithCircuitBuilderBody = zod.object({
@@ -661,6 +691,28 @@ export const ChatWithCircuitBuilderBody = zod.object({
   "requirements": zod.array(zod.string().max(chatWithCircuitBuilderBodyBriefRequirementsItemMax)).max(chatWithCircuitBuilderBodyBriefRequirementsMax),
   "assumptions": zod.array(zod.string().max(chatWithCircuitBuilderBodyBriefAssumptionsItemMax)).max(chatWithCircuitBuilderBodyBriefAssumptionsMax),
   "openQuestions": zod.array(zod.string().max(chatWithCircuitBuilderBodyBriefOpenQuestionsItemMax)).max(chatWithCircuitBuilderBodyBriefOpenQuestionsMax)
+}).optional(),
+  "visionFeedback": zod.object({
+  "originalGoal": zod.string().max(chatWithCircuitBuilderBodyVisionFeedbackOriginalGoalMax),
+  "review": zod.object({
+  "verdict": zod.enum(['bad', 'good', 'excellent', 'uncertain', 'needs_improvement']).describe('New reviews use bad, good, excellent, or uncertain. needs_improvement is accepted only for older saved sessions.'),
+  "summary": zod.string().max(chatWithCircuitBuilderBodyVisionFeedbackReviewSummaryMax),
+  "scores": zod.object({
+  "readability": zod.number().int().min(1).max(chatWithCircuitBuilderBodyVisionFeedbackReviewScoresReadabilityMax),
+  "layout_and_spacing": zod.number().int().min(1).max(chatWithCircuitBuilderBodyVisionFeedbackReviewScoresLayoutAndSpacingMax),
+  "electrical_conventions": zod.number().int().min(1).max(chatWithCircuitBuilderBodyVisionFeedbackReviewScoresElectricalConventionsMax),
+  "connection_clarity": zod.number().int().min(1).max(chatWithCircuitBuilderBodyVisionFeedbackReviewScoresConnectionClarityMax),
+  "overall_finish": zod.number().int().min(1).max(chatWithCircuitBuilderBodyVisionFeedbackReviewScoresOverallFinishMax)
+}),
+  "strengths": zod.array(zod.string().max(chatWithCircuitBuilderBodyVisionFeedbackReviewStrengthsItemMax)).max(chatWithCircuitBuilderBodyVisionFeedbackReviewStrengthsMax),
+  "findings": zod.array(zod.object({
+  "severity": zod.enum(['critical', 'major', 'minor', 'note']),
+  "category": zod.string().max(chatWithCircuitBuilderBodyVisionFeedbackReviewFindingsItemCategoryMax),
+  "observation": zod.string().max(chatWithCircuitBuilderBodyVisionFeedbackReviewFindingsItemObservationMax),
+  "recommendation": zod.string().max(chatWithCircuitBuilderBodyVisionFeedbackReviewFindingsItemRecommendationMax).describe('A concise improvement target, not step-by-step repair instructions.')
+})).max(chatWithCircuitBuilderBodyVisionFeedbackReviewFindingsMax),
+  "uncertainties": zod.array(zod.string().max(chatWithCircuitBuilderBodyVisionFeedbackReviewUncertaintiesItemMax)).max(chatWithCircuitBuilderBodyVisionFeedbackReviewUncertaintiesMax)
+})
 }).optional()
 })
 
@@ -899,11 +951,125 @@ export const reviewCircuitBuilderImageBodyImageMax = 12000000;
 
 export const reviewCircuitBuilderImageBodyContextMax = 12000;
 
+export const reviewCircuitBuilderImageBodyOriginalGoalMax = 1000;
+
+export const reviewCircuitBuilderImageBodySpecElementsItemFromMin = 2;
+export const reviewCircuitBuilderImageBodySpecElementsItemFromMax = 2;
+
+export const reviewCircuitBuilderImageBodySpecElementsItemToMin = 2;
+export const reviewCircuitBuilderImageBodySpecElementsItemToMax = 2;
+
+export const reviewCircuitBuilderImageBodySpecElementsItemAtMin = 2;
+export const reviewCircuitBuilderImageBodySpecElementsItemAtMax = 2;
+
+export const reviewCircuitBuilderImageBodySpecElementsItemSymbolIdRegExp = new RegExp('^[^:\\s]+:[^:\\s]+$');
+
+
+
+
+export const reviewCircuitBuilderImageBodySpecElementsItemSymbolDataUnitsItemPinsItemPointMin = 2;
+export const reviewCircuitBuilderImageBodySpecElementsItemSymbolDataUnitsItemPinsItemPointMax = 2;
+
+export const reviewCircuitBuilderImageBodySpecElementsItemSymbolDataUnitsItemPinsItemBodyPointMin = 2;
+export const reviewCircuitBuilderImageBodySpecElementsItemSymbolDataUnitsItemPinsItemBodyPointMax = 2;
+
+export const reviewCircuitBuilderImageBodySpecElementsItemSymbolDataUnitsItemPinsMax = 512;
+
+export const reviewCircuitBuilderImageBodySpecElementsItemSymbolDataUnitsItemGraphicsItemPointsItemMin = 2;
+export const reviewCircuitBuilderImageBodySpecElementsItemSymbolDataUnitsItemGraphicsItemPointsItemMax = 2;
+
+export const reviewCircuitBuilderImageBodySpecElementsItemSymbolDataUnitsItemGraphicsItemRadiusMin = 0;
+
+export const reviewCircuitBuilderImageBodySpecElementsItemSymbolDataUnitsItemGraphicsItemFontSizeMin = 0;
+
+export const reviewCircuitBuilderImageBodySpecElementsItemSymbolDataUnitsItemGraphicsItemStrokeWidthMin = 0;
+
+export const reviewCircuitBuilderImageBodySpecElementsItemSymbolDataUnitsItemGraphicsMax = 2048;
+
+export const reviewCircuitBuilderImageBodySpecElementsItemSymbolDataUnitsMax = 256;
+
+export const reviewCircuitBuilderImageBodySpecElementsItemPointsItemMin = 2;
+export const reviewCircuitBuilderImageBodySpecElementsItemPointsItemMax = 2;
+
+export const reviewCircuitBuilderImageBodySpecElementsItemLabelNudgeMin = 2;
+export const reviewCircuitBuilderImageBodySpecElementsItemLabelNudgeMax = 2;
+
+export const reviewCircuitBuilderImageBodySpecElementsItemLabelAtMin = 2;
+export const reviewCircuitBuilderImageBodySpecElementsItemLabelAtMax = 2;
+
 
 
 export const ReviewCircuitBuilderImageBody = zod.object({
   "image": zod.string().max(reviewCircuitBuilderImageBodyImageMax).describe('PNG, JPEG, or WebP data URL; decoded images are limited to 8 MiB.'),
-  "context": zod.string().max(reviewCircuitBuilderImageBodyContextMax).optional()
+  "context": zod.string().max(reviewCircuitBuilderImageBodyContextMax).optional(),
+  "originalGoal": zod.string().max(reviewCircuitBuilderImageBodyOriginalGoalMax),
+  "spec": zod.object({
+  "title": zod.string(),
+  "width": zod.number().optional(),
+  "height": zod.number().optional(),
+  "elements": zod.array(zod.object({
+  "type": zod.string(),
+  "id": zod.string().optional(),
+  "label": zod.string().optional(),
+  "value": zod.string().optional(),
+  "from": zod.array(zod.number()).min(reviewCircuitBuilderImageBodySpecElementsItemFromMin).max(reviewCircuitBuilderImageBodySpecElementsItemFromMax).optional(),
+  "to": zod.array(zod.number()).min(reviewCircuitBuilderImageBodySpecElementsItemToMin).max(reviewCircuitBuilderImageBodySpecElementsItemToMax).optional(),
+  "at": zod.array(zod.number()).min(reviewCircuitBuilderImageBodySpecElementsItemAtMin).max(reviewCircuitBuilderImageBodySpecElementsItemAtMax).optional(),
+  "symbolId": zod.string().regex(reviewCircuitBuilderImageBodySpecElementsItemSymbolIdRegExp).optional(),
+  "unit": zod.number().int().min(1).optional(),
+  "bodyStyle": zod.number().int().min(1).optional(),
+  "rotation": zod.number().optional().describe('Any finite rotation angle in degrees, including fractional and negative angles.'),
+  "symbolData": zod.object({
+  "id": zod.string(),
+  "units": zod.array(zod.object({
+  "unit": zod.number().int().min(1),
+  "bodyStyle": zod.number().int().min(1),
+  "pins": zod.array(zod.object({
+  "number": zod.string(),
+  "name": zod.string(),
+  "electricalType": zod.string(),
+  "shape": zod.string(),
+  "point": zod.array(zod.number()).min(reviewCircuitBuilderImageBodySpecElementsItemSymbolDataUnitsItemPinsItemPointMin).max(reviewCircuitBuilderImageBodySpecElementsItemSymbolDataUnitsItemPinsItemPointMax),
+  "bodyPoint": zod.array(zod.number()).min(reviewCircuitBuilderImageBodySpecElementsItemSymbolDataUnitsItemPinsItemBodyPointMin).max(reviewCircuitBuilderImageBodySpecElementsItemSymbolDataUnitsItemPinsItemBodyPointMax),
+  "showName": zod.boolean(),
+  "showNumber": zod.boolean()
+})).max(reviewCircuitBuilderImageBodySpecElementsItemSymbolDataUnitsItemPinsMax),
+  "graphics": zod.array(zod.object({
+  "type": zod.enum(['polyline', 'rectangle', 'circle', 'arc', 'bezier', 'text']),
+  "points": zod.array(zod.array(zod.number()).min(reviewCircuitBuilderImageBodySpecElementsItemSymbolDataUnitsItemGraphicsItemPointsItemMin).max(reviewCircuitBuilderImageBodySpecElementsItemSymbolDataUnitsItemGraphicsItemPointsItemMax)).optional(),
+  "radius": zod.number().min(reviewCircuitBuilderImageBodySpecElementsItemSymbolDataUnitsItemGraphicsItemRadiusMin).optional(),
+  "text": zod.string().optional(),
+  "fontSize": zod.number().min(reviewCircuitBuilderImageBodySpecElementsItemSymbolDataUnitsItemGraphicsItemFontSizeMin).optional(),
+  "strokeWidth": zod.number().min(reviewCircuitBuilderImageBodySpecElementsItemSymbolDataUnitsItemGraphicsItemStrokeWidthMin).optional(),
+  "fillType": zod.enum(['none', 'background', 'outline']).optional(),
+  "closed": zod.boolean().optional()
+})).max(reviewCircuitBuilderImageBodySpecElementsItemSymbolDataUnitsItemGraphicsMax)
+})).min(1).max(reviewCircuitBuilderImageBodySpecElementsItemSymbolDataUnitsMax)
+}).optional(),
+  "points": zod.array(zod.array(zod.number()).min(reviewCircuitBuilderImageBodySpecElementsItemPointsItemMin).max(reviewCircuitBuilderImageBodySpecElementsItemPointsItemMax)).optional(),
+  "x": zod.number().optional(),
+  "y": zod.number().optional(),
+  "w": zod.number().optional(),
+  "h": zod.number().optional(),
+  "height": zod.number().optional(),
+  "open": zod.boolean().optional(),
+  "closed": zod.boolean().optional(),
+  "flip": zod.boolean().optional(),
+  "circle": zod.boolean().optional(),
+  "swap": zod.boolean().optional(),
+  "style": zod.string().optional(),
+  "labelPos": zod.string().optional(),
+  "labelNudge": zod.array(zod.number()).min(reviewCircuitBuilderImageBodySpecElementsItemLabelNudgeMin).max(reviewCircuitBuilderImageBodySpecElementsItemLabelNudgeMax).optional(),
+  "labelAt": zod.array(zod.number()).min(reviewCircuitBuilderImageBodySpecElementsItemLabelAtMin).max(reviewCircuitBuilderImageBodySpecElementsItemLabelAtMax).optional(),
+  "labelAnchor": zod.string().optional(),
+  "text": zod.string().optional(),
+  "anchor": zod.string().optional(),
+  "size": zod.number().optional(),
+  "bold": zod.boolean().optional(),
+  "muted": zod.boolean().optional()
+}))
+}),
+  "reviewId": zod.string().uuid()
 })
 
 export const reviewCircuitBuilderImageResponseModelMax = 128;
@@ -939,13 +1105,15 @@ export const reviewCircuitBuilderImageResponseReviewUncertaintiesItemMax = 1000;
 
 export const reviewCircuitBuilderImageResponseReviewUncertaintiesMax = 30;
 
+export const reviewCircuitBuilderImageResponseLearningTokenMax = 12000;
+
 
 
 export const ReviewCircuitBuilderImageResponse = zod.object({
   "model": zod.string().max(reviewCircuitBuilderImageResponseModelMax),
   "imageBytes": zod.number().int().min(reviewCircuitBuilderImageResponseImageBytesMin).max(reviewCircuitBuilderImageResponseImageBytesMax),
   "review": zod.object({
-  "verdict": zod.enum(['good', 'needs_improvement', 'uncertain']),
+  "verdict": zod.enum(['bad', 'good', 'excellent', 'uncertain', 'needs_improvement']).describe('New reviews use bad, good, excellent, or uncertain. needs_improvement is accepted only for older saved sessions.'),
   "summary": zod.string().max(reviewCircuitBuilderImageResponseReviewSummaryMax),
   "scores": zod.object({
   "readability": zod.number().int().min(1).max(reviewCircuitBuilderImageResponseReviewScoresReadabilityMax),
@@ -959,10 +1127,11 @@ export const ReviewCircuitBuilderImageResponse = zod.object({
   "severity": zod.enum(['critical', 'major', 'minor', 'note']),
   "category": zod.string().max(reviewCircuitBuilderImageResponseReviewFindingsItemCategoryMax),
   "observation": zod.string().max(reviewCircuitBuilderImageResponseReviewFindingsItemObservationMax),
-  "recommendation": zod.string().max(reviewCircuitBuilderImageResponseReviewFindingsItemRecommendationMax)
+  "recommendation": zod.string().max(reviewCircuitBuilderImageResponseReviewFindingsItemRecommendationMax).describe('A concise improvement target, not step-by-step repair instructions.')
 })).max(reviewCircuitBuilderImageResponseReviewFindingsMax),
   "uncertainties": zod.array(zod.string().max(reviewCircuitBuilderImageResponseReviewUncertaintiesItemMax)).max(reviewCircuitBuilderImageResponseReviewUncertaintiesMax)
-})
+}),
+  "learningToken": zod.string().max(reviewCircuitBuilderImageResponseLearningTokenMax).optional()
 })
 
 
@@ -1613,6 +1782,36 @@ export const listCircuitBuilderHistoryResponseSavedRepairLastRequestBriefOpenQue
 
 export const listCircuitBuilderHistoryResponseSavedRepairLastRequestBriefOpenQuestionsMax = 12;
 
+export const listCircuitBuilderHistoryResponseSavedRepairLastRequestVisionFeedbackOriginalGoalMax = 1000;
+
+export const listCircuitBuilderHistoryResponseSavedRepairLastRequestVisionFeedbackReviewSummaryMax = 3000;
+
+export const listCircuitBuilderHistoryResponseSavedRepairLastRequestVisionFeedbackReviewScoresReadabilityMax = 5;
+
+export const listCircuitBuilderHistoryResponseSavedRepairLastRequestVisionFeedbackReviewScoresLayoutAndSpacingMax = 5;
+
+export const listCircuitBuilderHistoryResponseSavedRepairLastRequestVisionFeedbackReviewScoresElectricalConventionsMax = 5;
+
+export const listCircuitBuilderHistoryResponseSavedRepairLastRequestVisionFeedbackReviewScoresConnectionClarityMax = 5;
+
+export const listCircuitBuilderHistoryResponseSavedRepairLastRequestVisionFeedbackReviewScoresOverallFinishMax = 5;
+
+export const listCircuitBuilderHistoryResponseSavedRepairLastRequestVisionFeedbackReviewStrengthsItemMax = 1000;
+
+export const listCircuitBuilderHistoryResponseSavedRepairLastRequestVisionFeedbackReviewStrengthsMax = 30;
+
+export const listCircuitBuilderHistoryResponseSavedRepairLastRequestVisionFeedbackReviewFindingsItemCategoryMax = 120;
+
+export const listCircuitBuilderHistoryResponseSavedRepairLastRequestVisionFeedbackReviewFindingsItemObservationMax = 1200;
+
+export const listCircuitBuilderHistoryResponseSavedRepairLastRequestVisionFeedbackReviewFindingsItemRecommendationMax = 1200;
+
+export const listCircuitBuilderHistoryResponseSavedRepairLastRequestVisionFeedbackReviewFindingsMax = 40;
+
+export const listCircuitBuilderHistoryResponseSavedRepairLastRequestVisionFeedbackReviewUncertaintiesItemMax = 1000;
+
+export const listCircuitBuilderHistoryResponseSavedRepairLastRequestVisionFeedbackReviewUncertaintiesMax = 30;
+
 export const listCircuitBuilderHistoryResponseSavedRepairLastProtectedElementsBaseSpecElementsItemFromMin = 2;
 export const listCircuitBuilderHistoryResponseSavedRepairLastProtectedElementsBaseSpecElementsItemFromMax = 2;
 
@@ -1820,6 +2019,10 @@ export const listCircuitBuilderHistoryResponseSavedReviewSessionVisionReviewUnce
 export const listCircuitBuilderHistoryResponseSavedReviewSessionVisionModelMax = 128;
 
 export const listCircuitBuilderHistoryResponseSavedReviewSessionVisionErrorMax = 1000;
+
+export const listCircuitBuilderHistoryResponseSavedReviewSessionVisionLearningTokenMax = 12000;
+
+export const listCircuitBuilderHistoryResponseSavedReviewSessionVisionLearningErrorMax = 1000;
 
 export const listCircuitBuilderHistoryResponseSavedReviewSessionWorkbenchBaseFingerprintMax = 128;
 
@@ -2154,6 +2357,28 @@ export const ListCircuitBuilderHistoryResponseItem = zod.object({
   "requirements": zod.array(zod.string().max(listCircuitBuilderHistoryResponseSavedRepairLastRequestBriefRequirementsItemMax)).max(listCircuitBuilderHistoryResponseSavedRepairLastRequestBriefRequirementsMax),
   "assumptions": zod.array(zod.string().max(listCircuitBuilderHistoryResponseSavedRepairLastRequestBriefAssumptionsItemMax)).max(listCircuitBuilderHistoryResponseSavedRepairLastRequestBriefAssumptionsMax),
   "openQuestions": zod.array(zod.string().max(listCircuitBuilderHistoryResponseSavedRepairLastRequestBriefOpenQuestionsItemMax)).max(listCircuitBuilderHistoryResponseSavedRepairLastRequestBriefOpenQuestionsMax)
+}).optional(),
+  "visionFeedback": zod.object({
+  "originalGoal": zod.string().max(listCircuitBuilderHistoryResponseSavedRepairLastRequestVisionFeedbackOriginalGoalMax),
+  "review": zod.object({
+  "verdict": zod.enum(['bad', 'good', 'excellent', 'uncertain', 'needs_improvement']).describe('New reviews use bad, good, excellent, or uncertain. needs_improvement is accepted only for older saved sessions.'),
+  "summary": zod.string().max(listCircuitBuilderHistoryResponseSavedRepairLastRequestVisionFeedbackReviewSummaryMax),
+  "scores": zod.object({
+  "readability": zod.number().int().min(1).max(listCircuitBuilderHistoryResponseSavedRepairLastRequestVisionFeedbackReviewScoresReadabilityMax),
+  "layout_and_spacing": zod.number().int().min(1).max(listCircuitBuilderHistoryResponseSavedRepairLastRequestVisionFeedbackReviewScoresLayoutAndSpacingMax),
+  "electrical_conventions": zod.number().int().min(1).max(listCircuitBuilderHistoryResponseSavedRepairLastRequestVisionFeedbackReviewScoresElectricalConventionsMax),
+  "connection_clarity": zod.number().int().min(1).max(listCircuitBuilderHistoryResponseSavedRepairLastRequestVisionFeedbackReviewScoresConnectionClarityMax),
+  "overall_finish": zod.number().int().min(1).max(listCircuitBuilderHistoryResponseSavedRepairLastRequestVisionFeedbackReviewScoresOverallFinishMax)
+}),
+  "strengths": zod.array(zod.string().max(listCircuitBuilderHistoryResponseSavedRepairLastRequestVisionFeedbackReviewStrengthsItemMax)).max(listCircuitBuilderHistoryResponseSavedRepairLastRequestVisionFeedbackReviewStrengthsMax),
+  "findings": zod.array(zod.object({
+  "severity": zod.enum(['critical', 'major', 'minor', 'note']),
+  "category": zod.string().max(listCircuitBuilderHistoryResponseSavedRepairLastRequestVisionFeedbackReviewFindingsItemCategoryMax),
+  "observation": zod.string().max(listCircuitBuilderHistoryResponseSavedRepairLastRequestVisionFeedbackReviewFindingsItemObservationMax),
+  "recommendation": zod.string().max(listCircuitBuilderHistoryResponseSavedRepairLastRequestVisionFeedbackReviewFindingsItemRecommendationMax).describe('A concise improvement target, not step-by-step repair instructions.')
+})).max(listCircuitBuilderHistoryResponseSavedRepairLastRequestVisionFeedbackReviewFindingsMax),
+  "uncertainties": zod.array(zod.string().max(listCircuitBuilderHistoryResponseSavedRepairLastRequestVisionFeedbackReviewUncertaintiesItemMax)).max(listCircuitBuilderHistoryResponseSavedRepairLastRequestVisionFeedbackReviewUncertaintiesMax)
+})
 }).optional()
 }).optional(),
   "lastProtectedElementsBaseSpec": zod.object({
@@ -2371,6 +2596,7 @@ export const ListCircuitBuilderHistoryResponseItem = zod.object({
   "openQuestions": zod.array(zod.string().max(listCircuitBuilderHistoryResponseSavedReviewSessionDesignBriefOpenQuestionsItemMax)).max(listCircuitBuilderHistoryResponseSavedReviewSessionDesignBriefOpenQuestionsMax)
 }),
   "phase": zod.enum(['ready', 'findings', 'preview', 'visual-review']),
+  "validationEngineVersion": zod.literal(1).optional(),
   "validation": zod.object({
   "errors": zod.array(zod.string().max(listCircuitBuilderHistoryResponseSavedReviewSessionValidationErrorsItemMax)).max(listCircuitBuilderHistoryResponseSavedReviewSessionValidationErrorsMax),
   "warnings": zod.array(zod.string().max(listCircuitBuilderHistoryResponseSavedReviewSessionValidationWarningsItemMax)).max(listCircuitBuilderHistoryResponseSavedReviewSessionValidationWarningsMax),
@@ -2378,7 +2604,7 @@ export const ListCircuitBuilderHistoryResponseItem = zod.object({
   "topologyWarnings": zod.array(zod.string().max(listCircuitBuilderHistoryResponseSavedReviewSessionValidationTopologyWarningsItemMax)).max(listCircuitBuilderHistoryResponseSavedReviewSessionValidationTopologyWarningsMax).optional()
 }).optional(),
   "visionReview": zod.object({
-  "verdict": zod.enum(['good', 'needs_improvement', 'uncertain']),
+  "verdict": zod.enum(['bad', 'good', 'excellent', 'uncertain', 'needs_improvement']).describe('New reviews use bad, good, excellent, or uncertain. needs_improvement is accepted only for older saved sessions.'),
   "summary": zod.string().max(listCircuitBuilderHistoryResponseSavedReviewSessionVisionReviewSummaryMax),
   "scores": zod.object({
   "readability": zod.number().int().min(1).max(listCircuitBuilderHistoryResponseSavedReviewSessionVisionReviewScoresReadabilityMax),
@@ -2392,12 +2618,16 @@ export const ListCircuitBuilderHistoryResponseItem = zod.object({
   "severity": zod.enum(['critical', 'major', 'minor', 'note']),
   "category": zod.string().max(listCircuitBuilderHistoryResponseSavedReviewSessionVisionReviewFindingsItemCategoryMax),
   "observation": zod.string().max(listCircuitBuilderHistoryResponseSavedReviewSessionVisionReviewFindingsItemObservationMax),
-  "recommendation": zod.string().max(listCircuitBuilderHistoryResponseSavedReviewSessionVisionReviewFindingsItemRecommendationMax)
+  "recommendation": zod.string().max(listCircuitBuilderHistoryResponseSavedReviewSessionVisionReviewFindingsItemRecommendationMax).describe('A concise improvement target, not step-by-step repair instructions.')
 })).max(listCircuitBuilderHistoryResponseSavedReviewSessionVisionReviewFindingsMax),
   "uncertainties": zod.array(zod.string().max(listCircuitBuilderHistoryResponseSavedReviewSessionVisionReviewUncertaintiesItemMax)).max(listCircuitBuilderHistoryResponseSavedReviewSessionVisionReviewUncertaintiesMax)
 }).optional(),
   "visionModel": zod.string().max(listCircuitBuilderHistoryResponseSavedReviewSessionVisionModelMax).optional(),
   "visionError": zod.string().max(listCircuitBuilderHistoryResponseSavedReviewSessionVisionErrorMax).optional(),
+  "visionReviewId": zod.string().uuid().optional(),
+  "visionLearningToken": zod.string().max(listCircuitBuilderHistoryResponseSavedReviewSessionVisionLearningTokenMax).optional(),
+  "visionLearningStatus": zod.enum(['awaiting-apply', 'awaiting-consent', 'saving', 'saved', 'declined', 'error']).optional(),
+  "visionLearningError": zod.string().max(listCircuitBuilderHistoryResponseSavedReviewSessionVisionLearningErrorMax).optional(),
   "workbenchBaseFingerprint": zod.string().max(listCircuitBuilderHistoryResponseSavedReviewSessionWorkbenchBaseFingerprintMax).optional()
 }).optional()
 }),
@@ -2744,6 +2974,36 @@ export const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestBrie
 
 export const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestBriefOpenQuestionsMax = 12;
 
+export const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestVisionFeedbackOriginalGoalMax = 1000;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestVisionFeedbackReviewSummaryMax = 3000;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestVisionFeedbackReviewScoresReadabilityMax = 5;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestVisionFeedbackReviewScoresLayoutAndSpacingMax = 5;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestVisionFeedbackReviewScoresElectricalConventionsMax = 5;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestVisionFeedbackReviewScoresConnectionClarityMax = 5;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestVisionFeedbackReviewScoresOverallFinishMax = 5;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestVisionFeedbackReviewStrengthsItemMax = 1000;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestVisionFeedbackReviewStrengthsMax = 30;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestVisionFeedbackReviewFindingsItemCategoryMax = 120;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestVisionFeedbackReviewFindingsItemObservationMax = 1200;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestVisionFeedbackReviewFindingsItemRecommendationMax = 1200;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestVisionFeedbackReviewFindingsMax = 40;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestVisionFeedbackReviewUncertaintiesItemMax = 1000;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestVisionFeedbackReviewUncertaintiesMax = 30;
+
 export const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastProtectedElementsBaseSpecElementsItemFromMin = 2;
 export const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastProtectedElementsBaseSpecElementsItemFromMax = 2;
 
@@ -2951,6 +3211,10 @@ export const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionRe
 export const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionModelMax = 128;
 
 export const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionErrorMax = 1000;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionLearningTokenMax = 12000;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionLearningErrorMax = 1000;
 
 export const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionWorkbenchBaseFingerprintMax = 128;
 
@@ -3288,6 +3552,28 @@ export const SyncCircuitBuilderHistoryBody = zod.object({
   "requirements": zod.array(zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestBriefRequirementsItemMax)).max(syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestBriefRequirementsMax),
   "assumptions": zod.array(zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestBriefAssumptionsItemMax)).max(syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestBriefAssumptionsMax),
   "openQuestions": zod.array(zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestBriefOpenQuestionsItemMax)).max(syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestBriefOpenQuestionsMax)
+}).optional(),
+  "visionFeedback": zod.object({
+  "originalGoal": zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestVisionFeedbackOriginalGoalMax),
+  "review": zod.object({
+  "verdict": zod.enum(['bad', 'good', 'excellent', 'uncertain', 'needs_improvement']).describe('New reviews use bad, good, excellent, or uncertain. needs_improvement is accepted only for older saved sessions.'),
+  "summary": zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestVisionFeedbackReviewSummaryMax),
+  "scores": zod.object({
+  "readability": zod.number().int().min(1).max(syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestVisionFeedbackReviewScoresReadabilityMax),
+  "layout_and_spacing": zod.number().int().min(1).max(syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestVisionFeedbackReviewScoresLayoutAndSpacingMax),
+  "electrical_conventions": zod.number().int().min(1).max(syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestVisionFeedbackReviewScoresElectricalConventionsMax),
+  "connection_clarity": zod.number().int().min(1).max(syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestVisionFeedbackReviewScoresConnectionClarityMax),
+  "overall_finish": zod.number().int().min(1).max(syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestVisionFeedbackReviewScoresOverallFinishMax)
+}),
+  "strengths": zod.array(zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestVisionFeedbackReviewStrengthsItemMax)).max(syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestVisionFeedbackReviewStrengthsMax),
+  "findings": zod.array(zod.object({
+  "severity": zod.enum(['critical', 'major', 'minor', 'note']),
+  "category": zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestVisionFeedbackReviewFindingsItemCategoryMax),
+  "observation": zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestVisionFeedbackReviewFindingsItemObservationMax),
+  "recommendation": zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestVisionFeedbackReviewFindingsItemRecommendationMax).describe('A concise improvement target, not step-by-step repair instructions.')
+})).max(syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestVisionFeedbackReviewFindingsMax),
+  "uncertainties": zod.array(zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestVisionFeedbackReviewUncertaintiesItemMax)).max(syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestVisionFeedbackReviewUncertaintiesMax)
+})
 }).optional()
 }).optional(),
   "lastProtectedElementsBaseSpec": zod.object({
@@ -3505,6 +3791,7 @@ export const SyncCircuitBuilderHistoryBody = zod.object({
   "openQuestions": zod.array(zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionDesignBriefOpenQuestionsItemMax)).max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionDesignBriefOpenQuestionsMax)
 }),
   "phase": zod.enum(['ready', 'findings', 'preview', 'visual-review']),
+  "validationEngineVersion": zod.literal(1).optional(),
   "validation": zod.object({
   "errors": zod.array(zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionValidationErrorsItemMax)).max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionValidationErrorsMax),
   "warnings": zod.array(zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionValidationWarningsItemMax)).max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionValidationWarningsMax),
@@ -3512,7 +3799,7 @@ export const SyncCircuitBuilderHistoryBody = zod.object({
   "topologyWarnings": zod.array(zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionValidationTopologyWarningsItemMax)).max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionValidationTopologyWarningsMax).optional()
 }).optional(),
   "visionReview": zod.object({
-  "verdict": zod.enum(['good', 'needs_improvement', 'uncertain']),
+  "verdict": zod.enum(['bad', 'good', 'excellent', 'uncertain', 'needs_improvement']).describe('New reviews use bad, good, excellent, or uncertain. needs_improvement is accepted only for older saved sessions.'),
   "summary": zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionReviewSummaryMax),
   "scores": zod.object({
   "readability": zod.number().int().min(1).max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionReviewScoresReadabilityMax),
@@ -3526,12 +3813,16 @@ export const SyncCircuitBuilderHistoryBody = zod.object({
   "severity": zod.enum(['critical', 'major', 'minor', 'note']),
   "category": zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionReviewFindingsItemCategoryMax),
   "observation": zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionReviewFindingsItemObservationMax),
-  "recommendation": zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionReviewFindingsItemRecommendationMax)
+  "recommendation": zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionReviewFindingsItemRecommendationMax).describe('A concise improvement target, not step-by-step repair instructions.')
 })).max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionReviewFindingsMax),
   "uncertainties": zod.array(zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionReviewUncertaintiesItemMax)).max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionReviewUncertaintiesMax)
 }).optional(),
   "visionModel": zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionModelMax).optional(),
   "visionError": zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionErrorMax).optional(),
+  "visionReviewId": zod.string().uuid().optional(),
+  "visionLearningToken": zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionLearningTokenMax).optional(),
+  "visionLearningStatus": zod.enum(['awaiting-apply', 'awaiting-consent', 'saving', 'saved', 'declined', 'error']).optional(),
+  "visionLearningError": zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionLearningErrorMax).optional(),
   "workbenchBaseFingerprint": zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionWorkbenchBaseFingerprintMax).optional()
 }).optional()
 }),

@@ -196,6 +196,87 @@ export declare const CircuitBuildChatInputMode: {
     readonly chat: "chat";
     readonly build: "build";
 };
+/**
+ * New reviews use bad, good, excellent, or uncertain. needs_improvement is accepted only for older saved sessions.
+ */
+export type CircuitVisionReviewVerdict = typeof CircuitVisionReviewVerdict[keyof typeof CircuitVisionReviewVerdict];
+export declare const CircuitVisionReviewVerdict: {
+    readonly bad: "bad";
+    readonly good: "good";
+    readonly excellent: "excellent";
+    readonly uncertain: "uncertain";
+    readonly needs_improvement: "needs_improvement";
+};
+export type CircuitVisionReviewFindingSeverity = typeof CircuitVisionReviewFindingSeverity[keyof typeof CircuitVisionReviewFindingSeverity];
+export declare const CircuitVisionReviewFindingSeverity: {
+    readonly critical: "critical";
+    readonly major: "major";
+    readonly minor: "minor";
+    readonly note: "note";
+};
+export interface CircuitVisionReviewFinding {
+    severity: CircuitVisionReviewFindingSeverity;
+    /** @maxLength 120 */
+    category: string;
+    /** @maxLength 1200 */
+    observation: string;
+    /**
+       * A concise improvement target, not step-by-step repair instructions.
+       * @maxLength 1200
+       */
+    recommendation: string;
+}
+export type CircuitVisionReviewScores = {
+    /**
+       * @minimum 1
+       * @maximum 5
+       */
+    readability: number;
+    /**
+       * @minimum 1
+       * @maximum 5
+       */
+    layout_and_spacing: number;
+    /**
+       * @minimum 1
+       * @maximum 5
+       */
+    electrical_conventions: number;
+    /**
+       * @minimum 1
+       * @maximum 5
+       */
+    connection_clarity: number;
+    /**
+       * @minimum 1
+       * @maximum 5
+       */
+    overall_finish: number;
+};
+export interface CircuitVisionReview {
+    /** New reviews use bad, good, excellent, or uncertain. needs_improvement is accepted only for older saved sessions. */
+    verdict: CircuitVisionReviewVerdict;
+    /** @maxLength 3000 */
+    summary: string;
+    scores: CircuitVisionReviewScores;
+    /**
+       * @maxItems 30
+       * @items.maxLength 1000
+       */
+    strengths: string[];
+    /** @maxItems 40 */
+    findings: CircuitVisionReviewFinding[];
+    /**
+       * @maxItems 30
+       * @items.maxLength 1000
+       */
+    uncertainties: string[];
+}
+export interface CircuitBuilderVisionFeedback {
+    /** @maxLength 1000 */
+    originalGoal: string;
+    review: CircuitVisionReview;
+}
 export interface CircuitBuildChatInput {
     /** @minLength 1 */
     message: string;
@@ -206,6 +287,7 @@ export interface CircuitBuildChatInput {
     /** @maxItems 8 */
     history?: CircuitBuildChatMessage[];
     brief?: CircuitDesignBrief;
+    visionFeedback?: CircuitBuilderVisionFeedback;
 }
 export interface PlaygroundCircuitBuildInput {
     /**
@@ -274,73 +356,10 @@ export interface CircuitVisionReviewInput {
     image: string;
     /** @maxLength 12000 */
     context?: string;
-}
-export type CircuitVisionReviewFindingSeverity = typeof CircuitVisionReviewFindingSeverity[keyof typeof CircuitVisionReviewFindingSeverity];
-export declare const CircuitVisionReviewFindingSeverity: {
-    readonly critical: "critical";
-    readonly major: "major";
-    readonly minor: "minor";
-    readonly note: "note";
-};
-export interface CircuitVisionReviewFinding {
-    severity: CircuitVisionReviewFindingSeverity;
-    /** @maxLength 120 */
-    category: string;
-    /** @maxLength 1200 */
-    observation: string;
-    /** @maxLength 1200 */
-    recommendation: string;
-}
-export type CircuitVisionReviewVerdict = typeof CircuitVisionReviewVerdict[keyof typeof CircuitVisionReviewVerdict];
-export declare const CircuitVisionReviewVerdict: {
-    readonly good: "good";
-    readonly needs_improvement: "needs_improvement";
-    readonly uncertain: "uncertain";
-};
-export type CircuitVisionReviewScores = {
-    /**
-       * @minimum 1
-       * @maximum 5
-       */
-    readability: number;
-    /**
-       * @minimum 1
-       * @maximum 5
-       */
-    layout_and_spacing: number;
-    /**
-       * @minimum 1
-       * @maximum 5
-       */
-    electrical_conventions: number;
-    /**
-       * @minimum 1
-       * @maximum 5
-       */
-    connection_clarity: number;
-    /**
-       * @minimum 1
-       * @maximum 5
-       */
-    overall_finish: number;
-};
-export interface CircuitVisionReview {
-    verdict: CircuitVisionReviewVerdict;
-    /** @maxLength 3000 */
-    summary: string;
-    scores: CircuitVisionReviewScores;
-    /**
-       * @maxItems 30
-       * @items.maxLength 1000
-       */
-    strengths: string[];
-    /** @maxItems 40 */
-    findings: CircuitVisionReviewFinding[];
-    /**
-       * @maxItems 30
-       * @items.maxLength 1000
-       */
-    uncertainties: string[];
+    /** @maxLength 1000 */
+    originalGoal: string;
+    spec: CircuitSpec;
+    reviewId: string;
 }
 export interface CircuitVisionReviewResponse {
     /** @maxLength 128 */
@@ -351,6 +370,8 @@ export interface CircuitVisionReviewResponse {
        */
     imageBytes: number;
     review: CircuitVisionReview;
+    /** @maxLength 12000 */
+    learningToken?: string;
 }
 export type CircuitBuilderReviewLoopSessionPhase = typeof CircuitBuilderReviewLoopSessionPhase[keyof typeof CircuitBuilderReviewLoopSessionPhase];
 export declare const CircuitBuilderReviewLoopSessionPhase: {
@@ -358,6 +379,19 @@ export declare const CircuitBuilderReviewLoopSessionPhase: {
     readonly findings: "findings";
     readonly preview: "preview";
     readonly 'visual-review': "visual-review";
+};
+export type CircuitBuilderReviewLoopSessionValidationEngineVersion = typeof CircuitBuilderReviewLoopSessionValidationEngineVersion[keyof typeof CircuitBuilderReviewLoopSessionValidationEngineVersion];
+export declare const CircuitBuilderReviewLoopSessionValidationEngineVersion: {
+    readonly NUMBER_1: 1;
+};
+export type CircuitBuilderReviewLoopSessionVisionLearningStatus = typeof CircuitBuilderReviewLoopSessionVisionLearningStatus[keyof typeof CircuitBuilderReviewLoopSessionVisionLearningStatus];
+export declare const CircuitBuilderReviewLoopSessionVisionLearningStatus: {
+    readonly 'awaiting-apply': "awaiting-apply";
+    readonly 'awaiting-consent': "awaiting-consent";
+    readonly saving: "saving";
+    readonly saved: "saved";
+    readonly declined: "declined";
+    readonly error: "error";
 };
 export interface CircuitBuilderRepairValidation {
     /**
@@ -386,12 +420,19 @@ export interface CircuitBuilderReviewLoopSession {
     originalRequest: string;
     designBrief: CircuitDesignBrief;
     phase: CircuitBuilderReviewLoopSessionPhase;
+    validationEngineVersion?: CircuitBuilderReviewLoopSessionValidationEngineVersion;
     validation?: CircuitBuilderRepairValidation;
     visionReview?: CircuitVisionReview;
     /** @maxLength 128 */
     visionModel?: string;
     /** @maxLength 1000 */
     visionError?: string;
+    visionReviewId?: string;
+    /** @maxLength 12000 */
+    visionLearningToken?: string;
+    visionLearningStatus?: CircuitBuilderReviewLoopSessionVisionLearningStatus;
+    /** @maxLength 1000 */
+    visionLearningError?: string;
     /** @maxLength 128 */
     workbenchBaseFingerprint?: string;
 }

@@ -16,4 +16,6 @@ export interface CircuitVisionReviewResponse {
      */
   imageBytes: number;
   review: CircuitVisionReview;
+  /** @maxLength 12000 */
+  learningToken?: string;
 }

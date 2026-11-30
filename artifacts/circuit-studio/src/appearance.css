@@ -45,38 +45,80 @@ html.dark {
 .appearance-control {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 30px;
+  justify-content: center;
+  min-height: 34px;
   color: var(--cs-muted);
-  white-space: nowrap;
 }
 
-.appearance-control > svg {
-  width: 14px;
-  height: 14px;
-  flex: none;
+.appearance-control .appearance-control__trigger {
+  display: inline-grid;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--cs-muted);
+  font-weight: 400;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
 }
 
-.appearance-control__label {
-  font-size: 10px;
-  font-weight: 600;
-}
-
-.appearance-control select {
-  max-width: 112px;
-  min-height: 29px;
-  padding: 3px 19px 3px 6px;
-  border: 1px solid var(--cs-rule);
-  border-radius: 6px;
-  background: var(--cs-surface);
+.appearance-control__trigger:hover,
+.appearance-control__trigger[data-state='open'] {
+  border-color: var(--cs-rule);
+  background: var(--cs-soft);
   color: var(--cs-ink);
+}
+
+.appearance-control__trigger:focus-visible {
+  outline: 2px solid var(--cs-primary);
+  outline-offset: 2px;
+}
+
+.appearance-control__trigger svg {
+  width: 17px;
+  height: 17px;
+}
+
+.appearance-control__menu {
+  z-index: 100;
+  width: 176px;
+  min-width: 176px;
+  padding: 5px;
+  border-color: var(--cs-rule);
+  border-radius: 9px;
+  background: var(--cs-raised);
+  color: var(--cs-ink);
+  box-shadow: 0 10px 28px rgba(35, 46, 41, 0.16);
+}
+
+.appearance-control__menu-label {
+  padding: 7px 10px 5px;
+  color: var(--cs-muted);
   font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.appearance-control__menu .appearance-control__option {
+  min-height: 34px;
+  padding: 7px 10px 7px 30px;
+  border-radius: 6px;
+  color: var(--cs-body);
+  font-size: 12px;
   cursor: pointer;
 }
 
-.appearance-control select:focus-visible {
-  outline: 2px solid var(--cs-primary);
-  outline-offset: 2px;
+.appearance-control__menu .appearance-control__option[aria-checked='true'] {
+  color: var(--cs-primary);
+  font-weight: 700;
+}
+
+.appearance-control__menu .appearance-control__option[data-highlighted] {
+  background: var(--cs-soft);
+  color: var(--cs-ink);
 }
 
 html.dark body,

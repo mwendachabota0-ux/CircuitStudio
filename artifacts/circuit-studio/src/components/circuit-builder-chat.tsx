@@ -1111,7 +1111,7 @@ export function CircuitBuilderChat({
   const appliedProposalFeedbackIdRef = useRef(0);
   const rejectedProposalReviewSignatureRef = useRef<string | null>(null);
   const [proposalSvg, setProposalSvg] = useState('');
-  const [rejectedProposalValidation, setRejectedProposalValidation] =
+  const [proposalQualityReview, setProposalQualityReview] =
     useState<RejectedProposalValidationState>({ kind: 'idle' });
   const [circuitDrawReviewFingerprint, setCircuitDrawReviewFingerprint] = useState<string | null>(null);
   const [proposalError, setProposalError] = useState('');
@@ -1404,19 +1404,19 @@ export function CircuitBuilderChat({
     return () => window.clearTimeout(timeout);
   }, [repairLessonNotice]);
 
-  const clearRejectedProposalValidation = () => {
-    setProposalPreviewOpen(false);
-    setRejectedProposalValidation({ kind: 'idle' });
-  };
+  const clearProposalQualityReview = useCallback(() => {
+    setProposalQualityReview({ kind: 'idle' });
+  }, []);
 
-  const validateRejectedProposal = useCallback((spec: CircuitSpec) => {
+  const runProposalQualityReview = useCallback((spec: CircuitSpec) => {
+    setProposalQualityReview({ kind: 'idle' });
     try {
-      setRejectedProposalValidation({
+      setProposalQualityReview({
         kind: 'ready',
         validation: validateWithCircuitDraw(window.CircuitDraw, spec),
       });
     } catch (error) {
-      setRejectedProposalValidation({
+      setProposalQualityReview({
         kind: 'ready',
         validation: {
           errors: [error instanceof Error ? error.message : 'CircuitDraw validation could not run.'],
@@ -1426,9 +1426,9 @@ export function CircuitBuilderChat({
     }
   }, []);
 
-  const retryRejectedProposalValidation = () => {
-    const spec = asCircuitSpec(proposal?.spec ?? rejectedProposalSpec);
-    if (spec) validateRejectedProposal(spec);
+  const retryProposalQualityReview = () => {
+    const spec = asCircuitSpec(rejectedProposalSpec);
+    if (spec) runProposalQualityReview(spec);
   };
 
   const stopBuilderWork = () => {
@@ -3885,9 +3885,6 @@ export function CircuitBuilderChat({
                     ) : (
                       <p>CircuitDraw has not returned a validation report yet.</p>
                     )}
-                    <p className="builder-chat__validation-disclaimer">
-                      This is the direct CircuitDraw.validate report. It does not simulate circuit behavior or prove electrical safety.
-                    </p>
                   </>
                 ) : (
                   <>
@@ -3960,9 +3957,11 @@ export function CircuitBuilderChat({
                       </span>
                     </div>
                   </div>
+                  {/*
                   <p className="builder-chat__review-loop-note">
                     The proposal is sent directly to CircuitDraw.validate. Step 3 becomes available only when CircuitDraw reports no errors.
                   </p>
+                  */}
                   <details className="builder-chat__review-goals">
                     <summary>Original request and design goals</summary>
                     <p>{reviewSession.originalRequest}</p>
@@ -4100,13 +4099,6 @@ export function CircuitBuilderChat({
                     : 'Apply to workbench'}
                 </button>
               </div>
-              <p className="builder-chat__proposal-note">{isExternalCircuitFixProposal
-                ? 'Applying replaces the current workbench drawing with this corrected CircuitSpec. No AI repair runs; a generalized lesson may already be available to all users. '
-                : reviewSession
-                  ? 'Apply is explicit and remains disabled until this exact proposal passes CircuitDraw.validate. Vision review is optional; its findings are advisory. If the workbench changed while this proposal was staged, a confirmation will be required.'
-                : proposalRepairLesson
-                  ? 'Applying this repair saves a reusable, generalized lesson when the correction can help other users. '
-                : ''}The workbench drawing stays unchanged until you choose. CircuitDraw checks structure and connections but does not prove circuit behavior, component ratings, or safety.</p>
             </section>
           )}
 

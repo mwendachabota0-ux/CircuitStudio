@@ -32,6 +32,7 @@ import type {
   CircuitBuildChatResponse,
   CircuitBuildChatInput,
   CircuitBuildChatMessage,
+  CircuitBuilderRepairLessonInput,
   CircuitBuilderReviewLoopSession,
   CircuitDesignBrief,
   CircuitVisionReview,
@@ -41,18 +42,35 @@ import type {
   CircuitSymbolSearchItem,
 } from '@workspace/api-client-react';
 import type { CircuitComponentLibraryEntry } from '@workspace/circuit-geometry';
-import { normalizeCircuitBuildRequest } from '../lib/circuit-builder-request-utils';
+import {
+  buildManualRetryRequest,
+  buildOutputRepairRequest,
+  buildRepairRequest,
+  buildWireRebuildRequest,
+  buildWholeCircuitRetryRequest,
+  CircuitBuildAttemptError,
+  getProtectedCircuitChanges,
+  getProtectedCircuitSignature,
+  getPinToNetSignature,
+  formatRepairAttemptSummary,
+  getRetryRecoveryKind,
+  MAX_AUTO_RETRIES,
+  normalizeCircuitBuildRequest,
+  restoreProtectedNonWireElements,
+  runCircuitBuildAttempts,
+  type BuildRetryKind,
+} from '../lib/circuit-build-retry';
 import { isCircuitDrawValid, validateWithCircuitDraw } from '../lib/circuit-validation';
 import {
-  clearAppliedBuilderProposal,
-  createEmptyBuilderSessionState,
-  discardStagedBuilderProposal,
+  clearAppliedRepairRecovery,
+  createEmptyRepairRecoveryState,
+  discardStagedRepairProposal,
   getBuilderHistoryStorageKey,
   getNextBuilderHistoryTimestamp,
-  normalizeBuilderSessionState,
-  updateBuilderSessionState,
-  type BuilderSessionState,
-} from '../lib/circuit-builder-session-state';
+  normalizeRepairRecoveryState,
+  updateRepairRecoveryState,
+  type RepairRecoveryState,
+} from '../lib/circuit-builder-repair-session';
 import { getLocalBuilderModeIntent } from '../lib/circuit-build-intent';
 import {
   buildVisionRevisionRequest,
@@ -69,6 +87,15 @@ import {
   getContextualSuggestedActions,
   getFinalAssistantQuestion,
 } from '../lib/suggested-action-context';
+import {
+  buildExternalCircuitFixProposal,
+  buildExternalCircuitFixPrompt,
+  getExternalCircuitFixLessonFindings,
+  hydrateExternalCircuitFixSymbols,
+  getExternalCircuitFixContextKey,
+  partitionExternalCircuitFixFindings,
+  type ExternalCircuitFixContext,
+} from '../lib/circuit-external-fix';
 import {
   Check,
   CheckCircle2,
@@ -123,12 +150,12 @@ type ThreadMessage = CircuitBuildChatMessage & {
   playgroundCircuitSpec?: string;
   playgroundCircuitReply?: string;
 };
-type BuilderState = BuilderSessionState<CircuitSpec>;
+type RepairState = RepairRecoveryState<CircuitSpec, CircuitBuildChatInput>;
 type SavedState = {
   brief: CircuitDesignBrief;
   aiBrief: CircuitDesignBrief;
   messages: ThreadMessage[];
-  repair: BuilderState;
+  repair: RepairState;
   standbyBuildWork: StandbyBuildWork | null;
   reviewSession?: CircuitBuilderReviewLoopSession;
 };
@@ -139,10 +166,20 @@ type ValidationReport = {
   topologyErrors?: string[];
   topologyWarnings?: string[];
 };
+type RejectedProposalValidationState =
+  | { kind: 'idle' }
+  | { kind: 'ready'; validation: ValidationReport };
 type ProposalFeedbackReason = Exclude<
   CircuitBuilderFeedbackInput['reason'],
   'overall'
 >;
+type RetryFeedback = {
+  message: string;
+  canRetryManually: boolean;
+  validationFindings?: string[];
+  validationWarnings?: string[];
+};
+type RejectedSpecCopyState = 'idle' | 'copied' | 'error';
 type RepairLessonEvidence = {
   beforeSpec: CircuitSpec;
   findings: string[];
@@ -150,7 +187,12 @@ type RepairLessonEvidence = {
 };
 type StandbyBuildWork = {
   request: CircuitBuildChatInput;
-  manuallyStartedBuild?: boolean;
+  protectedElementsBaseSpec?: NonNullable<CircuitBuildChatInput['currentSpec']>;
+  preserveRejectedProposal?: boolean;
+  rememberForRetry?: boolean;
+  repairLessonSeed?: RepairLessonEvidence;
+  preservedRejectedProposalOverride?: CircuitBuildChatInput['currentSpec'];
+  allowConnectivityChange?: boolean;
 };
 type ProposalRepairLesson = RepairLessonEvidence & {
   afterSpec: CircuitSpec;
@@ -558,6 +600,33 @@ function keepRejectedTopologyInRepairContext(
   };
 }
 
+function getConnectivitySignature(spec: CircuitSpec, allowStructuralErrors = false): string | null {
+  if (!window.CircuitDraw) return null;
+  try {
+    const netlist = window.CircuitDraw.netlist(spec, allowStructuralErrors);
+    return netlist.parts.length
+      ? getPinToNetSignature(netlist)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function renderRejectedProposalPreview(
+  spec: CircuitBuildChatInput['currentSpec'] | null | undefined,
+): string {
+  if (!spec || !window.CircuitDraw) return '';
+  try {
+    return window.CircuitDraw.render(spec, { allowStructuralErrors: true });
+  } catch {
+    return '';
+  }
+}
+
+function formatValidationFailure(repairAttemptCount: number): string {
+  return formatRepairAttemptSummary(repairAttemptCount);
+}
+
 function asCircuitSpec(value: unknown): CircuitBuildChatInput['currentSpec'] | null {
   if (!value || typeof value !== 'object') return null;
   const candidate = value as CircuitBuildChatInput['currentSpec'];
@@ -602,9 +671,9 @@ function normalizeStandbyBuildWork(value: unknown): StandbyBuildWork | null {
   const work = value as Partial<StandbyBuildWork>;
   if (!isCircuitBuildRequest(work.request)) return null;
   return {
+    ...work,
     request: normalizeCircuitBuildRequest({ ...work.request, mode: 'build' }),
-    ...(work.manuallyStartedBuild ? { manuallyStartedBuild: true } : {}),
-  };
+  } as StandbyBuildWork;
 }
 
 function getLegacyStandbyBuildWork(
@@ -675,9 +744,10 @@ function normalizeSavedState(value: unknown): SavedState {
     messages: messages.length ? messages : [initialMessage],
     standbyBuildWork: normalizeStandbyBuildWork(parsed.standbyBuildWork),
     ...(reviewSession ? { reviewSession } : {}),
-    repair: normalizeBuilderSessionState(
+    repair: normalizeRepairRecoveryState(
       parsed.repair,
       isCircuitSpec,
+      isCircuitBuildRequest,
     ),
   };
 }
@@ -689,6 +759,15 @@ function readSavedState(key: string): SavedState {
     return raw ? normalizeSavedState(JSON.parse(raw)) : fallback;
   } catch {
     return fallback;
+  }
+}
+
+function readAutoRetryPreference(key: string): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.localStorage.getItem(key) === 'true';
+  } catch {
+    return false;
   }
 }
 
@@ -979,6 +1058,7 @@ export function CircuitBuilderChat({
   const storageKey = getBuilderHistoryStorageKey(userId);
   const historyStorageKey = `${storageKey}:history-v1`;
   const activeSessionStorageKey = `${storageKey}:active-session-v1`;
+  const autoRetryStorageKey = `${storageKey}:auto-retry-v2`;
   const queryClient = useQueryClient();
   const historyQuery = useListCircuitBuilderHistory({
     query: {
@@ -1027,6 +1107,9 @@ export function CircuitBuilderChat({
     query: { queryKey: getGetAiUsageQueryKey(), retry: 1 },
   });
   const [historyBootstrap] = useState(() => readBuilderHistoryBootstrap(storageKey, currentSpec));
+  const [autoRetryEnabled, setAutoRetryEnabled] = useState(
+    () => readAutoRetryPreference(autoRetryStorageKey),
+  );
   const [sessions, setSessions] = useState<BuilderHistoryEntry[]>(historyBootstrap.sessions);
   const [activeSessionId, setActiveSessionId] = useState(historyBootstrap.active.id);
   const [saved, setSaved] = useState<SavedState>(historyBootstrap.active.saved);
@@ -1056,14 +1139,22 @@ export function CircuitBuilderChat({
     specSignature: string;
   } | null>(null);
   const appliedProposalFeedbackIdRef = useRef(0);
+  const rejectedProposalReviewSignatureRef = useRef<string | null>(null);
   const [proposalSvg, setProposalSvg] = useState('');
+  const [proposalQualityReview, setProposalQualityReview] =
+    useState<RejectedProposalValidationState>({ kind: 'idle' });
   const [circuitDrawReviewFingerprint, setCircuitDrawReviewFingerprint] = useState<string | null>(null);
   const [proposalError, setProposalError] = useState('');
   const [repairLessonNotice, setRepairLessonNotice] =
     useState<RepairLessonNotice | null>(null);
   const [dismissedRepairNoticeKey, setDismissedRepairNoticeKey] =
     useState<string | null>(null);
+  const [rejectedProposalSvg, setRejectedProposalSvg] = useState('');
+  const [rejectedPreviewOpen, setRejectedPreviewOpen] = useState(false);
   const [proposalPreviewOpen, setProposalPreviewOpen] = useState(false);
+  const [rejectedSpecCopyState, setRejectedSpecCopyState] = useState<RejectedSpecCopyState>('idle');
+  const [externalFixCopiedContextKey, setExternalFixCopiedContextKey] = useState<string | null>(null);
+  const [externalFixCopyState, setExternalFixCopyState] = useState<RejectedSpecCopyState>('idle');
   const [componentLibraryOpen, setComponentLibraryOpen] = useState(false);
   const [briefEditing, setBriefEditing] = useState(false);
   const [briefGoalDraft, setBriefGoalDraft] = useState('');
@@ -1072,8 +1163,12 @@ export function CircuitBuilderChat({
   const [briefOpenQuestionsDraft, setBriefOpenQuestionsDraft] = useState('');
   const [requestCycleActive, setRequestCycleActive] = useState(false);
   const [isStoppingWork, setIsStoppingWork] = useState(false);
-  const builderState = saved.repair;
-  const proposal = builderState.proposal ?? null;
+  const [externalFixFeedback, setExternalFixFeedback] = useState('');
+  const [externalFixValidationPending, setExternalFixValidationPending] = useState(false);
+  const [repairStopAvailable, setRepairStopAvailable] = useState(false);
+  const [repairStopRequested, setRepairStopRequested] = useState(false);
+  const repairState = saved.repair;
+  const proposal = repairState.proposal ?? null;
   const hasFreshCircuitDrawReport = Boolean(
     proposal &&
     circuitDrawReviewFingerprint === JSON.stringify(proposal.spec),
@@ -1081,7 +1176,7 @@ export function CircuitBuilderChat({
   const reviewSession = useMemo(() => {
     if (!proposal) return saved.reviewSession ?? null;
     const session = saved.reviewSession ?? {
-      originalRequest: proposal.summary,
+      originalRequest: saved.repair.lastRequest?.message?.slice(0, 3000) ?? proposal.summary,
       designBrief: saved.brief,
       phase: 'ready' as const,
       workbenchBaseFingerprint: getCircuitSpecFingerprint(currentSpec),
@@ -1101,15 +1196,27 @@ export function CircuitBuilderChat({
     hasFreshCircuitDrawReport,
     proposal,
     saved.brief,
+    saved.repair.lastRequest?.message,
     saved.reviewSession,
   ]);
-  const storedProposalValidation = builderState.proposalValidation ?? null;
+  const storedProposalValidation = repairState.proposalValidation ?? null;
   const proposalValidation = storedProposalValidation;
-  const composerDraft = builderState.composerDraft;
-  const updateBuilderState = (patch: Partial<BuilderState>) => {
+  const proposalRepairLesson = repairState.proposalRepairLesson ?? null;
+  const rejectedProposalSpec = repairState.rejectedProposalSpec ?? null;
+  const externalFixDraft = repairState.externalFixDraft;
+  const externalFixDraftRef = useRef(externalFixDraft);
+  externalFixDraftRef.current = externalFixDraft;
+  const composerDraft = repairState.composerDraft;
+  const lastRequest = repairState.lastRequest ?? null;
+  const lastProtectedElementsBaseSpec = repairState.lastProtectedElementsBaseSpec ?? null;
+  const retryAttempt = repairState.retryAttempt;
+  const retryKind = repairState.retryKind ?? null;
+  const retryFeedback = repairState.retryFeedback ?? null;
+  const repairDiagnostics = repairState.repairDiagnostics;
+  const updateRepairState = (patch: Partial<RepairState>) => {
     setSaved((current) => ({
       ...current,
-      repair: updateBuilderSessionState(current.repair, patch),
+      repair: updateRepairRecoveryState(current.repair, patch),
     }));
   };
   const setReviewSession = (value: CircuitBuilderReviewLoopSession | null) => {

@@ -66,18 +66,6 @@ test("build proposals are retained for strict schema and circuit validation", ()
   assert.equal(result.proposal, proposal);
 });
 
-test("repair-only lesson output is removed from builder responses", () => {
-  const result = normalizeCircuitBuilderResponse({
-    nextMode: "build",
-    answer: "Here is a draft.",
-    brief,
-    proposal: { summary: "Draft", spec: { title: "Draft", elements: [] } },
-    repairLesson: "Mistake: old. Fix: change it. Avoid next time: check it.",
-  }, brief);
-
-  assert.equal("repairLesson" in result, false);
-});
-
 test("valid suggested actions survive response normalization", () => {
   const suggestedActions = [
     {

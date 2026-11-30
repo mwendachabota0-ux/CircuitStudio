@@ -6,7 +6,8 @@ import {
   type KeyboardEvent,
 } from 'react';
 import { LoaderCircle, Send, Square } from 'lucide-react';
-import { shouldClearSubmittedDraft } from '../lib/circuit-builder-request-utils';
+import type { BuildRetryKind } from '../lib/circuit-build-retry';
+import { shouldClearSubmittedDraft } from '../lib/circuit-build-retry';
 
 type ChatMode = 'chat' | 'build';
 
@@ -27,6 +28,8 @@ type CircuitBuilderComposerProps = {
   hasProposal: boolean;
   hasUnappliedJsonEdits: boolean;
   activeKeyNumber?: number;
+  retryAttempt: number;
+  retryKind: BuildRetryKind | null;
   isHistoryLoading: boolean;
   onSubmitMessage: (content: string, draftRevisionAtStart: number) => void | Promise<void>;
   onStopWork: () => void;
@@ -47,6 +50,8 @@ const CircuitBuilderComposer = forwardRef<
   hasProposal,
   hasUnappliedJsonEdits,
   activeKeyNumber,
+  retryAttempt,
+  retryKind,
   isHistoryLoading,
   onSubmitMessage,
   onStopWork,
@@ -117,10 +122,14 @@ const CircuitBuilderComposer = forwardRef<
     ? 'Loading'
     : isExternalRequestPending
       ? 'Waiting'
-      : isWorking
-        ? allowSendWhileWorking
-          ? 'Send chat'
-          : 'Thinking'
+    : isWorking
+    ? allowSendWhileWorking
+      ? 'Send chat'
+      : retryAttempt > 0
+        ? import.meta.env.DEV
+          ? retryKind === 'repair' ? 'Repairing' : 'Retrying'
+          : 'Working'
+        : 'Thinking'
     : 'Send';
 
   return (

@@ -60,15 +60,15 @@ export function normalizeVisionLearningFields(
     (status) => status === value.visionLearningStatus,
   );
   const eligibleForLearning = verdict === 'good' || verdict === 'excellent';
-  const consentStatusWithoutAuthorization = eligibleForLearning &&
-    !learningAuthorization &&
-    (savedStatus === 'awaiting-consent' ||
-      savedStatus === 'saving' ||
-      savedStatus === 'error');
-  const visionLearningStatus = consentStatusWithoutAuthorization
+  const legacyInProgressStatus = !learningAuthorization &&
+    (savedStatus === 'saving' || savedStatus === 'error');
+  const legacyConsentStatus = verdict === 'excellent'
     ? 'awaiting-apply'
-    : savedStatus === 'saving' && learningAuthorization
-      ? 'awaiting-consent'
+    : 'awaiting-consent';
+  const visionLearningStatus = savedStatus === 'saving' && learningAuthorization
+    ? 'awaiting-consent'
+    : legacyInProgressStatus && eligibleForLearning
+      ? legacyConsentStatus
       : savedStatus ?? getInitialVisionLearningStatus(verdict);
   return {
     ...(reviewId ? { visionReviewId: reviewId } : {}),

@@ -84180,12 +84180,7 @@ function normalizeCircuitBuilderResponse(value, fallbackBrief) {
   if ("memoryRemovals" in response) {
     response.memoryRemovals = normalizeMemoryRemovals(response.memoryRemovals);
   }
-  if (typeof response.repairLesson === "string") {
-    response.repairLesson = response.repairLesson.trim().replace(/\s+/g, " ").slice(0, 300);
-    if (!response.repairLesson) response.repairLesson = null;
-  } else if (response.repairLesson !== null) {
-    delete response.repairLesson;
-  }
+  delete response.repairLesson;
   const finalQuestion = typeof response.answer === "string" ? getFinalQuestion(response.answer) : null;
   const suggestedActions = normalizeSuggestedActions(
     response.suggestedActions,
@@ -84547,7 +84542,7 @@ var builderInstructions = `You are Circuit Studio's conversational circuit-build
 
 When advisory visual-review context is supplied for a revision, preserve the user's original goal and explicit requirements. Prioritize critical and major visible findings; minor or note-level styling observations may be set aside when they are cosmetic, unnecessary, or conflict with the request. Visual feedback never overrides deterministic CircuitDraw validation and never establishes electrical correctness or safety.
 
-Return exactly one JSON object with these fields: nextMode ("chat" or "build"), answer (string), brief ({goal:string, requirements:string[], assumptions:string[], openQuestions:string[]}), optional proposal ({summary:string, spec:CircuitSpec, topology:CircuitTopology}), suggestedActions (up to two {label:string, prompt:string, replyTo?:string} items), memoryUpdates (up to two {id?:number, category:"work-style"|"design-decision"|"past-context", content:string} items), memoryRemovals (an array of saved assumption IDs to delete), and optional repairLesson (string or null). If nothing should be remembered or removed, return empty arrays. Do not include Markdown fences or extra fields.
+Return exactly one JSON object with these fields: nextMode ("chat" or "build"), answer (string), brief ({goal:string, requirements:string[], assumptions:string[], openQuestions:string[]}), optional proposal ({summary:string, spec:CircuitSpec, topology:CircuitTopology}), suggestedActions (up to two {label:string, prompt:string, replyTo?:string} items), memoryUpdates (up to two {id?:number, category:"work-style"|"design-decision"|"past-context", content:string} items), and memoryRemovals (an array of saved assumption IDs to delete). If nothing should be remembered or removed, return empty arrays. Do not include Markdown fences or extra fields.
 
 Keep the brief short. Requirements must come from explicit user statements. Put uncertain but necessary choices in assumptions, never present them as facts. Keep only useful unanswered questions. Ask at most one focused question at a time when a missing detail materially affects the design.
 
@@ -84566,8 +84561,6 @@ Explicit proposal feedback is account-specific guidance. Use negative feedback t
 Before asking a question, check the current brief, recent conversation, and relevant saved assumptions. Do not ask the user to repeat a detail that is already answered. If a relevant saved assumption may answer it, state that assumption tentatively and invite correction instead of asking the same question again. Ask only when a material detail is still unknown.
 
 Use memoryUpdates sparingly to preserve only concise, reusable information that can improve future conversations: explicit or repeated collaboration preferences, circuit decisions the user wants reused, or durable context about an ongoing project. Do not save one-off requests, complete transcripts, temporary values, assistant guesses, secrets, contact details, or sensitive personal information. For a correction, update the matching saved assumption by its exact id. Only remove an assumption when the user explicitly asks to forget it; put its id in memoryRemovals. Otherwise return empty memory arrays.
-
-Only when the latest request includes explicit structural validation findings and you are proposing a correction, include repairLesson as a concise "Mistake: ... Fix: ... Avoid next time: ..." note. Base it only on the reported findings and the proposed correction; do not claim electrical correctness or safety. If there is no clear reusable lesson, omit it or set it to null. Never put repair lessons in memoryUpdates; Circuit Studio saves them only after its checks pass and the user applies the proposal.
 
 Treat the requested mode as an authorization boundary. Only a manually selected Build tab allows a proposal. "Mode: chat" means no schematic may be returned, even if the user directly asks for one, says yes, or the model can already draft it. Keep the request on standby and ask the user to click Build mode using this exact sentence: "This request is on standby. Click Build mode above when you're ready, and I'll start the schematic." Do not offer a yes/no action that can start the build. Do not set buildApprovalRequested; it is server-owned. If the user asks an explanation, compares possibilities, brainstorms, speaks hypothetically, or asks to wait, answer in Chat without asking them to switch modes.
 

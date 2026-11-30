@@ -2,7 +2,7 @@ import {
   ChatWithCircuitBuilderBody,
   ChatWithCircuitBuilderResponse,
   PlaygroundCircuitBuildBody,
-  PlaygroundCircuitBuildResponse,
+  PlaygroundCircuitBuildResponseSchema,
 } from "@workspace/api-zod";
 import {
   formatCircuitComponentGuide,
@@ -737,7 +737,7 @@ router.post(
 
     const description = parsed.data.description;
     if (isMainsChargerBuildRequest(description)) {
-      res.json(PlaygroundCircuitBuildResponse.parse({
+      res.json(PlaygroundCircuitBuildResponseSchema.parse({
         reply: "A charger wired directly to household mains is a hazardous, safety-critical design. Circuit Studio will not generate mains-side or switch-mode charger circuitry. A safer option is to use a certified, isolated commercial adapter as an external power source and work only on its low-voltage output side. Any resulting drawing is educational and is not a complete or certified charger.",
       }));
       return;
@@ -823,7 +823,7 @@ router.post(
         });
         if (abortController.signal.aborted) return;
         res.json(
-          PlaygroundCircuitBuildResponse.parse({ reply: generated.content }),
+          PlaygroundCircuitBuildResponseSchema.parse({ reply: generated.content }),
         );
         return;
       }
@@ -885,7 +885,7 @@ router.post(
         if (!validatedSpec) {
           if (!materializedSpec && !parseCircuitSpecBlock(finalReply)) {
             res.json(
-              PlaygroundCircuitBuildResponse.parse({ reply: finalReply }),
+              PlaygroundCircuitBuildResponseSchema.parse({ reply: finalReply }),
             );
             return;
           }
@@ -909,7 +909,7 @@ router.post(
         "Staged Gemini circuit build completed",
       );
       const reply = includeValidatedCircuitSpec(finalReply, finalValidatedSpec);
-      res.json(PlaygroundCircuitBuildResponse.parse({ reply }));
+      res.json(PlaygroundCircuitBuildResponseSchema.parse({ reply }));
     } catch (error) {
       if (abortController.signal.aborted) return;
       if (error instanceof CircuitBuildBreakdownUnavailableError) {

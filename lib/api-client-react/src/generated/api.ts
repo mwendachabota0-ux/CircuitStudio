@@ -48,9 +48,13 @@ import type {
   CircuitReviewResponse,
   CircuitSpec,
   CircuitSymbolSearchResponse,
+  CircuitVisionReviewInput,
+  CircuitVisionReviewResponse,
   GetCircuitSymbolDataParams,
   HealthStatus,
   KicadSymbolData,
+  PlaygroundCircuitBuildInput,
+  PlaygroundCircuitBuildResponse,
   SearchCircuitSymbolsParams,
   TutorRequest,
   TutorResponse
@@ -594,6 +598,184 @@ export const useChatWithCircuitBuilder = <TError = ErrorType<ApiError>,
         TContext
       > => {
       return useMutation(getChatWithCircuitBuilderMutationOptions(options));
+    }
+
+export const getGeneratePlaygroundCircuitSpecUrl = () => {
+
+
+
+
+  return `/api/circuits/playground-build`
+}
+
+/**
+ * Sends an explicitly approved circuit build description through the signed-in Gemini tool flow and returns its text response without applying it to the workbench.
+ * @summary Generate a copyable circuit spec with the Playground engine
+ */
+export const generatePlaygroundCircuitSpec = async (playgroundCircuitBuildInput: PlaygroundCircuitBuildInput, options?: Parameters<typeof customFetch>[1]): Promise<PlaygroundCircuitBuildResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<PlaygroundCircuitBuildResponse>(getGeneratePlaygroundCircuitSpecUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(playgroundCircuitBuildInput)
+  }
+);}
+
+
+
+
+
+export const getGeneratePlaygroundCircuitSpecMutationKey = () => ['generatePlaygroundCircuitSpec'] as const;
+
+export const getGeneratePlaygroundCircuitSpecMutationOptions = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generatePlaygroundCircuitSpec>>, TError,GeneratePlaygroundCircuitSpecMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof generatePlaygroundCircuitSpec>>, TError,GeneratePlaygroundCircuitSpecMutationVariables, TContext> => {
+
+const mutationKey = getGeneratePlaygroundCircuitSpecMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof generatePlaygroundCircuitSpec>>, GeneratePlaygroundCircuitSpecMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  generatePlaygroundCircuitSpec(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GeneratePlaygroundCircuitSpecMutationResult = NonNullable<Awaited<ReturnType<typeof generatePlaygroundCircuitSpec>>>
+    export type GeneratePlaygroundCircuitSpecMutationBody = BodyType<PlaygroundCircuitBuildInput>
+    export type GeneratePlaygroundCircuitSpecMutationError = ErrorType<ApiError>
+    export type GeneratePlaygroundCircuitSpecMutationVariables = {data: BodyType<PlaygroundCircuitBuildInput>}
+
+    /**
+ * @summary Generate a copyable circuit spec with the Playground engine
+ */
+export const useGeneratePlaygroundCircuitSpec = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generatePlaygroundCircuitSpec>>, TError,GeneratePlaygroundCircuitSpecMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof generatePlaygroundCircuitSpec>>,
+        TError,
+        GeneratePlaygroundCircuitSpecMutationVariables,
+        TContext
+      > => {
+      return useMutation(getGeneratePlaygroundCircuitSpecMutationOptions(options));
+    }
+
+export const getReviewCircuitBuilderImageUrl = () => {
+
+
+
+
+  return `/api/circuit-builder/vision-review`
+}
+
+/**
+ * Runs the existing Playground visual-review flow for a signed-in Circuit Studio user. This is a visual critique, not electrical validation or safety certification.
+ * @summary Review a rendered circuit image with Groq Vision
+ */
+export const reviewCircuitBuilderImage = async (circuitVisionReviewInput: CircuitVisionReviewInput, options?: Parameters<typeof customFetch>[1]): Promise<CircuitVisionReviewResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<CircuitVisionReviewResponse>(getReviewCircuitBuilderImageUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(circuitVisionReviewInput)
+  }
+);}
+
+
+
+
+
+export const getReviewCircuitBuilderImageMutationKey = () => ['reviewCircuitBuilderImage'] as const;
+
+export const getReviewCircuitBuilderImageMutationOptions = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewCircuitBuilderImage>>, TError,ReviewCircuitBuilderImageMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof reviewCircuitBuilderImage>>, TError,ReviewCircuitBuilderImageMutationVariables, TContext> => {
+
+const mutationKey = getReviewCircuitBuilderImageMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reviewCircuitBuilderImage>>, ReviewCircuitBuilderImageMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  reviewCircuitBuilderImage(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReviewCircuitBuilderImageMutationResult = NonNullable<Awaited<ReturnType<typeof reviewCircuitBuilderImage>>>
+    export type ReviewCircuitBuilderImageMutationBody = BodyType<CircuitVisionReviewInput>
+    export type ReviewCircuitBuilderImageMutationError = ErrorType<ApiError>
+    export type ReviewCircuitBuilderImageMutationVariables = {data: BodyType<CircuitVisionReviewInput>}
+
+    /**
+ * @summary Review a rendered circuit image with Groq Vision
+ */
+export const useReviewCircuitBuilderImage = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewCircuitBuilderImage>>, TError,ReviewCircuitBuilderImageMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof reviewCircuitBuilderImage>>,
+        TError,
+        ReviewCircuitBuilderImageMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReviewCircuitBuilderImageMutationOptions(options));
     }
 
 export const getListCircuitBuilderMemoriesUrl = () => {

@@ -1,5 +1,5 @@
 import type { QueryKey, UseMutationOptions, UseMutationResult, UseQueryOptions, UseQueryResult } from '@tanstack/react-query';
-import type { AiKeySelectionRequest, AiStatus, AiUsage, ApiError, CircuitBuildChatInput, CircuitBuildChatResponse, CircuitBuilderFeedbackInput, CircuitBuilderFeedbackResponse, CircuitBuilderHistoryDeletion, CircuitBuilderHistoryImportInput, CircuitBuilderHistoryImportResponse, CircuitBuilderHistorySession, CircuitBuilderHistorySyncInput, CircuitBuilderHistorySyncResponse, CircuitBuilderMemory, CircuitBuilderMemoryInput, CircuitBuilderProposalReviewLearningInput, CircuitBuilderProposalReviewLearningResponse, CircuitBuilderRepairLessonInput, CircuitBuilderRepairLessonResult, CircuitBuilderSharedReviewInsight, CircuitPrompt, CircuitProposalReview, CircuitProposalReviewInput, CircuitReviewRequest, CircuitReviewResponse, CircuitSpec, CircuitSymbolSearchResponse, GetCircuitSymbolDataParams, HealthStatus, KicadSymbolData, SearchCircuitSymbolsParams, TutorRequest, TutorResponse } from './api.schemas';
+import type { AiKeySelectionRequest, AiStatus, AiUsage, ApiError, CircuitBuildChatInput, CircuitBuildChatResponse, CircuitBuilderFeedbackInput, CircuitBuilderFeedbackResponse, CircuitBuilderHistoryDeletion, CircuitBuilderHistoryImportInput, CircuitBuilderHistoryImportResponse, CircuitBuilderHistorySession, CircuitBuilderHistorySyncInput, CircuitBuilderHistorySyncResponse, CircuitBuilderMemory, CircuitBuilderMemoryInput, CircuitBuilderProposalReviewLearningInput, CircuitBuilderProposalReviewLearningResponse, CircuitBuilderRepairLessonInput, CircuitBuilderRepairLessonResult, CircuitBuilderSharedReviewInsight, CircuitPrompt, CircuitProposalReview, CircuitProposalReviewInput, CircuitReviewRequest, CircuitReviewResponse, CircuitSpec, CircuitSymbolSearchResponse, CircuitVisionReviewInput, CircuitVisionReviewResponse, GetCircuitSymbolDataParams, HealthStatus, KicadSymbolData, PlaygroundCircuitBuildInput, PlaygroundCircuitBuildResponse, SearchCircuitSymbolsParams, TutorRequest, TutorResponse } from './api.schemas';
 import { customFetch } from '../custom-fetch';
 import type { ErrorType, BodyType } from '../custom-fetch';
 type AwaitedInput<T> = PromiseLike<T> | T;
@@ -147,6 +147,54 @@ export declare const useChatWithCircuitBuilder: <TError = ErrorType<ApiError>, T
     mutation?: UseMutationOptions<Awaited<ReturnType<typeof chatWithCircuitBuilder>>, TError, ChatWithCircuitBuilderMutationVariables, TContext>;
     request?: SecondParameter<typeof customFetch>;
 }) => UseMutationResult<Awaited<ReturnType<typeof chatWithCircuitBuilder>>, TError, ChatWithCircuitBuilderMutationVariables, TContext>;
+export declare const getGeneratePlaygroundCircuitSpecUrl: () => string;
+/**
+ * Sends an explicitly approved circuit build description through the signed-in Gemini tool flow and returns its text response without applying it to the workbench.
+ * @summary Generate a copyable circuit spec with the Playground engine
+ */
+export declare const generatePlaygroundCircuitSpec: (playgroundCircuitBuildInput: PlaygroundCircuitBuildInput, options?: Parameters<typeof customFetch>[1]) => Promise<PlaygroundCircuitBuildResponse>;
+export declare const getGeneratePlaygroundCircuitSpecMutationKey: () => readonly ["generatePlaygroundCircuitSpec"];
+export declare const getGeneratePlaygroundCircuitSpecMutationOptions: <TError = ErrorType<ApiError>, TContext = unknown>(options?: {
+    mutation?: UseMutationOptions<Awaited<ReturnType<typeof generatePlaygroundCircuitSpec>>, TError, GeneratePlaygroundCircuitSpecMutationVariables, TContext>;
+    request?: SecondParameter<typeof customFetch>;
+}) => UseMutationOptions<Awaited<ReturnType<typeof generatePlaygroundCircuitSpec>>, TError, GeneratePlaygroundCircuitSpecMutationVariables, TContext>;
+export type GeneratePlaygroundCircuitSpecMutationResult = NonNullable<Awaited<ReturnType<typeof generatePlaygroundCircuitSpec>>>;
+export type GeneratePlaygroundCircuitSpecMutationBody = BodyType<PlaygroundCircuitBuildInput>;
+export type GeneratePlaygroundCircuitSpecMutationError = ErrorType<ApiError>;
+export type GeneratePlaygroundCircuitSpecMutationVariables = {
+    data: BodyType<PlaygroundCircuitBuildInput>;
+};
+/**
+* @summary Generate a copyable circuit spec with the Playground engine
+*/
+export declare const useGeneratePlaygroundCircuitSpec: <TError = ErrorType<ApiError>, TContext = unknown>(options?: {
+    mutation?: UseMutationOptions<Awaited<ReturnType<typeof generatePlaygroundCircuitSpec>>, TError, GeneratePlaygroundCircuitSpecMutationVariables, TContext>;
+    request?: SecondParameter<typeof customFetch>;
+}) => UseMutationResult<Awaited<ReturnType<typeof generatePlaygroundCircuitSpec>>, TError, GeneratePlaygroundCircuitSpecMutationVariables, TContext>;
+export declare const getReviewCircuitBuilderImageUrl: () => string;
+/**
+ * Runs the existing Playground visual-review flow for a signed-in Circuit Studio user. This is a visual critique, not electrical validation or safety certification.
+ * @summary Review a rendered circuit image with Groq Vision
+ */
+export declare const reviewCircuitBuilderImage: (circuitVisionReviewInput: CircuitVisionReviewInput, options?: Parameters<typeof customFetch>[1]) => Promise<CircuitVisionReviewResponse>;
+export declare const getReviewCircuitBuilderImageMutationKey: () => readonly ["reviewCircuitBuilderImage"];
+export declare const getReviewCircuitBuilderImageMutationOptions: <TError = ErrorType<ApiError>, TContext = unknown>(options?: {
+    mutation?: UseMutationOptions<Awaited<ReturnType<typeof reviewCircuitBuilderImage>>, TError, ReviewCircuitBuilderImageMutationVariables, TContext>;
+    request?: SecondParameter<typeof customFetch>;
+}) => UseMutationOptions<Awaited<ReturnType<typeof reviewCircuitBuilderImage>>, TError, ReviewCircuitBuilderImageMutationVariables, TContext>;
+export type ReviewCircuitBuilderImageMutationResult = NonNullable<Awaited<ReturnType<typeof reviewCircuitBuilderImage>>>;
+export type ReviewCircuitBuilderImageMutationBody = BodyType<CircuitVisionReviewInput>;
+export type ReviewCircuitBuilderImageMutationError = ErrorType<ApiError>;
+export type ReviewCircuitBuilderImageMutationVariables = {
+    data: BodyType<CircuitVisionReviewInput>;
+};
+/**
+* @summary Review a rendered circuit image with Groq Vision
+*/
+export declare const useReviewCircuitBuilderImage: <TError = ErrorType<ApiError>, TContext = unknown>(options?: {
+    mutation?: UseMutationOptions<Awaited<ReturnType<typeof reviewCircuitBuilderImage>>, TError, ReviewCircuitBuilderImageMutationVariables, TContext>;
+    request?: SecondParameter<typeof customFetch>;
+}) => UseMutationResult<Awaited<ReturnType<typeof reviewCircuitBuilderImage>>, TError, ReviewCircuitBuilderImageMutationVariables, TContext>;
 export declare const getListCircuitBuilderMemoriesUrl: () => string;
 /**
  * @summary List saved Circuit Studio assumptions

@@ -181,9 +181,15 @@ importers:
       '@workspace/api-zod':
         specifier: workspace:*
         version: link:../../lib/api-zod
+      '@workspace/circuit-ai-tools':
+        specifier: file:../../independent-engine/circuit-ai-tools
+        version: link:../../independent-engine/circuit-ai-tools
       '@workspace/db':
         specifier: workspace:*
         version: link:../../lib/db
+      '@workspace/groq-vision-review':
+        specifier: file:../../../lib/groq-vision-review
+        version: file:../lib/groq-vision-review
       cookie-parser:
         specifier: ^1.4.7
         version: 1.4.7
@@ -352,7 +358,7 @@ importers:
         version: link:../../lib/api-client-react
       '@workspace/circuit-geometry':
         specifier: file:../../independent-engine/circuit-geometry
-        version: file:independent-engine/circuit-geometry
+        version: link:../../independent-engine/circuit-geometry
       class-variance-authority:
         specifier: 'catalog:'
         version: 0.7.1
@@ -608,6 +614,27 @@ importers:
       zod:
         specifier: 'catalog:'
         version: 4.6.7
+
+  independent-engine/circuit-ai-tools:
+    dependencies:
+      '@workspace/circuit-draw':
+        specifier: file:../circuit-draw
+        version: file:independent-engine/circuit-draw
+      '@workspace/circuit-geometry':
+        specifier: file:../circuit-geometry
+        version: link:../circuit-geometry
+
+  independent-engine/circuit-draw:
+    dependencies:
+      '@workspace/circuit-geometry':
+        specifier: workspace:*
+        version: link:../circuit-geometry
+    devDependencies:
+      vite:
+        specifier: 'catalog:'
+        version: 7.3.7(@types/node@25.9.9)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1)
+
+  independent-engine/circuit-geometry: {}
 
   lib/api-client-react:
     dependencies:
@@ -2104,8 +2131,11 @@ packages:
     peerDependencies:
       vite: ^4.2.0 || ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0
 
-  '@workspace/circuit-geometry@file:independent-engine/circuit-geometry':
-    resolution: {directory: independent-engine/circuit-geometry, type: directory}
+  '@workspace/circuit-draw@file:independent-engine/circuit-draw':
+    resolution: {directory: independent-engine/circuit-draw, type: directory}
+
+  '@workspace/groq-vision-review@file:../lib/groq-vision-review':
+    resolution: {directory: ../lib/groq-vision-review, type: directory}
 
   accepts@2.0.0:
     resolution: {integrity: sha512-5cvg6CtKwfgdmVqY1WIiXKc3Q1bkRqGLi+2W/6ao+6Y7gu/RCwRuAhGEzh5B4KlszSuTLgZYuqFqo5bImjNKng==}
@@ -4920,7 +4950,11 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@workspace/circuit-geometry@file:independent-engine/circuit-geometry': {}
+  '@workspace/circuit-draw@file:independent-engine/circuit-draw':
+    dependencies:
+      '@workspace/circuit-geometry': link:independent-engine/circuit-geometry
+
+  '@workspace/groq-vision-review@file:../lib/groq-vision-review': {}
 
   accepts@2.0.0:
     dependencies:

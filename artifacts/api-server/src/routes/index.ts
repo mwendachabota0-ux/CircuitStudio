@@ -6,6 +6,7 @@ import tutorRouter from "./tutor";
 import circuitBuilderRouter from "./circuitBuilder";
 import circuitBuilderHistoryRouter from "./circuitBuilderHistory";
 import circuitBuilderMemoriesRouter from "./circuitBuilderMemories";
+import circuitBuilderVisionReviewRouter from "./circuitBuilderVisionReview";
 import kicadSymbolsRouter from "./kicadSymbols";
 
 const router: IRouter = Router();
@@ -16,6 +17,7 @@ router.use(tutorRouter);
 router.use(circuitBuilderRouter);
 router.use(circuitBuilderHistoryRouter);
 router.use(circuitBuilderMemoriesRouter);
+router.use(circuitBuilderVisionReviewRouter);
 router.use(kicadSymbolsRouter);
 router.use(aiUsageRouter);
 

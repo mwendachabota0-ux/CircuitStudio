@@ -8,9 +8,11 @@ import {
   getListDeletedCircuitBuilderHistoryQueryKey,
   getListCircuitBuilderMemoriesQueryKey,
   getListCircuitBuilderSharedReviewInsightsQueryKey,
+  getReviewCircuitBuilderImageMutationKey,
   chatWithCircuitBuilder,
   getCircuitSymbolData,
   reviewCircuitProposal,
+  reviewCircuitBuilderImage,
   useChatWithCircuitBuilder,
   useGetAiUsage,
   useListCircuitBuilderHistory,
@@ -18,6 +20,7 @@ import {
   useLearnFromCircuitBuilderHistory,
   useDeleteCircuitBuilderHistory,
   useReviewCircuitProposal,
+  useReviewCircuitBuilderImage,
   useSaveCircuitBuilderFeedback,
   useSaveCircuitBuilderProposalReviewLearning,
   useSaveCircuitBuilderRepairLesson,
@@ -33,7 +36,10 @@ import type {
   CircuitBuildChatInput,
   CircuitBuildChatMessage,
   CircuitBuilderRepairLessonInput,
+  CircuitBuilderReviewLoopSession,
   CircuitDesignBrief,
+  CircuitVisionReview,
+  CircuitVisionReviewResponse,
   CircuitSpec,
   CircuitTopology,
   CircuitSymbolSearchItem,
@@ -154,6 +160,7 @@ type SavedState = {
   messages: ThreadMessage[];
   repair: RepairState;
   standbyBuildWork: StandbyBuildWork | null;
+  reviewSession?: CircuitBuilderReviewLoopSession;
 };
 type BuilderHistoryEntry = BuilderHistorySession<SavedState, CircuitBuildChatInput['currentSpec']>;
 type ValidationReport = {
@@ -226,6 +233,9 @@ const BUILD_MODE_STANDBY_MESSAGE =
 const isStringList = (value: unknown): value is string[] =>
   Array.isArray(value) && value.every((item) => typeof item === 'string');
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  !!value && typeof value === 'object' && !Array.isArray(value);
+
 const noteLines = (value: string): string[] =>
   value.split(/\r?\n/).map((line) => line.trim()).filter(Boolean).slice(0, 12).map((line) => line.slice(0, 300));
 
@@ -247,6 +257,95 @@ function normalizeBrief(value: Partial<CircuitDesignBrief> | undefined): Circuit
     requirements: isStringList(value?.requirements) ? value.requirements.slice(0, 12).map((item) => item.slice(0, 300)) : [],
     assumptions: isStringList(value?.assumptions) ? value.assumptions.slice(0, 12).map((item) => item.slice(0, 300)) : [],
     openQuestions: isStringList(value?.openQuestions) ? value.openQuestions.slice(0, 12).map((item) => item.slice(0, 300)) : [],
+  };
+}
+
+function normalizeReviewValidation(value: unknown): ValidationReport | undefined {
+  if (!isRecord(value) || !isStringList(value.errors) || !isStringList(value.warnings)) {
+    return undefined;
+  }
+  return {
+    errors: value.errors.slice(0, 40).map((item) => item.slice(0, 3000)),
+    warnings: value.warnings.slice(0, 40).map((item) => item.slice(0, 3000)),
+    ...(isStringList(value.topologyErrors)
+      ? { topologyErrors: value.topologyErrors.slice(0, 40).map((item) => item.slice(0, 3000)) }
+      : {}),
+    ...(isStringList(value.topologyWarnings)
+      ? { topologyWarnings: value.topologyWarnings.slice(0, 40).map((item) => item.slice(0, 3000)) }
+      : {}),
+  };
+}
+
+function normalizeVisionReview(value: unknown): CircuitVisionReview | undefined {
+  const scores = isRecord(value) && isRecord(value.scores) ? value.scores : null;
+  if (
+    !isRecord(value) ||
+    !['good', 'needs_improvement', 'uncertain'].includes(String(value.verdict)) ||
+    typeof value.summary !== 'string' ||
+    !scores ||
+    !['readability', 'layout_and_spacing', 'electrical_conventions', 'connection_clarity', 'overall_finish']
+      .every((key) => {
+        const score = scores[key];
+        return typeof score === 'number' && Number.isInteger(score) && score >= 1 && score <= 5;
+      }) ||
+    !Array.isArray(value.findings)
+  ) return undefined;
+
+  const findings = value.findings.flatMap((item): CircuitVisionReview['findings'] => {
+    if (
+      !isRecord(item) ||
+      !['critical', 'major', 'minor', 'note'].includes(String(item.severity)) ||
+      typeof item.category !== 'string' ||
+      typeof item.observation !== 'string' ||
+      typeof item.recommendation !== 'string'
+    ) return [];
+    return [{
+      severity: item.severity as CircuitVisionReview['findings'][number]['severity'],
+      category: item.category.slice(0, 120),
+      observation: item.observation.slice(0, 1200),
+      recommendation: item.recommendation.slice(0, 1200),
+    }];
+  }).slice(0, 40);
+  if (!isStringList(value.strengths) || !isStringList(value.uncertainties)) return undefined;
+
+  return {
+    verdict: value.verdict as CircuitVisionReview['verdict'],
+    summary: value.summary.slice(0, 3000),
+    scores: {
+      readability: scores.readability as number,
+      layout_and_spacing: scores.layout_and_spacing as number,
+      electrical_conventions: scores.electrical_conventions as number,
+      connection_clarity: scores.connection_clarity as number,
+      overall_finish: scores.overall_finish as number,
+    },
+    strengths: value.strengths.slice(0, 30).map((item) => item.slice(0, 1000)),
+    findings,
+    uncertainties: value.uncertainties.slice(0, 30).map((item) => item.slice(0, 1000)),
+  };
+}
+
+function normalizeReviewSession(value: unknown): CircuitBuilderReviewLoopSession | undefined {
+  if (
+    !isRecord(value) ||
+    typeof value.originalRequest !== 'string' ||
+    !['ready', 'findings', 'preview', 'visual-review'].includes(String(value.phase))
+  ) return undefined;
+  const designBrief = isRecord(value.designBrief)
+    ? normalizeBrief(value.designBrief as Partial<CircuitDesignBrief>)
+    : emptyBrief();
+  const validation = normalizeReviewValidation(value.validation);
+  const visionReview = normalizeVisionReview(value.visionReview);
+  return {
+    originalRequest: value.originalRequest.slice(0, 3000),
+    designBrief,
+    phase: value.phase as CircuitBuilderReviewLoopSession['phase'],
+    ...(validation ? { validation } : {}),
+    ...(visionReview ? { visionReview } : {}),
+    ...(typeof value.visionModel === 'string' ? { visionModel: value.visionModel.slice(0, 128) } : {}),
+    ...(typeof value.visionError === 'string' ? { visionError: value.visionError.slice(0, 1000) } : {}),
+    ...(typeof value.workbenchBaseFingerprint === 'string'
+      ? { workbenchBaseFingerprint: value.workbenchBaseFingerprint.slice(0, 128) }
+      : {}),
   };
 }
 
@@ -321,6 +420,63 @@ function inspectProposal(
       canRepair: true,
     };
   }
+}
+
+function asCircuitTopology(value: unknown): CircuitTopology | undefined {
+  if (
+    !isRecord(value) ||
+    !Array.isArray(value.nets) ||
+    !Array.isArray(value.unconnectedPins)
+  ) return undefined;
+  return value as unknown as CircuitTopology;
+}
+
+async function createCircuitReviewImage(svg: string): Promise<string> {
+  const source = svg.includes('xmlns="http://www.w3.org/2000/svg"')
+    ? svg
+    : svg.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+  const url = URL.createObjectURL(new Blob([source], { type: 'image/svg+xml;charset=utf-8' }));
+  try {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    const sourceWidth = image.naturalWidth || 1200;
+    const sourceHeight = image.naturalHeight || 900;
+    for (const scaleFactor of [1, 0.8, 0.65, 0.5]) {
+      const scale = Math.min(
+        scaleFactor,
+        1800 / sourceWidth,
+        1400 / sourceHeight,
+      );
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(sourceWidth * scale));
+      canvas.height = Math.max(1, Math.round(sourceHeight * scale));
+      const context = canvas.getContext('2d');
+      if (!context) throw new Error('The circuit image renderer is unavailable.');
+      context.fillStyle = '#fff';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      const png = canvas.toDataURL('image/png');
+      if (Math.floor((png.length - png.indexOf(',') - 1) * 0.75) <= 8 * 1024 * 1024) {
+        return png;
+      }
+    }
+    throw new Error('The rendered image is too large to review. Reduce the drawing size and try again.');
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+function getCircuitSpecFingerprint(spec: unknown): string {
+  const source = JSON.stringify(spec) ?? 'undefined';
+  let first = 0x811c9dc5;
+  let second = 0x9e3779b9;
+  for (let index = 0; index < source.length; index += 1) {
+    const code = source.charCodeAt(index);
+    first = Math.imul(first ^ code, 0x01000193);
+    second = Math.imul(second + code, 0x85ebca6b);
+  }
+  return `${source.length}:${(first >>> 0).toString(16)}:${(second >>> 0).toString(16)}`;
 }
 
 type PlaygroundCircuitInspection = {
@@ -722,11 +878,13 @@ function normalizeSavedState(value: unknown): SavedState {
   // Older saved sessions did not record the AI's last draft separately.
   // Treat their existing notes as user-owned so migration never overwrites them.
   const aiBrief = parsed.aiBrief ? normalizeBrief(parsed.aiBrief) : emptyBrief();
+  const reviewSession = normalizeReviewSession(parsed.reviewSession);
   return {
     brief,
     aiBrief,
     messages: messages.length ? messages : [initialMessage],
     standbyBuildWork: normalizeStandbyBuildWork(parsed.standbyBuildWork),
+    ...(reviewSession ? { reviewSession } : {}),
     repair: normalizeRepairRecoveryState(
       parsed.repair,
       isCircuitSpec,
@@ -1052,6 +1210,8 @@ export function CircuitBuilderChat({
   });
   const buildAbortControllerRef = useRef<AbortController | null>(null);
   const proposalReviewAbortControllerRef = useRef<AbortController | null>(null);
+  const reviewLoopAbortControllerRef = useRef<AbortController | null>(null);
+  const visionReviewAbortControllerRef = useRef<AbortController | null>(null);
   const proposalReviewLayoutRepairActiveRef = useRef(false);
   const historySyncMutation = useSyncCircuitBuilderHistory();
   const historyDeleteMutation = useDeleteCircuitBuilderHistory();
@@ -1067,6 +1227,14 @@ export function CircuitBuilderChat({
     mutation: {
       mutationFn: ({ data }) => reviewCircuitProposal(data, {
         signal: proposalReviewAbortControllerRef.current?.signal,
+      }),
+    },
+  });
+  const visionReviewMutation = useReviewCircuitBuilderImage({
+    mutation: {
+      mutationKey: getReviewCircuitBuilderImageMutationKey(),
+      mutationFn: ({ data }) => reviewCircuitBuilderImage(data, {
+        signal: visionReviewAbortControllerRef.current?.signal,
       }),
     },
   });
@@ -1089,6 +1257,12 @@ export function CircuitBuilderChat({
   const [playgroundBuildError, setPlaygroundBuildError] = useState('');
   const [playgroundSpecCopyState, setPlaygroundSpecCopyState] =
     useState<{ messageId: string; state: 'copied' | 'error' } | null>(null);
+  const [reviewImageDataUrl, setReviewImageDataUrl] = useState<string | null>(null);
+  const [reviewImageError, setReviewImageError] = useState('');
+  const [reviewLoopError, setReviewLoopError] = useState('');
+  const [reviewContinuationPending, setReviewContinuationPending] = useState(false);
+  const [visionReviewPending, setVisionReviewPending] = useState(false);
+  const [applyChangedWorkbenchOpen, setApplyChangedWorkbenchOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [historyDeleteTarget, setHistoryDeleteTarget] = useState<BuilderHistoryEntry | null>(null);
   const [historyDeleteError, setHistoryDeleteError] = useState('');
@@ -1135,6 +1309,7 @@ export function CircuitBuilderChat({
   const [repairStopRequested, setRepairStopRequested] = useState(false);
   const repairState = saved.repair;
   const proposal = repairState.proposal ?? null;
+  const reviewSession = saved.reviewSession ?? null;
   const storedProposalValidation = repairState.proposalValidation ?? null;
   const proposalValidation = storedProposalValidation;
   const proposalRepairLesson = repairState.proposalRepairLesson ?? null;
@@ -1154,6 +1329,23 @@ export function CircuitBuilderChat({
       ...current,
       repair: updateRepairRecoveryState(current.repair, patch),
     }));
+  };
+  const setReviewSession = (value: CircuitBuilderReviewLoopSession | null) => {
+    setSaved((current) => ({
+      ...current,
+      ...(value ? { reviewSession: value } : { reviewSession: undefined }),
+    }));
+    setReviewImageDataUrl(null);
+    setReviewImageError('');
+    setReviewLoopError('');
+  };
+  const updateReviewSession = (patch: Partial<CircuitBuilderReviewLoopSession>) => {
+    setSaved((current) => current.reviewSession
+      ? {
+          ...current,
+          reviewSession: { ...current.reviewSession, ...patch },
+        }
+      : current);
   };
 
   useEffect(() => {
@@ -1395,6 +1587,8 @@ export function CircuitBuilderChat({
   useEffect(() => () => {
     buildAbortControllerRef.current?.abort();
     proposalReviewAbortControllerRef.current?.abort();
+    reviewLoopAbortControllerRef.current?.abort();
+    visionReviewAbortControllerRef.current?.abort();
   }, []);
 
   const runLayoutRepair = useCallback(async (
@@ -2138,6 +2332,10 @@ export function CircuitBuilderChat({
     () => JSON.stringify(currentSpec ?? null),
     [currentSpec],
   );
+  const currentSpecFingerprint = useMemo(
+    () => getCircuitSpecFingerprint(currentSpec),
+    [currentSpec],
+  );
   const repairNoticeKey = validationFindings.join('\u0000');
 
   useEffect(() => {
@@ -2235,6 +2433,329 @@ export function CircuitBuilderChat({
     }
   };
 
+  const readyForReview = () => {
+    if (!proposal || !reviewSession || reviewContinuationPending || visionReviewPending) return;
+    setReviewLoopError('');
+    setProposalError('');
+    const inspection = inspectProposal(
+      proposal.spec,
+      asCircuitTopology(proposal.topology),
+      'ai-build',
+    );
+    setProposalValidation(inspection.validation);
+    setProposalSvg('');
+    setProposalPreviewOpen(false);
+    setReviewSession({
+      ...reviewSession,
+      phase: 'findings',
+      validation: inspection.validation,
+      visionReview: undefined,
+      visionModel: undefined,
+      visionError: undefined,
+    });
+  };
+
+  const submitReviewReport = async () => {
+    const activeProposal = proposal;
+    const session = reviewSession;
+    const validation = session?.validation ?? proposalValidation;
+    if (
+      !activeProposal ||
+      !session ||
+      !validation ||
+      reviewContinuationPending ||
+      visionReviewPending ||
+      requestCycleActive
+    ) return;
+
+    const visualContext = session.visionReview
+      ? [
+          'Groq Vision report for the current rendered image (visual guidance only; not electrical validation, simulation, or safety certification):',
+          JSON.stringify(session.visionReview),
+        ].join('\n')
+      : '';
+    const message = [
+      'Continue the same circuit-design conversation from the complete active CircuitSpec supplied in currentSpec. Edit that circuit; do not restart from the original request or silently discard unrelated parts.',
+      `Original request: ${session.originalRequest}`,
+      `Original design goals: ${JSON.stringify(session.designBrief)}`,
+      `Exact CircuitDraw structural and topology report for the active spec: ${JSON.stringify(validation)}`,
+      visualContext,
+      'Address blocking CircuitDraw findings. Treat warnings and visual findings as advisory. Return a complete CircuitSpec as a staged candidate for review; do not apply it. Do not claim electrical simulation, electrical correctness, ratings, or safety certification.',
+    ].filter(Boolean).join('\n\n');
+    const history = saved.messages.slice(-8).map(({ role, content }) => ({
+      role,
+      content: content.length <= 3000
+        ? content
+        : `${content.slice(0, 1450)}\n[Middle of long message omitted]\n${content.slice(-1450)}`,
+    }));
+    const request: CircuitBuildChatInput = {
+      message,
+      mode: 'build',
+      currentSpec: activeProposal.spec,
+      history,
+      brief: session.designBrief,
+    };
+    const sessionIdAtStart = activeSessionId;
+    const abortController = new AbortController();
+    reviewLoopAbortControllerRef.current = abortController;
+    const latestResponseRef: { current: CircuitBuildChatResponse | null } = { current: null };
+    setReviewLoopError('');
+    setReviewContinuationPending(true);
+    setRequestCycleActive(true);
+    setSaved((current) => ({
+      ...current,
+      messages: [
+        ...current.messages,
+        newMessage(
+          'user',
+          session.visionReview
+            ? 'Continue the current circuit using its CircuitDraw report and visual review.'
+            : 'Continue the current circuit using its CircuitDraw report.',
+        ),
+      ].slice(-60),
+    }));
+
+    const prepareResponse = (response: CircuitBuildChatResponse) => {
+      const prepared = materializeProposalTopology(
+        enforceBuilderResponseMode(response, 'build'),
+      );
+      const candidate = prepared.proposal?.spec;
+      if (!candidate || !window.CircuitDraw) return prepared;
+      const beforeConnectivity = getConnectivitySignature(candidate, true);
+      const autoFixed = window.CircuitDraw.autoFix(candidate);
+      const afterConnectivity = getConnectivitySignature(autoFixed.spec, true);
+      if (
+        autoFixed.changes.length &&
+        !hasStablePinConnectivitySignature(beforeConnectivity, afterConnectivity)
+      ) return prepared;
+      return autoFixed.changes.length
+        ? {
+            ...prepared,
+            proposal: {
+              ...prepared.proposal!,
+              spec: preserveTopologyMaterializationErrors(candidate, autoFixed.spec),
+            },
+          }
+        : prepared;
+    };
+
+    const saveAssistantResponse = (response: CircuitBuildChatResponse | null) => {
+      const nextBrief = response?.brief ?? session.designBrief;
+      setSaved((current) => ({
+        ...current,
+        brief: mergeBriefPreservingManualEdits(current.aiBrief, current.brief, nextBrief),
+        aiBrief: nextBrief,
+        ...(response
+          ? {
+              messages: [
+                ...current.messages,
+                newMessage('assistant', response.answer, response.suggestedActions),
+              ].slice(-60),
+            }
+          : {}),
+      }));
+    };
+
+    try {
+      const result = await runCircuitBuildAttempts({
+        initialRequest: request,
+        send: (workingRequest) => chatWithCircuitBuilder(workingRequest, {
+          signal: abortController.signal,
+        }),
+        getProposal: (response) => response.proposal?.spec ?? null,
+        prepareResponse,
+        inspectProposal: (candidate, response) =>
+          inspectProposal(
+            candidate,
+            asCircuitTopology(response.proposal?.topology),
+            'ai-build',
+          ),
+        getConnectivitySignature: (candidate) =>
+          getConnectivitySignature(candidate as CircuitSpec, true),
+        makeRepairRequest: (response, findings) =>
+          buildRepairRequest(
+            request,
+            session.designBrief,
+            findings,
+            response.proposal?.spec ?? activeProposal.spec,
+          ),
+        makeOutputRepairRequest: buildOutputRepairRequest,
+        autoRetryEnabled: false,
+        signal: abortController.signal,
+        onResponse: (response) => {
+          latestResponseRef.current = response;
+        },
+      });
+      void queryClient.invalidateQueries({ queryKey: getGetAiUsageQueryKey() });
+      if (activeSessionIdRef.current !== sessionIdAtStart) return;
+      saveAssistantResponse(result.response);
+      const candidate = result.response.proposal;
+      const inspection = result.proposalInspection;
+      if (!candidate || !inspection) {
+        setReviewLoopError(
+          'Gemini did not return an updated CircuitSpec. Your active spec and reports are unchanged; you can retry or continue in Chat.',
+        );
+        return;
+      }
+      const validationResult = inspection.validation;
+      setProposal(candidate);
+      setProposalValidation(validationResult);
+      setProposalSvg(inspection.svg);
+      setProposalError('');
+      setProposalRepairLesson(null);
+      setReviewSession({
+        ...session,
+        designBrief: result.response.brief ?? session.designBrief,
+        phase: validationResult.errors.length ? 'findings' : 'preview',
+        validation: validationResult,
+        visionReview: undefined,
+        visionModel: undefined,
+        visionError: undefined,
+      });
+      setRepairStatus('staged');
+    } catch (error) {
+      if (activeSessionIdRef.current !== sessionIdAtStart) return;
+      if (abortController.signal.aborted) {
+        setReviewLoopError('Review stopped. The active CircuitSpec and latest reports are preserved.');
+        return;
+      }
+      const rejectedSpec = error instanceof CircuitBuildAttemptError
+        ? asCircuitSpec(error.rejectedProposal)
+        : null;
+      if (rejectedSpec && error instanceof CircuitBuildAttemptError) {
+        const latestResponse = latestResponseRef.current;
+        const inspection = inspectProposal(
+          rejectedSpec,
+          asCircuitTopology(latestResponse?.proposal?.topology),
+          'ai-build',
+        );
+        const validationResult: ValidationReport = {
+          ...inspection.validation,
+          errors: [...new Set([
+            ...inspection.validation.errors,
+            ...error.validationFindings,
+          ])],
+          warnings: [...new Set([
+            ...inspection.validation.warnings,
+            ...error.validationWarnings,
+          ])],
+        };
+        saveAssistantResponse(latestResponse);
+        setProposal({
+          summary: latestResponse?.proposal?.summary ?? `${rejectedSpec.title} · structural review`,
+          spec: rejectedSpec,
+          ...(latestResponse?.proposal?.topology
+            ? { topology: latestResponse.proposal.topology }
+            : {}),
+        });
+        setProposalValidation(validationResult);
+        setProposalSvg('');
+        setProposalError('');
+        setProposalRepairLesson(null);
+        setReviewSession({
+          ...session,
+          designBrief: latestResponse?.brief ?? session.designBrief,
+          phase: 'findings',
+          validation: validationResult,
+          visionReview: undefined,
+          visionModel: undefined,
+          visionError: undefined,
+        });
+        setRepairStatus('staged');
+        return;
+      }
+      void queryClient.invalidateQueries({ queryKey: getGetAiUsageQueryKey() });
+      const cause = error instanceof CircuitBuildAttemptError ? error.cause : error;
+      setReviewLoopError(
+        cause instanceof Error
+          ? cause.message
+          : 'Gemini could not continue this circuit. Your spec and reports remain available; try again.',
+      );
+    } finally {
+      if (reviewLoopAbortControllerRef.current === abortController) {
+        reviewLoopAbortControllerRef.current = null;
+      }
+      setReviewContinuationPending(false);
+      setRequestCycleActive(false);
+    }
+  };
+
+  const createReviewImage = async () => {
+    if (!proposalSvg || !reviewSession || reviewContinuationPending || visionReviewPending) return;
+    setReviewImageError('');
+    setReviewLoopError('');
+    try {
+      setReviewImageDataUrl(await createCircuitReviewImage(proposalSvg));
+    } catch (error) {
+      setReviewImageError(
+        error instanceof Error ? error.message : 'The circuit image could not be created.',
+      );
+    }
+  };
+
+  const submitVisionReview = async () => {
+    const activeProposal = proposal;
+    const session = reviewSession;
+    if (
+      !activeProposal ||
+      !session ||
+      !reviewImageDataUrl ||
+      reviewContinuationPending ||
+      visionReviewPending
+    ) return;
+
+    const compactElements = activeProposal.spec.elements.map((element) => {
+      const record = element as unknown as Record<string, unknown>;
+      return Object.fromEntries(
+        ['type', 'id', 'reference', 'ref', 'value', 'x', 'y', 'rotation', 'symbolId', 'unit', 'from', 'to', 'points']
+          .flatMap((key) => key in record ? [[key, record[key]]] : []),
+      );
+    });
+    const context = [
+      `Original request: ${session.originalRequest.slice(0, 1500)}`,
+      `Design goals: ${JSON.stringify(session.designBrief).slice(0, 4500)}`,
+      `CircuitSpec title: ${activeProposal.spec.title}`,
+      `CircuitSpec elements: ${JSON.stringify(compactElements).slice(0, 5500)}`,
+    ].join('\n\n').slice(0, 12_000);
+    const abortController = new AbortController();
+    visionReviewAbortControllerRef.current = abortController;
+    const sessionIdAtStart = activeSessionId;
+    setVisionReviewPending(true);
+    setReviewImageError('');
+    updateReviewSession({ visionError: undefined });
+    try {
+      const result: CircuitVisionReviewResponse = await visionReviewMutation.mutateAsync({
+        data: { image: reviewImageDataUrl, context },
+      });
+      if (activeSessionIdRef.current !== sessionIdAtStart) return;
+      updateReviewSession({
+        phase: 'visual-review',
+        visionReview: result.review,
+        visionModel: result.model,
+        visionError: undefined,
+      });
+    } catch (error) {
+      if (activeSessionIdRef.current !== sessionIdAtStart) return;
+      const message = abortController.signal.aborted
+        ? 'Image review stopped. The active CircuitSpec and latest report are preserved.'
+        : error instanceof Error
+          ? error.message
+          : 'Groq could not review this image. The circuit and reports are unchanged; try again.';
+      setReviewImageError(message);
+      if (!abortController.signal.aborted) updateReviewSession({ visionError: message.slice(0, 1000) });
+    } finally {
+      if (visionReviewAbortControllerRef.current === abortController) {
+        visionReviewAbortControllerRef.current = null;
+      }
+      setVisionReviewPending(false);
+    }
+  };
+
+  const stopCircuitReview = () => {
+    reviewLoopAbortControllerRef.current?.abort();
+    visionReviewAbortControllerRef.current?.abort();
+  };
+
   const submitExternalCircuitFix = async (
     draftValue = externalFixDraft,
     learnBeforeApply = false,
@@ -2291,6 +2812,7 @@ export function CircuitBuilderChat({
       setProposalValidation(inspection.validation);
       setProposalSvg(inspection.svg);
       setProposalError('');
+      setReviewSession(null);
       setLayoutRepairNotice('');
       setProposalQualityReview({
         kind: 'skipped',
@@ -2398,6 +2920,7 @@ export function CircuitBuilderChat({
     const abortController = new AbortController();
     buildAbortControllerRef.current = abortController;
     let latestBrief = safeRequest.brief ?? emptyBrief();
+    const latestBuildResponseRef: { current: CircuitBuildChatResponse | null } = { current: null };
     try {
       const {
         response: rawResponse,
@@ -2474,6 +2997,7 @@ export function CircuitBuilderChat({
         makeOutputRepairRequest: buildOutputRepairRequest,
         onResponse: (result) => {
           latestBrief = result.brief ?? latestBrief;
+          latestBuildResponseRef.current = result;
         },
         onRetry: (attempt, kind) => {
           setRetryAttempt(attempt);
@@ -2558,12 +3082,13 @@ export function CircuitBuilderChat({
           setProposalError('');
           setProposalValidation(proposalInspection.validation);
           setProposalSvg(proposalInspection.svg);
-          void runProposalQualityReview(
-            response.proposal.spec,
-            safeRequest.message,
-            nextBrief,
-            { automaticLayoutRepair: true, buildRequest: safeRequest },
-          );
+          setReviewSession({
+            originalRequest: safeRequest.message.slice(0, 3000),
+            designBrief: nextBrief,
+            phase: 'ready',
+            validation: proposalInspection.validation,
+            workbenchBaseFingerprint: getCircuitSpecFingerprint(safeRequest.currentSpec),
+          });
           const automaticSeed = repairLessonContext
             ? {
                 beforeSpec: asCircuitSpec(repairLessonContext.rejectedProposal),
@@ -2607,10 +3132,75 @@ export function CircuitBuilderChat({
         aiBrief: latestBrief,
       }));
       if (error instanceof CircuitBuildAttemptError) {
+        const latestBuildResponse = latestBuildResponseRef.current;
         const rejectedSpec = asCircuitSpec(error.rejectedProposal) ??
           (preserveRejectedProposal
             ? asCircuitSpec(preservedRejectedProposalOverride) ?? rejectedProposalSpec
             : null);
+        if (
+          rejectedSpec &&
+          error.failureKind === 'validation' &&
+          !error.stoppedByUser &&
+          safeRequest.mode === 'build' &&
+          !preserveRejectedProposal
+        ) {
+          const inspection = inspectProposal(
+            rejectedSpec,
+            asCircuitTopology(latestBuildResponse?.proposal?.topology),
+            'ai-build',
+          );
+          const validation: ValidationReport = {
+            ...inspection.validation,
+            errors: [...new Set([
+              ...inspection.validation.errors,
+              ...error.validationFindings,
+            ])],
+            warnings: [...new Set([
+              ...inspection.validation.warnings,
+              ...error.validationWarnings,
+            ])],
+          };
+          const stagedProposal = {
+            summary: latestBuildResponse?.proposal?.summary ?? `${rejectedSpec.title} · structural review`,
+            spec: rejectedSpec,
+            ...(latestBuildResponse?.proposal?.topology
+              ? { topology: latestBuildResponse.proposal.topology }
+              : {}),
+          };
+          setProposal(stagedProposal);
+          setProposalValidation(validation);
+          setProposalSvg('');
+          setProposalError('');
+          setReviewSession({
+            originalRequest: safeRequest.message.slice(0, 3000),
+            designBrief: latestBrief,
+            phase: 'findings',
+            validation,
+            workbenchBaseFingerprint: getCircuitSpecFingerprint(safeRequest.currentSpec),
+          });
+          setRejectedProposalSpec(null);
+          setRejectedProposalSvg('');
+          setProposalRepairLesson(null);
+          setRepairDiagnostics(error.repairDiagnostics);
+          setRetryFeedback(null);
+          setRepairStatus('staged');
+          setSaved((current) => ({
+            ...current,
+            brief: mergeBriefPreservingManualEdits(current.aiBrief, current.brief, latestBrief),
+            aiBrief: latestBrief,
+            ...(latestBuildResponse
+              ? {
+                  messages: [
+                    ...current.messages,
+                    newMessage('assistant', latestBuildResponse.answer),
+                  ].slice(-60),
+                }
+              : {}),
+          }));
+          void queryClient.invalidateQueries({ queryKey: getGetAiUsageQueryKey() });
+          onTaskComplete('build');
+          return;
+        }
         setRejectedProposalSpec(rejectedSpec);
         setRejectedProposalSvg(renderRejectedProposalPreview(rejectedSpec));
         setRepairDiagnostics(error.repairDiagnostics);
@@ -3199,6 +3789,7 @@ export function CircuitBuilderChat({
       repair: discardStagedRepairProposal(current.repair),
     }));
     setProposalSvg('');
+    setReviewSession(null);
     clearProposalQualityReview();
   };
 
@@ -3256,13 +3847,25 @@ export function CircuitBuilderChat({
     );
   };
 
-  const applyProposal = () => {
+  const applyProposal = (confirmReplacingWorkbench = false) => {
     if (
       !proposal ||
       !proposalSvg ||
       !proposalValidation ||
+      !reviewCanApply ||
+      reviewContinuationPending ||
       proposalQualityReview.kind === 'loading'
     ) return;
+    const workbenchChanged =
+      hasUnappliedJsonEdits ||
+      Boolean(
+        reviewSession?.workbenchBaseFingerprint &&
+        reviewSession.workbenchBaseFingerprint !== currentSpecFingerprint,
+      );
+    if (workbenchChanged && !confirmReplacingWorkbench) {
+      setApplyChangedWorkbenchOpen(true);
+      return;
+    }
     setAppliedProposalFeedback({
       id: ++appliedProposalFeedbackIdRef.current,
       circuitTitle: proposal.spec.title,
@@ -3296,16 +3899,25 @@ export function CircuitBuilderChat({
   const recoveryReviewPending = Boolean(
     rejectedProposalSpec && proposalQualityReview.kind !== 'ready',
   );
-  const proposalTopologyErrors = proposalValidation?.topologyErrors ?? [];
-  const proposalTopologyWarnings = proposalValidation?.topologyWarnings ?? [];
   const isExternalCircuitFixProposal =
     proposal?.summary.startsWith('External correction:') ?? false;
-  const proposalStructuralErrors = proposalValidation?.errors.filter(
-    (finding) => !proposalTopologyErrors.includes(finding),
+  const displayedProposalValidation = reviewSession?.phase === 'ready'
+    ? null
+    : reviewSession?.validation ?? proposalValidation;
+  const displayedTopologyErrors = displayedProposalValidation?.topologyErrors ?? [];
+  const displayedTopologyWarnings = displayedProposalValidation?.topologyWarnings ?? [];
+  const displayedStructuralErrors = displayedProposalValidation?.errors.filter(
+    (finding) => !displayedTopologyErrors.includes(finding),
   ) ?? [];
-  const proposalLayoutWarnings = proposalValidation?.warnings.filter(
-    (warning) => !proposalTopologyWarnings.includes(warning),
+  const displayedLayoutWarnings = displayedProposalValidation?.warnings.filter(
+    (warning) => !displayedTopologyWarnings.includes(warning),
   ) ?? [];
+  const reviewCanApply = !reviewSession || (
+    ['preview', 'visual-review'].includes(reviewSession.phase) &&
+    (reviewSession.validation?.errors.length ?? proposalValidation?.errors.length ?? 1) === 0
+  );
+  const mayShowProposalPreview = !reviewSession ||
+    ['preview', 'visual-review'].includes(reviewSession.phase);
   const hasBrief = Boolean(saved.brief.goal || saved.brief.requirements.length || saved.brief.assumptions.length || saved.brief.openQuestions.length);
   const retryHistorySync = () => {
     if (!historyQuery.isSuccess || !historyDeletionsQuery.isSuccess) {
@@ -3919,13 +4531,13 @@ export function CircuitBuilderChat({
                   <p className="builder-chat__eyebrow">Staged proposal · review before applying</p>
                   <h3>{proposal.summary}</h3>
                 </div>
-                <button type="button" className="builder-chat__icon-link" aria-label="Discard proposal" onClick={discardProposal} data-testid="button-discard-proposal">
+                <button type="button" className="builder-chat__icon-link" aria-label="Discard proposal" onClick={discardProposal} disabled={reviewContinuationPending || visionReviewPending} data-testid="button-discard-proposal">
                   <X aria-hidden="true" />
                 </button>
               </div>
               <div className="builder-chat__preview-toolbar">
-                <span>Schematic preview</span>
-                {proposalSvg && (
+                <span>{mayShowProposalPreview ? 'Schematic preview' : 'Preview hidden until a valid review candidate is returned'}</span>
+                {mayShowProposalPreview && proposalSvg && (
                   <button
                     type="button"
                     className="builder-chat__rejected-preview-toggle builder-chat__preview-expand"
@@ -3940,21 +4552,30 @@ export function CircuitBuilderChat({
                 )}
               </div>
               <div className="builder-chat__preview" data-testid="preview-builder-proposal">
-                {proposalSvg
+                {mayShowProposalPreview && proposalSvg
                   ? <div className="builder-chat__svg" dangerouslySetInnerHTML={{ __html: proposalSvg }} />
-                  : <div className="builder-chat__preview-empty" data-testid="status-builder-preview-error">Preview unavailable until the proposal is valid.</div>}
+                  : <div className="builder-chat__preview-empty" data-testid="status-builder-preview-error">
+                    {reviewSession
+                      ? reviewSession.phase === 'ready'
+                        ? 'Run the structural review first. The generated drawing remains hidden until Gemini returns a structurally valid candidate.'
+                        : reviewSession.phase === 'findings'
+                          ? 'The drawing stays hidden while findings are being sent back to Gemini.'
+                          : 'Preview unavailable until the returned proposal can be rendered.' 
+                      : 'Preview unavailable until the proposal is valid.'}
+                  </div>}
               </div>
-              <div className={`builder-chat__validation${proposalValidation?.errors.length ? ' has-errors' : proposalValidation?.warnings.length ? ' has-warnings' : ' is-valid'}`} data-testid="status-builder-validation">
-                {proposalStructuralErrors.length > 0 && (
+              {(!reviewSession || reviewSession.phase !== 'ready') && (
+                <div className={`builder-chat__validation${displayedProposalValidation?.errors.length ? ' has-errors' : displayedProposalValidation?.warnings.length ? ' has-warnings' : ' is-valid'}`} data-testid="status-builder-validation">
+                {displayedStructuralErrors.length > 0 && (
                   <div className="builder-chat__validation-group is-error">
                     <strong>Blocking pin or wire findings</strong>
-                    <ul>{proposalStructuralErrors.map((item, index) => <li className="is-error" key={`structural-${index}`}>{item}</li>)}</ul>
+                    <ul>{displayedStructuralErrors.map((item, index) => <li className="is-error" key={`structural-${index}`}>{item}</li>)}</ul>
                   </div>
                 )}
-                {proposalTopologyErrors.length > 0 && (
+                {displayedTopologyErrors.length > 0 && (
                   <div className="builder-chat__validation-group is-error">
                     <strong>Blocking circuit connection findings</strong>
-                    <ul>{proposalTopologyErrors.map((item, index) => <li className="is-error" key={`topology-error-${index}`}>{item}</li>)}</ul>
+                    <ul>{displayedTopologyErrors.map((item, index) => <li className="is-error" key={`topology-error-${index}`}>{item}</li>)}</ul>
                   </div>
                 )}
                 {isExternalCircuitFixProposal && (
@@ -3963,25 +4584,27 @@ export function CircuitBuilderChat({
                   </div>
                 )}
                 {!isExternalCircuitFixProposal &&
-                  !proposalStructuralErrors.length &&
-                  !proposalTopologyErrors.length &&
-                  !proposalTopologyWarnings.length &&
-                  !proposalLayoutWarnings.length && (
+                  !displayedStructuralErrors.length &&
+                  !displayedTopologyErrors.length &&
+                  !displayedTopologyWarnings.length &&
+                  !displayedLayoutWarnings.length && (
                   <div className="builder-chat__validation-group">
-                    <CheckCircle2 aria-hidden="true" />
-                    <strong>Pin and wire structure passed; no tested direct short was detected.</strong>
+                    {displayedProposalValidation ? <CheckCircle2 aria-hidden="true" /> : null}
+                    <strong>{displayedProposalValidation
+                      ? 'Pin and wire structure passed; no tested direct short was detected.'
+                      : 'Structural findings are not available yet.'}</strong>
                   </div>
                 )}
-                {proposalTopologyWarnings.length > 0 && (
+                {displayedTopologyWarnings.length > 0 && (
                   <div className="builder-chat__validation-group is-topology">
                     <strong>Circuit connection warnings</strong>
-                    <ul>{proposalTopologyWarnings.map((item, index) => <li key={`topology-warning-${index}`}>{item}</li>)}</ul>
+                    <ul>{displayedTopologyWarnings.map((item, index) => <li key={`topology-warning-${index}`}>{item}</li>)}</ul>
                   </div>
                 )}
-                {proposalLayoutWarnings.length > 0 && (
+                {displayedLayoutWarnings.length > 0 && (
                   <div className="builder-chat__validation-group">
                     <strong>Pin, wire, and drawing findings</strong>
-                    <ul>{proposalLayoutWarnings.map((item, index) => <li key={`layout-warning-${index}`}>{item}</li>)}</ul>
+                    <ul>{displayedLayoutWarnings.map((item, index) => <li key={`layout-warning-${index}`}>{item}</li>)}</ul>
                   </div>
                 )}
                 {proposalError && <p>{proposalError}</p>}
@@ -3989,7 +4612,8 @@ export function CircuitBuilderChat({
                   ? 'User-provided corrections are shown without structural pass/fail checks. Review them before applying.'
                   : 'Structural checks apply to AI-generated Build proposals only. They do not simulate the circuit or prove electrical correctness or safety.'}</p>
               </div>
-              <div className="builder-chat__quality-review" data-testid="panel-proposal-quality-review">
+              )}
+              {!reviewSession && <div className="builder-chat__quality-review" data-testid="panel-proposal-quality-review">
                 <strong>Intent and readability review</strong>
                 {proposalQualityReview.kind === 'loading' && (
                   <div className="builder-chat__quality-review-loading">
@@ -4089,14 +4713,175 @@ export function CircuitBuilderChat({
                 {proposalQualityReview.kind === 'idle' && (
                   <p>Review not started.</p>
                 )}
-              </div>
+              </div>}
+              {reviewSession && (
+                <section
+                  className="builder-chat__review-loop"
+                  aria-label="CircuitSpec review loop"
+                  data-testid="panel-circuitspec-review-loop"
+                >
+                  <div className="builder-chat__review-loop-heading">
+                    <div>
+                      <strong>Review this CircuitSpec</strong>
+                      <span>
+                        {reviewSession.phase === 'ready'
+                          ? 'Ready for review'
+                          : reviewSession.phase === 'findings'
+                            ? 'CircuitDraw report'
+                            : reviewSession.phase === 'visual-review'
+                              ? 'Visual report available'
+                              : 'Structural checks passed'}
+                      </span>
+                    </div>
+                  </div>
+                  <p className="builder-chat__review-loop-note">
+                    CircuitDraw checks structure and connections. Groq Vision only comments on the drawing appearance. Neither is electrical simulation or safety certification.
+                  </p>
+                  <details className="builder-chat__review-goals">
+                    <summary>Original request and design goals</summary>
+                    <p>{reviewSession.originalRequest}</p>
+                    {reviewSession.designBrief.goal && (
+                      <p><strong>Goal:</strong> {reviewSession.designBrief.goal}</p>
+                    )}
+                    {reviewSession.designBrief.requirements.length > 0 && (
+                      <ul>{reviewSession.designBrief.requirements.map((item, index) => <li key={`review-goal-${index}`}>{item}</li>)}</ul>
+                    )}
+                  </details>
+
+                  {reviewSession.phase === 'ready' && (
+                    <button
+                      type="button"
+                      className="builder-chat__review-primary"
+                      onClick={readyForReview}
+                      disabled={reviewContinuationPending || visionReviewPending || requestCycleActive}
+                      data-testid="button-ready-for-review"
+                    >
+                      Ready for review
+                    </button>
+                  )}
+
+                  {reviewSession.phase === 'findings' && (
+                    <button
+                      type="button"
+                      className="builder-chat__review-primary"
+                      onClick={() => void submitReviewReport()}
+                      disabled={
+                        !reviewSession.validation ||
+                        reviewContinuationPending ||
+                        visionReviewPending ||
+                        requestCycleActive
+                      }
+                      data-testid="button-submit-report-to-gemini"
+                    >
+                      {reviewContinuationPending ? 'Gemini is editing…' : 'Submit report to Gemini'}
+                    </button>
+                  )}
+
+                  {['preview', 'visual-review'].includes(reviewSession.phase) && (
+                    <>
+                      <button
+                        type="button"
+                        className="builder-chat__review-secondary"
+                        onClick={() => void createReviewImage()}
+                        disabled={!proposalSvg || reviewContinuationPending || visionReviewPending}
+                        data-testid="button-create-review-image"
+                      >
+                        Create image
+                      </button>
+                      {reviewImageDataUrl && (
+                        <div className="builder-chat__review-image">
+                          <img src={reviewImageDataUrl} alt="Rendered CircuitSpec for optional visual review" />
+                          <button
+                            type="button"
+                            className="builder-chat__review-secondary"
+                            onClick={() => void submitVisionReview()}
+                            disabled={reviewContinuationPending || visionReviewPending}
+                            data-testid="button-send-image-to-groq"
+                          >
+                            {visionReviewPending ? 'Groq Vision is reviewing…' : 'Send image to Groq Vision'}
+                          </button>
+                        </div>
+                      )}
+                      {reviewSession.visionReview && (
+                        <div className="builder-chat__vision-report" data-testid="panel-groq-vision-report">
+                          <div className="builder-chat__vision-report-heading">
+                            <strong>
+                              {reviewSession.visionReview.verdict === 'good'
+                                ? 'Visual review: looks good'
+                                : reviewSession.visionReview.verdict === 'needs_improvement'
+                                  ? 'Visual review: improvements suggested'
+                                  : 'Visual review: uncertain'}
+                            </strong>
+                            {reviewSession.visionModel && <span>{reviewSession.visionModel}</span>}
+                          </div>
+                          <p>{reviewSession.visionReview.summary}</p>
+                          <dl className="builder-chat__vision-scores">
+                            {([
+                              ['Readability', reviewSession.visionReview.scores.readability],
+                              ['Layout and spacing', reviewSession.visionReview.scores.layout_and_spacing],
+                              ['Electrical conventions', reviewSession.visionReview.scores.electrical_conventions],
+                              ['Connection clarity', reviewSession.visionReview.scores.connection_clarity],
+                              ['Overall finish', reviewSession.visionReview.scores.overall_finish],
+                            ] as const).map(([label, score]) => (
+                              <div key={label}><dt>{label}</dt><dd>{score}/5</dd></div>
+                            ))}
+                          </dl>
+                          {reviewSession.visionReview.strengths.length > 0 && (
+                            <div><strong>Strengths</strong><ul>{reviewSession.visionReview.strengths.map((item, index) => <li key={`vision-strength-${index}`}>{item}</li>)}</ul></div>
+                          )}
+                          {reviewSession.visionReview.findings.length > 0 && (
+                            <div>
+                              <strong>Visual findings</strong>
+                              <ul>{reviewSession.visionReview.findings.map((item, index) => (
+                                <li key={`vision-finding-${index}`}>
+                                  <b>{item.severity} · {item.category}:</b> {item.observation}
+                                  {item.recommendation && <span> Recommendation: {item.recommendation}</span>}
+                                </li>
+                              ))}</ul>
+                            </div>
+                          )}
+                          {reviewSession.visionReview.uncertainties.length > 0 && (
+                            <div><strong>Uncertainties</strong><ul>{reviewSession.visionReview.uncertainties.map((item, index) => <li key={`vision-uncertainty-${index}`}>{item}</li>)}</ul></div>
+                          )}
+                          <p className="builder-chat__review-loop-note">
+                            This is visual feedback only. It does not override CircuitDraw findings or establish electrical correctness, simulation, or safety.
+                          </p>
+                          <button
+                            type="button"
+                            className="builder-chat__review-primary"
+                            onClick={() => void submitReviewReport()}
+                            disabled={reviewContinuationPending || visionReviewPending || requestCycleActive}
+                            data-testid="button-send-report-to-gemini"
+                          >
+                            {reviewContinuationPending ? 'Gemini is editing…' : 'Send report to Gemini'}
+                          </button>
+                        </div>
+                      )}
+                    </>
+                  )}
+
+                  {(reviewContinuationPending || visionReviewPending) && (
+                    <div className="builder-chat__review-pending" role="status" aria-live="polite">
+                      {reviewContinuationPending
+                        ? 'Gemini is working from the active CircuitSpec and the report above.'
+                        : 'Groq Vision is reviewing the image you chose to send.'}
+                      <button type="button" className="builder-chat__text-link" onClick={stopCircuitReview} data-testid="button-stop-circuit-review">Stop review</button>
+                    </div>
+                  )}
+                  {(reviewLoopError || reviewImageError || reviewSession.visionError) && (
+                    <p className="builder-chat__review-error" role="alert" data-testid="status-circuit-review-error">
+                      {reviewLoopError || reviewImageError || reviewSession.visionError}
+                    </p>
+                  )}
+                </section>
+              )}
               <div className="builder-chat__proposal-actions">
-                <button type="button" className="builder-chat__text-link is-muted" onClick={discardProposal} data-testid="button-discard-proposal-link">Discard</button>
+                <button type="button" className="builder-chat__text-link is-muted" onClick={discardProposal} disabled={reviewContinuationPending || visionReviewPending} data-testid="button-discard-proposal-link">Discard</button>
                 <button
                   type="button"
                   className="builder-chat__apply"
-                  disabled={!proposalSvg || proposalQualityReview.kind === 'loading' || repairLessonMutation.isPending}
-                  onClick={applyProposal}
+                  disabled={!proposalSvg || !reviewCanApply || reviewContinuationPending || proposalQualityReview.kind === 'loading' || repairLessonMutation.isPending}
+                  onClick={() => applyProposal()}
                   data-testid="button-apply-proposal"
                 >
                   <Check aria-hidden="true" /> {proposalQualityReview.kind === 'loading'
@@ -4108,6 +4893,8 @@ export function CircuitBuilderChat({
               </div>
               <p className="builder-chat__proposal-note">{isExternalCircuitFixProposal
                 ? 'Applying replaces the current workbench drawing with this corrected CircuitSpec. No AI repair runs; a generalized lesson may already be available to all users. '
+                : reviewSession
+                  ? 'Apply is explicit and remains disabled until the returned proposal passes structural checks. Visual review is optional; its findings are advisory. If the workbench changed while this proposal was staged, a confirmation will be required.'
                 : proposalRepairLesson
                   ? 'Applying this repair saves a reusable, generalized lesson when the correction can help other users. '
                   : ''}The workbench drawing stays unchanged until you choose. Structural checks block only AI-generated Build proposals; user-authored designs are not checked. Structural and AI reviews do not prove circuit behavior, component ratings, or safety.</p>
@@ -4197,6 +4984,41 @@ export function CircuitBuilderChat({
         onOpenChange={setComponentLibraryOpen}
         onSelect={prepareComponentPrompt}
       />
+      <Dialog
+        open={applyChangedWorkbenchOpen}
+        onOpenChange={setApplyChangedWorkbenchOpen}
+      >
+        <DialogContent className="builder-chat__clear-dialog" data-testid="dialog-replace-changed-workbench">
+          <DialogHeader>
+            <DialogTitle className="builder-chat__clear-title">Replace the changed workbench?</DialogTitle>
+            <DialogDescription className="builder-chat__clear-description">
+              The active workbench changed after this proposal was staged
+              {hasUnappliedJsonEdits ? ', or it contains unapplied JSON edits' : ''}. Applying will replace those changes with the staged CircuitSpec. Cancel to keep the workbench as it is.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="builder-chat__clear-footer">
+            <button
+              type="button"
+              className="builder-chat__clear-cancel"
+              onClick={() => setApplyChangedWorkbenchOpen(false)}
+              data-testid="button-cancel-replace-workbench"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              className="builder-chat__clear-confirm"
+              onClick={() => {
+                setApplyChangedWorkbenchOpen(false);
+                applyProposal(true);
+              }}
+              data-testid="button-confirm-replace-workbench"
+            >
+              Replace workbench
+            </button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       <Dialog
         open={!!historyDeleteTarget}
         onOpenChange={(open) => {

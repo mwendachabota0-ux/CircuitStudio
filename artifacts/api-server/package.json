@@ -19,6 +19,7 @@
     "@workspace/circuit-document": "workspace:*",
     "@workspace/circuit-geometry": "workspace:*",
     "@workspace/db": "workspace:*",
+    "@workspace/groq-vision-review": "workspace:*",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "drizzle-orm": "catalog:",

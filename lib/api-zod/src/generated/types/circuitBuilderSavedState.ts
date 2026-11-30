@@ -7,6 +7,7 @@
  */
 import type { CircuitBuilderHistoryMessage } from './circuitBuilderHistoryMessage';
 import type { CircuitBuilderRepairRecoveryState } from './circuitBuilderRepairRecoveryState';
+import type { CircuitBuilderReviewLoopSession } from './circuitBuilderReviewLoopSession';
 import type { CircuitDesignBrief } from './circuitDesignBrief';
 
 export interface CircuitBuilderSavedState {
@@ -18,4 +19,5 @@ export interface CircuitBuilderSavedState {
      */
   messages: CircuitBuilderHistoryMessage[];
   repair?: CircuitBuilderRepairRecoveryState;
+  reviewSession?: CircuitBuilderReviewLoopSession;
 }

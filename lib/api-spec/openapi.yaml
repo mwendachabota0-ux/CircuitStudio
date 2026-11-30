@@ -322,6 +322,55 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiError"
+  /circuit-builder/vision-review:
+    post:
+      operationId: reviewCircuitBuilderImage
+      tags: [tutor]
+      summary: Review a rendered circuit image with Groq Vision
+      description: Runs the existing Playground visual-review flow for a signed-in Circuit Studio user. This is a visual critique, not electrical validation or safety certification.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CircuitVisionReviewInput"
+      responses:
+        "200":
+          description: Structured visual review
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CircuitVisionReviewResponse"
+        "400":
+          description: Image or review context is invalid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "401":
+          description: Authentication is required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "413":
+          description: Processed image exceeds the size limit
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "429":
+          description: Groq is rate limiting requests
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "503":
+          description: Groq is not configured
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
   /circuit-builder/memories:
     get:
       operationId: listCircuitBuilderMemories
@@ -1050,7 +1099,136 @@ components:
           maxLength: 500
         spec:
           $ref: "#/components/schemas/CircuitSpec"
+        topology:
+          $ref: "#/components/schemas/CircuitTopology"
       required: [summary, spec]
+      additionalProperties: false
+    CircuitVisionReviewInput:
+      type: object
+      properties:
+        image:
+          type: string
+          maxLength: 12000000
+          description: PNG, JPEG, or WebP data URL; decoded images are limited to 8 MiB.
+        context:
+          type: string
+          maxLength: 12000
+      required: [image]
+      additionalProperties: false
+    CircuitVisionReviewFinding:
+      type: object
+      properties:
+        severity:
+          type: string
+          enum: [critical, major, minor, note]
+        category:
+          type: string
+          maxLength: 120
+        observation:
+          type: string
+          maxLength: 1200
+        recommendation:
+          type: string
+          maxLength: 1200
+      required: [severity, category, observation, recommendation]
+      additionalProperties: false
+    CircuitVisionReview:
+      type: object
+      properties:
+        verdict:
+          type: string
+          enum: [good, needs_improvement, uncertain]
+        summary:
+          type: string
+          maxLength: 3000
+        scores:
+          type: object
+          properties:
+            readability:
+              type: integer
+              minimum: 1
+              maximum: 5
+            layout_and_spacing:
+              type: integer
+              minimum: 1
+              maximum: 5
+            electrical_conventions:
+              type: integer
+              minimum: 1
+              maximum: 5
+            connection_clarity:
+              type: integer
+              minimum: 1
+              maximum: 5
+            overall_finish:
+              type: integer
+              minimum: 1
+              maximum: 5
+          required:
+            - readability
+            - layout_and_spacing
+            - electrical_conventions
+            - connection_clarity
+            - overall_finish
+          additionalProperties: false
+        strengths:
+          type: array
+          maxItems: 30
+          items:
+            type: string
+            maxLength: 1000
+        findings:
+          type: array
+          maxItems: 40
+          items:
+            $ref: "#/components/schemas/CircuitVisionReviewFinding"
+        uncertainties:
+          type: array
+          maxItems: 30
+          items:
+            type: string
+            maxLength: 1000
+      required: [verdict, summary, scores, strengths, findings, uncertainties]
+      additionalProperties: false
+    CircuitVisionReviewResponse:
+      type: object
+      properties:
+        model:
+          type: string
+          maxLength: 128
+        imageBytes:
+          type: integer
+          minimum: 0
+          maximum: 8388608
+        review:
+          $ref: "#/components/schemas/CircuitVisionReview"
+      required: [model, imageBytes, review]
+      additionalProperties: false
+    CircuitBuilderReviewLoopSession:
+      type: object
+      properties:
+        originalRequest:
+          type: string
+          maxLength: 3000
+        designBrief:
+          $ref: "#/components/schemas/CircuitDesignBrief"
+        phase:
+          type: string
+          enum: [ready, findings, preview, visual-review]
+        validation:
+          $ref: "#/components/schemas/CircuitBuilderRepairValidation"
+        visionReview:
+          $ref: "#/components/schemas/CircuitVisionReview"
+        visionModel:
+          type: string
+          maxLength: 128
+        visionError:
+          type: string
+          maxLength: 1000
+        workbenchBaseFingerprint:
+          type: string
+          maxLength: 128
+      required: [originalRequest, designBrief, phase]
       additionalProperties: false
     CircuitPinReference:
       type: object
@@ -1556,6 +1734,8 @@ components:
             $ref: "#/components/schemas/CircuitBuilderHistoryMessage"
         repair:
           $ref: "#/components/schemas/CircuitBuilderRepairRecoveryState"
+        reviewSession:
+          $ref: "#/components/schemas/CircuitBuilderReviewLoopSession"
       required: [brief, aiBrief, messages]
       additionalProperties: false
     CircuitBuilderHistorySession:

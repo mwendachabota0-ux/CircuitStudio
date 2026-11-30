@@ -23,5 +23,9 @@ export interface CircuitBuilderHistoryMessage {
     /** @maxItems 2 */
     suggestedActions?: CircuitBuilderSuggestedAction[];
     buildApprovalRequest?: boolean;
+    /** @maxLength 30000 */
+    playgroundCircuitSpec?: string;
+    /** @maxLength 30000 */
+    playgroundCircuitReply?: string;
 }
 //# sourceMappingURL=circuitBuilderHistoryMessage.d.ts.map

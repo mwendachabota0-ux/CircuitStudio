@@ -239,6 +239,19 @@ export interface CircuitBuildChatInput {
   brief?: CircuitDesignBrief;
 }
 
+export interface PlaygroundCircuitBuildInput {
+  /**
+     * @minLength 1
+     * @maxLength 30000
+     */
+  description: string;
+}
+
+export interface PlaygroundCircuitBuildResponse {
+  /** @maxLength 30000 */
+  reply: string;
+}
+
 export interface CircuitPinReference {
   /**
      * @minLength 1
@@ -289,6 +302,152 @@ export interface CircuitBuilderSavedProposal {
      */
   summary: string;
   spec: CircuitSpec;
+  topology?: CircuitTopology;
+}
+
+export interface CircuitVisionReviewInput {
+  /**
+     * PNG, JPEG, or WebP data URL; decoded images are limited to 8 MiB.
+     * @maxLength 12000000
+     */
+  image: string;
+  /** @maxLength 12000 */
+  context?: string;
+}
+
+export type CircuitVisionReviewFindingSeverity = typeof CircuitVisionReviewFindingSeverity[keyof typeof CircuitVisionReviewFindingSeverity];
+
+
+export const CircuitVisionReviewFindingSeverity = {
+  critical: 'critical',
+  major: 'major',
+  minor: 'minor',
+  note: 'note',
+} as const;
+
+export interface CircuitVisionReviewFinding {
+  severity: CircuitVisionReviewFindingSeverity;
+  /** @maxLength 120 */
+  category: string;
+  /** @maxLength 1200 */
+  observation: string;
+  /** @maxLength 1200 */
+  recommendation: string;
+}
+
+export type CircuitVisionReviewVerdict = typeof CircuitVisionReviewVerdict[keyof typeof CircuitVisionReviewVerdict];
+
+
+export const CircuitVisionReviewVerdict = {
+  good: 'good',
+  needs_improvement: 'needs_improvement',
+  uncertain: 'uncertain',
+} as const;
+
+export type CircuitVisionReviewScores = {
+  /**
+     * @minimum 1
+     * @maximum 5
+     */
+  readability: number;
+  /**
+     * @minimum 1
+     * @maximum 5
+     */
+  layout_and_spacing: number;
+  /**
+     * @minimum 1
+     * @maximum 5
+     */
+  electrical_conventions: number;
+  /**
+     * @minimum 1
+     * @maximum 5
+     */
+  connection_clarity: number;
+  /**
+     * @minimum 1
+     * @maximum 5
+     */
+  overall_finish: number;
+};
+
+export interface CircuitVisionReview {
+  verdict: CircuitVisionReviewVerdict;
+  /** @maxLength 3000 */
+  summary: string;
+  scores: CircuitVisionReviewScores;
+  /**
+     * @maxItems 30
+     * @items.maxLength 1000
+     */
+  strengths: string[];
+  /** @maxItems 40 */
+  findings: CircuitVisionReviewFinding[];
+  /**
+     * @maxItems 30
+     * @items.maxLength 1000
+     */
+  uncertainties: string[];
+}
+
+export interface CircuitVisionReviewResponse {
+  /** @maxLength 128 */
+  model: string;
+  /**
+     * @minimum 0
+     * @maximum 8388608
+     */
+  imageBytes: number;
+  review: CircuitVisionReview;
+}
+
+export type CircuitBuilderReviewLoopSessionPhase = typeof CircuitBuilderReviewLoopSessionPhase[keyof typeof CircuitBuilderReviewLoopSessionPhase];
+
+
+export const CircuitBuilderReviewLoopSessionPhase = {
+  ready: 'ready',
+  findings: 'findings',
+  preview: 'preview',
+  'visual-review': 'visual-review',
+} as const;
+
+export interface CircuitBuilderRepairValidation {
+  /**
+     * @maxItems 40
+     * @items.maxLength 3000
+     */
+  errors: string[];
+  /**
+     * @maxItems 40
+     * @items.maxLength 3000
+     */
+  warnings: string[];
+  /**
+     * @maxItems 40
+     * @items.maxLength 3000
+     */
+  topologyErrors?: string[];
+  /**
+     * @maxItems 40
+     * @items.maxLength 3000
+     */
+  topologyWarnings?: string[];
+}
+
+export interface CircuitBuilderReviewLoopSession {
+  /** @maxLength 3000 */
+  originalRequest: string;
+  designBrief: CircuitDesignBrief;
+  phase: CircuitBuilderReviewLoopSessionPhase;
+  validation?: CircuitBuilderRepairValidation;
+  visionReview?: CircuitVisionReview;
+  /** @maxLength 128 */
+  visionModel?: string;
+  /** @maxLength 1000 */
+  visionError?: string;
+  /** @maxLength 128 */
+  workbenchBaseFingerprint?: string;
 }
 
 export interface CircuitBuilderSuggestedAction {
@@ -572,29 +731,6 @@ export interface CircuitBuilderHistoryMessage {
   playgroundCircuitReply?: string;
 }
 
-export interface CircuitBuilderRepairValidation {
-  /**
-     * @maxItems 40
-     * @items.maxLength 3000
-     */
-  errors: string[];
-  /**
-     * @maxItems 40
-     * @items.maxLength 3000
-     */
-  warnings: string[];
-  /**
-     * @maxItems 40
-     * @items.maxLength 3000
-     */
-  topologyErrors?: string[];
-  /**
-     * @maxItems 40
-     * @items.maxLength 3000
-     */
-  topologyWarnings?: string[];
-}
-
 export interface CircuitBuilderRepairRetryFeedback {
   /** @maxLength 3000 */
   message: string;
@@ -721,6 +857,7 @@ export interface CircuitBuilderSavedState {
      */
   messages: CircuitBuilderHistoryMessage[];
   repair?: CircuitBuilderRepairRecoveryState;
+  reviewSession?: CircuitBuilderReviewLoopSession;
 }
 
 export type CircuitBuilderHistorySessionMode = typeof CircuitBuilderHistorySessionMode[keyof typeof CircuitBuilderHistorySessionMode];

@@ -24,6 +24,9 @@
     },
     {
       "path": "../../lib/api-zod"
+    },
+    {
+      "path": "../../lib/groq-vision-review"
     }
   ]
 }

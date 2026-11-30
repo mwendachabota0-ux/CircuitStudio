@@ -199,6 +199,9 @@ importers:
       '@workspace/db':
         specifier: workspace:*
         version: link:../../lib/db
+      '@workspace/groq-vision-review':
+        specifier: workspace:*
+        version: link:../../lib/groq-vision-review
       cookie-parser:
         specifier: ^1.4.7
         version: 1.4.7
@@ -717,6 +720,12 @@ importers:
       drizzle-kit:
         specifier: ^0.31.11
         version: 0.31.11
+
+  lib/groq-vision-review:
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 25.9.9
 
   scripts:
     devDependencies:

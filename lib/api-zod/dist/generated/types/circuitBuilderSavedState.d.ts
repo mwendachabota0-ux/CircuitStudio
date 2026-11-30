@@ -7,6 +7,7 @@
  */
 import type { CircuitBuilderHistoryMessage } from './circuitBuilderHistoryMessage';
 import type { CircuitBuilderRepairRecoveryState } from './circuitBuilderRepairRecoveryState';
+import type { CircuitBuilderReviewLoopSession } from './circuitBuilderReviewLoopSession';
 import type { CircuitDesignBrief } from './circuitDesignBrief';
 export interface CircuitBuilderSavedState {
     brief: CircuitDesignBrief;
@@ -17,5 +18,6 @@ export interface CircuitBuilderSavedState {
        */
     messages: CircuitBuilderHistoryMessage[];
     repair?: CircuitBuilderRepairRecoveryState;
+    reviewSession?: CircuitBuilderReviewLoopSession;
 }
 //# sourceMappingURL=circuitBuilderSavedState.d.ts.map

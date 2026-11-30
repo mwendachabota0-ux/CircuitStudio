@@ -557,10 +557,10 @@ export declare const SearchCircuitSymbolsResponse: zod.ZodObject<{
         pinCount: zod.ZodNullable<zod.ZodNumber>;
         extends: zod.ZodOptional<zod.ZodString>;
     }, "strip", zod.ZodTypeAny, {
+        description: string;
         id: string;
         name: string;
         library: string;
-        description: string;
         shortDescription: string;
         longDescription: string;
         keywords: string;
@@ -568,10 +568,10 @@ export declare const SearchCircuitSymbolsResponse: zod.ZodObject<{
         pinCount: number | null;
         extends?: string | undefined;
     }, {
+        description: string;
         id: string;
         name: string;
         library: string;
-        description: string;
         shortDescription: string;
         longDescription: string;
         keywords: string;
@@ -587,10 +587,10 @@ export declare const SearchCircuitSymbolsResponse: zod.ZodObject<{
     libraries: string[];
     families: string[];
     results: {
+        description: string;
         id: string;
         name: string;
         library: string;
-        description: string;
         shortDescription: string;
         longDescription: string;
         keywords: string;
@@ -606,10 +606,10 @@ export declare const SearchCircuitSymbolsResponse: zod.ZodObject<{
     libraries: string[];
     families: string[];
     results: {
+        description: string;
         id: string;
         name: string;
         library: string;
-        description: string;
         shortDescription: string;
         longDescription: string;
         keywords: string;
@@ -3881,6 +3881,184 @@ export declare const ChatWithCircuitBuilderResponse: zod.ZodObject<{
     buildApprovalRequested?: boolean | undefined;
 }>;
 /**
+ * Sends an explicitly approved circuit build description through the signed-in Gemini tool flow and returns its text response without applying it to the workbench.
+ * @summary Generate a copyable circuit spec with the Playground engine
+ */
+export declare const generatePlaygroundCircuitSpecBodyDescriptionMax = 30000;
+export declare const GeneratePlaygroundCircuitSpecBody: zod.ZodObject<{
+    description: zod.ZodString;
+}, "strip", zod.ZodTypeAny, {
+    description: string;
+}, {
+    description: string;
+}>;
+export declare const generatePlaygroundCircuitSpecResponseReplyMax = 30000;
+export declare const GeneratePlaygroundCircuitSpecResponse: zod.ZodObject<{
+    reply: zod.ZodString;
+}, "strip", zod.ZodTypeAny, {
+    reply: string;
+}, {
+    reply: string;
+}>;
+/**
+ * Runs the existing Playground visual-review flow for a signed-in Circuit Studio user. This is a visual critique, not electrical validation or safety certification.
+ * @summary Review a rendered circuit image with Groq Vision
+ */
+export declare const reviewCircuitBuilderImageBodyImageMax = 12000000;
+export declare const reviewCircuitBuilderImageBodyContextMax = 12000;
+export declare const ReviewCircuitBuilderImageBody: zod.ZodObject<{
+    image: zod.ZodString;
+    context: zod.ZodOptional<zod.ZodString>;
+}, "strip", zod.ZodTypeAny, {
+    image: string;
+    context?: string | undefined;
+}, {
+    image: string;
+    context?: string | undefined;
+}>;
+export declare const reviewCircuitBuilderImageResponseModelMax = 128;
+export declare const reviewCircuitBuilderImageResponseImageBytesMin = 0;
+export declare const reviewCircuitBuilderImageResponseImageBytesMax = 8388608;
+export declare const reviewCircuitBuilderImageResponseReviewSummaryMax = 3000;
+export declare const reviewCircuitBuilderImageResponseReviewScoresReadabilityMax = 5;
+export declare const reviewCircuitBuilderImageResponseReviewScoresLayoutAndSpacingMax = 5;
+export declare const reviewCircuitBuilderImageResponseReviewScoresElectricalConventionsMax = 5;
+export declare const reviewCircuitBuilderImageResponseReviewScoresConnectionClarityMax = 5;
+export declare const reviewCircuitBuilderImageResponseReviewScoresOverallFinishMax = 5;
+export declare const reviewCircuitBuilderImageResponseReviewStrengthsItemMax = 1000;
+export declare const reviewCircuitBuilderImageResponseReviewStrengthsMax = 30;
+export declare const reviewCircuitBuilderImageResponseReviewFindingsItemCategoryMax = 120;
+export declare const reviewCircuitBuilderImageResponseReviewFindingsItemObservationMax = 1200;
+export declare const reviewCircuitBuilderImageResponseReviewFindingsItemRecommendationMax = 1200;
+export declare const reviewCircuitBuilderImageResponseReviewFindingsMax = 40;
+export declare const reviewCircuitBuilderImageResponseReviewUncertaintiesItemMax = 1000;
+export declare const reviewCircuitBuilderImageResponseReviewUncertaintiesMax = 30;
+export declare const ReviewCircuitBuilderImageResponse: zod.ZodObject<{
+    model: zod.ZodString;
+    imageBytes: zod.ZodNumber;
+    review: zod.ZodObject<{
+        verdict: zod.ZodEnum<["good", "needs_improvement", "uncertain"]>;
+        summary: zod.ZodString;
+        scores: zod.ZodObject<{
+            readability: zod.ZodNumber;
+            layout_and_spacing: zod.ZodNumber;
+            electrical_conventions: zod.ZodNumber;
+            connection_clarity: zod.ZodNumber;
+            overall_finish: zod.ZodNumber;
+        }, "strip", zod.ZodTypeAny, {
+            readability: number;
+            layout_and_spacing: number;
+            electrical_conventions: number;
+            connection_clarity: number;
+            overall_finish: number;
+        }, {
+            readability: number;
+            layout_and_spacing: number;
+            electrical_conventions: number;
+            connection_clarity: number;
+            overall_finish: number;
+        }>;
+        strengths: zod.ZodArray<zod.ZodString, "many">;
+        findings: zod.ZodArray<zod.ZodObject<{
+            severity: zod.ZodEnum<["critical", "major", "minor", "note"]>;
+            category: zod.ZodString;
+            observation: zod.ZodString;
+            recommendation: zod.ZodString;
+        }, "strip", zod.ZodTypeAny, {
+            category: string;
+            severity: "critical" | "major" | "minor" | "note";
+            observation: string;
+            recommendation: string;
+        }, {
+            category: string;
+            severity: "critical" | "major" | "minor" | "note";
+            observation: string;
+            recommendation: string;
+        }>, "many">;
+        uncertainties: zod.ZodArray<zod.ZodString, "many">;
+    }, "strip", zod.ZodTypeAny, {
+        summary: string;
+        verdict: "good" | "needs_improvement" | "uncertain";
+        scores: {
+            readability: number;
+            layout_and_spacing: number;
+            electrical_conventions: number;
+            connection_clarity: number;
+            overall_finish: number;
+        };
+        strengths: string[];
+        findings: {
+            category: string;
+            severity: "critical" | "major" | "minor" | "note";
+            observation: string;
+            recommendation: string;
+        }[];
+        uncertainties: string[];
+    }, {
+        summary: string;
+        verdict: "good" | "needs_improvement" | "uncertain";
+        scores: {
+            readability: number;
+            layout_and_spacing: number;
+            electrical_conventions: number;
+            connection_clarity: number;
+            overall_finish: number;
+        };
+        strengths: string[];
+        findings: {
+            category: string;
+            severity: "critical" | "major" | "minor" | "note";
+            observation: string;
+            recommendation: string;
+        }[];
+        uncertainties: string[];
+    }>;
+}, "strip", zod.ZodTypeAny, {
+    model: string;
+    imageBytes: number;
+    review: {
+        summary: string;
+        verdict: "good" | "needs_improvement" | "uncertain";
+        scores: {
+            readability: number;
+            layout_and_spacing: number;
+            electrical_conventions: number;
+            connection_clarity: number;
+            overall_finish: number;
+        };
+        strengths: string[];
+        findings: {
+            category: string;
+            severity: "critical" | "major" | "minor" | "note";
+            observation: string;
+            recommendation: string;
+        }[];
+        uncertainties: string[];
+    };
+}, {
+    model: string;
+    imageBytes: number;
+    review: {
+        summary: string;
+        verdict: "good" | "needs_improvement" | "uncertain";
+        scores: {
+            readability: number;
+            layout_and_spacing: number;
+            electrical_conventions: number;
+            connection_clarity: number;
+            overall_finish: number;
+        };
+        strengths: string[];
+        findings: {
+            category: string;
+            severity: "critical" | "major" | "minor" | "note";
+            observation: string;
+            recommendation: string;
+        }[];
+        uncertainties: string[];
+    };
+}>;
+/**
  * @summary List saved Circuit Studio assumptions
  */
 export declare const listCircuitBuilderMemoriesResponseContentMax = 300;
@@ -4962,6 +5140,7 @@ export declare const SaveCircuitBuilderRepairLessonBody: zod.ZodUnion<[zod.ZodOb
     findings: zod.ZodArray<zod.ZodString, "many">;
     context: zod.ZodOptional<zod.ZodString>;
 }, "strip", zod.ZodTypeAny, {
+    findings: string[];
     kind: "learn";
     beforeSpec: {
         title: string;
@@ -5095,9 +5274,9 @@ export declare const SaveCircuitBuilderRepairLessonBody: zod.ZodUnion<[zod.ZodOb
         width?: number | undefined;
         height?: number | undefined;
     };
-    findings: string[];
     context?: string | undefined;
 }, {
+    findings: string[];
     kind: "learn";
     beforeSpec: {
         title: string;
@@ -5231,7 +5410,6 @@ export declare const SaveCircuitBuilderRepairLessonBody: zod.ZodUnion<[zod.ZodOb
         width?: number | undefined;
         height?: number | undefined;
     };
-    findings: string[];
     context?: string | undefined;
 }>]>;
 export declare const saveCircuitBuilderRepairLessonResponseLessonMax = 300;
@@ -5339,6 +5517,8 @@ export declare const listCircuitBuilderHistoryResponseSavedMessagesItemSuggested
 export declare const listCircuitBuilderHistoryResponseSavedMessagesItemSuggestedActionsItemPromptMax = 1000;
 export declare const listCircuitBuilderHistoryResponseSavedMessagesItemSuggestedActionsItemReplyToMax = 300;
 export declare const listCircuitBuilderHistoryResponseSavedMessagesItemSuggestedActionsMax = 2;
+export declare const listCircuitBuilderHistoryResponseSavedMessagesItemPlaygroundCircuitSpecMax = 30000;
+export declare const listCircuitBuilderHistoryResponseSavedMessagesItemPlaygroundCircuitReplyMax = 30000;
 export declare const listCircuitBuilderHistoryResponseSavedMessagesMax = 60;
 export declare const listCircuitBuilderHistoryResponseSavedRepairProposalSummaryMax = 500;
 export declare const listCircuitBuilderHistoryResponseSavedRepairProposalSpecElementsItemFromMin = 2;
@@ -5366,6 +5546,15 @@ export declare const listCircuitBuilderHistoryResponseSavedRepairProposalSpecEle
 export declare const listCircuitBuilderHistoryResponseSavedRepairProposalSpecElementsItemLabelNudgeMax = 2;
 export declare const listCircuitBuilderHistoryResponseSavedRepairProposalSpecElementsItemLabelAtMin = 2;
 export declare const listCircuitBuilderHistoryResponseSavedRepairProposalSpecElementsItemLabelAtMax = 2;
+export declare const listCircuitBuilderHistoryResponseSavedRepairProposalTopologyNetsItemIdMax = 128;
+export declare const listCircuitBuilderHistoryResponseSavedRepairProposalTopologyNetsItemPinsItemElementIdMax = 128;
+export declare const listCircuitBuilderHistoryResponseSavedRepairProposalTopologyNetsItemPinsItemPinMax = 128;
+export declare const listCircuitBuilderHistoryResponseSavedRepairProposalTopologyNetsItemPinsMin = 2;
+export declare const listCircuitBuilderHistoryResponseSavedRepairProposalTopologyNetsItemPinsMax = 1000;
+export declare const listCircuitBuilderHistoryResponseSavedRepairProposalTopologyNetsMax = 600;
+export declare const listCircuitBuilderHistoryResponseSavedRepairProposalTopologyUnconnectedPinsItemElementIdMax = 128;
+export declare const listCircuitBuilderHistoryResponseSavedRepairProposalTopologyUnconnectedPinsItemPinMax = 128;
+export declare const listCircuitBuilderHistoryResponseSavedRepairProposalTopologyUnconnectedPinsMax = 3000;
 export declare const listCircuitBuilderHistoryResponseSavedRepairProposalValidationErrorsItemMax = 3000;
 export declare const listCircuitBuilderHistoryResponseSavedRepairProposalValidationErrorsMax = 40;
 export declare const listCircuitBuilderHistoryResponseSavedRepairProposalValidationWarningsItemMax = 3000;
@@ -5528,6 +5717,39 @@ export declare const listCircuitBuilderHistoryResponseSavedRepairProposalRepairL
 export declare const listCircuitBuilderHistoryResponseSavedRepairProposalRepairLessonContentMax = 300;
 export declare const listCircuitBuilderHistoryResponseSavedRepairExternalFixDraftMax = 50000;
 export declare const listCircuitBuilderHistoryResponseSavedRepairComposerDraftMax = 10000;
+export declare const listCircuitBuilderHistoryResponseSavedReviewSessionOriginalRequestMax = 3000;
+export declare const listCircuitBuilderHistoryResponseSavedReviewSessionDesignBriefGoalMax = 1000;
+export declare const listCircuitBuilderHistoryResponseSavedReviewSessionDesignBriefRequirementsItemMax = 300;
+export declare const listCircuitBuilderHistoryResponseSavedReviewSessionDesignBriefRequirementsMax = 12;
+export declare const listCircuitBuilderHistoryResponseSavedReviewSessionDesignBriefAssumptionsItemMax = 300;
+export declare const listCircuitBuilderHistoryResponseSavedReviewSessionDesignBriefAssumptionsMax = 12;
+export declare const listCircuitBuilderHistoryResponseSavedReviewSessionDesignBriefOpenQuestionsItemMax = 300;
+export declare const listCircuitBuilderHistoryResponseSavedReviewSessionDesignBriefOpenQuestionsMax = 12;
+export declare const listCircuitBuilderHistoryResponseSavedReviewSessionValidationErrorsItemMax = 3000;
+export declare const listCircuitBuilderHistoryResponseSavedReviewSessionValidationErrorsMax = 40;
+export declare const listCircuitBuilderHistoryResponseSavedReviewSessionValidationWarningsItemMax = 3000;
+export declare const listCircuitBuilderHistoryResponseSavedReviewSessionValidationWarningsMax = 40;
+export declare const listCircuitBuilderHistoryResponseSavedReviewSessionValidationTopologyErrorsItemMax = 3000;
+export declare const listCircuitBuilderHistoryResponseSavedReviewSessionValidationTopologyErrorsMax = 40;
+export declare const listCircuitBuilderHistoryResponseSavedReviewSessionValidationTopologyWarningsItemMax = 3000;
+export declare const listCircuitBuilderHistoryResponseSavedReviewSessionValidationTopologyWarningsMax = 40;
+export declare const listCircuitBuilderHistoryResponseSavedReviewSessionVisionReviewSummaryMax = 3000;
+export declare const listCircuitBuilderHistoryResponseSavedReviewSessionVisionReviewScoresReadabilityMax = 5;
+export declare const listCircuitBuilderHistoryResponseSavedReviewSessionVisionReviewScoresLayoutAndSpacingMax = 5;
+export declare const listCircuitBuilderHistoryResponseSavedReviewSessionVisionReviewScoresElectricalConventionsMax = 5;
+export declare const listCircuitBuilderHistoryResponseSavedReviewSessionVisionReviewScoresConnectionClarityMax = 5;
+export declare const listCircuitBuilderHistoryResponseSavedReviewSessionVisionReviewScoresOverallFinishMax = 5;
+export declare const listCircuitBuilderHistoryResponseSavedReviewSessionVisionReviewStrengthsItemMax = 1000;
+export declare const listCircuitBuilderHistoryResponseSavedReviewSessionVisionReviewStrengthsMax = 30;
+export declare const listCircuitBuilderHistoryResponseSavedReviewSessionVisionReviewFindingsItemCategoryMax = 120;
+export declare const listCircuitBuilderHistoryResponseSavedReviewSessionVisionReviewFindingsItemObservationMax = 1200;
+export declare const listCircuitBuilderHistoryResponseSavedReviewSessionVisionReviewFindingsItemRecommendationMax = 1200;
+export declare const listCircuitBuilderHistoryResponseSavedReviewSessionVisionReviewFindingsMax = 40;
+export declare const listCircuitBuilderHistoryResponseSavedReviewSessionVisionReviewUncertaintiesItemMax = 1000;
+export declare const listCircuitBuilderHistoryResponseSavedReviewSessionVisionReviewUncertaintiesMax = 30;
+export declare const listCircuitBuilderHistoryResponseSavedReviewSessionVisionModelMax = 128;
+export declare const listCircuitBuilderHistoryResponseSavedReviewSessionVisionErrorMax = 1000;
+export declare const listCircuitBuilderHistoryResponseSavedReviewSessionWorkbenchBaseFingerprintMax = 128;
 export declare const listCircuitBuilderHistoryResponseCurrentSpecElementsItemFromMin = 2;
 export declare const listCircuitBuilderHistoryResponseCurrentSpecElementsItemFromMax = 2;
 export declare const listCircuitBuilderHistoryResponseCurrentSpecElementsItemToMin = 2;
@@ -5611,6 +5833,8 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                 replyTo?: string | undefined;
             }>, "many">>;
             buildApprovalRequest: zod.ZodOptional<zod.ZodBoolean>;
+            playgroundCircuitSpec: zod.ZodOptional<zod.ZodString>;
+            playgroundCircuitReply: zod.ZodOptional<zod.ZodString>;
         }, "strip", zod.ZodTypeAny, {
             id: string;
             role: "user" | "assistant";
@@ -5622,6 +5846,8 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                 replyTo?: string | undefined;
             }[] | undefined;
             buildApprovalRequest?: boolean | undefined;
+            playgroundCircuitSpec?: string | undefined;
+            playgroundCircuitReply?: string | undefined;
         }, {
             id: string;
             role: "user" | "assistant";
@@ -5633,6 +5859,8 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                 replyTo?: string | undefined;
             }[] | undefined;
             buildApprovalRequest?: boolean | undefined;
+            playgroundCircuitSpec?: string | undefined;
+            playgroundCircuitReply?: string | undefined;
         }>, "many">;
         repair: zod.ZodOptional<zod.ZodObject<{
             version: zod.ZodLiteral<1>;
@@ -6089,6 +6317,67 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                     width?: number | undefined;
                     height?: number | undefined;
                 }>;
+                topology: zod.ZodOptional<zod.ZodObject<{
+                    nets: zod.ZodArray<zod.ZodObject<{
+                        id: zod.ZodString;
+                        pins: zod.ZodArray<zod.ZodObject<{
+                            elementId: zod.ZodString;
+                            pin: zod.ZodString;
+                        }, "strip", zod.ZodTypeAny, {
+                            elementId: string;
+                            pin: string;
+                        }, {
+                            elementId: string;
+                            pin: string;
+                        }>, "many">;
+                    }, "strip", zod.ZodTypeAny, {
+                        id: string;
+                        pins: {
+                            elementId: string;
+                            pin: string;
+                        }[];
+                    }, {
+                        id: string;
+                        pins: {
+                            elementId: string;
+                            pin: string;
+                        }[];
+                    }>, "many">;
+                    unconnectedPins: zod.ZodArray<zod.ZodObject<{
+                        elementId: zod.ZodString;
+                        pin: zod.ZodString;
+                    }, "strip", zod.ZodTypeAny, {
+                        elementId: string;
+                        pin: string;
+                    }, {
+                        elementId: string;
+                        pin: string;
+                    }>, "many">;
+                }, "strip", zod.ZodTypeAny, {
+                    nets: {
+                        id: string;
+                        pins: {
+                            elementId: string;
+                            pin: string;
+                        }[];
+                    }[];
+                    unconnectedPins: {
+                        elementId: string;
+                        pin: string;
+                    }[];
+                }, {
+                    nets: {
+                        id: string;
+                        pins: {
+                            elementId: string;
+                            pin: string;
+                        }[];
+                    }[];
+                    unconnectedPins: {
+                        elementId: string;
+                        pin: string;
+                    }[];
+                }>>;
             }, "strip", zod.ZodTypeAny, {
                 summary: string;
                 spec: {
@@ -6157,6 +6446,19 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                     width?: number | undefined;
                     height?: number | undefined;
                 };
+                topology?: {
+                    nets: {
+                        id: string;
+                        pins: {
+                            elementId: string;
+                            pin: string;
+                        }[];
+                    }[];
+                    unconnectedPins: {
+                        elementId: string;
+                        pin: string;
+                    }[];
+                } | undefined;
             }, {
                 summary: string;
                 spec: {
@@ -6225,6 +6527,19 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                     width?: number | undefined;
                     height?: number | undefined;
                 };
+                topology?: {
+                    nets: {
+                        id: string;
+                        pins: {
+                            elementId: string;
+                            pin: string;
+                        }[];
+                    }[];
+                    unconnectedPins: {
+                        elementId: string;
+                        pin: string;
+                    }[];
+                } | undefined;
             }>>;
             proposalValidation: zod.ZodOptional<zod.ZodObject<{
                 errors: zod.ZodArray<zod.ZodString, "many">;
@@ -8729,6 +9044,7 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                 content: zod.ZodNullable<zod.ZodString>;
             }, "strip", zod.ZodTypeAny, {
                 content: string | null;
+                findings: string[];
                 beforeSpec: {
                     title: string;
                     elements: {
@@ -8861,10 +9177,10 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                     width?: number | undefined;
                     height?: number | undefined;
                 };
-                findings: string[];
                 context?: string | undefined;
             }, {
                 content: string | null;
+                findings: string[];
                 beforeSpec: {
                     title: string;
                     elements: {
@@ -8997,7 +9313,6 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                     width?: number | undefined;
                     height?: number | undefined;
                 };
-                findings: string[];
                 context?: string | undefined;
             }>>;
             externalFixDraft: zod.ZodString;
@@ -9084,6 +9399,19 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                     width?: number | undefined;
                     height?: number | undefined;
                 };
+                topology?: {
+                    nets: {
+                        id: string;
+                        pins: {
+                            elementId: string;
+                            pin: string;
+                        }[];
+                    }[];
+                    unconnectedPins: {
+                        elementId: string;
+                        pin: string;
+                    }[];
+                } | undefined;
             } | undefined;
             proposalValidation?: {
                 errors: string[];
@@ -9313,6 +9641,7 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
             } | undefined;
             proposalRepairLesson?: {
                 content: string | null;
+                findings: string[];
                 beforeSpec: {
                     title: string;
                     elements: {
@@ -9445,7 +9774,6 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                     width?: number | undefined;
                     height?: number | undefined;
                 };
-                findings: string[];
                 context?: string | undefined;
             } | undefined;
         }, {
@@ -9530,6 +9858,19 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                     width?: number | undefined;
                     height?: number | undefined;
                 };
+                topology?: {
+                    nets: {
+                        id: string;
+                        pins: {
+                            elementId: string;
+                            pin: string;
+                        }[];
+                    }[];
+                    unconnectedPins: {
+                        elementId: string;
+                        pin: string;
+                    }[];
+                } | undefined;
             } | undefined;
             proposalValidation?: {
                 errors: string[];
@@ -9759,6 +10100,7 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
             } | undefined;
             proposalRepairLesson?: {
                 content: string | null;
+                findings: string[];
                 beforeSpec: {
                     title: string;
                     elements: {
@@ -9891,9 +10233,198 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                     width?: number | undefined;
                     height?: number | undefined;
                 };
-                findings: string[];
                 context?: string | undefined;
             } | undefined;
+        }>>;
+        reviewSession: zod.ZodOptional<zod.ZodObject<{
+            originalRequest: zod.ZodString;
+            designBrief: zod.ZodObject<{
+                goal: zod.ZodString;
+                requirements: zod.ZodArray<zod.ZodString, "many">;
+                assumptions: zod.ZodArray<zod.ZodString, "many">;
+                openQuestions: zod.ZodArray<zod.ZodString, "many">;
+            }, "strip", zod.ZodTypeAny, {
+                goal: string;
+                requirements: string[];
+                assumptions: string[];
+                openQuestions: string[];
+            }, {
+                goal: string;
+                requirements: string[];
+                assumptions: string[];
+                openQuestions: string[];
+            }>;
+            phase: zod.ZodEnum<["ready", "findings", "preview", "visual-review"]>;
+            validation: zod.ZodOptional<zod.ZodObject<{
+                errors: zod.ZodArray<zod.ZodString, "many">;
+                warnings: zod.ZodArray<zod.ZodString, "many">;
+                topologyErrors: zod.ZodOptional<zod.ZodArray<zod.ZodString, "many">>;
+                topologyWarnings: zod.ZodOptional<zod.ZodArray<zod.ZodString, "many">>;
+            }, "strip", zod.ZodTypeAny, {
+                errors: string[];
+                warnings: string[];
+                topologyErrors?: string[] | undefined;
+                topologyWarnings?: string[] | undefined;
+            }, {
+                errors: string[];
+                warnings: string[];
+                topologyErrors?: string[] | undefined;
+                topologyWarnings?: string[] | undefined;
+            }>>;
+            visionReview: zod.ZodOptional<zod.ZodObject<{
+                verdict: zod.ZodEnum<["good", "needs_improvement", "uncertain"]>;
+                summary: zod.ZodString;
+                scores: zod.ZodObject<{
+                    readability: zod.ZodNumber;
+                    layout_and_spacing: zod.ZodNumber;
+                    electrical_conventions: zod.ZodNumber;
+                    connection_clarity: zod.ZodNumber;
+                    overall_finish: zod.ZodNumber;
+                }, "strip", zod.ZodTypeAny, {
+                    readability: number;
+                    layout_and_spacing: number;
+                    electrical_conventions: number;
+                    connection_clarity: number;
+                    overall_finish: number;
+                }, {
+                    readability: number;
+                    layout_and_spacing: number;
+                    electrical_conventions: number;
+                    connection_clarity: number;
+                    overall_finish: number;
+                }>;
+                strengths: zod.ZodArray<zod.ZodString, "many">;
+                findings: zod.ZodArray<zod.ZodObject<{
+                    severity: zod.ZodEnum<["critical", "major", "minor", "note"]>;
+                    category: zod.ZodString;
+                    observation: zod.ZodString;
+                    recommendation: zod.ZodString;
+                }, "strip", zod.ZodTypeAny, {
+                    category: string;
+                    severity: "critical" | "major" | "minor" | "note";
+                    observation: string;
+                    recommendation: string;
+                }, {
+                    category: string;
+                    severity: "critical" | "major" | "minor" | "note";
+                    observation: string;
+                    recommendation: string;
+                }>, "many">;
+                uncertainties: zod.ZodArray<zod.ZodString, "many">;
+            }, "strip", zod.ZodTypeAny, {
+                summary: string;
+                verdict: "good" | "needs_improvement" | "uncertain";
+                scores: {
+                    readability: number;
+                    layout_and_spacing: number;
+                    electrical_conventions: number;
+                    connection_clarity: number;
+                    overall_finish: number;
+                };
+                strengths: string[];
+                findings: {
+                    category: string;
+                    severity: "critical" | "major" | "minor" | "note";
+                    observation: string;
+                    recommendation: string;
+                }[];
+                uncertainties: string[];
+            }, {
+                summary: string;
+                verdict: "good" | "needs_improvement" | "uncertain";
+                scores: {
+                    readability: number;
+                    layout_and_spacing: number;
+                    electrical_conventions: number;
+                    connection_clarity: number;
+                    overall_finish: number;
+                };
+                strengths: string[];
+                findings: {
+                    category: string;
+                    severity: "critical" | "major" | "minor" | "note";
+                    observation: string;
+                    recommendation: string;
+                }[];
+                uncertainties: string[];
+            }>>;
+            visionModel: zod.ZodOptional<zod.ZodString>;
+            visionError: zod.ZodOptional<zod.ZodString>;
+            workbenchBaseFingerprint: zod.ZodOptional<zod.ZodString>;
+        }, "strip", zod.ZodTypeAny, {
+            originalRequest: string;
+            designBrief: {
+                goal: string;
+                requirements: string[];
+                assumptions: string[];
+                openQuestions: string[];
+            };
+            phase: "findings" | "ready" | "preview" | "visual-review";
+            validation?: {
+                errors: string[];
+                warnings: string[];
+                topologyErrors?: string[] | undefined;
+                topologyWarnings?: string[] | undefined;
+            } | undefined;
+            visionReview?: {
+                summary: string;
+                verdict: "good" | "needs_improvement" | "uncertain";
+                scores: {
+                    readability: number;
+                    layout_and_spacing: number;
+                    electrical_conventions: number;
+                    connection_clarity: number;
+                    overall_finish: number;
+                };
+                strengths: string[];
+                findings: {
+                    category: string;
+                    severity: "critical" | "major" | "minor" | "note";
+                    observation: string;
+                    recommendation: string;
+                }[];
+                uncertainties: string[];
+            } | undefined;
+            visionModel?: string | undefined;
+            visionError?: string | undefined;
+            workbenchBaseFingerprint?: string | undefined;
+        }, {
+            originalRequest: string;
+            designBrief: {
+                goal: string;
+                requirements: string[];
+                assumptions: string[];
+                openQuestions: string[];
+            };
+            phase: "findings" | "ready" | "preview" | "visual-review";
+            validation?: {
+                errors: string[];
+                warnings: string[];
+                topologyErrors?: string[] | undefined;
+                topologyWarnings?: string[] | undefined;
+            } | undefined;
+            visionReview?: {
+                summary: string;
+                verdict: "good" | "needs_improvement" | "uncertain";
+                scores: {
+                    readability: number;
+                    layout_and_spacing: number;
+                    electrical_conventions: number;
+                    connection_clarity: number;
+                    overall_finish: number;
+                };
+                strengths: string[];
+                findings: {
+                    category: string;
+                    severity: "critical" | "major" | "minor" | "note";
+                    observation: string;
+                    recommendation: string;
+                }[];
+                uncertainties: string[];
+            } | undefined;
+            visionModel?: string | undefined;
+            visionError?: string | undefined;
+            workbenchBaseFingerprint?: string | undefined;
         }>>;
     }, "strip", zod.ZodTypeAny, {
         brief: {
@@ -9919,6 +10450,8 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                 replyTo?: string | undefined;
             }[] | undefined;
             buildApprovalRequest?: boolean | undefined;
+            playgroundCircuitSpec?: string | undefined;
+            playgroundCircuitReply?: string | undefined;
         }[];
         repair?: {
             status: "idle" | "running" | "staged" | "rejected";
@@ -10002,6 +10535,19 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                     width?: number | undefined;
                     height?: number | undefined;
                 };
+                topology?: {
+                    nets: {
+                        id: string;
+                        pins: {
+                            elementId: string;
+                            pin: string;
+                        }[];
+                    }[];
+                    unconnectedPins: {
+                        elementId: string;
+                        pin: string;
+                    }[];
+                } | undefined;
             } | undefined;
             proposalValidation?: {
                 errors: string[];
@@ -10231,6 +10777,7 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
             } | undefined;
             proposalRepairLesson?: {
                 content: string | null;
+                findings: string[];
                 beforeSpec: {
                     title: string;
                     elements: {
@@ -10363,9 +10910,46 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                     width?: number | undefined;
                     height?: number | undefined;
                 };
-                findings: string[];
                 context?: string | undefined;
             } | undefined;
+        } | undefined;
+        reviewSession?: {
+            originalRequest: string;
+            designBrief: {
+                goal: string;
+                requirements: string[];
+                assumptions: string[];
+                openQuestions: string[];
+            };
+            phase: "findings" | "ready" | "preview" | "visual-review";
+            validation?: {
+                errors: string[];
+                warnings: string[];
+                topologyErrors?: string[] | undefined;
+                topologyWarnings?: string[] | undefined;
+            } | undefined;
+            visionReview?: {
+                summary: string;
+                verdict: "good" | "needs_improvement" | "uncertain";
+                scores: {
+                    readability: number;
+                    layout_and_spacing: number;
+                    electrical_conventions: number;
+                    connection_clarity: number;
+                    overall_finish: number;
+                };
+                strengths: string[];
+                findings: {
+                    category: string;
+                    severity: "critical" | "major" | "minor" | "note";
+                    observation: string;
+                    recommendation: string;
+                }[];
+                uncertainties: string[];
+            } | undefined;
+            visionModel?: string | undefined;
+            visionError?: string | undefined;
+            workbenchBaseFingerprint?: string | undefined;
         } | undefined;
     }, {
         brief: {
@@ -10391,6 +10975,8 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                 replyTo?: string | undefined;
             }[] | undefined;
             buildApprovalRequest?: boolean | undefined;
+            playgroundCircuitSpec?: string | undefined;
+            playgroundCircuitReply?: string | undefined;
         }[];
         repair?: {
             status: "idle" | "running" | "staged" | "rejected";
@@ -10474,6 +11060,19 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                     width?: number | undefined;
                     height?: number | undefined;
                 };
+                topology?: {
+                    nets: {
+                        id: string;
+                        pins: {
+                            elementId: string;
+                            pin: string;
+                        }[];
+                    }[];
+                    unconnectedPins: {
+                        elementId: string;
+                        pin: string;
+                    }[];
+                } | undefined;
             } | undefined;
             proposalValidation?: {
                 errors: string[];
@@ -10703,6 +11302,7 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
             } | undefined;
             proposalRepairLesson?: {
                 content: string | null;
+                findings: string[];
                 beforeSpec: {
                     title: string;
                     elements: {
@@ -10835,9 +11435,46 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                     width?: number | undefined;
                     height?: number | undefined;
                 };
-                findings: string[];
                 context?: string | undefined;
             } | undefined;
+        } | undefined;
+        reviewSession?: {
+            originalRequest: string;
+            designBrief: {
+                goal: string;
+                requirements: string[];
+                assumptions: string[];
+                openQuestions: string[];
+            };
+            phase: "findings" | "ready" | "preview" | "visual-review";
+            validation?: {
+                errors: string[];
+                warnings: string[];
+                topologyErrors?: string[] | undefined;
+                topologyWarnings?: string[] | undefined;
+            } | undefined;
+            visionReview?: {
+                summary: string;
+                verdict: "good" | "needs_improvement" | "uncertain";
+                scores: {
+                    readability: number;
+                    layout_and_spacing: number;
+                    electrical_conventions: number;
+                    connection_clarity: number;
+                    overall_finish: number;
+                };
+                strengths: string[];
+                findings: {
+                    category: string;
+                    severity: "critical" | "major" | "minor" | "note";
+                    observation: string;
+                    recommendation: string;
+                }[];
+                uncertainties: string[];
+            } | undefined;
+            visionModel?: string | undefined;
+            visionError?: string | undefined;
+            workbenchBaseFingerprint?: string | undefined;
         } | undefined;
     }>;
     currentSpec: zod.ZodObject<{
@@ -11385,6 +12022,8 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                 replyTo?: string | undefined;
             }[] | undefined;
             buildApprovalRequest?: boolean | undefined;
+            playgroundCircuitSpec?: string | undefined;
+            playgroundCircuitReply?: string | undefined;
         }[];
         repair?: {
             status: "idle" | "running" | "staged" | "rejected";
@@ -11468,6 +12107,19 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                     width?: number | undefined;
                     height?: number | undefined;
                 };
+                topology?: {
+                    nets: {
+                        id: string;
+                        pins: {
+                            elementId: string;
+                            pin: string;
+                        }[];
+                    }[];
+                    unconnectedPins: {
+                        elementId: string;
+                        pin: string;
+                    }[];
+                } | undefined;
             } | undefined;
             proposalValidation?: {
                 errors: string[];
@@ -11697,6 +12349,7 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
             } | undefined;
             proposalRepairLesson?: {
                 content: string | null;
+                findings: string[];
                 beforeSpec: {
                     title: string;
                     elements: {
@@ -11829,9 +12482,46 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                     width?: number | undefined;
                     height?: number | undefined;
                 };
-                findings: string[];
                 context?: string | undefined;
             } | undefined;
+        } | undefined;
+        reviewSession?: {
+            originalRequest: string;
+            designBrief: {
+                goal: string;
+                requirements: string[];
+                assumptions: string[];
+                openQuestions: string[];
+            };
+            phase: "findings" | "ready" | "preview" | "visual-review";
+            validation?: {
+                errors: string[];
+                warnings: string[];
+                topologyErrors?: string[] | undefined;
+                topologyWarnings?: string[] | undefined;
+            } | undefined;
+            visionReview?: {
+                summary: string;
+                verdict: "good" | "needs_improvement" | "uncertain";
+                scores: {
+                    readability: number;
+                    layout_and_spacing: number;
+                    electrical_conventions: number;
+                    connection_clarity: number;
+                    overall_finish: number;
+                };
+                strengths: string[];
+                findings: {
+                    category: string;
+                    severity: "critical" | "major" | "minor" | "note";
+                    observation: string;
+                    recommendation: string;
+                }[];
+                uncertainties: string[];
+            } | undefined;
+            visionModel?: string | undefined;
+            visionError?: string | undefined;
+            workbenchBaseFingerprint?: string | undefined;
         } | undefined;
     };
     createdAt: number;
@@ -11930,6 +12620,8 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                 replyTo?: string | undefined;
             }[] | undefined;
             buildApprovalRequest?: boolean | undefined;
+            playgroundCircuitSpec?: string | undefined;
+            playgroundCircuitReply?: string | undefined;
         }[];
         repair?: {
             status: "idle" | "running" | "staged" | "rejected";
@@ -12013,6 +12705,19 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                     width?: number | undefined;
                     height?: number | undefined;
                 };
+                topology?: {
+                    nets: {
+                        id: string;
+                        pins: {
+                            elementId: string;
+                            pin: string;
+                        }[];
+                    }[];
+                    unconnectedPins: {
+                        elementId: string;
+                        pin: string;
+                    }[];
+                } | undefined;
             } | undefined;
             proposalValidation?: {
                 errors: string[];
@@ -12242,6 +12947,7 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
             } | undefined;
             proposalRepairLesson?: {
                 content: string | null;
+                findings: string[];
                 beforeSpec: {
                     title: string;
                     elements: {
@@ -12374,9 +13080,46 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                     width?: number | undefined;
                     height?: number | undefined;
                 };
-                findings: string[];
                 context?: string | undefined;
             } | undefined;
+        } | undefined;
+        reviewSession?: {
+            originalRequest: string;
+            designBrief: {
+                goal: string;
+                requirements: string[];
+                assumptions: string[];
+                openQuestions: string[];
+            };
+            phase: "findings" | "ready" | "preview" | "visual-review";
+            validation?: {
+                errors: string[];
+                warnings: string[];
+                topologyErrors?: string[] | undefined;
+                topologyWarnings?: string[] | undefined;
+            } | undefined;
+            visionReview?: {
+                summary: string;
+                verdict: "good" | "needs_improvement" | "uncertain";
+                scores: {
+                    readability: number;
+                    layout_and_spacing: number;
+                    electrical_conventions: number;
+                    connection_clarity: number;
+                    overall_finish: number;
+                };
+                strengths: string[];
+                findings: {
+                    category: string;
+                    severity: "critical" | "major" | "minor" | "note";
+                    observation: string;
+                    recommendation: string;
+                }[];
+                uncertainties: string[];
+            } | undefined;
+            visionModel?: string | undefined;
+            visionError?: string | undefined;
+            workbenchBaseFingerprint?: string | undefined;
         } | undefined;
     };
     createdAt: number;
@@ -12439,6 +13182,8 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                 replyTo?: string | undefined;
             }>, "many">>;
             buildApprovalRequest: zod.ZodOptional<zod.ZodBoolean>;
+            playgroundCircuitSpec: zod.ZodOptional<zod.ZodString>;
+            playgroundCircuitReply: zod.ZodOptional<zod.ZodString>;
         }, "strip", zod.ZodTypeAny, {
             id: string;
             role: "user" | "assistant";
@@ -12450,6 +13195,8 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                 replyTo?: string | undefined;
             }[] | undefined;
             buildApprovalRequest?: boolean | undefined;
+            playgroundCircuitSpec?: string | undefined;
+            playgroundCircuitReply?: string | undefined;
         }, {
             id: string;
             role: "user" | "assistant";
@@ -12461,6 +13208,8 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                 replyTo?: string | undefined;
             }[] | undefined;
             buildApprovalRequest?: boolean | undefined;
+            playgroundCircuitSpec?: string | undefined;
+            playgroundCircuitReply?: string | undefined;
         }>, "many">;
         repair: zod.ZodOptional<zod.ZodObject<{
             version: zod.ZodLiteral<1>;
@@ -12917,6 +13666,67 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                     width?: number | undefined;
                     height?: number | undefined;
                 }>;
+                topology: zod.ZodOptional<zod.ZodObject<{
+                    nets: zod.ZodArray<zod.ZodObject<{
+                        id: zod.ZodString;
+                        pins: zod.ZodArray<zod.ZodObject<{
+                            elementId: zod.ZodString;
+                            pin: zod.ZodString;
+                        }, "strip", zod.ZodTypeAny, {
+                            elementId: string;
+                            pin: string;
+                        }, {
+                            elementId: string;
+                            pin: string;
+                        }>, "many">;
+                    }, "strip", zod.ZodTypeAny, {
+                        id: string;
+                        pins: {
+                            elementId: string;
+                            pin: string;
+                        }[];
+                    }, {
+                        id: string;
+                        pins: {
+                            elementId: string;
+                            pin: string;
+                        }[];
+                    }>, "many">;
+                    unconnectedPins: zod.ZodArray<zod.ZodObject<{
+                        elementId: zod.ZodString;
+                        pin: zod.ZodString;
+                    }, "strip", zod.ZodTypeAny, {
+                        elementId: string;
+                        pin: string;
+                    }, {
+                        elementId: string;
+                        pin: string;
+                    }>, "many">;
+                }, "strip", zod.ZodTypeAny, {
+                    nets: {
+                        id: string;
+                        pins: {
+                            elementId: string;
+                            pin: string;
+                        }[];
+                    }[];
+                    unconnectedPins: {
+                        elementId: string;
+                        pin: string;
+                    }[];
+                }, {
+                    nets: {
+                        id: string;
+                        pins: {
+                            elementId: string;
+                            pin: string;
+                        }[];
+                    }[];
+                    unconnectedPins: {
+                        elementId: string;
+                        pin: string;
+                    }[];
+                }>>;
             }, "strip", zod.ZodTypeAny, {
                 summary: string;
                 spec: {
@@ -12985,6 +13795,19 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                     width?: number | undefined;
                     height?: number | undefined;
                 };
+                topology?: {
+                    nets: {
+                        id: string;
+                        pins: {
+                            elementId: string;
+                            pin: string;
+                        }[];
+                    }[];
+                    unconnectedPins: {
+                        elementId: string;
+                        pin: string;
+                    }[];
+                } | undefined;
             }, {
                 summary: string;
                 spec: {
@@ -13053,6 +13876,19 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                     width?: number | undefined;
                     height?: number | undefined;
                 };
+                topology?: {
+                    nets: {
+                        id: string;
+                        pins: {
+                            elementId: string;
+                            pin: string;
+                        }[];
+                    }[];
+                    unconnectedPins: {
+                        elementId: string;
+                        pin: string;
+                    }[];
+                } | undefined;
             }>>;
             proposalValidation: zod.ZodOptional<zod.ZodObject<{
                 errors: zod.ZodArray<zod.ZodString, "many">;
@@ -15557,6 +16393,7 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                 content: zod.ZodNullable<zod.ZodString>;
             }, "strip", zod.ZodTypeAny, {
                 content: string | null;
+                findings: string[];
                 beforeSpec: {
                     title: string;
                     elements: {
@@ -15689,10 +16526,10 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                     width?: number | undefined;
                     height?: number | undefined;
                 };
-                findings: string[];
                 context?: string | undefined;
             }, {
                 content: string | null;
+                findings: string[];
                 beforeSpec: {
                     title: string;
                     elements: {
@@ -15825,7 +16662,6 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                     width?: number | undefined;
                     height?: number | undefined;
                 };
-                findings: string[];
                 context?: string | undefined;
             }>>;
             externalFixDraft: zod.ZodString;
@@ -15912,6 +16748,19 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                     width?: number | undefined;
                     height?: number | undefined;
                 };
+                topology?: {
+                    nets: {
+                        id: string;
+                        pins: {
+                            elementId: string;
+                            pin: string;
+                        }[];
+                    }[];
+                    unconnectedPins: {
+                        elementId: string;
+                        pin: string;
+                    }[];
+                } | undefined;
             } | undefined;
             proposalValidation?: {
                 errors: string[];
@@ -16141,6 +16990,7 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
             } | undefined;
             proposalRepairLesson?: {
                 content: string | null;
+                findings: string[];
                 beforeSpec: {
                     title: string;
                     elements: {
@@ -16273,7 +17123,6 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                     width?: number | undefined;
                     height?: number | undefined;
                 };
-                findings: string[];
                 context?: string | undefined;
             } | undefined;
         }, {
@@ -16358,6 +17207,19 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                     width?: number | undefined;
                     height?: number | undefined;
                 };
+                topology?: {
+                    nets: {
+                        id: string;
+                        pins: {
+                            elementId: string;
+                            pin: string;
+                        }[];
+                    }[];
+                    unconnectedPins: {
+                        elementId: string;
+                        pin: string;
+                    }[];
+                } | undefined;
             } | undefined;
             proposalValidation?: {
                 errors: string[];
@@ -16587,6 +17449,7 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
             } | undefined;
             proposalRepairLesson?: {
                 content: string | null;
+                findings: string[];
                 beforeSpec: {
                     title: string;
                     elements: {
@@ -16719,9 +17582,198 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                     width?: number | undefined;
                     height?: number | undefined;
                 };
-                findings: string[];
                 context?: string | undefined;
             } | undefined;
+        }>>;
+        reviewSession: zod.ZodOptional<zod.ZodObject<{
+            originalRequest: zod.ZodString;
+            designBrief: zod.ZodObject<{
+                goal: zod.ZodString;
+                requirements: zod.ZodArray<zod.ZodString, "many">;
+                assumptions: zod.ZodArray<zod.ZodString, "many">;
+                openQuestions: zod.ZodArray<zod.ZodString, "many">;
+            }, "strip", zod.ZodTypeAny, {
+                goal: string;
+                requirements: string[];
+                assumptions: string[];
+                openQuestions: string[];
+            }, {
+                goal: string;
+                requirements: string[];
+                assumptions: string[];
+                openQuestions: string[];
+            }>;
+            phase: zod.ZodEnum<["ready", "findings", "preview", "visual-review"]>;
+            validation: zod.ZodOptional<zod.ZodObject<{
+                errors: zod.ZodArray<zod.ZodString, "many">;
+                warnings: zod.ZodArray<zod.ZodString, "many">;
+                topologyErrors: zod.ZodOptional<zod.ZodArray<zod.ZodString, "many">>;
+                topologyWarnings: zod.ZodOptional<zod.ZodArray<zod.ZodString, "many">>;
+            }, "strip", zod.ZodTypeAny, {
+                errors: string[];
+                warnings: string[];
+                topologyErrors?: string[] | undefined;
+                topologyWarnings?: string[] | undefined;
+            }, {
+                errors: string[];
+                warnings: string[];
+                topologyErrors?: string[] | undefined;
+                topologyWarnings?: string[] | undefined;
+            }>>;
+            visionReview: zod.ZodOptional<zod.ZodObject<{
+                verdict: zod.ZodEnum<["good", "needs_improvement", "uncertain"]>;
+                summary: zod.ZodString;
+                scores: zod.ZodObject<{
+                    readability: zod.ZodNumber;
+                    layout_and_spacing: zod.ZodNumber;
+                    electrical_conventions: zod.ZodNumber;
+                    connection_clarity: zod.ZodNumber;
+                    overall_finish: zod.ZodNumber;
+                }, "strip", zod.ZodTypeAny, {
+                    readability: number;
+                    layout_and_spacing: number;
+                    electrical_conventions: number;
+                    connection_clarity: number;
+                    overall_finish: number;
+                }, {
+                    readability: number;
+                    layout_and_spacing: number;
+                    electrical_conventions: number;
+                    connection_clarity: number;
+                    overall_finish: number;
+                }>;
+                strengths: zod.ZodArray<zod.ZodString, "many">;
+                findings: zod.ZodArray<zod.ZodObject<{
+                    severity: zod.ZodEnum<["critical", "major", "minor", "note"]>;
+                    category: zod.ZodString;
+                    observation: zod.ZodString;
+                    recommendation: zod.ZodString;
+                }, "strip", zod.ZodTypeAny, {
+                    category: string;
+                    severity: "critical" | "major" | "minor" | "note";
+                    observation: string;
+                    recommendation: string;
+                }, {
+                    category: string;
+                    severity: "critical" | "major" | "minor" | "note";
+                    observation: string;
+                    recommendation: string;
+                }>, "many">;
+                uncertainties: zod.ZodArray<zod.ZodString, "many">;
+            }, "strip", zod.ZodTypeAny, {
+                summary: string;
+                verdict: "good" | "needs_improvement" | "uncertain";
+                scores: {
+                    readability: number;
+                    layout_and_spacing: number;
+                    electrical_conventions: number;
+                    connection_clarity: number;
+                    overall_finish: number;
+                };
+                strengths: string[];
+                findings: {
+                    category: string;
+                    severity: "critical" | "major" | "minor" | "note";
+                    observation: string;
+                    recommendation: string;
+                }[];
+                uncertainties: string[];
+            }, {
+                summary: string;
+                verdict: "good" | "needs_improvement" | "uncertain";
+                scores: {
+                    readability: number;
+                    layout_and_spacing: number;
+                    electrical_conventions: number;
+                    connection_clarity: number;
+                    overall_finish: number;
+                };
+                strengths: string[];
+                findings: {
+                    category: string;
+                    severity: "critical" | "major" | "minor" | "note";
+                    observation: string;
+                    recommendation: string;
+                }[];
+                uncertainties: string[];
+            }>>;
+            visionModel: zod.ZodOptional<zod.ZodString>;
+            visionError: zod.ZodOptional<zod.ZodString>;
+            workbenchBaseFingerprint: zod.ZodOptional<zod.ZodString>;
+        }, "strip", zod.ZodTypeAny, {
+            originalRequest: string;
+            designBrief: {
+                goal: string;
+                requirements: string[];
+                assumptions: string[];
+                openQuestions: string[];
+            };
+            phase: "findings" | "ready" | "preview" | "visual-review";
+            validation?: {
+                errors: string[];
+                warnings: string[];
+                topologyErrors?: string[] | undefined;
+                topologyWarnings?: string[] | undefined;
+            } | undefined;
+            visionReview?: {
+                summary: string;
+                verdict: "good" | "needs_improvement" | "uncertain";
+                scores: {
+                    readability: number;
+                    layout_and_spacing: number;
+                    electrical_conventions: number;
+                    connection_clarity: number;
+                    overall_finish: number;
+                };
+                strengths: string[];
+                findings: {
+                    category: string;
+                    severity: "critical" | "major" | "minor" | "note";
+                    observation: string;
+                    recommendation: string;
+                }[];
+                uncertainties: string[];
+            } | undefined;
+            visionModel?: string | undefined;
+            visionError?: string | undefined;
+            workbenchBaseFingerprint?: string | undefined;
+        }, {
+            originalRequest: string;
+            designBrief: {
+                goal: string;
+                requirements: string[];
+                assumptions: string[];
+                openQuestions: string[];
+            };
+            phase: "findings" | "ready" | "preview" | "visual-review";
+            validation?: {
+                errors: string[];
+                warnings: string[];
+                topologyErrors?: string[] | undefined;
+                topologyWarnings?: string[] | undefined;
+            } | undefined;
+            visionReview?: {
+                summary: string;
+                verdict: "good" | "needs_improvement" | "uncertain";
+                scores: {
+                    readability: number;
+                    layout_and_spacing: number;
+                    electrical_conventions: number;
+                    connection_clarity: number;
+                    overall_finish: number;
+                };
+                strengths: string[];
+                findings: {
+                    category: string;
+                    severity: "critical" | "major" | "minor" | "note";
+                    observation: string;
+                    recommendation: string;
+                }[];
+                uncertainties: string[];
+            } | undefined;
+            visionModel?: string | undefined;
+            visionError?: string | undefined;
+            workbenchBaseFingerprint?: string | undefined;
         }>>;
     }, "strip", zod.ZodTypeAny, {
         brief: {
@@ -16747,6 +17799,8 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                 replyTo?: string | undefined;
             }[] | undefined;
             buildApprovalRequest?: boolean | undefined;
+            playgroundCircuitSpec?: string | undefined;
+            playgroundCircuitReply?: string | undefined;
         }[];
         repair?: {
             status: "idle" | "running" | "staged" | "rejected";
@@ -16830,6 +17884,19 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                     width?: number | undefined;
                     height?: number | undefined;
                 };
+                topology?: {
+                    nets: {
+                        id: string;
+                        pins: {
+                            elementId: string;
+                            pin: string;
+                        }[];
+                    }[];
+                    unconnectedPins: {
+                        elementId: string;
+                        pin: string;
+                    }[];
+                } | undefined;
             } | undefined;
             proposalValidation?: {
                 errors: string[];
@@ -17059,6 +18126,7 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
             } | undefined;
             proposalRepairLesson?: {
                 content: string | null;
+                findings: string[];
                 beforeSpec: {
                     title: string;
                     elements: {
@@ -17191,9 +18259,46 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                     width?: number | undefined;
                     height?: number | undefined;
                 };
-                findings: string[];
                 context?: string | undefined;
             } | undefined;
+        } | undefined;
+        reviewSession?: {
+            originalRequest: string;
+            designBrief: {
+                goal: string;
+                requirements: string[];
+                assumptions: string[];
+                openQuestions: string[];
+            };
+            phase: "findings" | "ready" | "preview" | "visual-review";
+            validation?: {
+                errors: string[];
+                warnings: string[];
+                topologyErrors?: string[] | undefined;
+                topologyWarnings?: string[] | undefined;
+            } | undefined;
+            visionReview?: {
+                summary: string;
+                verdict: "good" | "needs_improvement" | "uncertain";
+                scores: {
+                    readability: number;
+                    layout_and_spacing: number;
+                    electrical_conventions: number;
+                    connection_clarity: number;
+                    overall_finish: number;
+                };
+                strengths: string[];
+                findings: {
+                    category: string;
+                    severity: "critical" | "major" | "minor" | "note";
+                    observation: string;
+                    recommendation: string;
+                }[];
+                uncertainties: string[];
+            } | undefined;
+            visionModel?: string | undefined;
+            visionError?: string | undefined;
+            workbenchBaseFingerprint?: string | undefined;
         } | undefined;
     }, {
         brief: {
@@ -17219,6 +18324,8 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                 replyTo?: string | undefined;
             }[] | undefined;
             buildApprovalRequest?: boolean | undefined;
+            playgroundCircuitSpec?: string | undefined;
+            playgroundCircuitReply?: string | undefined;
         }[];
         repair?: {
             status: "idle" | "running" | "staged" | "rejected";
@@ -17302,6 +18409,19 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                     width?: number | undefined;
                     height?: number | undefined;
                 };
+                topology?: {
+                    nets: {
+                        id: string;
+                        pins: {
+                            elementId: string;
+                            pin: string;
+                        }[];
+                    }[];
+                    unconnectedPins: {
+                        elementId: string;
+                        pin: string;
+                    }[];
+                } | undefined;
             } | undefined;
             proposalValidation?: {
                 errors: string[];
@@ -17531,6 +18651,7 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
             } | undefined;
             proposalRepairLesson?: {
                 content: string | null;
+                findings: string[];
                 beforeSpec: {
                     title: string;
                     elements: {
@@ -17663,9 +18784,46 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                     width?: number | undefined;
                     height?: number | undefined;
                 };
-                findings: string[];
                 context?: string | undefined;
             } | undefined;
+        } | undefined;
+        reviewSession?: {
+            originalRequest: string;
+            designBrief: {
+                goal: string;
+                requirements: string[];
+                assumptions: string[];
+                openQuestions: string[];
+            };
+            phase: "findings" | "ready" | "preview" | "visual-review";
+            validation?: {
+                errors: string[];
+                warnings: string[];
+                topologyErrors?: string[] | undefined;
+                topologyWarnings?: string[] | undefined;
+            } | undefined;
+            visionReview?: {
+                summary: string;
+                verdict: "good" | "needs_improvement" | "uncertain";
+                scores: {
+                    readability: number;
+                    layout_and_spacing: number;
+                    electrical_conventions: number;
+                    connection_clarity: number;
+                    overall_finish: number;
+                };
+                strengths: string[];
+                findings: {
+                    category: string;
+                    severity: "critical" | "major" | "minor" | "note";
+                    observation: string;
+                    recommendation: string;
+                }[];
+                uncertainties: string[];
+            } | undefined;
+            visionModel?: string | undefined;
+            visionError?: string | undefined;
+            workbenchBaseFingerprint?: string | undefined;
         } | undefined;
     }>;
     currentSpec: zod.ZodObject<{
@@ -18213,6 +19371,8 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                 replyTo?: string | undefined;
             }[] | undefined;
             buildApprovalRequest?: boolean | undefined;
+            playgroundCircuitSpec?: string | undefined;
+            playgroundCircuitReply?: string | undefined;
         }[];
         repair?: {
             status: "idle" | "running" | "staged" | "rejected";
@@ -18296,6 +19456,19 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                     width?: number | undefined;
                     height?: number | undefined;
                 };
+                topology?: {
+                    nets: {
+                        id: string;
+                        pins: {
+                            elementId: string;
+                            pin: string;
+                        }[];
+                    }[];
+                    unconnectedPins: {
+                        elementId: string;
+                        pin: string;
+                    }[];
+                } | undefined;
             } | undefined;
             proposalValidation?: {
                 errors: string[];
@@ -18525,6 +19698,7 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
             } | undefined;
             proposalRepairLesson?: {
                 content: string | null;
+                findings: string[];
                 beforeSpec: {
                     title: string;
                     elements: {
@@ -18657,9 +19831,46 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                     width?: number | undefined;
                     height?: number | undefined;
                 };
-                findings: string[];
                 context?: string | undefined;
             } | undefined;
+        } | undefined;
+        reviewSession?: {
+            originalRequest: string;
+            designBrief: {
+                goal: string;
+                requirements: string[];
+                assumptions: string[];
+                openQuestions: string[];
+            };
+            phase: "findings" | "ready" | "preview" | "visual-review";
+            validation?: {
+                errors: string[];
+                warnings: string[];
+                topologyErrors?: string[] | undefined;
+                topologyWarnings?: string[] | undefined;
+            } | undefined;
+            visionReview?: {
+                summary: string;
+                verdict: "good" | "needs_improvement" | "uncertain";
+                scores: {
+                    readability: number;
+                    layout_and_spacing: number;
+                    electrical_conventions: number;
+                    connection_clarity: number;
+                    overall_finish: number;
+                };
+                strengths: string[];
+                findings: {
+                    category: string;
+                    severity: "critical" | "major" | "minor" | "note";
+                    observation: string;
+                    recommendation: string;
+                }[];
+                uncertainties: string[];
+            } | undefined;
+            visionModel?: string | undefined;
+            visionError?: string | undefined;
+            workbenchBaseFingerprint?: string | undefined;
         } | undefined;
     };
     createdAt: number;
@@ -18758,6 +19969,8 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                 replyTo?: string | undefined;
             }[] | undefined;
             buildApprovalRequest?: boolean | undefined;
+            playgroundCircuitSpec?: string | undefined;
+            playgroundCircuitReply?: string | undefined;
         }[];
         repair?: {
             status: "idle" | "running" | "staged" | "rejected";
@@ -18841,6 +20054,19 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                     width?: number | undefined;
                     height?: number | undefined;
                 };
+                topology?: {
+                    nets: {
+                        id: string;
+                        pins: {
+                            elementId: string;
+                            pin: string;
+                        }[];
+                    }[];
+                    unconnectedPins: {
+                        elementId: string;
+                        pin: string;
+                    }[];
+                } | undefined;
             } | undefined;
             proposalValidation?: {
                 errors: string[];
@@ -19070,6 +20296,7 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
             } | undefined;
             proposalRepairLesson?: {
                 content: string | null;
+                findings: string[];
                 beforeSpec: {
                     title: string;
                     elements: {
@@ -19202,9 +20429,46 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                     width?: number | undefined;
                     height?: number | undefined;
                 };
-                findings: string[];
                 context?: string | undefined;
             } | undefined;
+        } | undefined;
+        reviewSession?: {
+            originalRequest: string;
+            designBrief: {
+                goal: string;
+                requirements: string[];
+                assumptions: string[];
+                openQuestions: string[];
+            };
+            phase: "findings" | "ready" | "preview" | "visual-review";
+            validation?: {
+                errors: string[];
+                warnings: string[];
+                topologyErrors?: string[] | undefined;
+                topologyWarnings?: string[] | undefined;
+            } | undefined;
+            visionReview?: {
+                summary: string;
+                verdict: "good" | "needs_improvement" | "uncertain";
+                scores: {
+                    readability: number;
+                    layout_and_spacing: number;
+                    electrical_conventions: number;
+                    connection_clarity: number;
+                    overall_finish: number;
+                };
+                strengths: string[];
+                findings: {
+                    category: string;
+                    severity: "critical" | "major" | "minor" | "note";
+                    observation: string;
+                    recommendation: string;
+                }[];
+                uncertainties: string[];
+            } | undefined;
+            visionModel?: string | undefined;
+            visionError?: string | undefined;
+            workbenchBaseFingerprint?: string | undefined;
         } | undefined;
     };
     createdAt: number;
@@ -19240,6 +20504,8 @@ export declare const syncCircuitBuilderHistoryBodySessionsItemSavedMessagesItemS
 export declare const syncCircuitBuilderHistoryBodySessionsItemSavedMessagesItemSuggestedActionsItemPromptMax = 1000;
 export declare const syncCircuitBuilderHistoryBodySessionsItemSavedMessagesItemSuggestedActionsItemReplyToMax = 300;
 export declare const syncCircuitBuilderHistoryBodySessionsItemSavedMessagesItemSuggestedActionsMax = 2;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedMessagesItemPlaygroundCircuitSpecMax = 30000;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedMessagesItemPlaygroundCircuitReplyMax = 30000;
 export declare const syncCircuitBuilderHistoryBodySessionsItemSavedMessagesMax = 60;
 export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairProposalSummaryMax = 500;
 export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairProposalSpecElementsItemFromMin = 2;
@@ -19267,6 +20533,15 @@ export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairProposa
 export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairProposalSpecElementsItemLabelNudgeMax = 2;
 export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairProposalSpecElementsItemLabelAtMin = 2;
 export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairProposalSpecElementsItemLabelAtMax = 2;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairProposalTopologyNetsItemIdMax = 128;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairProposalTopologyNetsItemPinsItemElementIdMax = 128;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairProposalTopologyNetsItemPinsItemPinMax = 128;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairProposalTopologyNetsItemPinsMin = 2;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairProposalTopologyNetsItemPinsMax = 1000;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairProposalTopologyNetsMax = 600;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairProposalTopologyUnconnectedPinsItemElementIdMax = 128;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairProposalTopologyUnconnectedPinsItemPinMax = 128;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairProposalTopologyUnconnectedPinsMax = 3000;
 export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairProposalValidationErrorsItemMax = 3000;
 export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairProposalValidationErrorsMax = 40;
 export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairProposalValidationWarningsItemMax = 3000;
@@ -19429,6 +20704,39 @@ export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairProposa
 export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairProposalRepairLessonContentMax = 300;
 export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairExternalFixDraftMax = 50000;
 export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairComposerDraftMax = 10000;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionOriginalRequestMax = 3000;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionDesignBriefGoalMax = 1000;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionDesignBriefRequirementsItemMax = 300;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionDesignBriefRequirementsMax = 12;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionDesignBriefAssumptionsItemMax = 300;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionDesignBriefAssumptionsMax = 12;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionDesignBriefOpenQuestionsItemMax = 300;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionDesignBriefOpenQuestionsMax = 12;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionValidationErrorsItemMax = 3000;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionValidationErrorsMax = 40;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionValidationWarningsItemMax = 3000;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionValidationWarningsMax = 40;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionValidationTopologyErrorsItemMax = 3000;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionValidationTopologyErrorsMax = 40;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionValidationTopologyWarningsItemMax = 3000;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionValidationTopologyWarningsMax = 40;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionReviewSummaryMax = 3000;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionReviewScoresReadabilityMax = 5;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionReviewScoresLayoutAndSpacingMax = 5;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionReviewScoresElectricalConventionsMax = 5;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionReviewScoresConnectionClarityMax = 5;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionReviewScoresOverallFinishMax = 5;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionReviewStrengthsItemMax = 1000;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionReviewStrengthsMax = 30;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionReviewFindingsItemCategoryMax = 120;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionReviewFindingsItemObservationMax = 1200;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionReviewFindingsItemRecommendationMax = 1200;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionReviewFindingsMax = 40;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionReviewUncertaintiesItemMax = 1000;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionReviewUncertaintiesMax = 30;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionModelMax = 128;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionErrorMax = 1000;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionWorkbenchBaseFingerprintMax = 128;
 export declare const syncCircuitBuilderHistoryBodySessionsItemCurrentSpecElementsItemFromMin = 2;
 export declare const syncCircuitBuilderHistoryBodySessionsItemCurrentSpecElementsItemFromMax = 2;
 export declare const syncCircuitBuilderHistoryBodySessionsItemCurrentSpecElementsItemToMin = 2;
@@ -19514,6 +20822,8 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                     replyTo?: string | undefined;
                 }>, "many">>;
                 buildApprovalRequest: zod.ZodOptional<zod.ZodBoolean>;
+                playgroundCircuitSpec: zod.ZodOptional<zod.ZodString>;
+                playgroundCircuitReply: zod.ZodOptional<zod.ZodString>;
             }, "strip", zod.ZodTypeAny, {
                 id: string;
                 role: "user" | "assistant";
@@ -19525,6 +20835,8 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                     replyTo?: string | undefined;
                 }[] | undefined;
                 buildApprovalRequest?: boolean | undefined;
+                playgroundCircuitSpec?: string | undefined;
+                playgroundCircuitReply?: string | undefined;
             }, {
                 id: string;
                 role: "user" | "assistant";
@@ -19536,6 +20848,8 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                     replyTo?: string | undefined;
                 }[] | undefined;
                 buildApprovalRequest?: boolean | undefined;
+                playgroundCircuitSpec?: string | undefined;
+                playgroundCircuitReply?: string | undefined;
             }>, "many">;
             repair: zod.ZodOptional<zod.ZodObject<{
                 version: zod.ZodLiteral<1>;
@@ -19992,6 +21306,67 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                         width?: number | undefined;
                         height?: number | undefined;
                     }>;
+                    topology: zod.ZodOptional<zod.ZodObject<{
+                        nets: zod.ZodArray<zod.ZodObject<{
+                            id: zod.ZodString;
+                            pins: zod.ZodArray<zod.ZodObject<{
+                                elementId: zod.ZodString;
+                                pin: zod.ZodString;
+                            }, "strip", zod.ZodTypeAny, {
+                                elementId: string;
+                                pin: string;
+                            }, {
+                                elementId: string;
+                                pin: string;
+                            }>, "many">;
+                        }, "strip", zod.ZodTypeAny, {
+                            id: string;
+                            pins: {
+                                elementId: string;
+                                pin: string;
+                            }[];
+                        }, {
+                            id: string;
+                            pins: {
+                                elementId: string;
+                                pin: string;
+                            }[];
+                        }>, "many">;
+                        unconnectedPins: zod.ZodArray<zod.ZodObject<{
+                            elementId: zod.ZodString;
+                            pin: zod.ZodString;
+                        }, "strip", zod.ZodTypeAny, {
+                            elementId: string;
+                            pin: string;
+                        }, {
+                            elementId: string;
+                            pin: string;
+                        }>, "many">;
+                    }, "strip", zod.ZodTypeAny, {
+                        nets: {
+                            id: string;
+                            pins: {
+                                elementId: string;
+                                pin: string;
+                            }[];
+                        }[];
+                        unconnectedPins: {
+                            elementId: string;
+                            pin: string;
+                        }[];
+                    }, {
+                        nets: {
+                            id: string;
+                            pins: {
+                                elementId: string;
+                                pin: string;
+                            }[];
+                        }[];
+                        unconnectedPins: {
+                            elementId: string;
+                            pin: string;
+                        }[];
+                    }>>;
                 }, "strip", zod.ZodTypeAny, {
                     summary: string;
                     spec: {
@@ -20060,6 +21435,19 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                         width?: number | undefined;
                         height?: number | undefined;
                     };
+                    topology?: {
+                        nets: {
+                            id: string;
+                            pins: {
+                                elementId: string;
+                                pin: string;
+                            }[];
+                        }[];
+                        unconnectedPins: {
+                            elementId: string;
+                            pin: string;
+                        }[];
+                    } | undefined;
                 }, {
                     summary: string;
                     spec: {
@@ -20128,6 +21516,19 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                         width?: number | undefined;
                         height?: number | undefined;
                     };
+                    topology?: {
+                        nets: {
+                            id: string;
+                            pins: {
+                                elementId: string;
+                                pin: string;
+                            }[];
+                        }[];
+                        unconnectedPins: {
+                            elementId: string;
+                            pin: string;
+                        }[];
+                    } | undefined;
                 }>>;
                 proposalValidation: zod.ZodOptional<zod.ZodObject<{
                     errors: zod.ZodArray<zod.ZodString, "many">;
@@ -22632,6 +24033,7 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                     content: zod.ZodNullable<zod.ZodString>;
                 }, "strip", zod.ZodTypeAny, {
                     content: string | null;
+                    findings: string[];
                     beforeSpec: {
                         title: string;
                         elements: {
@@ -22764,10 +24166,10 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                         width?: number | undefined;
                         height?: number | undefined;
                     };
-                    findings: string[];
                     context?: string | undefined;
                 }, {
                     content: string | null;
+                    findings: string[];
                     beforeSpec: {
                         title: string;
                         elements: {
@@ -22900,7 +24302,6 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                         width?: number | undefined;
                         height?: number | undefined;
                     };
-                    findings: string[];
                     context?: string | undefined;
                 }>>;
                 externalFixDraft: zod.ZodString;
@@ -22987,6 +24388,19 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                         width?: number | undefined;
                         height?: number | undefined;
                     };
+                    topology?: {
+                        nets: {
+                            id: string;
+                            pins: {
+                                elementId: string;
+                                pin: string;
+                            }[];
+                        }[];
+                        unconnectedPins: {
+                            elementId: string;
+                            pin: string;
+                        }[];
+                    } | undefined;
                 } | undefined;
                 proposalValidation?: {
                     errors: string[];
@@ -23216,6 +24630,7 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                 } | undefined;
                 proposalRepairLesson?: {
                     content: string | null;
+                    findings: string[];
                     beforeSpec: {
                         title: string;
                         elements: {
@@ -23348,7 +24763,6 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                         width?: number | undefined;
                         height?: number | undefined;
                     };
-                    findings: string[];
                     context?: string | undefined;
                 } | undefined;
             }, {
@@ -23433,6 +24847,19 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                         width?: number | undefined;
                         height?: number | undefined;
                     };
+                    topology?: {
+                        nets: {
+                            id: string;
+                            pins: {
+                                elementId: string;
+                                pin: string;
+                            }[];
+                        }[];
+                        unconnectedPins: {
+                            elementId: string;
+                            pin: string;
+                        }[];
+                    } | undefined;
                 } | undefined;
                 proposalValidation?: {
                     errors: string[];
@@ -23662,6 +25089,7 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                 } | undefined;
                 proposalRepairLesson?: {
                     content: string | null;
+                    findings: string[];
                     beforeSpec: {
                         title: string;
                         elements: {
@@ -23794,9 +25222,198 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                         width?: number | undefined;
                         height?: number | undefined;
                     };
-                    findings: string[];
                     context?: string | undefined;
                 } | undefined;
+            }>>;
+            reviewSession: zod.ZodOptional<zod.ZodObject<{
+                originalRequest: zod.ZodString;
+                designBrief: zod.ZodObject<{
+                    goal: zod.ZodString;
+                    requirements: zod.ZodArray<zod.ZodString, "many">;
+                    assumptions: zod.ZodArray<zod.ZodString, "many">;
+                    openQuestions: zod.ZodArray<zod.ZodString, "many">;
+                }, "strip", zod.ZodTypeAny, {
+                    goal: string;
+                    requirements: string[];
+                    assumptions: string[];
+                    openQuestions: string[];
+                }, {
+                    goal: string;
+                    requirements: string[];
+                    assumptions: string[];
+                    openQuestions: string[];
+                }>;
+                phase: zod.ZodEnum<["ready", "findings", "preview", "visual-review"]>;
+                validation: zod.ZodOptional<zod.ZodObject<{
+                    errors: zod.ZodArray<zod.ZodString, "many">;
+                    warnings: zod.ZodArray<zod.ZodString, "many">;
+                    topologyErrors: zod.ZodOptional<zod.ZodArray<zod.ZodString, "many">>;
+                    topologyWarnings: zod.ZodOptional<zod.ZodArray<zod.ZodString, "many">>;
+                }, "strip", zod.ZodTypeAny, {
+                    errors: string[];
+                    warnings: string[];
+                    topologyErrors?: string[] | undefined;
+                    topologyWarnings?: string[] | undefined;
+                }, {
+                    errors: string[];
+                    warnings: string[];
+                    topologyErrors?: string[] | undefined;
+                    topologyWarnings?: string[] | undefined;
+                }>>;
+                visionReview: zod.ZodOptional<zod.ZodObject<{
+                    verdict: zod.ZodEnum<["good", "needs_improvement", "uncertain"]>;
+                    summary: zod.ZodString;
+                    scores: zod.ZodObject<{
+                        readability: zod.ZodNumber;
+                        layout_and_spacing: zod.ZodNumber;
+                        electrical_conventions: zod.ZodNumber;
+                        connection_clarity: zod.ZodNumber;
+                        overall_finish: zod.ZodNumber;
+                    }, "strip", zod.ZodTypeAny, {
+                        readability: number;
+                        layout_and_spacing: number;
+                        electrical_conventions: number;
+                        connection_clarity: number;
+                        overall_finish: number;
+                    }, {
+                        readability: number;
+                        layout_and_spacing: number;
+                        electrical_conventions: number;
+                        connection_clarity: number;
+                        overall_finish: number;
+                    }>;
+                    strengths: zod.ZodArray<zod.ZodString, "many">;
+                    findings: zod.ZodArray<zod.ZodObject<{
+                        severity: zod.ZodEnum<["critical", "major", "minor", "note"]>;
+                        category: zod.ZodString;
+                        observation: zod.ZodString;
+                        recommendation: zod.ZodString;
+                    }, "strip", zod.ZodTypeAny, {
+                        category: string;
+                        severity: "critical" | "major" | "minor" | "note";
+                        observation: string;
+                        recommendation: string;
+                    }, {
+                        category: string;
+                        severity: "critical" | "major" | "minor" | "note";
+                        observation: string;
+                        recommendation: string;
+                    }>, "many">;
+                    uncertainties: zod.ZodArray<zod.ZodString, "many">;
+                }, "strip", zod.ZodTypeAny, {
+                    summary: string;
+                    verdict: "good" | "needs_improvement" | "uncertain";
+                    scores: {
+                        readability: number;
+                        layout_and_spacing: number;
+                        electrical_conventions: number;
+                        connection_clarity: number;
+                        overall_finish: number;
+                    };
+                    strengths: string[];
+                    findings: {
+                        category: string;
+                        severity: "critical" | "major" | "minor" | "note";
+                        observation: string;
+                        recommendation: string;
+                    }[];
+                    uncertainties: string[];
+                }, {
+                    summary: string;
+                    verdict: "good" | "needs_improvement" | "uncertain";
+                    scores: {
+                        readability: number;
+                        layout_and_spacing: number;
+                        electrical_conventions: number;
+                        connection_clarity: number;
+                        overall_finish: number;
+                    };
+                    strengths: string[];
+                    findings: {
+                        category: string;
+                        severity: "critical" | "major" | "minor" | "note";
+                        observation: string;
+                        recommendation: string;
+                    }[];
+                    uncertainties: string[];
+                }>>;
+                visionModel: zod.ZodOptional<zod.ZodString>;
+                visionError: zod.ZodOptional<zod.ZodString>;
+                workbenchBaseFingerprint: zod.ZodOptional<zod.ZodString>;
+            }, "strip", zod.ZodTypeAny, {
+                originalRequest: string;
+                designBrief: {
+                    goal: string;
+                    requirements: string[];
+                    assumptions: string[];
+                    openQuestions: string[];
+                };
+                phase: "findings" | "ready" | "preview" | "visual-review";
+                validation?: {
+                    errors: string[];
+                    warnings: string[];
+                    topologyErrors?: string[] | undefined;
+                    topologyWarnings?: string[] | undefined;
+                } | undefined;
+                visionReview?: {
+                    summary: string;
+                    verdict: "good" | "needs_improvement" | "uncertain";
+                    scores: {
+                        readability: number;
+                        layout_and_spacing: number;
+                        electrical_conventions: number;
+                        connection_clarity: number;
+                        overall_finish: number;
+                    };
+                    strengths: string[];
+                    findings: {
+                        category: string;
+                        severity: "critical" | "major" | "minor" | "note";
+                        observation: string;
+                        recommendation: string;
+                    }[];
+                    uncertainties: string[];
+                } | undefined;
+                visionModel?: string | undefined;
+                visionError?: string | undefined;
+                workbenchBaseFingerprint?: string | undefined;
+            }, {
+                originalRequest: string;
+                designBrief: {
+                    goal: string;
+                    requirements: string[];
+                    assumptions: string[];
+                    openQuestions: string[];
+                };
+                phase: "findings" | "ready" | "preview" | "visual-review";
+                validation?: {
+                    errors: string[];
+                    warnings: string[];
+                    topologyErrors?: string[] | undefined;
+                    topologyWarnings?: string[] | undefined;
+                } | undefined;
+                visionReview?: {
+                    summary: string;
+                    verdict: "good" | "needs_improvement" | "uncertain";
+                    scores: {
+                        readability: number;
+                        layout_and_spacing: number;
+                        electrical_conventions: number;
+                        connection_clarity: number;
+                        overall_finish: number;
+                    };
+                    strengths: string[];
+                    findings: {
+                        category: string;
+                        severity: "critical" | "major" | "minor" | "note";
+                        observation: string;
+                        recommendation: string;
+                    }[];
+                    uncertainties: string[];
+                } | undefined;
+                visionModel?: string | undefined;
+                visionError?: string | undefined;
+                workbenchBaseFingerprint?: string | undefined;
             }>>;
         }, "strip", zod.ZodTypeAny, {
             brief: {
@@ -23822,6 +25439,8 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                     replyTo?: string | undefined;
                 }[] | undefined;
                 buildApprovalRequest?: boolean | undefined;
+                playgroundCircuitSpec?: string | undefined;
+                playgroundCircuitReply?: string | undefined;
             }[];
             repair?: {
                 status: "idle" | "running" | "staged" | "rejected";
@@ -23905,6 +25524,19 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                         width?: number | undefined;
                         height?: number | undefined;
                     };
+                    topology?: {
+                        nets: {
+                            id: string;
+                            pins: {
+                                elementId: string;
+                                pin: string;
+                            }[];
+                        }[];
+                        unconnectedPins: {
+                            elementId: string;
+                            pin: string;
+                        }[];
+                    } | undefined;
                 } | undefined;
                 proposalValidation?: {
                     errors: string[];
@@ -24134,6 +25766,7 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                 } | undefined;
                 proposalRepairLesson?: {
                     content: string | null;
+                    findings: string[];
                     beforeSpec: {
                         title: string;
                         elements: {
@@ -24266,9 +25899,46 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                         width?: number | undefined;
                         height?: number | undefined;
                     };
-                    findings: string[];
                     context?: string | undefined;
                 } | undefined;
+            } | undefined;
+            reviewSession?: {
+                originalRequest: string;
+                designBrief: {
+                    goal: string;
+                    requirements: string[];
+                    assumptions: string[];
+                    openQuestions: string[];
+                };
+                phase: "findings" | "ready" | "preview" | "visual-review";
+                validation?: {
+                    errors: string[];
+                    warnings: string[];
+                    topologyErrors?: string[] | undefined;
+                    topologyWarnings?: string[] | undefined;
+                } | undefined;
+                visionReview?: {
+                    summary: string;
+                    verdict: "good" | "needs_improvement" | "uncertain";
+                    scores: {
+                        readability: number;
+                        layout_and_spacing: number;
+                        electrical_conventions: number;
+                        connection_clarity: number;
+                        overall_finish: number;
+                    };
+                    strengths: string[];
+                    findings: {
+                        category: string;
+                        severity: "critical" | "major" | "minor" | "note";
+                        observation: string;
+                        recommendation: string;
+                    }[];
+                    uncertainties: string[];
+                } | undefined;
+                visionModel?: string | undefined;
+                visionError?: string | undefined;
+                workbenchBaseFingerprint?: string | undefined;
             } | undefined;
         }, {
             brief: {
@@ -24294,6 +25964,8 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                     replyTo?: string | undefined;
                 }[] | undefined;
                 buildApprovalRequest?: boolean | undefined;
+                playgroundCircuitSpec?: string | undefined;
+                playgroundCircuitReply?: string | undefined;
             }[];
             repair?: {
                 status: "idle" | "running" | "staged" | "rejected";
@@ -24377,6 +26049,19 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                         width?: number | undefined;
                         height?: number | undefined;
                     };
+                    topology?: {
+                        nets: {
+                            id: string;
+                            pins: {
+                                elementId: string;
+                                pin: string;
+                            }[];
+                        }[];
+                        unconnectedPins: {
+                            elementId: string;
+                            pin: string;
+                        }[];
+                    } | undefined;
                 } | undefined;
                 proposalValidation?: {
                     errors: string[];
@@ -24606,6 +26291,7 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                 } | undefined;
                 proposalRepairLesson?: {
                     content: string | null;
+                    findings: string[];
                     beforeSpec: {
                         title: string;
                         elements: {
@@ -24738,9 +26424,46 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                         width?: number | undefined;
                         height?: number | undefined;
                     };
-                    findings: string[];
                     context?: string | undefined;
                 } | undefined;
+            } | undefined;
+            reviewSession?: {
+                originalRequest: string;
+                designBrief: {
+                    goal: string;
+                    requirements: string[];
+                    assumptions: string[];
+                    openQuestions: string[];
+                };
+                phase: "findings" | "ready" | "preview" | "visual-review";
+                validation?: {
+                    errors: string[];
+                    warnings: string[];
+                    topologyErrors?: string[] | undefined;
+                    topologyWarnings?: string[] | undefined;
+                } | undefined;
+                visionReview?: {
+                    summary: string;
+                    verdict: "good" | "needs_improvement" | "uncertain";
+                    scores: {
+                        readability: number;
+                        layout_and_spacing: number;
+                        electrical_conventions: number;
+                        connection_clarity: number;
+                        overall_finish: number;
+                    };
+                    strengths: string[];
+                    findings: {
+                        category: string;
+                        severity: "critical" | "major" | "minor" | "note";
+                        observation: string;
+                        recommendation: string;
+                    }[];
+                    uncertainties: string[];
+                } | undefined;
+                visionModel?: string | undefined;
+                visionError?: string | undefined;
+                workbenchBaseFingerprint?: string | undefined;
             } | undefined;
         }>;
         currentSpec: zod.ZodObject<{
@@ -25288,6 +27011,8 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                     replyTo?: string | undefined;
                 }[] | undefined;
                 buildApprovalRequest?: boolean | undefined;
+                playgroundCircuitSpec?: string | undefined;
+                playgroundCircuitReply?: string | undefined;
             }[];
             repair?: {
                 status: "idle" | "running" | "staged" | "rejected";
@@ -25371,6 +27096,19 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                         width?: number | undefined;
                         height?: number | undefined;
                     };
+                    topology?: {
+                        nets: {
+                            id: string;
+                            pins: {
+                                elementId: string;
+                                pin: string;
+                            }[];
+                        }[];
+                        unconnectedPins: {
+                            elementId: string;
+                            pin: string;
+                        }[];
+                    } | undefined;
                 } | undefined;
                 proposalValidation?: {
                     errors: string[];
@@ -25600,6 +27338,7 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                 } | undefined;
                 proposalRepairLesson?: {
                     content: string | null;
+                    findings: string[];
                     beforeSpec: {
                         title: string;
                         elements: {
@@ -25732,9 +27471,46 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                         width?: number | undefined;
                         height?: number | undefined;
                     };
-                    findings: string[];
                     context?: string | undefined;
                 } | undefined;
+            } | undefined;
+            reviewSession?: {
+                originalRequest: string;
+                designBrief: {
+                    goal: string;
+                    requirements: string[];
+                    assumptions: string[];
+                    openQuestions: string[];
+                };
+                phase: "findings" | "ready" | "preview" | "visual-review";
+                validation?: {
+                    errors: string[];
+                    warnings: string[];
+                    topologyErrors?: string[] | undefined;
+                    topologyWarnings?: string[] | undefined;
+                } | undefined;
+                visionReview?: {
+                    summary: string;
+                    verdict: "good" | "needs_improvement" | "uncertain";
+                    scores: {
+                        readability: number;
+                        layout_and_spacing: number;
+                        electrical_conventions: number;
+                        connection_clarity: number;
+                        overall_finish: number;
+                    };
+                    strengths: string[];
+                    findings: {
+                        category: string;
+                        severity: "critical" | "major" | "minor" | "note";
+                        observation: string;
+                        recommendation: string;
+                    }[];
+                    uncertainties: string[];
+                } | undefined;
+                visionModel?: string | undefined;
+                visionError?: string | undefined;
+                workbenchBaseFingerprint?: string | undefined;
             } | undefined;
         };
         createdAt: number;
@@ -25833,6 +27609,8 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                     replyTo?: string | undefined;
                 }[] | undefined;
                 buildApprovalRequest?: boolean | undefined;
+                playgroundCircuitSpec?: string | undefined;
+                playgroundCircuitReply?: string | undefined;
             }[];
             repair?: {
                 status: "idle" | "running" | "staged" | "rejected";
@@ -25916,6 +27694,19 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                         width?: number | undefined;
                         height?: number | undefined;
                     };
+                    topology?: {
+                        nets: {
+                            id: string;
+                            pins: {
+                                elementId: string;
+                                pin: string;
+                            }[];
+                        }[];
+                        unconnectedPins: {
+                            elementId: string;
+                            pin: string;
+                        }[];
+                    } | undefined;
                 } | undefined;
                 proposalValidation?: {
                     errors: string[];
@@ -26145,6 +27936,7 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                 } | undefined;
                 proposalRepairLesson?: {
                     content: string | null;
+                    findings: string[];
                     beforeSpec: {
                         title: string;
                         elements: {
@@ -26277,9 +28069,46 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                         width?: number | undefined;
                         height?: number | undefined;
                     };
-                    findings: string[];
                     context?: string | undefined;
                 } | undefined;
+            } | undefined;
+            reviewSession?: {
+                originalRequest: string;
+                designBrief: {
+                    goal: string;
+                    requirements: string[];
+                    assumptions: string[];
+                    openQuestions: string[];
+                };
+                phase: "findings" | "ready" | "preview" | "visual-review";
+                validation?: {
+                    errors: string[];
+                    warnings: string[];
+                    topologyErrors?: string[] | undefined;
+                    topologyWarnings?: string[] | undefined;
+                } | undefined;
+                visionReview?: {
+                    summary: string;
+                    verdict: "good" | "needs_improvement" | "uncertain";
+                    scores: {
+                        readability: number;
+                        layout_and_spacing: number;
+                        electrical_conventions: number;
+                        connection_clarity: number;
+                        overall_finish: number;
+                    };
+                    strengths: string[];
+                    findings: {
+                        category: string;
+                        severity: "critical" | "major" | "minor" | "note";
+                        observation: string;
+                        recommendation: string;
+                    }[];
+                    uncertainties: string[];
+                } | undefined;
+                visionModel?: string | undefined;
+                visionError?: string | undefined;
+                workbenchBaseFingerprint?: string | undefined;
             } | undefined;
         };
         createdAt: number;
@@ -26380,6 +28209,8 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                     replyTo?: string | undefined;
                 }[] | undefined;
                 buildApprovalRequest?: boolean | undefined;
+                playgroundCircuitSpec?: string | undefined;
+                playgroundCircuitReply?: string | undefined;
             }[];
             repair?: {
                 status: "idle" | "running" | "staged" | "rejected";
@@ -26463,6 +28294,19 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                         width?: number | undefined;
                         height?: number | undefined;
                     };
+                    topology?: {
+                        nets: {
+                            id: string;
+                            pins: {
+                                elementId: string;
+                                pin: string;
+                            }[];
+                        }[];
+                        unconnectedPins: {
+                            elementId: string;
+                            pin: string;
+                        }[];
+                    } | undefined;
                 } | undefined;
                 proposalValidation?: {
                     errors: string[];
@@ -26692,6 +28536,7 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                 } | undefined;
                 proposalRepairLesson?: {
                     content: string | null;
+                    findings: string[];
                     beforeSpec: {
                         title: string;
                         elements: {
@@ -26824,9 +28669,46 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                         width?: number | undefined;
                         height?: number | undefined;
                     };
-                    findings: string[];
                     context?: string | undefined;
                 } | undefined;
+            } | undefined;
+            reviewSession?: {
+                originalRequest: string;
+                designBrief: {
+                    goal: string;
+                    requirements: string[];
+                    assumptions: string[];
+                    openQuestions: string[];
+                };
+                phase: "findings" | "ready" | "preview" | "visual-review";
+                validation?: {
+                    errors: string[];
+                    warnings: string[];
+                    topologyErrors?: string[] | undefined;
+                    topologyWarnings?: string[] | undefined;
+                } | undefined;
+                visionReview?: {
+                    summary: string;
+                    verdict: "good" | "needs_improvement" | "uncertain";
+                    scores: {
+                        readability: number;
+                        layout_and_spacing: number;
+                        electrical_conventions: number;
+                        connection_clarity: number;
+                        overall_finish: number;
+                    };
+                    strengths: string[];
+                    findings: {
+                        category: string;
+                        severity: "critical" | "major" | "minor" | "note";
+                        observation: string;
+                        recommendation: string;
+                    }[];
+                    uncertainties: string[];
+                } | undefined;
+                visionModel?: string | undefined;
+                visionError?: string | undefined;
+                workbenchBaseFingerprint?: string | undefined;
             } | undefined;
         };
         createdAt: number;
@@ -26927,6 +28809,8 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                     replyTo?: string | undefined;
                 }[] | undefined;
                 buildApprovalRequest?: boolean | undefined;
+                playgroundCircuitSpec?: string | undefined;
+                playgroundCircuitReply?: string | undefined;
             }[];
             repair?: {
                 status: "idle" | "running" | "staged" | "rejected";
@@ -27010,6 +28894,19 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                         width?: number | undefined;
                         height?: number | undefined;
                     };
+                    topology?: {
+                        nets: {
+                            id: string;
+                            pins: {
+                                elementId: string;
+                                pin: string;
+                            }[];
+                        }[];
+                        unconnectedPins: {
+                            elementId: string;
+                            pin: string;
+                        }[];
+                    } | undefined;
                 } | undefined;
                 proposalValidation?: {
                     errors: string[];
@@ -27239,6 +29136,7 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                 } | undefined;
                 proposalRepairLesson?: {
                     content: string | null;
+                    findings: string[];
                     beforeSpec: {
                         title: string;
                         elements: {
@@ -27371,9 +29269,46 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                         width?: number | undefined;
                         height?: number | undefined;
                     };
-                    findings: string[];
                     context?: string | undefined;
                 } | undefined;
+            } | undefined;
+            reviewSession?: {
+                originalRequest: string;
+                designBrief: {
+                    goal: string;
+                    requirements: string[];
+                    assumptions: string[];
+                    openQuestions: string[];
+                };
+                phase: "findings" | "ready" | "preview" | "visual-review";
+                validation?: {
+                    errors: string[];
+                    warnings: string[];
+                    topologyErrors?: string[] | undefined;
+                    topologyWarnings?: string[] | undefined;
+                } | undefined;
+                visionReview?: {
+                    summary: string;
+                    verdict: "good" | "needs_improvement" | "uncertain";
+                    scores: {
+                        readability: number;
+                        layout_and_spacing: number;
+                        electrical_conventions: number;
+                        connection_clarity: number;
+                        overall_finish: number;
+                    };
+                    strengths: string[];
+                    findings: {
+                        category: string;
+                        severity: "critical" | "major" | "minor" | "note";
+                        observation: string;
+                        recommendation: string;
+                    }[];
+                    uncertainties: string[];
+                } | undefined;
+                visionModel?: string | undefined;
+                visionError?: string | undefined;
+                workbenchBaseFingerprint?: string | undefined;
             } | undefined;
         };
         createdAt: number;

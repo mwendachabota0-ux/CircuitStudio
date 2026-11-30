@@ -1,3 +1,5 @@
+import type { CircuitTopology } from '@workspace/api-client-react';
+
 export type RepairRecoveryStatus = 'idle' | 'running' | 'staged' | 'rejected';
 export type RepairRecoveryRetryKind = 'generation' | 'repair' | 'format';
 export type RepairRecoveryDiagnosticOutcome =
@@ -41,6 +43,7 @@ export type RepairRecoveryLesson<TSpec> = {
 export type RepairRecoveryProposal<TSpec> = {
   summary: string;
   spec: TSpec;
+  topology?: CircuitTopology;
 };
 
 export type RepairRecoveryState<TSpec, TRequest> = {
@@ -171,7 +174,15 @@ export function normalizeRepairRecoveryState<TSpec, TRequest>(
     typeof value.proposal.summary === 'string' &&
     value.proposal.summary.length <= 500 &&
     isCircuitSpec(value.proposal.spec)
-    ? { summary: value.proposal.summary, spec: value.proposal.spec }
+    ? {
+        summary: value.proposal.summary,
+        spec: value.proposal.spec,
+        ...(isRecord(value.proposal.topology) &&
+            Array.isArray(value.proposal.topology.nets) &&
+            Array.isArray(value.proposal.topology.unconnectedPins)
+          ? { topology: value.proposal.topology as unknown as CircuitTopology }
+          : {}),
+      }
     : undefined;
   const proposalValidation = normalizeValidation(value.proposalValidation);
   const rejectedProposalSpec = isCircuitSpec(value.rejectedProposalSpec)

@@ -871,6 +871,102 @@ export const ChatWithCircuitBuilderResponse = zod.object({
 
 
 /**
+ * Sends an explicitly approved circuit build description through the signed-in Gemini tool flow and returns its text response without applying it to the workbench.
+ * @summary Generate a copyable circuit spec with the Playground engine
+ */
+export const generatePlaygroundCircuitSpecBodyDescriptionMax = 30000;
+
+
+
+export const GeneratePlaygroundCircuitSpecBody = zod.object({
+  "description": zod.string().min(1).max(generatePlaygroundCircuitSpecBodyDescriptionMax)
+})
+
+export const generatePlaygroundCircuitSpecResponseReplyMax = 30000;
+
+
+
+export const GeneratePlaygroundCircuitSpecResponse = zod.object({
+  "reply": zod.string().max(generatePlaygroundCircuitSpecResponseReplyMax)
+})
+
+
+/**
+ * Runs the existing Playground visual-review flow for a signed-in Circuit Studio user. This is a visual critique, not electrical validation or safety certification.
+ * @summary Review a rendered circuit image with Groq Vision
+ */
+export const reviewCircuitBuilderImageBodyImageMax = 12000000;
+
+export const reviewCircuitBuilderImageBodyContextMax = 12000;
+
+
+
+export const ReviewCircuitBuilderImageBody = zod.object({
+  "image": zod.string().max(reviewCircuitBuilderImageBodyImageMax).describe('PNG, JPEG, or WebP data URL; decoded images are limited to 8 MiB.'),
+  "context": zod.string().max(reviewCircuitBuilderImageBodyContextMax).optional()
+})
+
+export const reviewCircuitBuilderImageResponseModelMax = 128;
+
+export const reviewCircuitBuilderImageResponseImageBytesMin = 0;
+export const reviewCircuitBuilderImageResponseImageBytesMax = 8388608;
+
+export const reviewCircuitBuilderImageResponseReviewSummaryMax = 3000;
+
+export const reviewCircuitBuilderImageResponseReviewScoresReadabilityMax = 5;
+
+export const reviewCircuitBuilderImageResponseReviewScoresLayoutAndSpacingMax = 5;
+
+export const reviewCircuitBuilderImageResponseReviewScoresElectricalConventionsMax = 5;
+
+export const reviewCircuitBuilderImageResponseReviewScoresConnectionClarityMax = 5;
+
+export const reviewCircuitBuilderImageResponseReviewScoresOverallFinishMax = 5;
+
+export const reviewCircuitBuilderImageResponseReviewStrengthsItemMax = 1000;
+
+export const reviewCircuitBuilderImageResponseReviewStrengthsMax = 30;
+
+export const reviewCircuitBuilderImageResponseReviewFindingsItemCategoryMax = 120;
+
+export const reviewCircuitBuilderImageResponseReviewFindingsItemObservationMax = 1200;
+
+export const reviewCircuitBuilderImageResponseReviewFindingsItemRecommendationMax = 1200;
+
+export const reviewCircuitBuilderImageResponseReviewFindingsMax = 40;
+
+export const reviewCircuitBuilderImageResponseReviewUncertaintiesItemMax = 1000;
+
+export const reviewCircuitBuilderImageResponseReviewUncertaintiesMax = 30;
+
+
+
+export const ReviewCircuitBuilderImageResponse = zod.object({
+  "model": zod.string().max(reviewCircuitBuilderImageResponseModelMax),
+  "imageBytes": zod.number().int().min(reviewCircuitBuilderImageResponseImageBytesMin).max(reviewCircuitBuilderImageResponseImageBytesMax),
+  "review": zod.object({
+  "verdict": zod.enum(['good', 'needs_improvement', 'uncertain']),
+  "summary": zod.string().max(reviewCircuitBuilderImageResponseReviewSummaryMax),
+  "scores": zod.object({
+  "readability": zod.number().int().min(1).max(reviewCircuitBuilderImageResponseReviewScoresReadabilityMax),
+  "layout_and_spacing": zod.number().int().min(1).max(reviewCircuitBuilderImageResponseReviewScoresLayoutAndSpacingMax),
+  "electrical_conventions": zod.number().int().min(1).max(reviewCircuitBuilderImageResponseReviewScoresElectricalConventionsMax),
+  "connection_clarity": zod.number().int().min(1).max(reviewCircuitBuilderImageResponseReviewScoresConnectionClarityMax),
+  "overall_finish": zod.number().int().min(1).max(reviewCircuitBuilderImageResponseReviewScoresOverallFinishMax)
+}),
+  "strengths": zod.array(zod.string().max(reviewCircuitBuilderImageResponseReviewStrengthsItemMax)).max(reviewCircuitBuilderImageResponseReviewStrengthsMax),
+  "findings": zod.array(zod.object({
+  "severity": zod.enum(['critical', 'major', 'minor', 'note']),
+  "category": zod.string().max(reviewCircuitBuilderImageResponseReviewFindingsItemCategoryMax),
+  "observation": zod.string().max(reviewCircuitBuilderImageResponseReviewFindingsItemObservationMax),
+  "recommendation": zod.string().max(reviewCircuitBuilderImageResponseReviewFindingsItemRecommendationMax)
+})).max(reviewCircuitBuilderImageResponseReviewFindingsMax),
+  "uncertainties": zod.array(zod.string().max(reviewCircuitBuilderImageResponseReviewUncertaintiesItemMax)).max(reviewCircuitBuilderImageResponseReviewUncertaintiesMax)
+})
+})
+
+
+/**
  * @summary List saved Circuit Studio assumptions
  */
 
@@ -1299,6 +1395,10 @@ export const listCircuitBuilderHistoryResponseSavedMessagesItemSuggestedActionsI
 
 export const listCircuitBuilderHistoryResponseSavedMessagesItemSuggestedActionsMax = 2;
 
+export const listCircuitBuilderHistoryResponseSavedMessagesItemPlaygroundCircuitSpecMax = 30000;
+
+export const listCircuitBuilderHistoryResponseSavedMessagesItemPlaygroundCircuitReplyMax = 30000;
+
 export const listCircuitBuilderHistoryResponseSavedMessagesMax = 60;
 
 export const listCircuitBuilderHistoryResponseSavedRepairProposalSummaryMax = 500;
@@ -1346,6 +1446,23 @@ export const listCircuitBuilderHistoryResponseSavedRepairProposalSpecElementsIte
 
 export const listCircuitBuilderHistoryResponseSavedRepairProposalSpecElementsItemLabelAtMin = 2;
 export const listCircuitBuilderHistoryResponseSavedRepairProposalSpecElementsItemLabelAtMax = 2;
+
+export const listCircuitBuilderHistoryResponseSavedRepairProposalTopologyNetsItemIdMax = 128;
+
+export const listCircuitBuilderHistoryResponseSavedRepairProposalTopologyNetsItemPinsItemElementIdMax = 128;
+
+export const listCircuitBuilderHistoryResponseSavedRepairProposalTopologyNetsItemPinsItemPinMax = 128;
+
+export const listCircuitBuilderHistoryResponseSavedRepairProposalTopologyNetsItemPinsMin = 2;
+export const listCircuitBuilderHistoryResponseSavedRepairProposalTopologyNetsItemPinsMax = 1000;
+
+export const listCircuitBuilderHistoryResponseSavedRepairProposalTopologyNetsMax = 600;
+
+export const listCircuitBuilderHistoryResponseSavedRepairProposalTopologyUnconnectedPinsItemElementIdMax = 128;
+
+export const listCircuitBuilderHistoryResponseSavedRepairProposalTopologyUnconnectedPinsItemPinMax = 128;
+
+export const listCircuitBuilderHistoryResponseSavedRepairProposalTopologyUnconnectedPinsMax = 3000;
 
 export const listCircuitBuilderHistoryResponseSavedRepairProposalValidationErrorsItemMax = 3000;
 
@@ -1640,6 +1757,72 @@ export const listCircuitBuilderHistoryResponseSavedRepairExternalFixDraftMax = 5
 
 export const listCircuitBuilderHistoryResponseSavedRepairComposerDraftMax = 10000;
 
+export const listCircuitBuilderHistoryResponseSavedReviewSessionOriginalRequestMax = 3000;
+
+export const listCircuitBuilderHistoryResponseSavedReviewSessionDesignBriefGoalMax = 1000;
+
+export const listCircuitBuilderHistoryResponseSavedReviewSessionDesignBriefRequirementsItemMax = 300;
+
+export const listCircuitBuilderHistoryResponseSavedReviewSessionDesignBriefRequirementsMax = 12;
+
+export const listCircuitBuilderHistoryResponseSavedReviewSessionDesignBriefAssumptionsItemMax = 300;
+
+export const listCircuitBuilderHistoryResponseSavedReviewSessionDesignBriefAssumptionsMax = 12;
+
+export const listCircuitBuilderHistoryResponseSavedReviewSessionDesignBriefOpenQuestionsItemMax = 300;
+
+export const listCircuitBuilderHistoryResponseSavedReviewSessionDesignBriefOpenQuestionsMax = 12;
+
+export const listCircuitBuilderHistoryResponseSavedReviewSessionValidationErrorsItemMax = 3000;
+
+export const listCircuitBuilderHistoryResponseSavedReviewSessionValidationErrorsMax = 40;
+
+export const listCircuitBuilderHistoryResponseSavedReviewSessionValidationWarningsItemMax = 3000;
+
+export const listCircuitBuilderHistoryResponseSavedReviewSessionValidationWarningsMax = 40;
+
+export const listCircuitBuilderHistoryResponseSavedReviewSessionValidationTopologyErrorsItemMax = 3000;
+
+export const listCircuitBuilderHistoryResponseSavedReviewSessionValidationTopologyErrorsMax = 40;
+
+export const listCircuitBuilderHistoryResponseSavedReviewSessionValidationTopologyWarningsItemMax = 3000;
+
+export const listCircuitBuilderHistoryResponseSavedReviewSessionValidationTopologyWarningsMax = 40;
+
+export const listCircuitBuilderHistoryResponseSavedReviewSessionVisionReviewSummaryMax = 3000;
+
+export const listCircuitBuilderHistoryResponseSavedReviewSessionVisionReviewScoresReadabilityMax = 5;
+
+export const listCircuitBuilderHistoryResponseSavedReviewSessionVisionReviewScoresLayoutAndSpacingMax = 5;
+
+export const listCircuitBuilderHistoryResponseSavedReviewSessionVisionReviewScoresElectricalConventionsMax = 5;
+
+export const listCircuitBuilderHistoryResponseSavedReviewSessionVisionReviewScoresConnectionClarityMax = 5;
+
+export const listCircuitBuilderHistoryResponseSavedReviewSessionVisionReviewScoresOverallFinishMax = 5;
+
+export const listCircuitBuilderHistoryResponseSavedReviewSessionVisionReviewStrengthsItemMax = 1000;
+
+export const listCircuitBuilderHistoryResponseSavedReviewSessionVisionReviewStrengthsMax = 30;
+
+export const listCircuitBuilderHistoryResponseSavedReviewSessionVisionReviewFindingsItemCategoryMax = 120;
+
+export const listCircuitBuilderHistoryResponseSavedReviewSessionVisionReviewFindingsItemObservationMax = 1200;
+
+export const listCircuitBuilderHistoryResponseSavedReviewSessionVisionReviewFindingsItemRecommendationMax = 1200;
+
+export const listCircuitBuilderHistoryResponseSavedReviewSessionVisionReviewFindingsMax = 40;
+
+export const listCircuitBuilderHistoryResponseSavedReviewSessionVisionReviewUncertaintiesItemMax = 1000;
+
+export const listCircuitBuilderHistoryResponseSavedReviewSessionVisionReviewUncertaintiesMax = 30;
+
+export const listCircuitBuilderHistoryResponseSavedReviewSessionVisionModelMax = 128;
+
+export const listCircuitBuilderHistoryResponseSavedReviewSessionVisionErrorMax = 1000;
+
+export const listCircuitBuilderHistoryResponseSavedReviewSessionWorkbenchBaseFingerprintMax = 128;
+
 export const listCircuitBuilderHistoryResponseCurrentSpecElementsItemFromMin = 2;
 export const listCircuitBuilderHistoryResponseCurrentSpecElementsItemFromMax = 2;
 
@@ -1716,8 +1899,8 @@ export const ListCircuitBuilderHistoryResponseItem = zod.object({
   "replyTo": zod.string().min(1).max(listCircuitBuilderHistoryResponseSavedMessagesItemSuggestedActionsItemReplyToMax).optional().describe('Exact assistant question this suggested reply answers.')
 })).max(listCircuitBuilderHistoryResponseSavedMessagesItemSuggestedActionsMax).optional(),
   "buildApprovalRequest": zod.boolean().optional(),
-  "playgroundCircuitSpec": zod.string().max(30000).optional(),
-  "playgroundCircuitReply": zod.string().max(30000).optional()
+  "playgroundCircuitSpec": zod.string().max(listCircuitBuilderHistoryResponseSavedMessagesItemPlaygroundCircuitSpecMax).optional(),
+  "playgroundCircuitReply": zod.string().max(listCircuitBuilderHistoryResponseSavedMessagesItemPlaygroundCircuitReplyMax).optional()
 })).min(1).max(listCircuitBuilderHistoryResponseSavedMessagesMax),
   "repair": zod.object({
   "version": zod.literal(1),
@@ -1789,7 +1972,20 @@ export const ListCircuitBuilderHistoryResponseItem = zod.object({
   "bold": zod.boolean().optional(),
   "muted": zod.boolean().optional()
 }))
-})
+}),
+  "topology": zod.object({
+  "nets": zod.array(zod.object({
+  "id": zod.string().min(1).max(listCircuitBuilderHistoryResponseSavedRepairProposalTopologyNetsItemIdMax),
+  "pins": zod.array(zod.object({
+  "elementId": zod.string().min(1).max(listCircuitBuilderHistoryResponseSavedRepairProposalTopologyNetsItemPinsItemElementIdMax),
+  "pin": zod.string().min(1).max(listCircuitBuilderHistoryResponseSavedRepairProposalTopologyNetsItemPinsItemPinMax)
+})).min(listCircuitBuilderHistoryResponseSavedRepairProposalTopologyNetsItemPinsMin).max(listCircuitBuilderHistoryResponseSavedRepairProposalTopologyNetsItemPinsMax)
+})).max(listCircuitBuilderHistoryResponseSavedRepairProposalTopologyNetsMax),
+  "unconnectedPins": zod.array(zod.object({
+  "elementId": zod.string().min(1).max(listCircuitBuilderHistoryResponseSavedRepairProposalTopologyUnconnectedPinsItemElementIdMax),
+  "pin": zod.string().min(1).max(listCircuitBuilderHistoryResponseSavedRepairProposalTopologyUnconnectedPinsItemPinMax)
+})).max(listCircuitBuilderHistoryResponseSavedRepairProposalTopologyUnconnectedPinsMax)
+}).optional()
 }).optional(),
   "proposalValidation": zod.object({
   "errors": zod.array(zod.string().max(listCircuitBuilderHistoryResponseSavedRepairProposalValidationErrorsItemMax)).max(listCircuitBuilderHistoryResponseSavedRepairProposalValidationErrorsMax),
@@ -2165,6 +2361,44 @@ export const ListCircuitBuilderHistoryResponseItem = zod.object({
 }).optional(),
   "externalFixDraft": zod.string().max(listCircuitBuilderHistoryResponseSavedRepairExternalFixDraftMax),
   "composerDraft": zod.string().max(listCircuitBuilderHistoryResponseSavedRepairComposerDraftMax)
+}).optional(),
+  "reviewSession": zod.object({
+  "originalRequest": zod.string().max(listCircuitBuilderHistoryResponseSavedReviewSessionOriginalRequestMax),
+  "designBrief": zod.object({
+  "goal": zod.string().max(listCircuitBuilderHistoryResponseSavedReviewSessionDesignBriefGoalMax),
+  "requirements": zod.array(zod.string().max(listCircuitBuilderHistoryResponseSavedReviewSessionDesignBriefRequirementsItemMax)).max(listCircuitBuilderHistoryResponseSavedReviewSessionDesignBriefRequirementsMax),
+  "assumptions": zod.array(zod.string().max(listCircuitBuilderHistoryResponseSavedReviewSessionDesignBriefAssumptionsItemMax)).max(listCircuitBuilderHistoryResponseSavedReviewSessionDesignBriefAssumptionsMax),
+  "openQuestions": zod.array(zod.string().max(listCircuitBuilderHistoryResponseSavedReviewSessionDesignBriefOpenQuestionsItemMax)).max(listCircuitBuilderHistoryResponseSavedReviewSessionDesignBriefOpenQuestionsMax)
+}),
+  "phase": zod.enum(['ready', 'findings', 'preview', 'visual-review']),
+  "validation": zod.object({
+  "errors": zod.array(zod.string().max(listCircuitBuilderHistoryResponseSavedReviewSessionValidationErrorsItemMax)).max(listCircuitBuilderHistoryResponseSavedReviewSessionValidationErrorsMax),
+  "warnings": zod.array(zod.string().max(listCircuitBuilderHistoryResponseSavedReviewSessionValidationWarningsItemMax)).max(listCircuitBuilderHistoryResponseSavedReviewSessionValidationWarningsMax),
+  "topologyErrors": zod.array(zod.string().max(listCircuitBuilderHistoryResponseSavedReviewSessionValidationTopologyErrorsItemMax)).max(listCircuitBuilderHistoryResponseSavedReviewSessionValidationTopologyErrorsMax).optional(),
+  "topologyWarnings": zod.array(zod.string().max(listCircuitBuilderHistoryResponseSavedReviewSessionValidationTopologyWarningsItemMax)).max(listCircuitBuilderHistoryResponseSavedReviewSessionValidationTopologyWarningsMax).optional()
+}).optional(),
+  "visionReview": zod.object({
+  "verdict": zod.enum(['good', 'needs_improvement', 'uncertain']),
+  "summary": zod.string().max(listCircuitBuilderHistoryResponseSavedReviewSessionVisionReviewSummaryMax),
+  "scores": zod.object({
+  "readability": zod.number().int().min(1).max(listCircuitBuilderHistoryResponseSavedReviewSessionVisionReviewScoresReadabilityMax),
+  "layout_and_spacing": zod.number().int().min(1).max(listCircuitBuilderHistoryResponseSavedReviewSessionVisionReviewScoresLayoutAndSpacingMax),
+  "electrical_conventions": zod.number().int().min(1).max(listCircuitBuilderHistoryResponseSavedReviewSessionVisionReviewScoresElectricalConventionsMax),
+  "connection_clarity": zod.number().int().min(1).max(listCircuitBuilderHistoryResponseSavedReviewSessionVisionReviewScoresConnectionClarityMax),
+  "overall_finish": zod.number().int().min(1).max(listCircuitBuilderHistoryResponseSavedReviewSessionVisionReviewScoresOverallFinishMax)
+}),
+  "strengths": zod.array(zod.string().max(listCircuitBuilderHistoryResponseSavedReviewSessionVisionReviewStrengthsItemMax)).max(listCircuitBuilderHistoryResponseSavedReviewSessionVisionReviewStrengthsMax),
+  "findings": zod.array(zod.object({
+  "severity": zod.enum(['critical', 'major', 'minor', 'note']),
+  "category": zod.string().max(listCircuitBuilderHistoryResponseSavedReviewSessionVisionReviewFindingsItemCategoryMax),
+  "observation": zod.string().max(listCircuitBuilderHistoryResponseSavedReviewSessionVisionReviewFindingsItemObservationMax),
+  "recommendation": zod.string().max(listCircuitBuilderHistoryResponseSavedReviewSessionVisionReviewFindingsItemRecommendationMax)
+})).max(listCircuitBuilderHistoryResponseSavedReviewSessionVisionReviewFindingsMax),
+  "uncertainties": zod.array(zod.string().max(listCircuitBuilderHistoryResponseSavedReviewSessionVisionReviewUncertaintiesItemMax)).max(listCircuitBuilderHistoryResponseSavedReviewSessionVisionReviewUncertaintiesMax)
+}).optional(),
+  "visionModel": zod.string().max(listCircuitBuilderHistoryResponseSavedReviewSessionVisionModelMax).optional(),
+  "visionError": zod.string().max(listCircuitBuilderHistoryResponseSavedReviewSessionVisionErrorMax).optional(),
+  "workbenchBaseFingerprint": zod.string().max(listCircuitBuilderHistoryResponseSavedReviewSessionWorkbenchBaseFingerprintMax).optional()
 }).optional()
 }),
   "currentSpec": zod.object({
@@ -2292,6 +2526,10 @@ export const syncCircuitBuilderHistoryBodySessionsItemSavedMessagesItemSuggested
 
 export const syncCircuitBuilderHistoryBodySessionsItemSavedMessagesItemSuggestedActionsMax = 2;
 
+export const syncCircuitBuilderHistoryBodySessionsItemSavedMessagesItemPlaygroundCircuitSpecMax = 30000;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedMessagesItemPlaygroundCircuitReplyMax = 30000;
+
 export const syncCircuitBuilderHistoryBodySessionsItemSavedMessagesMax = 60;
 
 export const syncCircuitBuilderHistoryBodySessionsItemSavedRepairProposalSummaryMax = 500;
@@ -2339,6 +2577,23 @@ export const syncCircuitBuilderHistoryBodySessionsItemSavedRepairProposalSpecEle
 
 export const syncCircuitBuilderHistoryBodySessionsItemSavedRepairProposalSpecElementsItemLabelAtMin = 2;
 export const syncCircuitBuilderHistoryBodySessionsItemSavedRepairProposalSpecElementsItemLabelAtMax = 2;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedRepairProposalTopologyNetsItemIdMax = 128;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedRepairProposalTopologyNetsItemPinsItemElementIdMax = 128;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedRepairProposalTopologyNetsItemPinsItemPinMax = 128;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedRepairProposalTopologyNetsItemPinsMin = 2;
+export const syncCircuitBuilderHistoryBodySessionsItemSavedRepairProposalTopologyNetsItemPinsMax = 1000;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedRepairProposalTopologyNetsMax = 600;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedRepairProposalTopologyUnconnectedPinsItemElementIdMax = 128;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedRepairProposalTopologyUnconnectedPinsItemPinMax = 128;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedRepairProposalTopologyUnconnectedPinsMax = 3000;
 
 export const syncCircuitBuilderHistoryBodySessionsItemSavedRepairProposalValidationErrorsItemMax = 3000;
 
@@ -2633,6 +2888,72 @@ export const syncCircuitBuilderHistoryBodySessionsItemSavedRepairExternalFixDraf
 
 export const syncCircuitBuilderHistoryBodySessionsItemSavedRepairComposerDraftMax = 10000;
 
+export const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionOriginalRequestMax = 3000;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionDesignBriefGoalMax = 1000;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionDesignBriefRequirementsItemMax = 300;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionDesignBriefRequirementsMax = 12;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionDesignBriefAssumptionsItemMax = 300;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionDesignBriefAssumptionsMax = 12;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionDesignBriefOpenQuestionsItemMax = 300;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionDesignBriefOpenQuestionsMax = 12;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionValidationErrorsItemMax = 3000;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionValidationErrorsMax = 40;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionValidationWarningsItemMax = 3000;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionValidationWarningsMax = 40;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionValidationTopologyErrorsItemMax = 3000;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionValidationTopologyErrorsMax = 40;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionValidationTopologyWarningsItemMax = 3000;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionValidationTopologyWarningsMax = 40;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionReviewSummaryMax = 3000;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionReviewScoresReadabilityMax = 5;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionReviewScoresLayoutAndSpacingMax = 5;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionReviewScoresElectricalConventionsMax = 5;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionReviewScoresConnectionClarityMax = 5;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionReviewScoresOverallFinishMax = 5;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionReviewStrengthsItemMax = 1000;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionReviewStrengthsMax = 30;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionReviewFindingsItemCategoryMax = 120;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionReviewFindingsItemObservationMax = 1200;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionReviewFindingsItemRecommendationMax = 1200;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionReviewFindingsMax = 40;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionReviewUncertaintiesItemMax = 1000;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionReviewUncertaintiesMax = 30;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionModelMax = 128;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionErrorMax = 1000;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionWorkbenchBaseFingerprintMax = 128;
+
 export const syncCircuitBuilderHistoryBodySessionsItemCurrentSpecElementsItemFromMin = 2;
 export const syncCircuitBuilderHistoryBodySessionsItemCurrentSpecElementsItemFromMax = 2;
 
@@ -2712,8 +3033,8 @@ export const SyncCircuitBuilderHistoryBody = zod.object({
   "replyTo": zod.string().min(1).max(syncCircuitBuilderHistoryBodySessionsItemSavedMessagesItemSuggestedActionsItemReplyToMax).optional().describe('Exact assistant question this suggested reply answers.')
 })).max(syncCircuitBuilderHistoryBodySessionsItemSavedMessagesItemSuggestedActionsMax).optional(),
   "buildApprovalRequest": zod.boolean().optional(),
-  "playgroundCircuitSpec": zod.string().max(30000).optional(),
-  "playgroundCircuitReply": zod.string().max(30000).optional()
+  "playgroundCircuitSpec": zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedMessagesItemPlaygroundCircuitSpecMax).optional(),
+  "playgroundCircuitReply": zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedMessagesItemPlaygroundCircuitReplyMax).optional()
 })).min(1).max(syncCircuitBuilderHistoryBodySessionsItemSavedMessagesMax),
   "repair": zod.object({
   "version": zod.literal(1),
@@ -2785,7 +3106,20 @@ export const SyncCircuitBuilderHistoryBody = zod.object({
   "bold": zod.boolean().optional(),
   "muted": zod.boolean().optional()
 }))
-})
+}),
+  "topology": zod.object({
+  "nets": zod.array(zod.object({
+  "id": zod.string().min(1).max(syncCircuitBuilderHistoryBodySessionsItemSavedRepairProposalTopologyNetsItemIdMax),
+  "pins": zod.array(zod.object({
+  "elementId": zod.string().min(1).max(syncCircuitBuilderHistoryBodySessionsItemSavedRepairProposalTopologyNetsItemPinsItemElementIdMax),
+  "pin": zod.string().min(1).max(syncCircuitBuilderHistoryBodySessionsItemSavedRepairProposalTopologyNetsItemPinsItemPinMax)
+})).min(syncCircuitBuilderHistoryBodySessionsItemSavedRepairProposalTopologyNetsItemPinsMin).max(syncCircuitBuilderHistoryBodySessionsItemSavedRepairProposalTopologyNetsItemPinsMax)
+})).max(syncCircuitBuilderHistoryBodySessionsItemSavedRepairProposalTopologyNetsMax),
+  "unconnectedPins": zod.array(zod.object({
+  "elementId": zod.string().min(1).max(syncCircuitBuilderHistoryBodySessionsItemSavedRepairProposalTopologyUnconnectedPinsItemElementIdMax),
+  "pin": zod.string().min(1).max(syncCircuitBuilderHistoryBodySessionsItemSavedRepairProposalTopologyUnconnectedPinsItemPinMax)
+})).max(syncCircuitBuilderHistoryBodySessionsItemSavedRepairProposalTopologyUnconnectedPinsMax)
+}).optional()
 }).optional(),
   "proposalValidation": zod.object({
   "errors": zod.array(zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedRepairProposalValidationErrorsItemMax)).max(syncCircuitBuilderHistoryBodySessionsItemSavedRepairProposalValidationErrorsMax),
@@ -3161,6 +3495,44 @@ export const SyncCircuitBuilderHistoryBody = zod.object({
 }).optional(),
   "externalFixDraft": zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedRepairExternalFixDraftMax),
   "composerDraft": zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedRepairComposerDraftMax)
+}).optional(),
+  "reviewSession": zod.object({
+  "originalRequest": zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionOriginalRequestMax),
+  "designBrief": zod.object({
+  "goal": zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionDesignBriefGoalMax),
+  "requirements": zod.array(zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionDesignBriefRequirementsItemMax)).max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionDesignBriefRequirementsMax),
+  "assumptions": zod.array(zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionDesignBriefAssumptionsItemMax)).max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionDesignBriefAssumptionsMax),
+  "openQuestions": zod.array(zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionDesignBriefOpenQuestionsItemMax)).max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionDesignBriefOpenQuestionsMax)
+}),
+  "phase": zod.enum(['ready', 'findings', 'preview', 'visual-review']),
+  "validation": zod.object({
+  "errors": zod.array(zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionValidationErrorsItemMax)).max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionValidationErrorsMax),
+  "warnings": zod.array(zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionValidationWarningsItemMax)).max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionValidationWarningsMax),
+  "topologyErrors": zod.array(zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionValidationTopologyErrorsItemMax)).max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionValidationTopologyErrorsMax).optional(),
+  "topologyWarnings": zod.array(zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionValidationTopologyWarningsItemMax)).max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionValidationTopologyWarningsMax).optional()
+}).optional(),
+  "visionReview": zod.object({
+  "verdict": zod.enum(['good', 'needs_improvement', 'uncertain']),
+  "summary": zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionReviewSummaryMax),
+  "scores": zod.object({
+  "readability": zod.number().int().min(1).max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionReviewScoresReadabilityMax),
+  "layout_and_spacing": zod.number().int().min(1).max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionReviewScoresLayoutAndSpacingMax),
+  "electrical_conventions": zod.number().int().min(1).max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionReviewScoresElectricalConventionsMax),
+  "connection_clarity": zod.number().int().min(1).max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionReviewScoresConnectionClarityMax),
+  "overall_finish": zod.number().int().min(1).max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionReviewScoresOverallFinishMax)
+}),
+  "strengths": zod.array(zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionReviewStrengthsItemMax)).max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionReviewStrengthsMax),
+  "findings": zod.array(zod.object({
+  "severity": zod.enum(['critical', 'major', 'minor', 'note']),
+  "category": zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionReviewFindingsItemCategoryMax),
+  "observation": zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionReviewFindingsItemObservationMax),
+  "recommendation": zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionReviewFindingsItemRecommendationMax)
+})).max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionReviewFindingsMax),
+  "uncertainties": zod.array(zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionReviewUncertaintiesItemMax)).max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionReviewUncertaintiesMax)
+}).optional(),
+  "visionModel": zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionModelMax).optional(),
+  "visionError": zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionErrorMax).optional(),
+  "workbenchBaseFingerprint": zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionWorkbenchBaseFingerprintMax).optional()
 }).optional()
 }),
   "currentSpec": zod.object({

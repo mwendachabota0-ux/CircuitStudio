@@ -173,7 +173,7 @@ export declare const useGeneratePlaygroundCircuitSpec: <TError = ErrorType<ApiEr
 }) => UseMutationResult<Awaited<ReturnType<typeof generatePlaygroundCircuitSpec>>, TError, GeneratePlaygroundCircuitSpecMutationVariables, TContext>;
 export declare const getReviewCircuitBuilderImageUrl: () => string;
 /**
- * Runs the existing Playground visual-review flow for a signed-in Circuit Studio user. This is a visual critique, not electrical validation or safety certification.
+ * Uses Groq for visual feedback and returns a signed, review-bound authorization. Gemini lesson generation does not run here. This is a visual critique, not electrical validation or safety certification.
  * @summary Review a rendered circuit image with Groq Vision
  */
 export declare const reviewCircuitBuilderImage: (circuitVisionReviewInput: CircuitVisionReviewInput, options?: Parameters<typeof customFetch>[1]) => Promise<CircuitVisionReviewResponse>;

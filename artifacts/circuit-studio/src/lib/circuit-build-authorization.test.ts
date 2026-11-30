@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   enforceBuilderResponseMode,
+  getConciseBuildApprovalAnswer,
   isBuildApprovalDeclined,
 } from './circuit-build-authorization.ts';
 
@@ -29,4 +30,22 @@ test('identifies a clear decline without treating it as approval', () => {
   assert.equal(isBuildApprovalDeclined('Not yet, keep discussing.'), true);
   assert.equal(isBuildApprovalDeclined("Don't create it yet."), true);
   assert.equal(isBuildApprovalDeclined('Yes, prepare the draft.'), false);
+});
+
+test('removes old Build-mode instructions from saved approval replies', () => {
+  assert.equal(
+    getConciseBuildApprovalAnswer(
+      "I can create a schematic for a two-loop KVL network. Click Build mode above when you're ready, and I'll start.",
+    ),
+    'I can create a schematic for a two-loop KVL network.',
+  );
+});
+
+test('keeps generic standby text from exposing interface directions', () => {
+  assert.equal(
+    getConciseBuildApprovalAnswer(
+      "This request is on standby. Click Build mode above when you're ready, and I'll start the schematic.",
+    ),
+    'I can create a schematic for the circuit you described.',
+  );
 });

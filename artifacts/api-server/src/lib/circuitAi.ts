@@ -14,6 +14,13 @@ import {
   canFallbackToAnotherKey,
   orderKeysAfter,
 } from "./circuitAiKeySelection";
+import {
+  getRecentCircuitAiKeyActivity,
+  recordCircuitAiKeyAttempt,
+  recordCircuitAiKeyFailure,
+  recordCircuitAiKeyUsed,
+  type CircuitAiKeyActivity,
+} from "./circuitAiKeyActivity";
 
 const MAX_CONFIGURED_KEYS = 10;
 const STALE_RESERVATION_AGE_MS = 60 * 60 * 1000;
@@ -39,6 +46,7 @@ type AiUsageSummary = {
   activeKeyNumber: number;
   configuredKeyNumbers: number[];
   canUseAi: boolean;
+  recentKeyActivity: CircuitAiKeyActivity[];
 };
 type AiStatusSummary = {
   available: boolean;
@@ -105,6 +113,7 @@ export async function getCircuitAiUsage(
     activeKeyNumber,
     configuredKeyNumbers: keys.map((key) => key.number),
     canUseAi: keys.length > 0,
+    recentKeyActivity: getRecentCircuitAiKeyActivity(userId),
   };
 }
 
@@ -397,6 +406,7 @@ export async function generateWithAccountUsage(
       options.signal?.throwIfAborted();
       const key = orderedKeys[index];
       attemptedKeyNumbers.push(key.number);
+      recordCircuitAiKeyAttempt(key.number);
       let response: GenerateContentResponse;
       try {
         response = await generate(
@@ -407,6 +417,7 @@ export async function generateWithAccountUsage(
         );
       } catch (error) {
         if (options.signal?.aborted) throw error;
+        recordCircuitAiKeyFailure(key.number);
         const rateLimited = isProviderRateLimited(error);
         if (rateLimited) rateLimitedKeyNumbers.push(key.number);
         if (index < orderedKeys.length - 1 && canFallbackToAnotherKey(error)) {
@@ -434,6 +445,7 @@ export async function generateWithAccountUsage(
         );
       }
 
+      recordCircuitAiKeyUsed(key.number);
       const reportedTokens = response.usageMetadata?.totalTokenCount;
       if (
         typeof reportedTokens !== "number" ||

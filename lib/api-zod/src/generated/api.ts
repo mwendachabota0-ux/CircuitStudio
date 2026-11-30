@@ -4477,6 +4477,20 @@ export const getAiUsageResponseTokensReservedMin = 0;
 
 
 
+export const getAiUsageResponseRecentKeyActivityItemRequestIdMax = 64;
+
+
+
+export const getAiUsageResponseRecentKeyActivityItemAttemptedKeyNumbersMax = 24;
+
+
+export const getAiUsageResponseRecentKeyActivityItemUsedKeyNumbersMax = 24;
+
+
+export const getAiUsageResponseRecentKeyActivityItemFailedKeyNumbersMax = 24;
+
+export const getAiUsageResponseRecentKeyActivityMax = 5;
+
 
 
 export const GetAiUsageResponse = zod.object({
@@ -4484,7 +4498,17 @@ export const GetAiUsageResponse = zod.object({
   "tokensReserved": zod.number().int().min(getAiUsageResponseTokensReservedMin),
   "activeKeyNumber": zod.number().int().min(1),
   "configuredKeyNumbers": zod.array(zod.number().int().min(1)),
-  "canUseAi": zod.boolean()
+  "canUseAi": zod.boolean(),
+  "recentKeyActivity": zod.array(zod.object({
+  "requestId": zod.string().min(1).max(getAiUsageResponseRecentKeyActivityItemRequestIdMax),
+  "status": zod.enum(['running', 'completed', 'failed']),
+  "currentKeyNumber": zod.number().int().min(1).nullable(),
+  "attemptedKeyNumbers": zod.array(zod.number().int().min(1)).max(getAiUsageResponseRecentKeyActivityItemAttemptedKeyNumbersMax),
+  "usedKeyNumbers": zod.array(zod.number().int().min(1)).max(getAiUsageResponseRecentKeyActivityItemUsedKeyNumbersMax),
+  "failedKeyNumbers": zod.array(zod.number().int().min(1)).max(getAiUsageResponseRecentKeyActivityItemFailedKeyNumbersMax),
+  "startedAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})).max(getAiUsageResponseRecentKeyActivityMax)
 })
 
 
@@ -4519,6 +4543,20 @@ export const setAiKeySelectionResponseTokensReservedMin = 0;
 
 
 
+export const setAiKeySelectionResponseRecentKeyActivityItemRequestIdMax = 64;
+
+
+
+export const setAiKeySelectionResponseRecentKeyActivityItemAttemptedKeyNumbersMax = 24;
+
+
+export const setAiKeySelectionResponseRecentKeyActivityItemUsedKeyNumbersMax = 24;
+
+
+export const setAiKeySelectionResponseRecentKeyActivityItemFailedKeyNumbersMax = 24;
+
+export const setAiKeySelectionResponseRecentKeyActivityMax = 5;
+
 
 
 export const SetAiKeySelectionResponse = zod.object({
@@ -4526,7 +4564,17 @@ export const SetAiKeySelectionResponse = zod.object({
   "tokensReserved": zod.number().int().min(setAiKeySelectionResponseTokensReservedMin),
   "activeKeyNumber": zod.number().int().min(1),
   "configuredKeyNumbers": zod.array(zod.number().int().min(1)),
-  "canUseAi": zod.boolean()
+  "canUseAi": zod.boolean(),
+  "recentKeyActivity": zod.array(zod.object({
+  "requestId": zod.string().min(1).max(setAiKeySelectionResponseRecentKeyActivityItemRequestIdMax),
+  "status": zod.enum(['running', 'completed', 'failed']),
+  "currentKeyNumber": zod.number().int().min(1).nullable(),
+  "attemptedKeyNumbers": zod.array(zod.number().int().min(1)).max(setAiKeySelectionResponseRecentKeyActivityItemAttemptedKeyNumbersMax),
+  "usedKeyNumbers": zod.array(zod.number().int().min(1)).max(setAiKeySelectionResponseRecentKeyActivityItemUsedKeyNumbersMax),
+  "failedKeyNumbers": zod.array(zod.number().int().min(1)).max(setAiKeySelectionResponseRecentKeyActivityItemFailedKeyNumbersMax),
+  "startedAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})).max(setAiKeySelectionResponseRecentKeyActivityMax)
 })
 
 

@@ -4082,7 +4082,7 @@ export declare const GeneratePlaygroundCircuitSpecResponse: zod.ZodObject<{
     reply: string;
 }>;
 /**
- * Runs the existing Playground visual-review flow for a signed-in Circuit Studio user. This is a visual critique, not electrical validation or safety certification.
+ * Uses Groq for visual feedback and returns a signed, review-bound authorization. Gemini lesson generation does not run here. This is a visual critique, not electrical validation or safety certification.
  * @summary Review a rendered circuit image with Groq Vision
  */
 export declare const reviewCircuitBuilderImageBodyImageMax = 12000000;
@@ -33398,24 +33398,77 @@ export declare const ReviewCircuitProposalResponse: zod.ZodObject<{
  */
 export declare const getAiUsageResponseTokensUsedMin = 0;
 export declare const getAiUsageResponseTokensReservedMin = 0;
+export declare const getAiUsageResponseRecentKeyActivityItemRequestIdMax = 64;
+export declare const getAiUsageResponseRecentKeyActivityItemAttemptedKeyNumbersMax = 24;
+export declare const getAiUsageResponseRecentKeyActivityItemUsedKeyNumbersMax = 24;
+export declare const getAiUsageResponseRecentKeyActivityItemFailedKeyNumbersMax = 24;
+export declare const getAiUsageResponseRecentKeyActivityMax = 5;
 export declare const GetAiUsageResponse: zod.ZodObject<{
     tokensUsed: zod.ZodNumber;
     tokensReserved: zod.ZodNumber;
     activeKeyNumber: zod.ZodNumber;
     configuredKeyNumbers: zod.ZodArray<zod.ZodNumber, "many">;
     canUseAi: zod.ZodBoolean;
+    recentKeyActivity: zod.ZodArray<zod.ZodObject<{
+        requestId: zod.ZodString;
+        status: zod.ZodEnum<["running", "completed", "failed"]>;
+        currentKeyNumber: zod.ZodNullable<zod.ZodNumber>;
+        attemptedKeyNumbers: zod.ZodArray<zod.ZodNumber, "many">;
+        usedKeyNumbers: zod.ZodArray<zod.ZodNumber, "many">;
+        failedKeyNumbers: zod.ZodArray<zod.ZodNumber, "many">;
+        startedAt: zod.ZodDate;
+        updatedAt: zod.ZodDate;
+    }, "strip", zod.ZodTypeAny, {
+        status: "running" | "completed" | "failed";
+        updatedAt: Date;
+        requestId: string;
+        currentKeyNumber: number | null;
+        attemptedKeyNumbers: number[];
+        usedKeyNumbers: number[];
+        failedKeyNumbers: number[];
+        startedAt: Date;
+    }, {
+        status: "running" | "completed" | "failed";
+        updatedAt: Date;
+        requestId: string;
+        currentKeyNumber: number | null;
+        attemptedKeyNumbers: number[];
+        usedKeyNumbers: number[];
+        failedKeyNumbers: number[];
+        startedAt: Date;
+    }>, "many">;
 }, "strip", zod.ZodTypeAny, {
     tokensUsed: number;
     tokensReserved: number;
     activeKeyNumber: number;
     configuredKeyNumbers: number[];
     canUseAi: boolean;
+    recentKeyActivity: {
+        status: "running" | "completed" | "failed";
+        updatedAt: Date;
+        requestId: string;
+        currentKeyNumber: number | null;
+        attemptedKeyNumbers: number[];
+        usedKeyNumbers: number[];
+        failedKeyNumbers: number[];
+        startedAt: Date;
+    }[];
 }, {
     tokensUsed: number;
     tokensReserved: number;
     activeKeyNumber: number;
     configuredKeyNumbers: number[];
     canUseAi: boolean;
+    recentKeyActivity: {
+        status: "running" | "completed" | "failed";
+        updatedAt: Date;
+        requestId: string;
+        currentKeyNumber: number | null;
+        attemptedKeyNumbers: number[];
+        usedKeyNumbers: number[];
+        failedKeyNumbers: number[];
+        startedAt: Date;
+    }[];
 }>;
 /**
  * @summary Check Gemini model availability without generating content
@@ -33449,23 +33502,76 @@ export declare const SetAiKeySelectionBody: zod.ZodObject<{
 }>;
 export declare const setAiKeySelectionResponseTokensUsedMin = 0;
 export declare const setAiKeySelectionResponseTokensReservedMin = 0;
+export declare const setAiKeySelectionResponseRecentKeyActivityItemRequestIdMax = 64;
+export declare const setAiKeySelectionResponseRecentKeyActivityItemAttemptedKeyNumbersMax = 24;
+export declare const setAiKeySelectionResponseRecentKeyActivityItemUsedKeyNumbersMax = 24;
+export declare const setAiKeySelectionResponseRecentKeyActivityItemFailedKeyNumbersMax = 24;
+export declare const setAiKeySelectionResponseRecentKeyActivityMax = 5;
 export declare const SetAiKeySelectionResponse: zod.ZodObject<{
     tokensUsed: zod.ZodNumber;
     tokensReserved: zod.ZodNumber;
     activeKeyNumber: zod.ZodNumber;
     configuredKeyNumbers: zod.ZodArray<zod.ZodNumber, "many">;
     canUseAi: zod.ZodBoolean;
+    recentKeyActivity: zod.ZodArray<zod.ZodObject<{
+        requestId: zod.ZodString;
+        status: zod.ZodEnum<["running", "completed", "failed"]>;
+        currentKeyNumber: zod.ZodNullable<zod.ZodNumber>;
+        attemptedKeyNumbers: zod.ZodArray<zod.ZodNumber, "many">;
+        usedKeyNumbers: zod.ZodArray<zod.ZodNumber, "many">;
+        failedKeyNumbers: zod.ZodArray<zod.ZodNumber, "many">;
+        startedAt: zod.ZodDate;
+        updatedAt: zod.ZodDate;
+    }, "strip", zod.ZodTypeAny, {
+        status: "running" | "completed" | "failed";
+        updatedAt: Date;
+        requestId: string;
+        currentKeyNumber: number | null;
+        attemptedKeyNumbers: number[];
+        usedKeyNumbers: number[];
+        failedKeyNumbers: number[];
+        startedAt: Date;
+    }, {
+        status: "running" | "completed" | "failed";
+        updatedAt: Date;
+        requestId: string;
+        currentKeyNumber: number | null;
+        attemptedKeyNumbers: number[];
+        usedKeyNumbers: number[];
+        failedKeyNumbers: number[];
+        startedAt: Date;
+    }>, "many">;
 }, "strip", zod.ZodTypeAny, {
     tokensUsed: number;
     tokensReserved: number;
     activeKeyNumber: number;
     configuredKeyNumbers: number[];
     canUseAi: boolean;
+    recentKeyActivity: {
+        status: "running" | "completed" | "failed";
+        updatedAt: Date;
+        requestId: string;
+        currentKeyNumber: number | null;
+        attemptedKeyNumbers: number[];
+        usedKeyNumbers: number[];
+        failedKeyNumbers: number[];
+        startedAt: Date;
+    }[];
 }, {
     tokensUsed: number;
     tokensReserved: number;
     activeKeyNumber: number;
     configuredKeyNumbers: number[];
     canUseAi: boolean;
+    recentKeyActivity: {
+        status: "running" | "completed" | "failed";
+        updatedAt: Date;
+        requestId: string;
+        currentKeyNumber: number | null;
+        attemptedKeyNumbers: number[];
+        usedKeyNumbers: number[];
+        failedKeyNumbers: number[];
+        startedAt: Date;
+    }[];
 }>;
 //# sourceMappingURL=api.d.ts.map

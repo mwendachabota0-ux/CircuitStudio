@@ -5,6 +5,7 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { AiKeyUsageActivity } from './aiKeyUsageActivity';
 export interface AiUsage {
     /** @minimum 0 */
     tokensUsed: number;
@@ -15,5 +16,7 @@ export interface AiUsage {
     /** @items.minimum 1 */
     configuredKeyNumbers: number[];
     canUseAi: boolean;
+    /** @maxItems 5 */
+    recentKeyActivity: AiKeyUsageActivity[];
 }
 //# sourceMappingURL=aiUsage.d.ts.map

@@ -7,6 +7,8 @@
  */
 
 export * from './aiKeySelectionRequest';
+export * from './aiKeyUsageActivity';
+export * from './aiKeyUsageActivityStatus';
 export * from './aiStatus';
 export * from './aiUsage';
 export * from './apiError';

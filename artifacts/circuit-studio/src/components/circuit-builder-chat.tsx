@@ -82,6 +82,7 @@ import {
 import { buildCircuitProposalCorrectionRequest } from '../lib/circuit-builder-proposal-feedback';
 import {
   enforceBuilderResponseMode,
+  getConciseBuildApprovalAnswer,
   isBuildApprovalDeclined,
 } from '../lib/circuit-build-authorization';
 import {
@@ -217,8 +218,6 @@ const initialMessage: ThreadMessage = {
   content: 'Tell me what you want this circuit to do. We can sort out the details first, then shape an editable draft when you are ready.',
   createdAt: 0,
 };
-const BUILD_MODE_STANDBY_MESSAGE =
-  "This request is saved. Switch to Build when you’re ready to create an editable circuit draft.";
 const isStringList = (value: unknown): value is string[] =>
   Array.isArray(value) && value.every((item) => typeof item === 'string');
 
@@ -1992,6 +1991,22 @@ export function CircuitBuilderChat({
     });
   }, [activeSessionId, visibleMessages.length]);
   const aiUnavailable = usageQuery.data ? !usageQuery.data.canUseAi : false;
+  useEffect(() => {
+    if (!chatMutation.isPending && !requestCycleActive && !playgroundBuildPending) {
+      return;
+    }
+
+    void usageQuery.refetch();
+    const interval = window.setInterval(() => {
+      void usageQuery.refetch();
+    }, 750);
+    return () => window.clearInterval(interval);
+  }, [
+    chatMutation.isPending,
+    playgroundBuildPending,
+    requestCycleActive,
+    usageQuery.refetch,
+  ]);
   const currentSpecSignature = useMemo(
     () => JSON.stringify(currentSpec ?? null),
     [currentSpec],
@@ -3782,6 +3797,7 @@ export function CircuitBuilderChat({
                 ? getFinalAssistantQuestion(message.content)
                 : null;
               const suggestedActions = message.role === 'assistant'
+                && !message.buildApprovalRequest
                 ? getContextualSuggestedActions(
                     message.content,
                     Array.isArray(message.suggestedActions)
@@ -3794,7 +3810,7 @@ export function CircuitBuilderChat({
                   ? playgroundSpecCopyState.state
                   : 'idle';
               const visibleMessageContent = message.buildApprovalRequest
-                ? BUILD_MODE_STANDBY_MESSAGE
+                ? getConciseBuildApprovalAnswer(message.content)
                 : message.playgroundCircuitSpec
                   ? getConcisePlaygroundReply(message.playgroundCircuitReply ?? '')
                   : message.playgroundCircuitReply
@@ -4486,6 +4502,7 @@ export function CircuitBuilderChat({
             hasProposal={!!proposal}
             hasUnappliedJsonEdits={hasUnappliedJsonEdits}
             activeKeyNumber={import.meta.env.DEV ? usageQuery.data?.activeKeyNumber : undefined}
+            recentKeyActivity={import.meta.env.DEV ? usageQuery.data?.recentKeyActivity : undefined}
             retryAttempt={retryAttempt}
             retryKind={retryKind}
             isHistoryLoading={!historyHydrated}

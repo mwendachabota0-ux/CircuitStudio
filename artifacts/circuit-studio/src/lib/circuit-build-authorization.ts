@@ -2,6 +2,20 @@ function normalize(text: string): string {
   return text.toLowerCase().replace(/[’]/g, "'").trim();
 }
 
+const buildModeInstruction =
+  /\b(?:click|switch(?:\s+to)?|select|choose)\s+(?:the\s+)?build(?:\s+mode)?(?:\s+tab)?\b/i;
+
+export function getConciseBuildApprovalAnswer(text: string): string {
+  const instruction = buildModeInstruction.exec(text);
+  let concise = (instruction ? text.slice(0, instruction.index) : text)
+    .replace(/^(?:this|the) request is on standby[.!?]?\s*/i, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const nextSentence = concise.search(/[.!?](?=\s+[A-Z])/);
+  if (nextSentence >= 0) concise = concise.slice(0, nextSentence + 1).trim();
+  return concise || 'I can create a schematic for the circuit you described.';
+}
+
 export function isBuildApprovalDeclined(text: string): boolean {
   const message = normalize(text);
   return /^(?:no|nope|not yet|not now|wait|hold on|later)\b/.test(message) ||

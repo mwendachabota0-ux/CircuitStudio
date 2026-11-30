@@ -5,11 +5,27 @@ import {
   type FormEvent,
   type KeyboardEvent,
 } from 'react';
+import type { AiKeyUsageActivity } from '@workspace/api-client-react';
 import { LoaderCircle, Send, Square } from 'lucide-react';
 import type { BuildRetryKind } from '../lib/circuit-build-retry';
 import { shouldClearSubmittedDraft } from '../lib/circuit-build-retry';
 
 type ChatMode = 'chat' | 'build';
+
+function formatKeySequence(keyNumbers: number[]): string {
+  const runs = keyNumbers.reduce<Array<{ keyNumber: number; count: number }>>(
+    (result, keyNumber) => {
+      const last = result.at(-1);
+      if (last?.keyNumber === keyNumber) last.count += 1;
+      else result.push({ keyNumber, count: 1 });
+      return result;
+    },
+    [],
+  );
+  return runs
+    .map(({ keyNumber, count }) => `#${keyNumber}${count > 1 ? ` ×${count}` : ''}`)
+    .join(' → ');
+}
 
 export type CircuitBuilderComposerHandle = {
   getDraftRevision: () => number;
@@ -28,6 +44,7 @@ type CircuitBuilderComposerProps = {
   hasProposal: boolean;
   hasUnappliedJsonEdits: boolean;
   activeKeyNumber?: number;
+  recentKeyActivity?: AiKeyUsageActivity[];
   retryAttempt: number;
   retryKind: BuildRetryKind | null;
   isHistoryLoading: boolean;
@@ -50,6 +67,7 @@ const CircuitBuilderComposer = forwardRef<
   hasProposal,
   hasUnappliedJsonEdits,
   activeKeyNumber,
+  recentKeyActivity = [],
   retryAttempt,
   retryKind,
   isHistoryLoading,
@@ -131,6 +149,45 @@ const CircuitBuilderComposer = forwardRef<
           : 'Working'
         : 'Thinking'
     : 'Send';
+  const keyActivity = recentKeyActivity.find((activity) => activity.status === 'running')
+    ?? recentKeyActivity[0];
+  const attemptedKeys = keyActivity
+    ? formatKeySequence(keyActivity.attemptedKeyNumbers)
+    : '';
+  const usedKeys = keyActivity
+    ? formatKeySequence(keyActivity.usedKeyNumbers)
+    : '';
+  const failedKeys = keyActivity
+    ? formatKeySequence(keyActivity.failedKeyNumbers)
+    : '';
+  const keyActivityLabel = keyActivity
+    ? keyActivity.status === 'running'
+      ? keyActivity.currentKeyNumber === null
+        ? attemptedKeys
+          ? `Keys ${attemptedKeys}`
+          : 'Preparing key'
+        : keyActivity.attemptedKeyNumbers.length > 1
+          ? `Using #${keyActivity.currentKeyNumber} · ${attemptedKeys}`
+          : `Using #${keyActivity.currentKeyNumber}`
+      : keyActivity.failedKeyNumbers.length > 0 && keyActivity.usedKeyNumbers.length === 0
+        ? `Failed ${failedKeys || attemptedKeys || 'AI request'}`
+        : keyActivity.attemptedKeyNumbers.length > 1
+          ? `Tried ${attemptedKeys}${usedKeys ? ` · used ${usedKeys}` : ''}`
+          : usedKeys
+            ? `Used ${usedKeys}`
+            : `Key #${activeKeyNumber}`
+    : `Key #${activeKeyNumber}`;
+  const keyActivityDescription = keyActivity
+    ? [
+        keyActivity.status === 'running' && keyActivity.currentKeyNumber !== null
+          ? `Currently trying key #${keyActivity.currentKeyNumber}.`
+          : null,
+        attemptedKeys ? `Attempted keys: ${attemptedKeys}.` : null,
+        usedKeys ? `Keys that returned a response: ${usedKeys}.` : null,
+        failedKeys ? `Keys that failed: ${failedKeys}.` : null,
+        `Request status: ${keyActivity.status}.`,
+      ].filter(Boolean).join(' ')
+    : 'Current selected AI key number.';
 
   return (
     <form className="builder-chat__composer" onSubmit={handleSubmit} data-testid="form-builder-message">
@@ -156,11 +213,12 @@ const CircuitBuilderComposer = forwardRef<
           {import.meta.env.DEV && activeKeyNumber !== undefined && (
             <span
               className="builder-chat__active-key"
-              aria-label={`Current AI key number ${activeKeyNumber}`}
-              title="Currently selected AI key number"
+              aria-label={keyActivityDescription}
+              title={keyActivityDescription}
+              data-status={keyActivity?.status ?? 'idle'}
               data-testid="badge-active-ai-key"
             >
-              Key #{activeKeyNumber}
+              {keyActivityLabel}
             </span>
           )}
           {isWorking && (

@@ -8,11 +8,37 @@ type BuilderResponse = {
   buildApprovalRequested?: boolean;
 };
 
-export const BUILD_PERMISSION_QUESTION =
-  "This request is on standby. Click Build mode above when you're ready, and I'll start the schematic.";
+const buildModeInstruction =
+  /\b(?:click|switch(?:\s+to)?|select|choose)\s+(?:the\s+)?build(?:\s+mode)?(?:\s+tab)?\b/i;
+const buildApprovalSummary =
+  /^\s*(?:I can|I could|We can)\s+(?:create|make|draw|draft|generate|build)\b.*\bschematic\b/i;
 
 function isBuildPermissionQuestion(text: string): boolean {
-  return text.trim().toLowerCase().endsWith(BUILD_PERMISSION_QUESTION.toLowerCase());
+  return /(?:this|the) request is on standby/i.test(text) ||
+    buildModeInstruction.test(text) ||
+    buildApprovalSummary.test(text);
+}
+
+function getConciseBuildApprovalAnswer(text: string, proposal?: unknown): string {
+  const instruction = buildModeInstruction.exec(text);
+  let concise = (instruction ? text.slice(0, instruction.index) : text)
+    .replace(/^(?:this|the) request is on standby[.!?]?\s*/i, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  const nextSentence = concise.search(/[.!?](?=\s+[A-Z])/);
+  if (nextSentence >= 0) concise = concise.slice(0, nextSentence + 1).trim();
+
+  if (/^(?:I can|I could|We can)\b/i.test(concise)) return concise;
+  if (
+    proposal &&
+    typeof proposal === "object" &&
+    "summary" in proposal &&
+    typeof (proposal as { summary?: unknown }).summary === "string"
+  ) {
+    const summary = (proposal as { summary: string }).summary.trim();
+    if (summary) return `I can create a schematic for ${summary.replace(/[.!?]+$/, "")}.`;
+  }
+  return concise || "I can create a schematic for the circuit you described.";
 }
 
 function isBuildPermissionDecline(text: string): boolean {
@@ -43,14 +69,13 @@ export function enforceBuildPermission<T extends BuilderResponse>(
     delete result.proposal;
     delete result.suggestedActions;
     delete result.buildApprovalRequested;
-    result.answer =
-      "Understood. I'll stay in Chat and won't create a schematic yet.";
+    result.answer = "Understood.";
     return result;
   }
 
   if (response.proposal) {
     delete result.proposal;
-    result.answer = BUILD_PERMISSION_QUESTION;
+    result.answer = getConciseBuildApprovalAnswer(response.answer, response.proposal);
     result.suggestedActions = [];
     result.buildApprovalRequested = true;
     return result;
@@ -58,12 +83,19 @@ export function enforceBuildPermission<T extends BuilderResponse>(
 
   if (response.nextMode === "build") {
     delete result.proposal;
-    delete result.buildApprovalRequested;
+    if (isBuildPermissionQuestion(response.answer)) {
+      result.answer = getConciseBuildApprovalAnswer(response.answer);
+      result.suggestedActions = [];
+      result.buildApprovalRequested = true;
+    } else {
+      delete result.buildApprovalRequested;
+    }
     return result;
   }
 
   if (isBuildPermissionQuestion(response.answer)) {
     delete result.proposal;
+    result.answer = getConciseBuildApprovalAnswer(response.answer);
     result.suggestedActions = [];
     result.buildApprovalRequested = true;
   }

@@ -1074,6 +1074,46 @@ export interface CircuitProposalReview {
   learningToken?: string;
 }
 
+export type AiKeyUsageActivityStatus = typeof AiKeyUsageActivityStatus[keyof typeof AiKeyUsageActivityStatus];
+
+
+export const AiKeyUsageActivityStatus = {
+  running: 'running',
+  completed: 'completed',
+  failed: 'failed',
+} as const;
+
+export interface AiKeyUsageActivity {
+  /**
+     * @minLength 1
+     * @maxLength 64
+     */
+  requestId: string;
+  status: AiKeyUsageActivityStatus;
+  /**
+     * @minimum 1
+     * @nullable
+     */
+  currentKeyNumber: number | null;
+  /**
+     * @maxItems 24
+     * @items.minimum 1
+     */
+  attemptedKeyNumbers: number[];
+  /**
+     * @maxItems 24
+     * @items.minimum 1
+     */
+  usedKeyNumbers: number[];
+  /**
+     * @maxItems 24
+     * @items.minimum 1
+     */
+  failedKeyNumbers: number[];
+  startedAt: string;
+  updatedAt: string;
+}
+
 export interface AiUsage {
   /** @minimum 0 */
   tokensUsed: number;
@@ -1084,6 +1124,8 @@ export interface AiUsage {
   /** @items.minimum 1 */
   configuredKeyNumbers: number[];
   canUseAi: boolean;
+  /** @maxItems 5 */
+  recentKeyActivity: AiKeyUsageActivity[];
 }
 
 export interface AiStatus {

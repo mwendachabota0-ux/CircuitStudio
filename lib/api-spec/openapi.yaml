@@ -2047,12 +2047,65 @@ components:
             minimum: 1
         canUseAi:
           type: boolean
+        recentKeyActivity:
+          type: array
+          maxItems: 5
+          items:
+            $ref: "#/components/schemas/AiKeyUsageActivity"
       required:
         - tokensUsed
         - tokensReserved
         - activeKeyNumber
         - configuredKeyNumbers
         - canUseAi
+        - recentKeyActivity
+      additionalProperties: false
+    AiKeyUsageActivity:
+      type: object
+      properties:
+        requestId:
+          type: string
+          minLength: 1
+          maxLength: 64
+        status:
+          type: string
+          enum: [running, completed, failed]
+        currentKeyNumber:
+          type: [integer, "null"]
+          minimum: 1
+        attemptedKeyNumbers:
+          type: array
+          maxItems: 24
+          items:
+            type: integer
+            minimum: 1
+        usedKeyNumbers:
+          type: array
+          maxItems: 24
+          items:
+            type: integer
+            minimum: 1
+        failedKeyNumbers:
+          type: array
+          maxItems: 24
+          items:
+            type: integer
+            minimum: 1
+        startedAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - requestId
+        - status
+        - currentKeyNumber
+        - attemptedKeyNumbers
+        - usedKeyNumbers
+        - failedKeyNumbers
+        - startedAt
+        - updatedAt
       additionalProperties: false
     AiStatus:
       type: object

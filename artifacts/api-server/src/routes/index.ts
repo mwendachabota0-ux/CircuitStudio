@@ -8,9 +8,11 @@ import circuitBuilderHistoryRouter from "./circuitBuilderHistory";
 import circuitBuilderMemoriesRouter from "./circuitBuilderMemories";
 import circuitBuilderVisionReviewRouter from "./circuitBuilderVisionReview";
 import kicadSymbolsRouter from "./kicadSymbols";
+import { trackCircuitAiKeyUsage } from "../lib/circuitAiKeyActivity";
 
 const router: IRouter = Router();
 
+router.use(trackCircuitAiKeyUsage);
 router.use(healthRouter);
 router.use(circuitsRouter);
 router.use(tutorRouter);

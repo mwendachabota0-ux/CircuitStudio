@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/circuit-draw-playground/"
+title = "CircuitDraw Playground"
+description = "The standalone CircuitStudio circuit playground for describing circuits, editing circuit specifications, validating connections, and previewing rendered schematics."
+version = "1.0.0"
+id = "artifacts/circuit-draw-playground"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/circuit-draw-playground" ]
+localPort = 25983
+
+[services.development]
+run = "pnpm --filter @workspace/circuit-draw-playground run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/circuit-draw-playground", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/circuit-draw-playground/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25983"
+BASE_PATH = "/circuit-draw-playground/"

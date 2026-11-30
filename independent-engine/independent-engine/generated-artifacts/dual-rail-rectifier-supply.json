@@ -1,0 +1,291 @@
+{
+  "title": "12 V DC Dual Power Supply (Unregulated)",
+  "elements": [
+    {
+      "type": "terminal",
+      "id": "AC1_IN",
+      "label": "12 VAC",
+      "labelPos": "left",
+      "at": [
+        100,
+        230
+      ]
+    },
+    {
+      "type": "terminal",
+      "id": "CT_IN",
+      "label": "0 V CT",
+      "labelPos": "left",
+      "at": [
+        100,
+        260
+      ]
+    },
+    {
+      "type": "terminal",
+      "id": "AC2_IN",
+      "label": "12 VAC",
+      "labelPos": "left",
+      "at": [
+        100,
+        290
+      ]
+    },
+    {
+      "type": "bridge",
+      "id": "BR1",
+      "label": "BR1",
+      "value": "4 x 1N4007",
+      "at": [
+        370,
+        260
+      ]
+    },
+    {
+      "type": "electrolytic",
+      "id": "C1",
+      "label": "C1",
+      "value": "1000 µF / 35 V",
+      "from": [
+        620,
+        160
+      ],
+      "to": [
+        620,
+        240
+      ]
+    },
+    {
+      "type": "electrolytic",
+      "id": "C2",
+      "label": "C2",
+      "value": "1000 µF / 35 V",
+      "from": [
+        620,
+        380
+      ],
+      "to": [
+        620,
+        460
+      ]
+    },
+    {
+      "type": "ground",
+      "id": "GND",
+      "at": [
+        420,
+        340
+      ]
+    },
+    {
+      "type": "terminal",
+      "id": "OUT_PLUS",
+      "label": "+12V*",
+      "at": [
+        820,
+        120
+      ]
+    },
+    {
+      "type": "terminal",
+      "id": "OUT_MINUS",
+      "label": "-12V*",
+      "at": [
+        820,
+        500
+      ]
+    },
+    {
+      "type": "label",
+      "id": "NOTE_UNREGULATED",
+      "text": "* Unregulated; voltage varies with load",
+      "at": [
+        490,
+        530
+      ],
+      "anchor": "middle",
+      "size": 12,
+      "muted": true
+    },
+    {
+      "type": "wire",
+      "id": "W_AC1",
+      "points": [
+        [
+          100,
+          230
+        ],
+        [
+          260,
+          230
+        ],
+        [
+          320,
+          230
+        ]
+      ]
+    },
+    {
+      "type": "wire",
+      "id": "W_CT",
+      "points": [
+        [
+          100,
+          260
+        ],
+        [
+          230,
+          260
+        ],
+        [
+          230,
+          340
+        ],
+        [
+          620,
+          340
+        ]
+      ]
+    },
+    {
+      "type": "wire",
+      "id": "W_AC2",
+      "points": [
+        [
+          100,
+          290
+        ],
+        [
+          260,
+          290
+        ],
+        [
+          320,
+          290
+        ]
+      ]
+    },
+    {
+      "type": "wire",
+      "id": "W_POS",
+      "points": [
+        [
+          420,
+          230
+        ],
+        [
+          480,
+          230
+        ],
+        [
+          480,
+          120
+        ],
+        [
+          820,
+          120
+        ]
+      ]
+    },
+    {
+      "type": "wire",
+      "id": "W_C1_POS",
+      "points": [
+        [
+          620,
+          160
+        ],
+        [
+          620,
+          120
+        ]
+      ]
+    },
+    {
+      "type": "wire",
+      "id": "W_C1_NEG",
+      "points": [
+        [
+          620,
+          240
+        ],
+        [
+          620,
+          340
+        ]
+      ]
+    },
+    {
+      "type": "wire",
+      "id": "W_C2_POS",
+      "points": [
+        [
+          620,
+          380
+        ],
+        [
+          620,
+          340
+        ]
+      ]
+    },
+    {
+      "type": "wire",
+      "id": "W_NEG",
+      "points": [
+        [
+          420,
+          290
+        ],
+        [
+          760,
+          290
+        ],
+        [
+          760,
+          500
+        ],
+        [
+          820,
+          500
+        ]
+      ]
+    },
+    {
+      "type": "wire",
+      "id": "W_C2_NEG",
+      "points": [
+        [
+          620,
+          460
+        ],
+        [
+          620,
+          500
+        ],
+        [
+          760,
+          500
+        ]
+      ]
+    },
+    {
+      "type": "junction",
+      "id": "J_POS",
+      "x": 620,
+      "y": 120
+    },
+    {
+      "type": "junction",
+      "id": "J_CAP_GROUND",
+      "x": 620,
+      "y": 340
+    },
+    {
+      "type": "junction",
+      "id": "J_NEG",
+      "x": 760,
+      "y": 500
+    }
+  ]
+}

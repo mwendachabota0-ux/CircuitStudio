@@ -79904,7 +79904,7 @@ var tutor_default = router4;
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 
-// ../../independent-engine/node_modules/.pnpm/@workspace+circuit-draw@file+independent-engine+circuit-draw/node_modules/@workspace/circuit-draw/src/index.js
+// ../../node_modules/.pnpm/@workspace+circuit-draw@file+independent-engine+independent-engine+circuit-draw/node_modules/@workspace/circuit-draw/src/index.js
 if (!src_exports || typeof getCircuitPins !== "function") {
   throw new Error("CircuitGeometry must be loaded before CircuitDraw.");
 }

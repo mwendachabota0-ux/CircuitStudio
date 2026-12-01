@@ -20,3 +20,9 @@ Long circuit requests should be split into small, coherent, cumulative phases, w
 **Why:** The user asked for more numerous, smaller, meaningful phases after a long request hit the per-stage tool-round limit.
 
 **How to apply:** Give each phase one coherent subsystem or closely related group of parts and connections, carry forward the complete spec, and keep aggregate request limits in force.
+
+For unusually complex requests, preserve an ordered plan and a durable checkpoint after each validated phase so the user can pause and resume. Extend the existing Groq-to-Gemini breakdown before adding a duplicate planner layer; assess structural complexity as well as message length. Do not add arbitrary time delays.
+
+**Why:** The user wants complex circuit work to proceed in manageable, cumulative steps like careful human work, and notes that the current helper is not sufficient for every large request.
+
+**How to apply:** Keep the original requirement set and evolving complete CircuitSpec with each phase, retry only unfinished work from the last validated checkpoint, and run a final full-circuit validation. See the deferred design in `docs/circuit-studio-complex-build-orchestration.md`.

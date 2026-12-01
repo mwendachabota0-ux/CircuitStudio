@@ -64,7 +64,7 @@ Circuit Studio helps makers and engineers draft a clear schematic before moving 
 ## Future ideas
 
 - Make staged proposal review editable before applying, including component repositioning, rotation, and wire rerouting.
-- Deferred limitation: very large or complex circuit requests can fail before Gemini returns a complete CircuitSpec. The current suspicion is that the thinking/output load exceeds available free-tier capacity; revisit provider capacity and the generation strategy later.
+- Complex circuit build orchestration is deferred; see `docs/circuit-studio-complex-build-orchestration.md`. Groq already plans ordered Gemini phases for very long requests on one route, but this is not shared by every build path and does not yet persist resumable checkpoints.
 
 ## User preferences
 

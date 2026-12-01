@@ -1531,7 +1531,6 @@ function AuthLayout({ children }: { children: ReactNode }) {
       </aside>
       <div className="auth-main">
         <Link href="/" className="auth-back" data-testid="link-auth-home">Back to home</Link>
-        <ThemeSelect />
         <div className="auth-stage">{children}</div>
       </div>
     </main>

@@ -1,0 +1,15 @@
+{
+  "name": "circuitstudio-independent-engine",
+  "version": "0.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.9.0"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  },
+  "scripts": {
+    "test": "pnpm -r --if-present test",
+    "typecheck": "pnpm exec tsc --build"
+  }
+}

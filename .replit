@@ -1,4 +1,4 @@
-modules = ["nodejs-24"]
+modules = ["nodejs-24", "python-base-3.13", "postgresql-16"]
 
 [deployment]
 router = "application"
@@ -11,6 +11,43 @@ env = { "CI" = "true" }
 [workflows]
 runButton = "Project"
 
+[[workflows.workflow]]
+name = "Project"
+mode = "parallel"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "CircuitStudio Playground"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "CircuitStudio API"
+
+[[workflows.workflow]]
+name = "CircuitStudio Playground"
+author = "agent"
+
+[workflows.workflow.metadata]
+outputType = "webview"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd /home/runner/workspace/independent-engine/independent-engine/circuit-draw && API_PORT=3000 BASE_PATH=/circuit-draw-playground/ node --experimental-strip-types node_modules/vite/bin/vite.js --config vite.config.ts --host 127.0.0.1 --port 25983 --strictPort"
+waitForPort = 25983
+
+[[workflows.workflow]]
+name = "CircuitStudio API"
+author = "agent"
+
+[workflows.workflow.metadata]
+outputType = "console"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd /home/runner/workspace/independent-engine/artifacts/api-server && PORT=3000 pnpm run dev"
+waitForPort = 3000
+
 [agent]
 stack = "PNPM_WORKSPACE"
 expertMode = true
@@ -18,3 +55,6 @@ expertMode = true
 [postMerge]
 path = "scripts/post-merge.sh"
 timeoutMs = 20000
+
+[nix]
+channel = "stable-25_05"

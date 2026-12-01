@@ -1,6 +1,6 @@
 import {
   DeleteCircuitBuilderHistoryParams,
-  CircuitBuilderBuildCheckpointResponse,
+  CircuitBuilderBuildCheckpointResponseSchema,
   ListDeletedCircuitBuilderHistoryResponse,
   ListCircuitBuilderHistoryResponse,
   SyncCircuitBuilderHistoryBody,
@@ -203,7 +203,7 @@ router.get(
       parsed.data.sessionId,
     );
     res.json(
-      CircuitBuilderBuildCheckpointResponse.parse({
+      CircuitBuilderBuildCheckpointResponseSchema.parse({
         checkpoint: toPublicCircuitBuilderBuildCheckpoint(checkpoint),
       }),
     );

@@ -1,4 +1,7 @@
-import { CircuitBuilderBuildCheckpoint } from "@workspace/api-zod";
+import {
+  CircuitBuilderBuildCheckpointSchema,
+  type CircuitBuilderBuildCheckpoint,
+} from "@workspace/api-zod";
 import { and, eq, sql } from "drizzle-orm";
 import { circuitBuilderHistory, db } from "@workspace/db";
 
@@ -23,7 +26,7 @@ export function parseStoredCircuitBuilderBuildCheckpoint(
   value: unknown,
 ): StoredCircuitBuilderBuildCheckpoint | null {
   if (!isRecord(value)) return null;
-  const publicFields = CircuitBuilderBuildCheckpoint.safeParse({
+  const publicFields = CircuitBuilderBuildCheckpointSchema.safeParse({
     buildId: value.buildId,
     kind: value.kind,
     status: value.status,

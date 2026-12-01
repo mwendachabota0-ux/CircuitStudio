@@ -1,4 +1,4 @@
-import { CircuitBuilderBuildCheckpoint } from "@workspace/api-zod";
+import { CircuitBuilderBuildCheckpointSchema } from "@workspace/api-zod";
 
 type UnknownRecord = Record<string, unknown>;
 
@@ -15,11 +15,11 @@ export function normalizeCircuitBuilderHistorySavedState(value: unknown): unknow
   const storedCheckpoint = normalized._circuitBuildCheckpoint;
   delete normalized._circuitBuildCheckpoint;
 
-  const publicCheckpoint = CircuitBuilderBuildCheckpoint.safeParse(
+  const publicCheckpoint = CircuitBuilderBuildCheckpointSchema.safeParse(
     normalized.buildCheckpoint,
   );
   const storedPublicCheckpoint = isRecord(storedCheckpoint)
-    ? CircuitBuilderBuildCheckpoint.safeParse({
+    ? CircuitBuilderBuildCheckpointSchema.safeParse({
         buildId: storedCheckpoint.buildId,
         kind: storedCheckpoint.kind,
         status: storedCheckpoint.status,

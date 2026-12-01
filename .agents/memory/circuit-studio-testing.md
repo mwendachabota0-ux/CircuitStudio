@@ -3,8 +3,8 @@ name: Circuit Studio testing preference
 description: The user's instruction about running tests in this project.
 ---
 
-Do not run app tests unless the user explicitly asks.
+Do not run app tests unless they are very important.
 
-**Why:** the user explicitly instructed that app tests must not be run without their request.
+**Why:** the user explicitly instructed that app tests should only run when they are very important.
 
-**How to apply:** Do not run unit, integration, or end-to-end app tests unless the user explicitly asks. Use non-test checks such as typechecking or preview inspection when appropriate.
+**How to apply:** Avoid unit, integration, and end-to-end app tests by default. Use non-test checks such as workflow logs and preview inspection; run app tests only when they are necessary to resolve a very important issue.

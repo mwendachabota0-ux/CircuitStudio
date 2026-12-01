@@ -40,6 +40,7 @@ type CircuitBuilderComposerProps = {
   hasDesignBriefNotes: boolean;
   isWorking: boolean;
   canRetry: boolean;
+  resendMessage?: string;
   isExternalRequestPending?: boolean;
   allowSendWhileWorking?: boolean;
   briefEditing: boolean;
@@ -66,6 +67,7 @@ const CircuitBuilderComposer = forwardRef<
   hasDesignBriefNotes,
   isWorking,
   canRetry,
+  resendMessage,
   isExternalRequestPending = false,
   allowSendWhileWorking = false,
   briefEditing,
@@ -87,6 +89,14 @@ const CircuitBuilderComposer = forwardRef<
     !isWorking &&
     !isExternalRequestPending &&
     !isHistoryLoading;
+  const isResendingInterruptedRequest = Boolean(
+    resendMessage &&
+      canRetry &&
+      !isWorking &&
+      !isExternalRequestPending &&
+      !isHistoryLoading &&
+      (!draft.trim() || draft.trim() === resendMessage.trim()),
+  );
   const canSend = (draft.trim().length > 0 || retryWithoutDraft) &&
     (!isWorking || allowSendWhileWorking) &&
     !isExternalRequestPending &&
@@ -117,7 +127,7 @@ const CircuitBuilderComposer = forwardRef<
     event.stopPropagation();
     const content = draft.trim();
     if (!canSend) return;
-    if (retryWithoutDraft) {
+    if (isResendingInterruptedRequest || retryWithoutDraft) {
       onRetry();
       return;
     }
@@ -167,6 +177,8 @@ const CircuitBuilderComposer = forwardRef<
           ? retryKind === 'repair' ? 'Repairing' : 'Retrying'
           : 'Working'
         : 'Thinking'
+    : isResendingInterruptedRequest
+      ? 'Resend'
     : retryWithoutDraft
       ? 'Retry'
     : 'Send';
@@ -259,10 +271,22 @@ const CircuitBuilderComposer = forwardRef<
           <button
             type="submit"
             disabled={!canSend}
-            aria-label={retryWithoutDraft ? 'Retry AI request' : 'Send message'}
-            data-testid={retryWithoutDraft ? 'button-retry-builder-message' : 'button-send-builder-message'}
+            aria-label={
+              isResendingInterruptedRequest
+                ? 'Resend saved message'
+                : retryWithoutDraft
+                  ? 'Retry AI request'
+                  : 'Send message'
+            }
+            data-testid={
+              isResendingInterruptedRequest
+                ? 'button-resend-builder-message'
+                : retryWithoutDraft
+                  ? 'button-retry-builder-message'
+                  : 'button-send-builder-message'
+            }
           >
-            {retryWithoutDraft
+            {isResendingInterruptedRequest || retryWithoutDraft
               ? <RotateCcw aria-hidden="true" />
               : isWorking && !allowSendWhileWorking
               ? <LoaderCircle className="is-spinning" aria-hidden="true" />

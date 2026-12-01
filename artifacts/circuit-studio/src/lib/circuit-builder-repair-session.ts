@@ -19,6 +19,7 @@ export type RepairRecoveryValidation = {
 export type RepairRecoveryFeedback = {
   message: string;
   canRetryManually: boolean;
+  interrupted?: boolean;
   validationFindings?: string[];
   validationWarnings?: string[];
 };
@@ -120,6 +121,7 @@ function normalizeFeedback(value: unknown): RepairRecoveryFeedback | undefined {
   return {
     message: value.message.slice(0, 3000),
     canRetryManually: value.canRetryManually,
+    ...(value.interrupted === true ? { interrupted: true } : {}),
     ...(validationFindings ? { validationFindings } : {}),
     ...(validationWarnings ? { validationWarnings } : {}),
   };
@@ -236,6 +238,7 @@ export function normalizeRepairRecoveryState<TSpec, TRequest>(
       retryFeedback = {
         message: 'The request was interrupted by a page refresh. Your saved candidate and findings are available to continue.',
         canRetryManually: !!lastRequest,
+        ...(lastRequest ? { interrupted: true } : {}),
         ...(retryFeedback?.validationFindings?.length
           ? { validationFindings: retryFeedback.validationFindings }
           : {}),

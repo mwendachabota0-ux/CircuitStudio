@@ -37,6 +37,14 @@ Chat mode must send each user message to the AI instead of substituting a fixed 
 
 **How to apply:** Save and restore the summary with its conversation, pass it as untrusted background context, clear prior-topic context when the user changes topics, and do not add a visible context summary or context-check line. Preserve the existing Chat/Build authorization boundary.
 
+## Interrupted request resend
+
+After a refresh interrupts an in-flight builder reply, keep its submitted message visible and offer **Resend** from the existing composer. Resending must replay the saved request without inserting another visible user message. Use **Resend** only for refresh recovery; keep **Retry** for ordinary failures.
+
+**Why:** The user asked to recover interrupted replies without duplicating the message already shown in chat.
+
+**How to apply:** Persist an interruption marker during recovery, send the saved request through the existing retry path, and let only the assistant response append to visible history.
+
 ## Optional visual-review lessons
 
 Only ask Gemini to prepare a reusable drawing lesson after the user clicks **Save lesson**. A visual review or applying its circuit must not trigger lesson generation or saving. **Not now**, closing the prompt, or declining must make no Gemini lesson request and save no lesson.

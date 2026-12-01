@@ -2467,7 +2467,7 @@ export function CircuitBuilderChat({
       setRejectedProposalSvg(renderRejectedProposalPreview(preservedRejectedProposalOverride));
     }
     setLastProtectedElementsBaseSpec(protectedElementsBaseSpec ?? null);
-    if (!preserveRejectedProposal) setRetryFeedback(null);
+    if (!preserveRejectedProposal || retryFeedback?.interrupted) setRetryFeedback(null);
     setRepairDiagnostics([]);
     setProposalRepairLesson(null);
     setRepairLessonNotice(null);
@@ -4755,6 +4755,7 @@ export function CircuitBuilderChat({
             hasDesignBriefNotes={hasBrief}
             isWorking={chatMutation.isPending || requestCycleActive}
             canRetry={canRetryFromComposer}
+            resendMessage={retryFeedback?.interrupted ? lastRequest?.message : undefined}
             isExternalRequestPending={playgroundBuildPending}
             allowSendWhileWorking={false}
             briefEditing={briefEditing}

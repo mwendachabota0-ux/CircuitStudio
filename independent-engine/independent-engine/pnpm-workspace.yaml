@@ -1,0 +1,12 @@
+minimumReleaseAge: 1440
+
+packages:
+  - circuit-draw
+  - circuit-geometry
+  - circuit-spec-generator
+
+catalog:
+  typescript: ~5.9.3
+  vite: 8.3.8
+
+autoInstallPeers: false

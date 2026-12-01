@@ -503,7 +503,6 @@
 }
 
 .builder-chat__playground-output pre {
-  max-height: min(420px, 52vh);
   overflow: auto;
   margin: 0;
   padding: 10px;
@@ -513,6 +512,12 @@
   font: 10px/1.55 var(--app-font-mono);
   white-space: pre;
   tab-size: 2;
+}
+
+.builder-chat__playground-code:not([open]) > pre {
+  display: block;
+  max-height: calc(1.55em * 4.5);
+  overflow: hidden;
 }
 
 .builder-chat__playground-disclaimer,

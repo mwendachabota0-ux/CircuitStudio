@@ -236,7 +236,7 @@ export function normalizeRepairRecoveryState<TSpec, TRequest>(
     } else if (rejectedProposalSpec || lastRequest) {
       status = 'rejected';
       retryFeedback = {
-        message: 'The request was interrupted by a page refresh. Your saved candidate and findings are available to continue.',
+        message: 'Oops response got interrupted',
         canRetryManually: !!lastRequest,
         ...(lastRequest ? { interrupted: true } : {}),
         ...(retryFeedback?.validationFindings?.length

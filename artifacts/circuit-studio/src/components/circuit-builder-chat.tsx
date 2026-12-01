@@ -4197,13 +4197,8 @@ export function CircuitBuilderChat({
                     )}
                   </section>
                 )}
-                <div className="builder-chat__retry-actions">
-                  {retryFeedback.canRetryManually && (
-                    <button type="button" className="builder-chat__text-link" onClick={retryRequest} disabled={!lastRequest || hasUnappliedJsonEdits} data-testid="button-retry-builder-chat">
-                      {rejectedProposalSpec && retryFeedback.validationFindings?.length ? 'Try fixing again' : 'Try again'}
-                    </button>
-                  )}
-                  {retryRecoveryKind && (
+                {retryRecoveryKind && (
+                  <div className="builder-chat__retry-actions">
                     <button
                       type="button"
                       className="builder-chat__fresh-retry"
@@ -4213,8 +4208,8 @@ export function CircuitBuilderChat({
                     >
                       {retryRecoveryKind === 'rewire' ? 'Rewire circuit' : 'Rebuild circuit'}
                     </button>
-                  )}
-                </div>
+                  </div>
+                )}
               </div>
               {!!retryFeedback.validationFindings?.length && (
                 <details className="builder-chat__validation-findings" data-testid="list-builder-validation-findings">

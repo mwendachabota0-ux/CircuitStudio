@@ -84036,14 +84036,14 @@ function buildCircuitBuildStepPrompt(plan, stepIndex, currentSpecText) {
   if (!step) {
     throw new Error("The requested circuit-build step does not exist.");
   }
-  const requirements = plan.requirements.map(({ id, text: text3 }) => `- ${id}: ${text3}`).join("\n");
+  const requirements = plan.requirements.filter(({ id }) => isFinalStep || step.requirementIds.includes(id)).map(({ id, text: text3 }) => `- ${id}: ${text3}`).join("\n");
   const steps = plan.steps.map(({ title }, index2) => `${index2 + 1}. ${title}`).join("\n");
   const isFinalStep = stepIndex === plan.steps.length - 1;
   return [
     "This is one ordered phase of a single approved circuit build. The plan is a condensed reading of the user's request, not permission to invent or relax requirements.",
     `Overall request:
 ${plan.summary}`,
-    `User requirements that must remain true:
+    `${isFinalStep ? "All user requirements to verify" : "Requirements for this phase"}:
 ${requirements}`,
     `Ordered phases:
 ${steps}`,
@@ -84107,8 +84107,9 @@ async function createCircuitBuildBreakdown(description, signal) {
                 "You are a planning helper for a circuit-building assistant.",
                 "Turn a long circuit request into a faithful, dependency-ordered plan for another model to execute in stages.",
                 "Do not design the circuit, choose unspecified values, change constraints, infer ratings, or decide electrical safety.",
-                "Extract every explicit requirement, preserving component names, pin names, values, units, quantities, connections, exclusions, and requested output exactly. Assign stable IDs R1, R2, and so on.",
-                "First understand the full request, then assess its workload: distinct subsystems, component and connection groups, dependencies, and how much each phase must validate. Choose the number of phases that best fits that workload; there is no preferred or fixed phase count. Use small, doable, meaningful cumulative phases for one evolving circuit. Make each phase one coherent subsystem or closely related group of parts and connections; split complex work rather than bundling several major features. Every phase extends the same complete draft, not an unrelated circuit. Do not add filler phases, invent requirements, or split simple details arbitrarily. Assign every requirement ID to at least one phase, and put full-circuit checks in the final phase.",
+                "Extract every explicit requirement while preserving component and pin names, values, units, quantities, connections, exclusions, and requested output exactly. Group related constraints into concise, independently checkable requirements instead of making one ID for every incidental phrase. Assign stable IDs R1, R2, and so on.",
+                "Assess workload by distinct subsystems, component groups, connection groups, dependencies, and validation effort. Choose only enough meaningful phases to keep the work doable: estimate tool work, keep each phase likely to fit within 10 Gemini tool rounds, and keep the full plan within 40 rounds and 48 tool calls. These are operational budgets, not a target phase count. Split major features that would exceed a stage budget; do not split trivial details or add filler phases.",
+                "Make phases cumulative over one evolving complete draft, with each phase covering one coherent subsystem or closely related group of parts and connections. Include dependencies before use, assign every requirement ID to each relevant phase, and put a full-circuit check against every requirement in the final phase. Give each phase a concrete implementation target and completion check.",
                 "If a critical detail is missing, preserve it as an explicit unresolved requirement; do not fill it with a guess.",
                 'Return only one JSON object: {"summary":"...","requirements":[{"id":"R1","text":"..."}],"steps":[{"title":"...","task":"...","requirementIds":["R1"]}]}.'
               ].join(" ")
@@ -84121,8 +84122,8 @@ ${planningText}`
             }
           ],
           temperature: 0.1,
-          max_completion_tokens: 4096,
-          reasoning_effort: "low",
+          max_completion_tokens: 6144,
+          reasoning_effort: "medium",
           reasoning_format: "hidden",
           response_format: { type: "json_object" }
         }),

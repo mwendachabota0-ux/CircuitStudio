@@ -6,7 +6,7 @@ import {
   type KeyboardEvent,
 } from 'react';
 import type { AiKeyUsageActivity } from '@workspace/api-client-react';
-import { LoaderCircle, Send, Square } from 'lucide-react';
+import { LoaderCircle, RotateCcw, Send, Square } from 'lucide-react';
 import type { BuildRetryKind } from '../lib/circuit-build-retry';
 import { shouldClearSubmittedDraft } from '../lib/circuit-build-retry';
 
@@ -39,6 +39,7 @@ type CircuitBuilderComposerProps = {
   mode: ChatMode;
   hasDesignBriefNotes: boolean;
   isWorking: boolean;
+  canRetry: boolean;
   isExternalRequestPending?: boolean;
   allowSendWhileWorking?: boolean;
   briefEditing: boolean;
@@ -50,6 +51,7 @@ type CircuitBuilderComposerProps = {
   retryKind: BuildRetryKind | null;
   isHistoryLoading: boolean;
   onSubmitMessage: (content: string, draftRevisionAtStart: number) => void | Promise<void>;
+  onRetry: () => void;
   onStopWork: () => void;
   isStoppingWork: boolean;
 };
@@ -63,6 +65,7 @@ const CircuitBuilderComposer = forwardRef<
   mode,
   hasDesignBriefNotes,
   isWorking,
+  canRetry,
   isExternalRequestPending = false,
   allowSendWhileWorking = false,
   briefEditing,
@@ -74,11 +77,17 @@ const CircuitBuilderComposer = forwardRef<
   retryKind,
   isHistoryLoading,
   onSubmitMessage,
+  onRetry,
   onStopWork,
   isStoppingWork,
 }, ref) {
   const draftRevisionRef = useRef(0);
-  const canSend = draft.trim().length > 0 &&
+  const retryWithoutDraft = canRetry &&
+    draft.trim().length === 0 &&
+    !isWorking &&
+    !isExternalRequestPending &&
+    !isHistoryLoading;
+  const canSend = (draft.trim().length > 0 || retryWithoutDraft) &&
     (!isWorking || allowSendWhileWorking) &&
     !isExternalRequestPending &&
     !isHistoryLoading &&
@@ -107,7 +116,12 @@ const CircuitBuilderComposer = forwardRef<
     event.preventDefault();
     event.stopPropagation();
     const content = draft.trim();
-    if (!content || !canSend) return;
+    if (!canSend) return;
+    if (retryWithoutDraft) {
+      onRetry();
+      return;
+    }
+    if (!content) return;
     await onSubmitMessage(content, draftRevisionRef.current);
   };
 
@@ -153,6 +167,8 @@ const CircuitBuilderComposer = forwardRef<
           ? retryKind === 'repair' ? 'Repairing' : 'Retrying'
           : 'Working'
         : 'Thinking'
+    : retryWithoutDraft
+      ? 'Retry'
     : 'Send';
   const keyActivity = recentKeyActivity.find((activity) => activity.status === 'running')
     ?? recentKeyActivity[0];
@@ -240,8 +256,15 @@ const CircuitBuilderComposer = forwardRef<
               <span>{isStoppingWork ? 'Stopping…' : 'Stop'}</span>
             </button>
           )}
-          <button type="submit" disabled={!canSend} aria-label="Send message" data-testid="button-send-builder-message">
-            {isWorking && !allowSendWhileWorking
+          <button
+            type="submit"
+            disabled={!canSend}
+            aria-label={retryWithoutDraft ? 'Retry AI request' : 'Send message'}
+            data-testid={retryWithoutDraft ? 'button-retry-builder-message' : 'button-send-builder-message'}
+          >
+            {retryWithoutDraft
+              ? <RotateCcw aria-hidden="true" />
+              : isWorking && !allowSendWhileWorking
               ? <LoaderCircle className="is-spinning" aria-hidden="true" />
               : <Send aria-hidden="true" />}
             <span>{sendLabel}</span>

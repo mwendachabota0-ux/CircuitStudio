@@ -1154,6 +1154,8 @@ export function CircuitBuilderChat({
   const [mode, setMode] = useState<ChatMode>(historyBootstrap.active.mode);
   const [playgroundBuildPending, setPlaygroundBuildPending] = useState(false);
   const [playgroundBuildError, setPlaygroundBuildError] = useState('');
+  const [playgroundRetryWork, setPlaygroundRetryWork] =
+    useState<StandbyBuildWork | null>(null);
   const [playgroundSpecCopyState, setPlaygroundSpecCopyState] =
     useState<{ messageId: string; state: 'copied' | 'error' } | null>(null);
   const [reviewImageDataUrl, setReviewImageDataUrl] = useState<string | null>(null);
@@ -2884,6 +2886,15 @@ export function CircuitBuilderChat({
     );
   };
 
+  const retryComposerRequest = () => {
+    const standby = playgroundRetryWork;
+    if (mode === 'build' && playgroundBuildError && standby) {
+      void sendStandbyBuildToPlayground(standby);
+      return;
+    }
+    void retryRequest();
+  };
+
   const runRecoveryRetry = async () => {
     if (!lastRequest || chatMutation.isPending || requestCycleActive || playgroundBuildPending) return;
     const findings = retryFeedback?.validationFindings ?? [];
@@ -3054,6 +3065,8 @@ export function CircuitBuilderChat({
 
   const clearTransientConversationState = () => {
     chatMutation.reset();
+    setPlaygroundBuildError('');
+    setPlaygroundRetryWork(null);
     setSaved((current) => ({
       ...current,
       repair: createEmptyRepairRecoveryState<CircuitSpec, CircuitBuildChatInput>(),
@@ -3298,6 +3311,7 @@ export function CircuitBuilderChat({
 
     const description = formatPlaygroundBuildDescription(standby.request);
     if (description.length > 30_000) {
+      setPlaygroundRetryWork(null);
       setPlaygroundBuildError(
         'The build description and current schematic are too large to send. Shorten the request or simplify the current drawing, then try again.',
       );
@@ -3306,6 +3320,7 @@ export function CircuitBuilderChat({
 
     setPlaygroundBuildPending(true);
     setPlaygroundBuildError('');
+    setPlaygroundRetryWork(null);
     setPlaygroundSpecCopyState(null);
     try {
       const response = await fetch(
@@ -3364,9 +3379,10 @@ export function CircuitBuilderChat({
 
       if (!candidateSpec && options.preserveProposalWhenNoSpec) {
         setLastRequest(standby.request);
+        setPlaygroundRetryWork(standby);
         setSaved((current) => ({
           ...current,
-          standbyBuildWork: null,
+          standbyBuildWork: standby,
           messages: [...current.messages, resultMessage].slice(-60),
         }));
         setMode('build');
@@ -3378,6 +3394,7 @@ export function CircuitBuilderChat({
       }
 
       setProposalCorrectionFeedback('');
+      setPlaygroundRetryWork(null);
       setProposal(
         candidateSpec
           ? {
@@ -3412,12 +3429,17 @@ export function CircuitBuilderChat({
       }));
       setMode('build');
     } catch (error) {
+      setPlaygroundRetryWork(standby);
       setMode('build');
+      setSaved((current) => ({
+        ...current,
+        standbyBuildWork: standby,
+      }));
       const debugMessage = error instanceof Error
         ? error.message
         : 'Playground Gemini could not complete the request.';
       setPlaygroundBuildError(import.meta.env.DEV
-        ? `${debugMessage} Your build request is still saved. Click Build again to retry.`
+        ? `${debugMessage} Your build request is still saved. Use Retry below to try again.`
         : 'We could not create the circuit. Your request is saved; try again.');
     } finally {
       setPlaygroundBuildPending(false);
@@ -3714,6 +3736,15 @@ export function CircuitBuilderChat({
     (reviewSession.validation?.errors.length ?? 1) === 0,
   );
   const hasBrief = hasDesignBriefNotes(saved.brief);
+  const canRetryFromComposer = Boolean(
+    (mode === 'build' && playgroundBuildError && playgroundRetryWork) ||
+    (
+      retryFeedback?.canRetryManually &&
+      lastRequest &&
+      lastRequest.mode === mode &&
+      !proposal
+    ),
+  );
   const retryHistorySync = () => {
     if (!historyQuery.isSuccess || !historyDeletionsQuery.isSuccess) {
       void historyQuery.refetch();
@@ -4723,6 +4754,7 @@ export function CircuitBuilderChat({
             mode={mode}
             hasDesignBriefNotes={hasBrief}
             isWorking={chatMutation.isPending || requestCycleActive}
+            canRetry={canRetryFromComposer}
             isExternalRequestPending={playgroundBuildPending}
             allowSendWhileWorking={false}
             briefEditing={briefEditing}
@@ -4734,6 +4766,7 @@ export function CircuitBuilderChat({
             retryKind={retryKind}
             isHistoryLoading={!historyHydrated}
             onSubmitMessage={handleSubmitMessage}
+            onRetry={retryComposerRequest}
             onStopWork={stopBuilderWork}
             isStoppingWork={isStoppingWork}
           />

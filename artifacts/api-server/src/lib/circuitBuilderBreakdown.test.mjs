@@ -112,12 +112,17 @@ test("a plan is rejected when it drops a requirement or refers to an unknown one
   );
 });
 
-test("each Gemini phase prompt carries all requirements and the previous full spec", () => {
+test("Gemini phase prompts stay focused and the final phase checks all requirements", () => {
   const previousSpec = '{"title":"Working draft","elements":[]}';
+  const focusedPrompt = buildCircuitBuildStepPrompt(plan, 0, previousSpec);
   const prompt = buildCircuitBuildStepPrompt(plan, 4, previousSpec);
 
+  assert.match(focusedPrompt, /R1: Use a 9 V battery/);
+  assert.doesNotMatch(focusedPrompt, /R2: Keep the relay coil separate/);
+  assert.match(focusedPrompt, /Requirements for this phase/);
   assert.match(prompt, /R1: Use a 9 V battery/);
   assert.match(prompt, /R2: Keep the relay coil separate/);
+  assert.match(prompt, /All user requirements to verify/);
   assert.match(prompt, /Current complete CircuitSpec to extend/);
   assert.match(prompt, /Working draft/);
   assert.match(prompt, /final phase/i);

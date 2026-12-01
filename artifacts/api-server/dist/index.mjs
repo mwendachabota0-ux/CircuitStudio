@@ -80439,7 +80439,7 @@ var tutor_default = router4;
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 
-// ../../node_modules/.pnpm/@workspace+circuit-draw@file+independent-engine+independent-engine+circuit-draw/node_modules/@workspace/circuit-draw/src/index.js
+// ../../independent-engine/node_modules/.pnpm/@workspace+circuit-draw@file+independent-engine+circuit-draw/node_modules/@workspace/circuit-draw/src/index.js
 if (!src_exports || typeof getCircuitPins !== "function") {
   throw new Error("CircuitGeometry must be loaded before CircuitDraw.");
 }
@@ -84036,9 +84036,9 @@ function buildCircuitBuildStepPrompt(plan, stepIndex, currentSpecText) {
   if (!step) {
     throw new Error("The requested circuit-build step does not exist.");
   }
+  const isFinalStep = stepIndex === plan.steps.length - 1;
   const requirements = plan.requirements.filter(({ id }) => isFinalStep || step.requirementIds.includes(id)).map(({ id, text: text3 }) => `- ${id}: ${text3}`).join("\n");
   const steps = plan.steps.map(({ title }, index2) => `${index2 + 1}. ${title}`).join("\n");
-  const isFinalStep = stepIndex === plan.steps.length - 1;
   return [
     "This is one ordered phase of a single approved circuit build. The plan is a condensed reading of the user's request, not permission to invent or relax requirements.",
     `Overall request:

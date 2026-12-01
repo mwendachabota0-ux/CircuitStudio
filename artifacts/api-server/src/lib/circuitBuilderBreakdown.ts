@@ -160,6 +160,7 @@ export function buildCircuitBuildStepPrompt(
     throw new Error("The requested circuit-build step does not exist.");
   }
 
+  const isFinalStep = stepIndex === plan.steps.length - 1;
   const requirements = plan.requirements
     .filter(({ id }) => isFinalStep || step.requirementIds.includes(id))
     .map(({ id, text }) => `- ${id}: ${text}`)
@@ -167,7 +168,6 @@ export function buildCircuitBuildStepPrompt(
   const steps = plan.steps
     .map(({ title }, index) => `${index + 1}. ${title}`)
     .join("\n");
-  const isFinalStep = stepIndex === plan.steps.length - 1;
 
   return [
     "This is one ordered phase of a single approved circuit build. The plan is a condensed reading of the user's request, not permission to invent or relax requirements.",

@@ -5,15 +5,28 @@
     "tsBuildInfoFile": ".tsbuildinfo",
     "outDir": "dist",
     "rootDir": "src",
+    "allowImportingTsExtensions": true,
     "types": ["node"]
   },
   "include": ["src"],
   "references": [
     {
+      "path": "../../lib/circuit-document"
+    },
+    {
+      "path": "../../independent-engine/independent-engine/circuit-ai-tools"
+    },
+    {
+      "path": "../../independent-engine/circuit-geometry"
+    },
+    {
       "path": "../../lib/db"
     },
     {
       "path": "../../lib/api-zod"
+    },
+    {
+      "path": "../../lib/groq-vision-review"
     }
   ]
 }

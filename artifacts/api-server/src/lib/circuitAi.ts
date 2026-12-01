@@ -66,9 +66,10 @@ const aiStatusCache = new Map<
 function getConfiguredKeys(): ConfiguredKey[] {
   const keys: ConfiguredKey[] = [];
   for (let number = 1; number <= MAX_CONFIGURED_KEYS; number += 1) {
-    const variableName =
-      number === 1 ? "GEMINI_API_KEY" : `GEMINI_API_KEY_${number}`;
-    const apiKey = process.env[variableName]?.trim();
+    const apiKey = number === 1
+      ? process.env.GEMINI_API_KEY?.trim() ||
+        process.env.GEMINI_API_KEY_1?.trim()
+      : process.env[`GEMINI_API_KEY_${number}`]?.trim();
     if (apiKey) keys.push({ number, apiKey });
   }
   return keys;

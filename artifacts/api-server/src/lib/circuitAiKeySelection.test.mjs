@@ -7,6 +7,7 @@ import {
 
 test("falls through to another key for rate limits and temporary provider outages", () => {
   assert.equal(canFallbackToAnotherKey({ status: 429 }), true);
+  assert.equal(canFallbackToAnotherKey({ status: 502 }), true);
   assert.equal(canFallbackToAnotherKey({ status: 503 }), true);
   assert.equal(canFallbackToAnotherKey({ message: "quota exhausted" }), true);
   assert.equal(canFallbackToAnotherKey({ status: 403, message: "invalid key" }), false);

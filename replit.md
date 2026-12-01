@@ -9,8 +9,7 @@ An account-gated circuit workspace for turning plain-language electronics ideas 
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required server env: `NEON_DATABASE_URL` (preferred for the Circuit Studio Neon database; falls back to Replit-managed `DATABASE_URL`), `CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, and `GEMINI_API_KEY`
-- Optional Gemini fallback keys: `GEMINI_API_KEY_2` through `GEMINI_API_KEY_10`
+- Required server env: `NEON_DATABASE_URL` (preferred for the Circuit Studio Neon database; falls back to Replit-managed `DATABASE_URL`), `CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, and at least one numbered Gemini key (`GEMINI_API_KEY_1` through `GEMINI_API_KEY_10`). The legacy `GEMINI_API_KEY` is also accepted as key 1.
 
 ## Stack
 
@@ -74,6 +73,7 @@ Circuit Studio helps makers and engineers draft a clear schematic before moving 
 
 - `/api/ai/usage` reads both AI usage tables. After importing the project or changing the DB schema, apply development changes with `pnpm --filter @workspace/db run push`; see `docs/ai-usage-503.md` for diagnosis and production-safe steps.
 - Restart `artifacts/api-server: API Server` after API source changes; its development workflow builds the server at startup.
+- Gemini key 1 accepts either `GEMINI_API_KEY_1` or the legacy `GEMINI_API_KEY`; transient Gemini 502 errors retry with the next configured key. Drawing-lesson error logs include only safe provider metadata, never prompts or key values.
 
 ## Pointers
 

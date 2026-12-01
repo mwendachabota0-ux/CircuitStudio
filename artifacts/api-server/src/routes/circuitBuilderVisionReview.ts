@@ -262,7 +262,12 @@ router.post(
     } catch (error) {
       if (error instanceof CircuitAiError) {
         req.log.warn(
-          { statusCode: error.statusCode },
+          {
+            statusCode: error.statusCode,
+            ...(error.providerDiagnostics
+              ? { providerDiagnostics: error.providerDiagnostics }
+              : {}),
+          },
           "Opted-in drawing lesson generation failed",
         );
         res.status(error.statusCode).json({

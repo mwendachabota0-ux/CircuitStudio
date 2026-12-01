@@ -78004,7 +78004,7 @@ function canFallbackToAnotherKey(error40) {
   if (!error40 || typeof error40 !== "object") return false;
   const record2 = error40;
   const status = Number(record2.status);
-  if (status === 429 || status === 503) return true;
+  if (status === 429 || status === 502 || status === 503) return true;
   const code = `${record2.code ?? ""} ${record2.message ?? ""}`.toLowerCase();
   return /quota|rate.?limit|resource.?exhausted/.test(code);
 }
@@ -78142,8 +78142,7 @@ var aiStatusCache = /* @__PURE__ */ new Map();
 function getConfiguredKeys() {
   const keys = [];
   for (let number5 = 1; number5 <= MAX_CONFIGURED_KEYS; number5 += 1) {
-    const variableName = number5 === 1 ? "GEMINI_API_KEY" : `GEMINI_API_KEY_${number5}`;
-    const apiKey = process.env[variableName]?.trim();
+    const apiKey = number5 === 1 ? process.env.GEMINI_API_KEY?.trim() || process.env.GEMINI_API_KEY_1?.trim() : process.env[`GEMINI_API_KEY_${number5}`]?.trim();
     if (apiKey) keys.push({ number: number5, apiKey });
   }
   return keys;
@@ -87425,7 +87424,10 @@ router8.post(
     } catch (error40) {
       if (error40 instanceof CircuitAiError) {
         req.log.warn(
-          { statusCode: error40.statusCode },
+          {
+            statusCode: error40.statusCode,
+            ...error40.providerDiagnostics ? { providerDiagnostics: error40.providerDiagnostics } : {}
+          },
           "Opted-in drawing lesson generation failed"
         );
         res.status(error40.statusCode).json({

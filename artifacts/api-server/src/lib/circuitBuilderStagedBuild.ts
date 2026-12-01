@@ -96,12 +96,41 @@ export function parseCircuitSpecBlock(reply: string): {
   return undefined;
 }
 
+function findCircuitSpecCodeBlock(reply: string): {
+  start: number;
+  end: number;
+  spec: Record<string, unknown>;
+} | undefined {
+  const fencedBlocks = /```(?:json)?\s*([\s\S]*?)```/gi;
+  let match: RegExpExecArray | null;
+  while ((match = fencedBlocks.exec(reply)) !== null) {
+    try {
+      const parsed: unknown = JSON.parse(match[1]);
+      if (isRecord(parsed) && Array.isArray(parsed.elements)) {
+        return {
+          start: match.index,
+          end: match.index + match[0].length,
+          spec: parsed,
+        };
+      }
+    } catch {
+      // Ignore non-JSON code blocks and keep looking for a CircuitSpec.
+    }
+  }
+  return undefined;
+}
+
 export function includeValidatedCircuitSpec(
   reply: string,
   spec: Record<string, unknown>,
 ): string {
-  const code = `\`\`\`json\n${JSON.stringify(spec, null, 2)}\n\`\`\``;
-  const existing = parseCircuitSpecBlock(reply);
+  const title = typeof spec.title === "string" ? spec.title.trim() : "";
+  const completeSpec = {
+    ...spec,
+    title: title || "Generated circuit",
+  };
+  const code = `\`\`\`json\n${JSON.stringify(completeSpec, null, 2)}\n\`\`\``;
+  const existing = findCircuitSpecCodeBlock(reply);
   if (!existing) {
     return `${reply.trim()}\n\n${code}`.trim();
   }

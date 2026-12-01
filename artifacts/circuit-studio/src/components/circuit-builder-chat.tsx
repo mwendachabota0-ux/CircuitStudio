@@ -3516,6 +3516,9 @@ export function CircuitBuilderChat({
       const matchingCheckpoint =
         checkpointResult.data?.checkpoint?.buildId ===
         checkpointedStandby.request.buildId;
+      const matchingCheckpointStatus = matchingCheckpoint
+        ? checkpointResult.data?.checkpoint?.status
+        : undefined;
       if (!candidateSpec && matchingCheckpoint) {
         setLastRequest(checkpointedStandby.request);
         setPlaygroundRetryWork(checkpointedStandby);
@@ -3526,7 +3529,9 @@ export function CircuitBuilderChat({
         }));
         setMode('build');
         setPlaygroundBuildError(
-          'This complex build paused before producing a complete circuit. Resume it to continue from the last validated phase, or discard it before starting a different build.',
+          matchingCheckpointStatus === 'ready'
+            ? 'The complex build finished, but the workbench could not load its saved CircuitSpec. Resume it to load the result, or discard it before starting another build.'
+            : 'This complex build paused before producing a complete circuit. Resume it to continue from the last validated phase, or discard it before starting a different build.',
         );
         return;
       }

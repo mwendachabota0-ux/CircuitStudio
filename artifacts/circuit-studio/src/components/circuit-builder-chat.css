@@ -1601,10 +1601,43 @@
   margin-bottom: 8px;
 }
 
-.builder-chat__history-heading > div {
+.builder-chat__history-heading > div:first-child {
   display: flex;
   align-items: baseline;
   gap: 8px;
+}
+
+.builder-chat__history-actions {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.builder-chat__history-actions .builder-chat__text-link {
+  padding: 0;
+  font-size: 9px;
+}
+
+.builder-chat__history-delete-selected {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #a4453e;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.builder-chat__history-delete-selected:hover:not(:disabled) {
+  color: #7f302c;
+  text-decoration: underline;
+}
+
+.builder-chat__history-delete-selected:disabled {
+  cursor: not-allowed;
+  opacity: .5;
 }
 
 .builder-chat__history-heading strong {
@@ -1620,7 +1653,7 @@
 .builder-chat__history-list {
   max-height: 239px;
   display: grid;
-  grid-auto-rows: 56px;
+  grid-auto-rows: 58px;
   gap: 5px;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -1630,9 +1663,22 @@
   min-width: 0;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 28px;
+  grid-template-columns: 16px minmax(0, 1fr) 28px;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
+}
+
+.builder-chat__history-checkbox {
+  width: 13px;
+  height: 13px;
+  margin: 0;
+  accent-color: var(--chat-green);
+  cursor: pointer;
+}
+
+.builder-chat__history-checkbox:disabled {
+  cursor: not-allowed;
+  opacity: .5;
 }
 
 .builder-chat__history-item {

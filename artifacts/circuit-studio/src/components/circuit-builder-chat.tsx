@@ -1154,7 +1154,8 @@ export function CircuitBuilderChat({
   const [goodLearningDialogOpen, setGoodLearningDialogOpen] = useState(false);
   const [applyChangedWorkbenchOpen, setApplyChangedWorkbenchOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
-  const [historyDeleteTarget, setHistoryDeleteTarget] = useState<BuilderHistoryEntry | null>(null);
+  const [historyDeleteTargets, setHistoryDeleteTargets] = useState<BuilderHistoryEntry[]>([]);
+  const [selectedHistoryIds, setSelectedHistoryIds] = useState<Set<string>>(() => new Set());
   const [historyDeleteError, setHistoryDeleteError] = useState('');
   const [memoryOpen, setMemoryOpen] = useState(false);
   const [historySaveError, setHistorySaveError] = useState('');
@@ -3129,10 +3130,32 @@ export function CircuitBuilderChat({
     setHistoryOpen(false);
   };
 
-  const deleteHistorySession = async () => {
-    const target = historyDeleteTarget;
+  const requestHistoryDeletion = (targets: BuilderHistoryEntry[]) => {
+    if (!targets.length) return;
+    setHistoryDeleteError('');
+    setHistoryDeleteTargets(targets);
+  };
+
+  const toggleHistorySelection = (sessionId: string) => {
+    setSelectedHistoryIds((current) => {
+      const next = new Set(current);
+      if (next.has(sessionId)) next.delete(sessionId);
+      else next.add(sessionId);
+      return next;
+    });
+  };
+
+  const toggleAllHistorySelection = () => {
+    setSelectedHistoryIds((current) => {
+      const allSelected = sessions.length > 0 && sessions.every((session) => current.has(session.id));
+      return allSelected ? new Set() : new Set(sessions.map((session) => session.id));
+    });
+  };
+
+  const deleteHistorySessions = async () => {
+    const targets = historyDeleteTargets;
     if (
-      !target ||
+      !targets.length ||
       historyDeleteMutation.isPending ||
       historySyncMutation.isPending ||
       chatMutation.isPending ||
@@ -3141,11 +3164,21 @@ export function CircuitBuilderChat({
     ) return;
 
     setHistoryDeleteError('');
-    try {
-      await historyDeleteMutation.mutateAsync({ sessionId: target.id });
-      const nextSessions = sessions.filter((session) => session.id !== target.id);
+    const results = await Promise.allSettled(
+      targets.map((target) =>
+        historyDeleteMutation.mutateAsync({ sessionId: target.id }),
+      ),
+    );
+    const deletedIds = new Set(
+      targets
+        .filter((_, index) => results[index]?.status === 'fulfilled')
+        .map((target) => target.id),
+    );
+    const failedTargets = targets.filter((_, index) => results[index]?.status === 'rejected');
 
-      if (target.id === activeSessionId) {
+    if (deletedIds.size) {
+      const nextSessions = sessions.filter((session) => !deletedIds.has(session.id));
+      if (deletedIds.has(activeSessionId)) {
         const nextSession = createBuilderHistorySession({
           id: createHistoryId(),
           saved: normalizeSavedState(null),
@@ -3161,16 +3194,30 @@ export function CircuitBuilderChat({
       }
 
       setSessions(nextSessions);
-      setHistoryDeleteTarget(null);
+      setSelectedHistoryIds((current) =>
+        new Set([...current].filter((sessionId) => !deletedIds.has(sessionId))),
+      );
       void queryClient.invalidateQueries({
         queryKey: [...getListCircuitBuilderHistoryQueryKey(), userId],
       });
       void queryClient.invalidateQueries({
         queryKey: [...getListDeletedCircuitBuilderHistoryQueryKey(), userId],
       });
-    } catch {
-      setHistoryDeleteError('This conversation could not be deleted. It is still saved; please try again.');
     }
+
+    if (failedTargets.length) {
+      setHistoryDeleteTargets(failedTargets);
+      setHistoryDeleteError(
+        deletedIds.size
+          ? 'Some conversations could not be deleted. The ones that succeeded are removed; please retry for the rest.'
+          : failedTargets.length === 1
+            ? 'This conversation could not be deleted. It is still saved; please try again.'
+            : 'These conversations could not be deleted. They are still saved; please try again.',
+      );
+      return;
+    }
+
+    setHistoryDeleteTargets([]);
   };
 
   const prepareComponentPrompt = (
@@ -3757,7 +3804,41 @@ export function CircuitBuilderChat({
               <strong>Recent chats</strong>
               <span>{sessions.length} saved</span>
             </div>
-            <button type="button" className="builder-chat__text-link" onClick={() => setHistoryOpen(false)}>Close</button>
+            <div className="builder-chat__history-actions">
+              <button
+                type="button"
+                className="builder-chat__text-link"
+                onClick={toggleAllHistorySelection}
+                disabled={!historyHydrated || sessions.length === 0 || historyDeleteMutation.isPending}
+                aria-pressed={sessions.length > 0 && sessions.every((session) => selectedHistoryIds.has(session.id))}
+                data-testid="button-toggle-all-builder-history"
+              >
+                {sessions.length > 0 && sessions.every((session) => selectedHistoryIds.has(session.id))
+                  ? 'Deselect all'
+                  : 'Select all'}
+              </button>
+              {selectedHistoryIds.size > 0 && (
+                <button
+                  type="button"
+                  className="builder-chat__history-delete-selected"
+                  onClick={() => requestHistoryDeletion(
+                    sessions.filter((session) => selectedHistoryIds.has(session.id)),
+                  )}
+                  disabled={
+                    !historyHydrated ||
+                    historyDeleteMutation.isPending ||
+                    historySyncMutation.isPending ||
+                    chatMutation.isPending ||
+                    requestCycleActive ||
+                    playgroundBuildPending
+                  }
+                  data-testid="button-delete-selected-builder-history"
+                >
+                  Delete selected ({sessions.filter((session) => selectedHistoryIds.has(session.id)).length})
+                </button>
+              )}
+              <button type="button" className="builder-chat__text-link" onClick={() => setHistoryOpen(false)}>Close</button>
+            </div>
           </div>
           {historySaveError && (
             <p className="builder-chat__history-error" role="status">
@@ -3770,6 +3851,22 @@ export function CircuitBuilderChat({
           <div className="builder-chat__history-list" role="list">
             {sessions.map((session) => (
               <div className="builder-chat__history-row" key={session.id} role="listitem">
+                <input
+                  className="builder-chat__history-checkbox"
+                  type="checkbox"
+                  checked={selectedHistoryIds.has(session.id)}
+                  onChange={() => toggleHistorySelection(session.id)}
+                  disabled={
+                    !historyHydrated ||
+                    historyDeleteMutation.isPending ||
+                    historySyncMutation.isPending ||
+                    chatMutation.isPending ||
+                    requestCycleActive ||
+                    playgroundBuildPending
+                  }
+                  aria-label={`Select conversation: ${session.title}`}
+                  data-testid={`checkbox-builder-history-${session.id}`}
+                />
                 <button
                   type="button"
                   className={`builder-chat__history-item${session.id === activeSessionId ? ' is-current' : ''}`}
@@ -3786,10 +3883,7 @@ export function CircuitBuilderChat({
                 <button
                   type="button"
                   className="builder-chat__history-delete"
-                  onClick={() => {
-                    setHistoryDeleteError('');
-                    setHistoryDeleteTarget(session);
-                  }}
+                  onClick={() => requestHistoryDeletion([session])}
                   disabled={!historyHydrated || historyDeleteMutation.isPending || historySyncMutation.isPending || chatMutation.isPending || requestCycleActive || playgroundBuildPending}
                   aria-label={`Delete conversation: ${session.title}`}
                   title="Delete conversation"
@@ -4833,22 +4927,30 @@ export function CircuitBuilderChat({
         </DialogContent>
       </Dialog>
       <Dialog
-        open={!!historyDeleteTarget}
+        open={historyDeleteTargets.length > 0}
         onOpenChange={(open) => {
           if (!open && !historyDeleteMutation.isPending) {
-            setHistoryDeleteTarget(null);
+            setHistoryDeleteTargets([]);
             setHistoryDeleteError('');
           }
         }}
       >
         <DialogContent className="builder-chat__clear-dialog">
           <DialogHeader>
-            <DialogTitle className="builder-chat__clear-title">Delete saved conversation?</DialogTitle>
+            <DialogTitle className="builder-chat__clear-title">
+              {historyDeleteTargets.length === 1
+                ? 'Delete saved conversation?'
+                : `Delete ${historyDeleteTargets.length} saved conversations?`}
+            </DialogTitle>
             <DialogDescription className="builder-chat__clear-description">
               {historySyncMutation.isPending && 'Wait for the account sync to finish. '}
-              {historyDeleteTarget?.id === activeSessionId
-                ? 'Deletes this chat and its notes. Your schematic stays unchanged.'
-                : 'Deletes this chat and its notes. Your current work stays unchanged.'}
+              {historyDeleteTargets.some((target) => target.id === activeSessionId)
+                ? historyDeleteTargets.length === 1
+                  ? 'Deletes this chat and its notes. Your schematic stays unchanged.'
+                  : 'Deletes these chats and their notes. Your schematic stays unchanged.'
+                : historyDeleteTargets.length === 1
+                  ? 'Deletes this chat and its notes. Your current work stays unchanged.'
+                  : 'Deletes these chats and their notes. Your current work stays unchanged.'}
             </DialogDescription>
           </DialogHeader>
           {historyDeleteError && <p className="builder-chat__history-error" role="alert" data-testid="status-delete-builder-history-error">{historyDeleteError}</p>}
@@ -4856,7 +4958,7 @@ export function CircuitBuilderChat({
             <button
               type="button"
               className="builder-chat__clear-cancel"
-              onClick={() => { setHistoryDeleteTarget(null); setHistoryDeleteError(''); }}
+              onClick={() => { setHistoryDeleteTargets([]); setHistoryDeleteError(''); }}
               disabled={historyDeleteMutation.isPending}
               data-testid="button-cancel-delete-builder-history"
             >
@@ -4865,11 +4967,15 @@ export function CircuitBuilderChat({
             <button
               type="button"
               className="builder-chat__clear-confirm"
-              onClick={() => void deleteHistorySession()}
+              onClick={() => void deleteHistorySessions()}
               disabled={historyDeleteMutation.isPending || historySyncMutation.isPending || chatMutation.isPending || requestCycleActive || playgroundBuildPending}
               data-testid="button-confirm-delete-builder-history"
             >
-              {historyDeleteMutation.isPending ? 'Deleting…' : 'Delete conversation'}
+              {historyDeleteMutation.isPending
+                ? 'Deleting…'
+                : `Delete ${historyDeleteTargets.length === 1
+                  ? 'conversation'
+                  : `${historyDeleteTargets.length} conversations`}`}
             </button>
           </DialogFooter>
         </DialogContent>

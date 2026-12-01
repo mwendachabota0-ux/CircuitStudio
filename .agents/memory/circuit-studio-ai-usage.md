@@ -15,11 +15,11 @@ When circuit generation stops at the model's output limit, pass the partial resp
 
 **How to apply:** Use the next configured key after the key that actually returned the partial response. Do not discard partial output or accept a proposal that has not passed the existing validation flow.
 
-Long circuit requests should be split into small, coherent, cumulative phases, with the planner choosing the phase count after assessing the workload. Avoid arbitrary filler phases; preserve all requirements and validate the complete circuit in the final phase. Do not hardcode a phase-count limit.
+Keep ordinary circuit builds on direct Gemini generation. Promote to the complex flow only after the direct path reaches its long-request tool-loop limit. For escalated work, Groq creates a dependency-ordered plan and Gemini executes the phases serially, one small step at a time. Have Groq choose useful phase sizes without a fixed count or filler; if a Gemini phase reaches its limit, ask Groq to refine only the unfinished work.
 
-**Why:** The user asked for more numerous, smaller, meaningful phases after a long request hit the per-stage tool-round limit.
+**Why:** The user wants ordinary requests to avoid unnecessary complex routing, and wants Groq to break long requests into many small meaningful steps for Gemini after direct generation reaches its limit.
 
-**How to apply:** Give each phase one coherent subsystem or closely related group of parts and connections, carry forward the complete spec, and keep aggregate request limits in force.
+**How to apply:** Keep the direct path as default. On escalation, preserve the saved request and build identity, carry the complete evolving spec, validate and checkpoint each phase, and continue from the last validated state after a replan.
 
 For unusually complex requests, preserve an ordered plan and a durable checkpoint after each validated phase so the user can pause and resume. Extend the existing Groq-to-Gemini breakdown before adding a duplicate planner layer; assess structural complexity as well as message length. Do not add arbitrary time delays.
 

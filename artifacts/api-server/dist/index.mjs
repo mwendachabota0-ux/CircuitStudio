@@ -84667,7 +84667,7 @@ var builderLimiter = rate_limit_default({
   message: { error: "Please wait before sending another builder message." }
 });
 var CIRCUIT_DRAW_GEMINI_MODEL = "gemini-3.5-flash-lite";
-var PLAYGROUND_GEMINI_MAX_ROUNDS_PER_STAGE = 10;
+var PLAYGROUND_GEMINI_MAX_ROUNDS_PER_STAGE = 14;
 var PLAYGROUND_GEMINI_MAX_ROUNDS_PER_LONG_BUILD = 40;
 var PLAYGROUND_GEMINI_MAX_TOOL_CALLS_PER_LONG_BUILD = 48;
 var PLAYGROUND_CIRCUIT_SYSTEM_PROMPT = [

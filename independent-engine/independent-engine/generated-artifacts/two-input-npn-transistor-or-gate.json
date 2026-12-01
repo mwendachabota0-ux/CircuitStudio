@@ -1,0 +1,353 @@
+{
+  "title": "Two-Input NPN Transistor OR Gate",
+  "elements": [
+    {
+      "type": "terminal",
+      "id": "VCC",
+      "label": "+6V",
+      "at": [
+        740,
+        80
+      ]
+    },
+    {
+      "type": "terminal",
+      "id": "A",
+      "label": "A",
+      "at": [
+        100,
+        220
+      ]
+    },
+    {
+      "type": "terminal",
+      "id": "B",
+      "label": "B",
+      "at": [
+        100,
+        400
+      ]
+    },
+    {
+      "type": "resistor",
+      "id": "R1",
+      "label": "R1",
+      "value": "10 kΩ",
+      "labelPos": "below",
+      "from": [
+        240,
+        220
+      ],
+      "to": [
+        350,
+        220
+      ]
+    },
+    {
+      "type": "resistor",
+      "id": "R2",
+      "label": "R2",
+      "value": "10 kΩ",
+      "labelPos": "below",
+      "from": [
+        240,
+        400
+      ],
+      "to": [
+        350,
+        400
+      ]
+    },
+    {
+      "type": "npn",
+      "id": "Q1",
+      "at": [
+        480,
+        220
+      ]
+    },
+    {
+      "type": "npn",
+      "id": "Q2",
+      "at": [
+        480,
+        400
+      ]
+    },
+    {
+      "type": "resistor",
+      "id": "R3",
+      "label": "R3",
+      "value": "4.7 kΩ",
+      "labelPos": "right",
+      "from": [
+        505,
+        520
+      ],
+      "to": [
+        505,
+        650
+      ]
+    },
+    {
+      "type": "terminal",
+      "id": "OUT",
+      "label": "OUT",
+      "at": [
+        810,
+        464
+      ]
+    },
+    {
+      "type": "ground",
+      "id": "GND",
+      "at": [
+        505,
+        710
+      ]
+    },
+    {
+      "type": "label",
+      "id": "TITLE",
+      "text": "Transistor OR Gate",
+      "at": [
+        450,
+        38
+      ],
+      "anchor": "middle",
+      "size": 24,
+      "bold": true
+    },
+    {
+      "type": "label",
+      "id": "Q_TYPE",
+      "text": "2N2222 typ.",
+      "at": [
+        360,
+        135
+      ],
+      "anchor": "middle",
+      "size": 16
+    },
+    {
+      "type": "label",
+      "id": "OUT_NOTE",
+      "text": "OUT HIGH about 5.3 V (VBE drop)",
+      "at": [
+        690,
+        565
+      ],
+      "anchor": "middle",
+      "size": 12,
+      "muted": true
+    },
+    {
+      "type": "wire",
+      "id": "W_VCC",
+      "points": [
+        [
+          740,
+          80
+        ],
+        [
+          740,
+          356
+        ]
+      ]
+    },
+    {
+      "type": "wire",
+      "id": "W_Q1C",
+      "points": [
+        [
+          505,
+          176
+        ],
+        [
+          740,
+          176
+        ]
+      ]
+    },
+    {
+      "type": "wire",
+      "id": "W_Q2C",
+      "points": [
+        [
+          505,
+          356
+        ],
+        [
+          740,
+          356
+        ]
+      ]
+    },
+    {
+      "type": "wire",
+      "id": "W_A_IN",
+      "points": [
+        [
+          100,
+          220
+        ],
+        [
+          240,
+          220
+        ]
+      ]
+    },
+    {
+      "type": "wire",
+      "id": "W_A_BASE",
+      "points": [
+        [
+          350,
+          220
+        ],
+        [
+          455,
+          220
+        ]
+      ]
+    },
+    {
+      "type": "wire",
+      "id": "W_B_IN",
+      "points": [
+        [
+          100,
+          400
+        ],
+        [
+          240,
+          400
+        ]
+      ]
+    },
+    {
+      "type": "wire",
+      "id": "W_B_BASE",
+      "points": [
+        [
+          350,
+          400
+        ],
+        [
+          455,
+          400
+        ]
+      ]
+    },
+    {
+      "type": "wire",
+      "id": "W_Q1E",
+      "points": [
+        [
+          505,
+          264
+        ],
+        [
+          580,
+          264
+        ],
+        [
+          580,
+          464
+        ]
+      ]
+    },
+    {
+      "type": "wire",
+      "id": "W_Q2E",
+      "points": [
+        [
+          505,
+          444
+        ],
+        [
+          505,
+          464
+        ]
+      ]
+    },
+    {
+      "type": "wire",
+      "id": "W_OUTPUT",
+      "points": [
+        [
+          505,
+          464
+        ],
+        [
+          580,
+          464
+        ],
+        [
+          810,
+          464
+        ]
+      ]
+    },
+    {
+      "type": "wire",
+      "id": "W_R3_TOP",
+      "points": [
+        [
+          505,
+          464
+        ],
+        [
+          505,
+          520
+        ]
+      ]
+    },
+    {
+      "type": "wire",
+      "id": "W_R3_GND",
+      "points": [
+        [
+          505,
+          650
+        ],
+        [
+          505,
+          710
+        ]
+      ]
+    },
+    {
+      "type": "junction",
+      "id": "J_VCC_Q1",
+      "x": 740,
+      "y": 176
+    },
+    {
+      "type": "junction",
+      "id": "J_VCC_Q2",
+      "x": 740,
+      "y": 356
+    },
+    {
+      "type": "junction",
+      "id": "J_OUT_Q1",
+      "x": 580,
+      "y": 464
+    },
+    {
+      "type": "junction",
+      "id": "J_OUT_R3",
+      "x": 505,
+      "y": 464
+    },
+    {
+      "type": "crossing",
+      "id": "X_COLLECTOR_EMITTER",
+      "at": [
+        580,
+        356
+      ]
+    }
+  ]
+}

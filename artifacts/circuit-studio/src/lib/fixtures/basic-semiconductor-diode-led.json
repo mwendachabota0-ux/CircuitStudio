@@ -1,0 +1,80 @@
+{
+  "title": "Basic Semiconductor Diode and LED Series Circuit",
+  "elements": [
+    {
+      "type": "dcsource",
+      "id": "V1",
+      "value": "9V",
+      "from": [100, 100],
+      "to": [100, 300]
+    },
+    {
+      "type": "switch",
+      "id": "S1",
+      "closed": false,
+      "from": [160, 100],
+      "to": [240, 100]
+    },
+    {
+      "type": "resistor",
+      "id": "R1",
+      "value": "1kΩ",
+      "from": [300, 100],
+      "to": [380, 100]
+    },
+    {
+      "type": "diode",
+      "id": "D1",
+      "value": "1N4007",
+      "from": [440, 100],
+      "to": [520, 100]
+    },
+    {
+      "type": "led",
+      "id": "D2",
+      "from": [580, 100],
+      "to": [660, 100]
+    },
+    {
+      "type": "wire",
+      "id": "W1",
+      "points": [
+        [160, 100],
+        [100, 100]
+      ]
+    },
+    {
+      "type": "wire",
+      "id": "W2",
+      "points": [
+        [300, 100],
+        [240, 100]
+      ]
+    },
+    {
+      "type": "wire",
+      "id": "W3",
+      "points": [
+        [440, 100],
+        [380, 100]
+      ]
+    },
+    {
+      "type": "wire",
+      "id": "W4",
+      "points": [
+        [520, 100],
+        [580, 100]
+      ]
+    },
+    {
+      "type": "wire",
+      "id": "W5",
+      "points": [
+        [660, 100],
+        [660, 300],
+        [100, 300]
+      ]
+    }
+  ]
+}

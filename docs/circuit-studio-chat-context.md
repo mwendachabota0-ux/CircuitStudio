@@ -12,6 +12,8 @@ Chat mode should answer with the AI and retain useful context across turns. The 
 - The server gives the model the summary as untrusted background context, prioritizes the latest user message, and drops prior context on an unrelated topic change.
 - The summary is never rendered as a message or working note. No visible context-check panel was added.
 - Chat-mode build requests still require the user to select Build before a proposal is generated.
+- Applying a validated proposal returns the existing conversation to Chat without clearing its messages, summary, brief, or applied workbench spec.
+- Chat can clarify requested edits before asking for Build; the approved Build request carries the current CircuitSpec as its baseline so unrelated circuit parts stay intact.
 
 ## Implementation
 

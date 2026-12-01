@@ -5,29 +5,29 @@ description: How Circuit Studio should infer whether a conversation calls for a 
 
 ## Conversation mode and intent
 
-New conversations start in Chat. A session's selected mode remains active across messages and AI responses; only an explicit user action changes it. Clearing or starting a new conversation resets to Chat, while restoring a history session restores its saved mode. Typed build requests and affirmative replies stay in Chat and leave work on standby; keep that request available across follow-up Chat turns so its older **Build now** button and the top Build tab can both start the same pending work. Either action starts the standby work immediately, without a confirmation dialog. Submitting while already in Build mode also sends directly to Gemini. In the standalone CircuitDraw Playground, automatically place and draw an AI-returned CircuitSpec only after server validation succeeds. Keep an edited spec untouched and require an explicit Draw circuit action before replacing it.
+New conversations start in Chat. A session's mode remains active across messages and AI responses unless the user changes it or a proposal is successfully applied, which returns the same session to Chat. Clearing or starting a new conversation resets to Chat, while restoring a history session restores its saved mode. Typed build requests and affirmative replies stay in Chat and leave work on standby; keep that request available across follow-up Chat turns so its older **Build now** button and the top Build tab can both start the same pending work. Either action starts the standby work immediately, without a confirmation dialog. Submitting while already in Build mode also sends directly to Gemini. In the standalone CircuitDraw Playground, automatically place and draw an AI-returned CircuitSpec only after server validation succeeds. Keep an edited spec untouched and require an explicit Draw circuit action before replacing it.
 
 Unfinished Chat-mode conversations are valid history sessions even when no circuit has been built. Save them as the user chats, and restore their messages and Chat mode so the user can resume clarifying and choose Build later.
 
-**Why:** The user requires Chat as the default for new conversations and explicitly asked that Build mode not switch back to Chat unless they choose to, clear the conversation, or start a new one. They later asked to automate the standalone Playground's manual Gemini-spec, validation, repair, and drawing cycle, and requested that choosing Build send directly without another confirmation.
+**Why:** The user requires Chat as the default for new conversations and wants an applied proposal to return to Chat, while preserving the existing manual Chat/Build authorization boundary. They also asked to automate the standalone Playground's manual Gemini-spec, validation, repair, and drawing cycle, and requested that choosing Build send directly without another confirmation.
 
-**How to apply:** Never switch modes in response to an AI result. Restore the saved mode for an existing history session, and keep typed build requests on standby across follow-up Chat messages until the user selects Build or explicitly declines; recover an older approval action from the conversation if needed. In the standalone Playground, use the existing server-side validation and repair loop, then draw a returned CircuitSpec automatically only when the editor has no unsaved changes; otherwise leave the editor and preview intact and show an explicit action to apply the generated circuit. In CircuitStudio, retain the review session after apply and use the latest active spec for follow-up Build requests.
+**How to apply:** Restore the saved mode for an existing history session, and keep typed build requests on standby across follow-up Chat messages until the user selects Build or explicitly declines; recover an older approval action from the conversation if needed. After a validated proposal is applied, return that conversation to Chat without clearing its messages, brief, summary, or current workbench spec. In the standalone Playground, use the existing server-side validation and repair loop, then draw a returned CircuitSpec automatically only when the editor has no unsaved changes; otherwise leave the editor and preview intact and show an explicit action to apply the generated circuit. In CircuitStudio, pass the latest applied spec as the baseline for follow-up Build requests and preserve unrelated parts.
 
 ## Applied review continuation
 
-After a staged CircuitSpec is explicitly applied, later Build edits must continue that same review conversation from the complete applied spec, with its saved goals and reports. Do not start a fresh Playground one-shot for those edits.
+After a staged CircuitSpec is explicitly applied, later Build edits must continue the same saved conversation from the complete applied spec, with its saved goals and reports. Do not treat an edit as a new unrelated circuit.
 
-**Why:** The user specified that every post-apply edit should use the current applied CircuitSpec in the same Gemini conversation rather than restarting generation.
+**Why:** The user wants Chat to clarify follow-up changes, then have Build apply only those changes to the circuit already on the workbench.
 
-**How to apply:** Keep the review session after apply and use the latest active spec and saved session context for follow-up Build requests.
+**How to apply:** Keep the conversation, brief, summary, and applied spec after apply. Use the latest active spec and saved session context for follow-up Build requests, preserving unrelated elements and connections unless the user requests a replacement.
 
 ## Visual-feedback revisions
 
-After Groq Vision reviews a drawing, send its findings and the current CircuitSpec to the same Playground Gemini Build flow used for normal builds. Do not route this revision through the legacy Studio repair runner or show its rejected-proposal/correction interface for the Playground revision.
+Visual review is one action: generate the rendered image in memory and send it to Groq Vision without showing a separate prepared-image preview. Persist the completed report with its conversation, restore it after refresh, and keep it visible after the proposal is applied. After Groq Vision reviews a drawing, send its findings and the current CircuitSpec to the same Playground Gemini Build flow used for normal builds. Do not route this revision through the legacy Studio repair runner or show its rejected-proposal/correction interface for the Playground revision.
 
-**Why:** The user confirmed that the existing Playground stages are correct and asked for only the post-vision handoff to change.
+**Why:** The user wants one click to run visual review, the report to remain available after refresh, and no repeat review just to see a result already produced.
 
-**How to apply:** Keep the Groq visual review stage intact, convert its prioritized findings into advisory Gemini build context, and stage the returned proposal through the Playground path without marking the current proposal as rejected.
+**How to apply:** Keep completed reports in the saved review session and account history, restore them for the matching proposal, and use the existing stop-review control while Groq is working. Convert prioritized findings into advisory Gemini build context, and stage the returned proposal through the Playground path without marking the current proposal as rejected.
 
 ## Private Chat continuity
 

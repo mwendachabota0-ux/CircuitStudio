@@ -45,6 +45,8 @@ An account-gated circuit workspace for turning plain-language electronics ideas 
 - Tutor edits are validated and previewed before a user explicitly applies them to the local draft.
 - Tutor images are type- and size-checked, sent directly for analysis, and never saved as files or database content.
 - Chat mode sends user messages to Gemini and carries a compact per-session summary as private background context. Do not display that summary or weaken the manual Chat/Build authorization boundary.
+- Applying a validated proposal returns the same conversation to Chat without clearing its history or working notes. Later Build requests receive the applied CircuitSpec as their baseline and should change only what the user asked to change.
+- Visual review is one action: create the schematic image and send it to Groq without showing a preparation preview. Keep completed reports in the conversation history and visible after the proposal is applied or the page is refreshed.
 - Staged proposals, including user-supplied corrections, must pass directly through CircuitDraw validation before optional image-based vision review. Structural and visual checks are not electrical correctness or safety checks.
 - Appearance can be set to Light, Dark, or Follow system; the preference is saved on the current browser.
 - Use KiCad's official symbol library as the broad symbol source. Keep a compact searchable index in the app and load full symbol definitions only when needed, with attribution and license terms retained.
@@ -62,6 +64,7 @@ Circuit Studio helps makers and engineers draft a clear schematic before moving 
 ## Future ideas
 
 - Make staged proposal review editable before applying, including component repositioning, rotation, and wire rerouting.
+- Deferred limitation: very large or complex circuit requests can fail before Gemini returns a complete CircuitSpec. The current suspicion is that the thinking/output load exceeds available free-tier capacity; revisit provider capacity and the generation strategy later.
 
 ## User preferences
 

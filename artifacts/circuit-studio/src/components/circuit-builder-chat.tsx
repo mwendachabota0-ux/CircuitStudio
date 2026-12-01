@@ -61,6 +61,7 @@ import {
   type BuildRetryKind,
 } from '../lib/circuit-build-retry';
 import { isCircuitDrawValid, validateWithCircuitDraw } from '../lib/circuit-validation';
+import { CircuitVisionReport } from './circuit-vision-report';
 import {
   clearAppliedRepairRecovery,
   createEmptyRepairRecoveryState,
@@ -77,7 +78,6 @@ import {
   canApplyCircuitProposal,
   getInitialVisionLearningStatus,
   normalizeVisionLearningFields,
-  prioritizeVisionFindings,
 } from '../lib/circuit-builder-vision';
 import { buildCircuitProposalCorrectionRequest } from '../lib/circuit-builder-proposal-feedback';
 import {
@@ -1176,7 +1176,6 @@ export function CircuitBuilderChat({
     useState<StandbyBuildWork | null>(null);
   const [playgroundSpecCopyState, setPlaygroundSpecCopyState] =
     useState<{ messageId: string; state: 'copied' | 'error' } | null>(null);
-  const [reviewImageDataUrl, setReviewImageDataUrl] = useState<string | null>(null);
   const [reviewImageError, setReviewImageError] = useState('');
   const [visionReviewPending, setVisionReviewPending] = useState(false);
   const [proposalCorrectionFeedback, setProposalCorrectionFeedback] = useState('');
@@ -1256,9 +1255,18 @@ export function CircuitBuilderChat({
 
   const repairState = saved.repair;
   const proposal = repairState.proposal ?? null;
+  const savedVisionReview = saved.reviewSession;
+  const hasPersistedVisionReview = Boolean(
+    proposal &&
+    savedVisionReview?.phase === 'visual-review' &&
+    savedVisionReview.visionReview,
+  );
   const hasFreshCircuitDrawReport = Boolean(
     proposal &&
-    circuitDrawReviewFingerprint === JSON.stringify(proposal.spec),
+    (
+      circuitDrawReviewFingerprint === JSON.stringify(proposal.spec) ||
+      hasPersistedVisionReview
+    ),
   );
   const reviewSession = useMemo(() => {
     if (!proposal) return saved.reviewSession ?? null;
@@ -1311,7 +1319,6 @@ export function CircuitBuilderChat({
       ...current,
       ...(value ? { reviewSession: value } : { reviewSession: undefined }),
     }));
-    setReviewImageDataUrl(null);
     setReviewImageError('');
   };
   const updateReviewSession = (patch: Partial<CircuitBuilderReviewLoopSession>) => {
@@ -3652,6 +3659,7 @@ export function CircuitBuilderChat({
       ...current,
       repair: clearAppliedRepairRecovery(current.repair),
     }));
+    setMode('chat');
     setProposalSvg('');
     clearProposalQualityReview();
     setRejectedProposalSvg('');
@@ -4390,7 +4398,6 @@ export function CircuitBuilderChat({
               {mayShowProposalPreview && (
                 <>
                   <div className="builder-chat__preview-toolbar">
-                    <span>Schematic preview</span>
                     {proposalSvg && (
                       <button
                         type="button"

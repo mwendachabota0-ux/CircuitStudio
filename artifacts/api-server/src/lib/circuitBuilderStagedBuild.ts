@@ -14,6 +14,12 @@ import {
   splitCircuitBuildDescription,
   type CircuitBuildBreakdown,
 } from "./circuitBuilderBreakdown";
+import {
+  advanceCircuitBuildCheckpoint,
+  getNextCircuitBuildStepIndex,
+  getTopologyValidatedSpec,
+  pauseCircuitBuildCheckpoint,
+} from "./circuitBuilderStageCheckpoint.ts";
 
 const MAX_ROUNDS_PER_STAGE = 14;
 const MAX_ROUNDS_PER_BUILD = 40;
@@ -121,27 +127,6 @@ function getSuccessfulMaterializedSpec(
   return undefined;
 }
 
-function getTopologyValidatedSpec(
-  toolResults: CircuitToolResultSummary[],
-): Record<string, unknown> | undefined {
-  const latestValidation = [...toolResults]
-    .reverse()
-    .find((toolResult) => toolResult.name === "validate_circuit_spec");
-  if (
-    !latestValidation ||
-    !isRecord(latestValidation.result) ||
-    latestValidation.result.ok !== true ||
-    latestValidation.result.topologyChecked !== true ||
-    latestValidation.result.topologyMatches !== true ||
-    !isRecord(latestValidation.arguments) ||
-    !isRecord(latestValidation.arguments.spec) ||
-    !Array.isArray(latestValidation.arguments.spec.elements)
-  ) {
-    return undefined;
-  }
-  return latestValidation.arguments.spec;
-}
-
 function buildTopologyRepairPrompt(
   toolResults: CircuitToolResultSummary[],
 ): string {
@@ -200,11 +185,10 @@ export async function runStagedCircuitBuild(options: {
   let totalRounds = 0;
   let totalToolCalls = 0;
   let finalReply = "";
-  let finalValidatedSpec = options.resumeCheckpoint?.nextStepIndex ===
-      planned.plan.steps.length
+  let nextStepIndex = getNextCircuitBuildStepIndex(options.resumeCheckpoint);
+  let finalValidatedSpec = nextStepIndex === planned.plan.steps.length
     ? currentSpec ?? undefined
     : undefined;
-  let nextStepIndex = options.resumeCheckpoint?.nextStepIndex ?? 0;
   let latestCheckpoint: CircuitBuildStageCheckpoint = {
     ...options.checkpointIdentity,
     status: nextStepIndex === planned.plan.steps.length ? "ready" : "running",
@@ -220,12 +204,9 @@ export async function runStagedCircuitBuild(options: {
     await options.onCheckpoint(checkpoint);
   };
   const pauseCheckpoint = async (lastError: string): Promise<void> => {
-    await saveCheckpoint({
-      ...latestCheckpoint,
-      status: "paused",
-      updatedAt: Date.now(),
-      lastError: lastError.slice(0, 1000),
-    });
+    await saveCheckpoint(
+      pauseCircuitBuildCheckpoint(latestCheckpoint, lastError),
+    );
   };
 
   if (
@@ -356,13 +337,14 @@ export async function runStagedCircuitBuild(options: {
     currentSpec = validatedSpec;
     finalValidatedSpec = validatedSpec;
     nextStepIndex = stepIndex + 1;
-    await saveCheckpoint({
-      ...latestCheckpoint,
-      status: nextStepIndex === planned.plan.steps.length ? "ready" : "running",
-      nextStepIndex,
-      currentSpec,
-      updatedAt: Date.now(),
-    });
+    await saveCheckpoint(
+      advanceCircuitBuildCheckpoint(
+        latestCheckpoint,
+        stepIndex,
+        currentSpec,
+        planned.plan.steps.length,
+      ),
+    );
   }
 
   if (!finalValidatedSpec) throw new CircuitBuildStageValidationError();

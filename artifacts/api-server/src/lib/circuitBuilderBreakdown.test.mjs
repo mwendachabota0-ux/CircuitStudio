@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   buildCircuitBuildStepPrompt,
+  assessCircuitBuildWorkload,
+  createCircuitBuildBreakdown,
   parseCircuitBuildBreakdown,
   shouldBreakDownCircuitRequest,
   splitCircuitBuildDescription,
@@ -67,6 +69,53 @@ test("long-request detection measures the user brief and saved brief", () => {
   assert.ok(
     splitCircuitBuildDescription(description).planningText.length > 4_000,
   );
+});
+
+test("short requests with several connected subsystems use staged work", () => {
+  const description = [
+    "Use a 9 V battery supply.",
+    "The sensor measures temperature.",
+    "The controller enables an LED load.",
+    "Protect the output from overcurrent.",
+    "Keep the relay coil separate from its contacts.",
+    "Activate the relay only after the sensor reading is stable.",
+  ].join(" ");
+
+  const assessment = assessCircuitBuildWorkload(description);
+
+  assert.ok(description.length < 4_000);
+  assert.equal(assessment.shouldStage, true);
+  assert.ok(assessment.subsystemCount >= 4);
+});
+
+test("the planner can keep a long request in one meaningful phase without filler", async (context) => {
+  const onePhasePlan = {
+    summary: "Build and validate the requested low-voltage circuit.",
+    requirements: [
+      { id: "R1", text: "Use the requested supply." },
+      { id: "R2", text: "Keep the relay coil separate from its contacts." },
+    ],
+    steps: [{
+      title: "Build and validate the complete circuit",
+      task: "Complete the supply and isolated relay behavior as one coherent design.",
+      requirementIds: ["R1", "R2"],
+    }],
+  };
+  const longRequest = "Build a low-voltage controller. ".repeat(150);
+  let plannerPrompt = "";
+  process.env.GROQ_API_KEY = "test-only-placeholder";
+  context.mock.method(globalThis, "fetch", async (_url, init) => {
+    const body = JSON.parse(init.body);
+    plannerPrompt = body.messages[0].content;
+    return new Response(JSON.stringify({
+      choices: [{ message: { content: JSON.stringify(onePhasePlan) } }],
+    }), { status: 200 });
+  });
+
+  const result = await createCircuitBuildBreakdown(longRequest);
+
+  assert.equal(result.plan.steps.length, 1);
+  assert.match(plannerPrompt, /do not split trivial details or add filler phases/i);
 });
 
 test("a valid plan assigns every explicit requirement to ordered steps", () => {

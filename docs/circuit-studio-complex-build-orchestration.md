@@ -1,6 +1,6 @@
 # CircuitStudio complex-build orchestration
 
-**Status:** The core complex-build orchestration, durable checkpoints, and resume/discard flow are implemented in the frontend and API. The scenarios under Future verification were not exercised during this source audit.
+**Status:** The core complex-build orchestration, durable checkpoints, and resume/discard flow are implemented in the frontend and API. Twelve focused offline tests now cover workload routing, planner guidance, checkpoint transitions, and the topology-validation gate. Full route-to-provider/database scenarios remain unverified.
 
 ## User-reported problem
 
@@ -27,12 +27,12 @@ First consider extending and sharing the existing Groq breakdown flow. A second 
 
 Do not simulate careful work with arbitrary waiting periods. Preserve the plan, progress, and validated artifacts so each continuation has useful state.
 
-## Future verification
+## Verification status
 
-These scenarios were not run during the source audit. Run them only when requested or when needed to resolve a very important issue.
+The focused tests use mocked planner and validation results; they make no live AI-provider calls. The API bundle also rebuilt and its health endpoint returned HTTP 200. No browser-to-provider/database end-to-end build was run.
 
-- Both Build routes make the same workload decision and use the same staged executor for complex requests.
-- A shorter but structurally complex request can be routed to phased work; a long request is not split into filler phases unless the planner finds meaningful work.
-- Interrupting a build preserves the last validated spec and allows resuming without duplicating completed changes.
-- The final CircuitSpec passes the existing structural and topology checks.
-- Provider errors and capacity limits remain explicit; phased orchestration improves recovery but does not guarantee that free-tier quotas will be sufficient.
+- **Source-checked:** Both Build routes use the same workload assessor and checkpointed staged executor for complex requests.
+- **Tested offline:** A short request with several connected subsystems is routed to staged work. A long request can remain one phase when the mocked planner returns one coherent phase, and the planner instructions reject filler phases.
+- **Unit-tested and source-checked:** Pause state retains the last validated CircuitSpec and the next phase index; the stage runner resumes from that index rather than restarting at phase zero.
+- **Tested with mocked validation results:** Only the latest successful structural and topology validation is accepted as a finished CircuitSpec.
+- **Source-checked only:** Provider failures, planner failures, tool limits, and topology failures have explicit API responses. Actual provider quotas and full persistent-database recovery were not exercised.

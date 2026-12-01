@@ -691,6 +691,10 @@ importers:
       zod:
         specifier: 'catalog:'
         version: 3.25.76
+    devDependencies:
+      '@workspace/circuit-draw':
+        specifier: workspace:*
+        version: link:../../independent-engine/independent-engine/circuit-draw
 
   lib/db:
     dependencies:

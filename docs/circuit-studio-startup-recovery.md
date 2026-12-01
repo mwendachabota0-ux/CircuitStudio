@@ -34,17 +34,25 @@ unrelated workspace typecheck failures remain separate follow-up work.
 
 ## Test run — 2026-12-01
 
-All five workspace packages with test scripts were run. The run covered 319
-tests: 313 passed and 6 failed.
+The initial run covered five packages and 319 tests: 313 passed and 6 failed.
 
 | Package | Result | Failure |
 | --- | --- | --- |
-| `@workspace/circuit-studio` | 157 passed, 1 failed (158 total) | `circuit-builder-repair-session.test.ts` expects “interrupted by a page refresh”; the current value is “Oops response got interrupted”. |
-| `@workspace/api-server` | 96 passed, 3 failed (99 total) | One Node test cannot resolve an extensionless generated Zod import; two response tests disagree about the empty `conversationSummary` field. |
-| `@workspace/circuit-document` | 44 passed, 2 failed (46 total) | Both failures cannot read the missing `artifacts/circuit-studio/public/circuit-draw.js` test bundle. |
+| `@workspace/circuit-studio` | Initially 157/158 passed | Refresh recovery returned vague interruption copy. |
+| `@workspace/api-server` | Initially 96/99 passed | Node couldn't load the Zod package barrel; empty summaries were serialized instead of omitted. |
+| `@workspace/circuit-document` | Initially 44/46 passed | Test setup depended on a missing generated `circuit-draw.js` bundle. |
 | `@workspace/circuit-draw` | 3 passed, 0 failed | — |
 | `@workspace/circuit-spec-generator` | 13 passed, 0 failed | — |
 
-The test failures were reported without changing application behavior. The
-workspace-wide command stopped on `circuit-document`; app and API tests were
-then run directly, and the two passing engine suites were confirmed directly.
+## Failure fixes and final verification
+
+- Refresh recovery now says the response was interrupted by a page refresh.
+- Empty conversation summaries are omitted; non-empty summaries and fallbacks
+  remain preserved.
+- The API imports its checkpoint schema through an explicit package subpath so
+  Node's TypeScript-stripping test runner does not load the extensionless barrel.
+- Circuit-document tests now use the shared `@workspace/circuit-draw` package
+  directly instead of an obsolete generated browser bundle.
+- No test assertions were changed. All five suites now pass: 158 CircuitStudio,
+  100 API, 65 circuit-document, 3 circuit-draw, and 13 circuit-spec-generator
+  tests (339 total).

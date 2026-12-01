@@ -116,9 +116,14 @@ export function normalizeCircuitBuilderResponse(
     assumptions: normalizeBriefList(modelBrief.assumptions, fallbackBrief.assumptions),
     openQuestions: normalizeBriefList(modelBrief.openQuestions, fallbackBrief.openQuestions),
   };
-  response.conversationSummary =
+  const conversationSummary =
     normalizeBuilderConversationSummary(response.conversationSummary) ||
     normalizeBuilderConversationSummary(fallbackConversationSummary);
+  if (conversationSummary) {
+    response.conversationSummary = conversationSummary;
+  } else {
+    delete response.conversationSummary;
+  }
   if ("memoryUpdates" in response) {
     response.memoryUpdates = normalizeMemoryUpdates(response.memoryUpdates);
   }

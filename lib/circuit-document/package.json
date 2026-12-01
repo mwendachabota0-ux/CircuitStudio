@@ -12,5 +12,8 @@
   "dependencies": {
     "@workspace/circuit-geometry": "workspace:*",
     "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@workspace/circuit-draw": "workspace:*"
   }
 }

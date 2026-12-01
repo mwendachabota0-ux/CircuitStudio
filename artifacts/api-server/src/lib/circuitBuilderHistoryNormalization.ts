@@ -1,4 +1,4 @@
-import { CircuitBuilderBuildCheckpointSchema } from "@workspace/api-zod";
+import { CircuitBuilderBuildCheckpointSchema } from "@workspace/api-zod/circuitBuilderBuildCheckpoint";
 
 type UnknownRecord = Record<string, unknown>;
 

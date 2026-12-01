@@ -84478,11 +84478,34 @@ function parseCircuitSpecBlock(reply) {
   }
   return void 0;
 }
+function findCircuitSpecCodeBlock(reply) {
+  const fencedBlocks = /```(?:json)?\s*([\s\S]*?)```/gi;
+  let match2;
+  while ((match2 = fencedBlocks.exec(reply)) !== null) {
+    try {
+      const parsed = JSON.parse(match2[1]);
+      if (isRecord7(parsed) && Array.isArray(parsed.elements)) {
+        return {
+          start: match2.index,
+          end: match2.index + match2[0].length,
+          spec: parsed
+        };
+      }
+    } catch {
+    }
+  }
+  return void 0;
+}
 function includeValidatedCircuitSpec(reply, spec) {
+  const title = typeof spec.title === "string" ? spec.title.trim() : "";
+  const completeSpec = {
+    ...spec,
+    title: title || "Generated circuit"
+  };
   const code = `\`\`\`json
-${JSON.stringify(spec, null, 2)}
+${JSON.stringify(completeSpec, null, 2)}
 \`\`\``;
-  const existing = parseCircuitSpecBlock(reply);
+  const existing = findCircuitSpecCodeBlock(reply);
   if (!existing) {
     return `${reply.trim()}
 
@@ -85026,7 +85049,12 @@ function normalizeCircuitBuilderResponse(value, fallbackBrief, fallbackConversat
     assumptions: normalizeBriefList(modelBrief.assumptions, fallbackBrief.assumptions),
     openQuestions: normalizeBriefList(modelBrief.openQuestions, fallbackBrief.openQuestions)
   };
-  response.conversationSummary = normalizeBuilderConversationSummary(response.conversationSummary) || normalizeBuilderConversationSummary(fallbackConversationSummary);
+  const conversationSummary = normalizeBuilderConversationSummary(response.conversationSummary) || normalizeBuilderConversationSummary(fallbackConversationSummary);
+  if (conversationSummary) {
+    response.conversationSummary = conversationSummary;
+  } else {
+    delete response.conversationSummary;
+  }
   if ("memoryUpdates" in response) {
     response.memoryUpdates = normalizeMemoryUpdates(response.memoryUpdates);
   }

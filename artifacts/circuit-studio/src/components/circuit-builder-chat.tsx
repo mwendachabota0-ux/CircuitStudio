@@ -78,6 +78,7 @@ import {
   canApplyCircuitProposal,
   getInitialVisionLearningStatus,
   normalizeVisionLearningFields,
+  prioritizeVisionFindings,
 } from '../lib/circuit-builder-vision';
 import { buildCircuitProposalCorrectionRequest } from '../lib/circuit-builder-proposal-feedback';
 import {
@@ -2250,25 +2251,14 @@ export function CircuitBuilderChat({
     });
   };
 
-  const createReviewImage = async () => {
-    if (!proposalSvg || !reviewSession || visionReviewPending) return;
-    setReviewImageError('');
-    try {
-      setReviewImageDataUrl(await createCircuitReviewImage(proposalSvg));
-    } catch (error) {
-      setReviewImageError(
-        error instanceof Error ? error.message : 'The circuit image could not be created.',
-      );
-    }
-  };
-
-  const submitVisionReview = async () => {
+  const runVisionReview = async () => {
     const activeProposal = proposal;
     const session = reviewSession;
+    const imageSvg = proposalSvg;
     if (
       !activeProposal ||
       !session ||
-      !reviewImageDataUrl ||
+      !imageSvg ||
       visionReviewPending
     ) return;
 
@@ -2302,9 +2292,17 @@ export function CircuitBuilderChat({
       visionLearningError: undefined,
     });
     try {
+      const imageDataUrl = await createCircuitReviewImage(imageSvg);
+      if (activeSessionIdRef.current !== sessionIdAtStart) return;
+      if (abortController.signal.aborted) {
+        setReviewImageError(
+          'Image review stopped. The active CircuitSpec and latest report are preserved.',
+        );
+        return;
+      }
       const result: CircuitVisionReviewResponse = await visionReviewMutation.mutateAsync({
         data: {
-          image: reviewImageDataUrl,
+          image: imageDataUrl,
           context,
           originalGoal: (
             session.designBrief.goal.trim() || session.originalRequest
@@ -4597,26 +4595,12 @@ export function CircuitBuilderChat({
                       <button
                         type="button"
                         className="builder-chat__review-secondary"
-                        onClick={() => void createReviewImage()}
+                        onClick={() => void runVisionReview()}
                         disabled={!proposalSvg || visionReviewPending}
                         data-testid="button-create-review-image"
                       >
-                        Prepare visual review
+                        {visionReviewPending ? 'Reviewing drawing…' : 'Review drawing'}
                       </button>
-                      {reviewImageDataUrl && (
-                        <div className="builder-chat__review-image">
-                          <img src={reviewImageDataUrl} alt="Rendered CircuitSpec for optional visual review" />
-                          <button
-                            type="button"
-                            className="builder-chat__review-secondary"
-                            onClick={() => void submitVisionReview()}
-                            disabled={visionReviewPending}
-                            data-testid="button-send-image-to-groq"
-                          >
-                            {visionReviewPending ? 'Reviewing drawing…' : 'Review drawing'}
-                          </button>
-                        </div>
-                      )}
                       {reviewSession.visionReview && (
                         <div className="builder-chat__vision-report" data-testid="panel-groq-vision-report">
                           <div className="builder-chat__vision-report-heading">
@@ -4720,7 +4704,7 @@ export function CircuitBuilderChat({
 
                   {visionReviewPending && (
                     <div className="builder-chat__review-pending" role="status" aria-live="polite">
-                      {import.meta.env.DEV ? 'Groq Vision is reviewing the image you chose to send.' : 'Reviewing your drawing…'}
+                      {import.meta.env.DEV ? 'Preparing the schematic image and asking Groq Vision to review it.' : 'Reviewing your drawing…'}
                       <button type="button" className="builder-chat__text-link" onClick={stopVisionReview} data-testid="button-stop-circuit-review">Stop review</button>
                     </div>
                   )}

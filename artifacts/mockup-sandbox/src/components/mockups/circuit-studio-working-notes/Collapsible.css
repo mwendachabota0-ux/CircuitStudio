@@ -1,0 +1,106 @@
+.notes-preview--collapsible .builder-chat__body {
+  transition: grid-template-columns 180ms ease;
+}
+
+.notes-preview--collapsible .builder-chat__mode-row {
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.notes-preview--collapsible .builder-chat__body.is-notes-closed {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.notes-preview--collapsible .builder-chat__body.is-notes-closed .builder-chat__conversation {
+  border-right: 0;
+}
+
+.notes-preview--collapsible .builder-chat__brief[hidden] {
+  display: none;
+}
+
+.notes-preview--collapsible .builder-chat__brief-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.notes-preview--collapsible .notes-preview__panel-toggle,
+.notes-preview--collapsible .notes-preview__reopen {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #dedbd1;
+  border-radius: 6px;
+  background: #fffefa;
+  color: #46645a;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.notes-preview--collapsible .notes-preview__panel-toggle {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  padding: 0;
+}
+
+.notes-preview--collapsible .notes-preview__panel-toggle:hover,
+.notes-preview--collapsible .notes-preview__reopen:hover {
+  border-color: #bdcfc1;
+  background: #edf3eb;
+  color: #176b55;
+}
+
+.notes-preview--collapsible .notes-preview__reopen {
+  min-height: 29px;
+  flex: none;
+  gap: 5px;
+  padding: 4px 9px;
+  color: #176b55;
+  font: 600 9px/1 var(--app-font-sans);
+}
+
+.notes-preview--collapsible .notes-preview__reopen svg {
+  flex: none;
+}
+
+.notes-preview--collapsible .builder-chat__brief-heading {
+  align-items: center;
+}
+
+.notes-preview--collapsible .notes-preview__panel-toggle:focus-visible,
+.notes-preview--collapsible .notes-preview__reopen:focus-visible {
+  outline: 2px solid #4b9278;
+  outline-offset: 2px;
+}
+
+.notes-preview--collapsible button:focus-visible,
+.notes-preview--collapsible textarea:focus-visible {
+  outline: 2px solid #4b9278;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notes-preview--collapsible .builder-chat__body,
+  .notes-preview--collapsible .notes-preview__panel-toggle,
+  .notes-preview--collapsible .notes-preview__reopen {
+    transition: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .notes-preview--collapsible .builder-chat__body.is-notes-closed {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .notes-preview--collapsible .builder-chat__brief:not([hidden]) {
+    width: auto;
+    max-height: 255px;
+  }
+
+  .notes-preview--collapsible .notes-preview__reopen {
+    padding-right: 7px;
+    padding-left: 7px;
+  }
+}

@@ -1,11 +1,12 @@
 import {
   DeleteCircuitBuilderHistoryParams,
+  CircuitBuilderBuildCheckpointResponse,
   ListDeletedCircuitBuilderHistoryResponse,
   ListCircuitBuilderHistoryResponse,
   SyncCircuitBuilderHistoryBody,
   SyncCircuitBuilderHistoryResponse,
 } from "@workspace/api-zod";
-import { and, desc, eq, lt } from "drizzle-orm";
+import { and, desc, eq, lt, sql } from "drizzle-orm";
 import { getAuth } from "@clerk/express";
 import { Router, type IRouter, type RequestHandler } from "express";
 import {
@@ -14,6 +15,11 @@ import {
   db,
 } from "@workspace/db";
 import { normalizeCircuitBuilderHistorySavedState } from "../lib/circuitBuilderHistoryNormalization.ts";
+import {
+  deleteOwnedCircuitBuilderBuildCheckpoint,
+  getOwnedCircuitBuilderBuildCheckpoint,
+  toPublicCircuitBuilderBuildCheckpoint,
+} from "../lib/circuitBuilderCheckpointStore.ts";
 
 const router: IRouter = Router();
 
@@ -105,6 +111,9 @@ router.put(
       for (const session of uniqueSessions) {
         if (deletedSessionIds.has(session.id)) continue;
         const updatedAt = new Date(session.updatedAt);
+        const savedState = { ...session.saved };
+        delete savedState.buildCheckpoint;
+        const serializedSavedState = JSON.stringify(savedState);
         const [saved] = await transaction
           .insert(circuitBuilderHistory)
           .values({
@@ -112,7 +121,7 @@ router.put(
             sessionId: session.id,
             title: session.title,
             mode: session.mode,
-            savedState: session.saved,
+            savedState,
             currentSpec: session.currentSpec,
             createdAt: new Date(session.createdAt),
             updatedAt,
@@ -122,7 +131,16 @@ router.put(
             set: {
               title: session.title,
               mode: session.mode,
-              savedState: session.saved,
+              savedState: sql`CASE
+                WHEN ${circuitBuilderHistory.savedState} ? '_circuitBuildCheckpoint'
+                THEN jsonb_set(
+                  ${serializedSavedState}::jsonb,
+                  '{_circuitBuildCheckpoint}',
+                  ${circuitBuilderHistory.savedState}->'_circuitBuildCheckpoint',
+                  true
+                )
+                ELSE ${serializedSavedState}::jsonb
+              END`,
               currentSpec: session.currentSpec,
               createdAt: new Date(session.createdAt),
               updatedAt,
@@ -166,6 +184,46 @@ router.delete(
         .onConflictDoNothing();
     });
 
+    res.sendStatus(204);
+  },
+);
+
+router.get(
+  "/circuit-builder/history/:sessionId/build-checkpoint",
+  requireAuth,
+  async (req, res): Promise<void> => {
+    const parsed = DeleteCircuitBuilderHistoryParams.safeParse(req.params);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.message });
+      return;
+    }
+
+    const checkpoint = await getOwnedCircuitBuilderBuildCheckpoint(
+      getAuth(req).userId!,
+      parsed.data.sessionId,
+    );
+    res.json(
+      CircuitBuilderBuildCheckpointResponse.parse({
+        checkpoint: toPublicCircuitBuilderBuildCheckpoint(checkpoint),
+      }),
+    );
+  },
+);
+
+router.delete(
+  "/circuit-builder/history/:sessionId/build-checkpoint",
+  requireAuth,
+  async (req, res): Promise<void> => {
+    const parsed = DeleteCircuitBuilderHistoryParams.safeParse(req.params);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.message });
+      return;
+    }
+
+    await deleteOwnedCircuitBuilderBuildCheckpoint(
+      getAuth(req).userId!,
+      parsed.data.sessionId,
+    );
     res.sendStatus(204);
   },
 );

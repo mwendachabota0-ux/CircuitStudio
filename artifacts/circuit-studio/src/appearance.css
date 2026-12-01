@@ -585,6 +585,25 @@ html.dark .builder-chat__repair-notice-actions {
   color: var(--cs-warning-text);
 }
 
+html.dark .builder-chat__build-checkpoint {
+  border-color: #3e624d;
+  background: #263b31;
+}
+
+html.dark .builder-chat__build-checkpoint strong,
+html.dark .builder-chat__build-checkpoint-resume {
+  color: #a5d3ad;
+}
+
+html.dark .builder-chat__build-checkpoint p { color: #b5c8b9; }
+
+html.dark .builder-chat__build-checkpoint-resume,
+html.dark .builder-chat__build-checkpoint-discard {
+  border-color: #52725d;
+  background: #203128;
+  color: #d1ddd1;
+}
+
 html.dark .builder-chat__proposal {
   background: #2b2a24;
   border-color: #5c4b38;

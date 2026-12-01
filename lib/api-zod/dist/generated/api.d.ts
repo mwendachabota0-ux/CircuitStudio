@@ -2221,6 +2221,7 @@ export declare const AskCircuitTutorResponse: zod.ZodObject<{
  * Maintains a concise design brief and, in Build mode, may return a validated CircuitSpec proposal that the user must review and apply.
  * @summary Clarify circuit requirements or propose a circuit edit
  */
+export declare const chatWithCircuitBuilderBodySessionIdMax = 128;
 export declare const chatWithCircuitBuilderBodyCurrentSpecElementsItemFromMin = 2;
 export declare const chatWithCircuitBuilderBodyCurrentSpecElementsItemFromMax = 2;
 export declare const chatWithCircuitBuilderBodyCurrentSpecElementsItemToMin = 2;
@@ -2272,6 +2273,8 @@ export declare const chatWithCircuitBuilderBodyVisionFeedbackReviewFindingsMax =
 export declare const chatWithCircuitBuilderBodyVisionFeedbackReviewUncertaintiesItemMax = 1000;
 export declare const chatWithCircuitBuilderBodyVisionFeedbackReviewUncertaintiesMax = 30;
 export declare const ChatWithCircuitBuilderBody: zod.ZodObject<{
+    sessionId: zod.ZodOptional<zod.ZodString>;
+    buildId: zod.ZodOptional<zod.ZodString>;
     message: zod.ZodString;
     mode: zod.ZodEnum<["chat", "build"]>;
     responseFormatRetry: zod.ZodOptional<zod.ZodBoolean>;
@@ -2943,6 +2946,8 @@ export declare const ChatWithCircuitBuilderBody: zod.ZodObject<{
         height?: number | undefined;
     };
     mode: "chat" | "build";
+    sessionId?: string | undefined;
+    buildId?: string | undefined;
     responseFormatRetry?: boolean | undefined;
     history?: {
         role: "user" | "assistant";
@@ -3046,6 +3051,8 @@ export declare const ChatWithCircuitBuilderBody: zod.ZodObject<{
         height?: number | undefined;
     };
     mode: "chat" | "build";
+    sessionId?: string | undefined;
+    buildId?: string | undefined;
     responseFormatRetry?: boolean | undefined;
     history?: {
         role: "user" | "assistant";
@@ -4073,13 +4080,20 @@ export declare const ChatWithCircuitBuilderResponse: zod.ZodObject<{
  * Sends an explicitly approved circuit build description through the signed-in Gemini tool flow and returns its text response without applying it to the workbench.
  * @summary Generate a copyable circuit spec with the Playground engine
  */
+export declare const generatePlaygroundCircuitSpecBodySessionIdMax = 128;
 export declare const generatePlaygroundCircuitSpecBodyDescriptionMax = 30000;
 export declare const GeneratePlaygroundCircuitSpecBody: zod.ZodObject<{
+    sessionId: zod.ZodOptional<zod.ZodString>;
+    buildId: zod.ZodOptional<zod.ZodString>;
     description: zod.ZodString;
 }, "strip", zod.ZodTypeAny, {
     description: string;
+    sessionId?: string | undefined;
+    buildId?: string | undefined;
 }, {
     description: string;
+    sessionId?: string | undefined;
+    buildId?: string | undefined;
 }>;
 export declare const generatePlaygroundCircuitSpecResponseReplyMax = 30000;
 export declare const GeneratePlaygroundCircuitSpecResponse: zod.ZodObject<{
@@ -7180,6 +7194,7 @@ export declare const listCircuitBuilderHistoryResponseSavedRepairRepairDiagnosti
 export declare const listCircuitBuilderHistoryResponseSavedRepairRepairDiagnosticsMax = 20;
 export declare const listCircuitBuilderHistoryResponseSavedRepairRetryAttemptMin = 0;
 export declare const listCircuitBuilderHistoryResponseSavedRepairRetryAttemptMax = 100;
+export declare const listCircuitBuilderHistoryResponseSavedRepairLastRequestSessionIdMax = 128;
 export declare const listCircuitBuilderHistoryResponseSavedRepairLastRequestCurrentSpecElementsItemFromMin = 2;
 export declare const listCircuitBuilderHistoryResponseSavedRepairLastRequestCurrentSpecElementsItemFromMax = 2;
 export declare const listCircuitBuilderHistoryResponseSavedRepairLastRequestCurrentSpecElementsItemToMin = 2;
@@ -7347,6 +7362,24 @@ export declare const listCircuitBuilderHistoryResponseSavedReviewSessionVisionLe
 export declare const listCircuitBuilderHistoryResponseSavedReviewSessionVisionLearningAuthorizationMax = 4000;
 export declare const listCircuitBuilderHistoryResponseSavedReviewSessionVisionLearningErrorMax = 1000;
 export declare const listCircuitBuilderHistoryResponseSavedReviewSessionWorkbenchBaseFingerprintMax = 128;
+export declare const listCircuitBuilderHistoryResponseSavedBuildCheckpointPlanSummaryMax = 2000;
+export declare const listCircuitBuilderHistoryResponseSavedBuildCheckpointPlanRequirementsItemIdMin = 2;
+export declare const listCircuitBuilderHistoryResponseSavedBuildCheckpointPlanRequirementsItemIdMax = 32;
+export declare const listCircuitBuilderHistoryResponseSavedBuildCheckpointPlanRequirementsItemIdRegExp: RegExp;
+export declare const listCircuitBuilderHistoryResponseSavedBuildCheckpointPlanRequirementsItemTextMax = 700;
+export declare const listCircuitBuilderHistoryResponseSavedBuildCheckpointPlanRequirementsMax = 24;
+export declare const listCircuitBuilderHistoryResponseSavedBuildCheckpointPlanStepsItemTitleMax = 120;
+export declare const listCircuitBuilderHistoryResponseSavedBuildCheckpointPlanStepsItemTaskMax = 1200;
+export declare const listCircuitBuilderHistoryResponseSavedBuildCheckpointPlanStepsItemRequirementIdsItemMin = 2;
+export declare const listCircuitBuilderHistoryResponseSavedBuildCheckpointPlanStepsItemRequirementIdsItemMax = 32;
+export declare const listCircuitBuilderHistoryResponseSavedBuildCheckpointPlanStepsItemRequirementIdsItemRegExp: RegExp;
+export declare const listCircuitBuilderHistoryResponseSavedBuildCheckpointPlanStepsItemRequirementIdsMax = 24;
+export declare const listCircuitBuilderHistoryResponseSavedBuildCheckpointPlanStepsMax = 40;
+export declare const listCircuitBuilderHistoryResponseSavedBuildCheckpointNextStepIndexMin = 0;
+export declare const listCircuitBuilderHistoryResponseSavedBuildCheckpointNextStepIndexMax = 40;
+export declare const listCircuitBuilderHistoryResponseSavedBuildCheckpointUpdatedAtMin = 0;
+export declare const listCircuitBuilderHistoryResponseSavedBuildCheckpointUpdatedAtMax = 8640000000000000;
+export declare const listCircuitBuilderHistoryResponseSavedBuildCheckpointLastErrorMax = 1000;
 export declare const listCircuitBuilderHistoryResponseCurrentSpecElementsItemFromMin = 2;
 export declare const listCircuitBuilderHistoryResponseCurrentSpecElementsItemFromMax = 2;
 export declare const listCircuitBuilderHistoryResponseCurrentSpecElementsItemToMin = 2;
@@ -8646,6 +8679,8 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
             retryAttempt: zod.ZodNumber;
             retryKind: zod.ZodOptional<zod.ZodEnum<["generation", "repair", "format"]>>;
             lastRequest: zod.ZodOptional<zod.ZodObject<{
+                sessionId: zod.ZodOptional<zod.ZodString>;
+                buildId: zod.ZodOptional<zod.ZodString>;
                 message: zod.ZodString;
                 mode: zod.ZodEnum<["chat", "build"]>;
                 responseFormatRetry: zod.ZodOptional<zod.ZodBoolean>;
@@ -9317,6 +9352,8 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                     height?: number | undefined;
                 };
                 mode: "chat" | "build";
+                sessionId?: string | undefined;
+                buildId?: string | undefined;
                 responseFormatRetry?: boolean | undefined;
                 history?: {
                     role: "user" | "assistant";
@@ -9420,6 +9457,8 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                     height?: number | undefined;
                 };
                 mode: "chat" | "build";
+                sessionId?: string | undefined;
+                buildId?: string | undefined;
                 responseFormatRetry?: boolean | undefined;
                 history?: {
                     role: "user" | "assistant";
@@ -11328,6 +11367,8 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                     height?: number | undefined;
                 };
                 mode: "chat" | "build";
+                sessionId?: string | undefined;
+                buildId?: string | undefined;
                 responseFormatRetry?: boolean | undefined;
                 history?: {
                     role: "user" | "assistant";
@@ -11810,6 +11851,8 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                     height?: number | undefined;
                 };
                 mode: "chat" | "build";
+                sessionId?: string | undefined;
+                buildId?: string | undefined;
                 responseFormatRetry?: boolean | undefined;
                 history?: {
                     role: "user" | "assistant";
@@ -12257,6 +12300,100 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
             visionLearningError?: string | undefined;
             workbenchBaseFingerprint?: string | undefined;
         }>>;
+        buildCheckpoint: zod.ZodOptional<zod.ZodObject<{
+            buildId: zod.ZodString;
+            kind: zod.ZodEnum<["build-chat", "playground"]>;
+            status: zod.ZodEnum<["running", "paused", "ready"]>;
+            plan: zod.ZodObject<{
+                summary: zod.ZodString;
+                requirements: zod.ZodArray<zod.ZodObject<{
+                    id: zod.ZodString;
+                    text: zod.ZodString;
+                }, "strip", zod.ZodTypeAny, {
+                    id: string;
+                    text: string;
+                }, {
+                    id: string;
+                    text: string;
+                }>, "many">;
+                steps: zod.ZodArray<zod.ZodObject<{
+                    title: zod.ZodString;
+                    task: zod.ZodString;
+                    requirementIds: zod.ZodArray<zod.ZodString, "many">;
+                }, "strip", zod.ZodTypeAny, {
+                    title: string;
+                    task: string;
+                    requirementIds: string[];
+                }, {
+                    title: string;
+                    task: string;
+                    requirementIds: string[];
+                }>, "many">;
+            }, "strip", zod.ZodTypeAny, {
+                summary: string;
+                requirements: {
+                    id: string;
+                    text: string;
+                }[];
+                steps: {
+                    title: string;
+                    task: string;
+                    requirementIds: string[];
+                }[];
+            }, {
+                summary: string;
+                requirements: {
+                    id: string;
+                    text: string;
+                }[];
+                steps: {
+                    title: string;
+                    task: string;
+                    requirementIds: string[];
+                }[];
+            }>;
+            nextStepIndex: zod.ZodNumber;
+            updatedAt: zod.ZodNumber;
+            lastError: zod.ZodOptional<zod.ZodString>;
+        }, "strip", zod.ZodTypeAny, {
+            status: "running" | "ready" | "paused";
+            buildId: string;
+            updatedAt: number;
+            kind: "build-chat" | "playground";
+            plan: {
+                summary: string;
+                requirements: {
+                    id: string;
+                    text: string;
+                }[];
+                steps: {
+                    title: string;
+                    task: string;
+                    requirementIds: string[];
+                }[];
+            };
+            nextStepIndex: number;
+            lastError?: string | undefined;
+        }, {
+            status: "running" | "ready" | "paused";
+            buildId: string;
+            updatedAt: number;
+            kind: "build-chat" | "playground";
+            plan: {
+                summary: string;
+                requirements: {
+                    id: string;
+                    text: string;
+                }[];
+                steps: {
+                    title: string;
+                    task: string;
+                    requirementIds: string[];
+                }[];
+            };
+            nextStepIndex: number;
+            lastError?: string | undefined;
+        }>>;
     }, "strip", zod.ZodTypeAny, {
         brief: {
             goal: string;
@@ -12529,6 +12666,8 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                     height?: number | undefined;
                 };
                 mode: "chat" | "build";
+                sessionId?: string | undefined;
+                buildId?: string | undefined;
                 responseFormatRetry?: boolean | undefined;
                 history?: {
                     role: "user" | "assistant";
@@ -12811,6 +12950,26 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
             visionLearningStatus?: "saved" | "awaiting-apply" | "awaiting-consent" | "saving" | "declined" | "error" | undefined;
             visionLearningError?: string | undefined;
             workbenchBaseFingerprint?: string | undefined;
+        } | undefined;
+        buildCheckpoint?: {
+            status: "running" | "ready" | "paused";
+            buildId: string;
+            updatedAt: number;
+            kind: "build-chat" | "playground";
+            plan: {
+                summary: string;
+                requirements: {
+                    id: string;
+                    text: string;
+                }[];
+                steps: {
+                    title: string;
+                    task: string;
+                    requirementIds: string[];
+                }[];
+            };
+            nextStepIndex: number;
+            lastError?: string | undefined;
         } | undefined;
     }, {
         brief: {
@@ -13084,6 +13243,8 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                     height?: number | undefined;
                 };
                 mode: "chat" | "build";
+                sessionId?: string | undefined;
+                buildId?: string | undefined;
                 responseFormatRetry?: boolean | undefined;
                 history?: {
                     role: "user" | "assistant";
@@ -13366,6 +13527,26 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
             visionLearningStatus?: "saved" | "awaiting-apply" | "awaiting-consent" | "saving" | "declined" | "error" | undefined;
             visionLearningError?: string | undefined;
             workbenchBaseFingerprint?: string | undefined;
+        } | undefined;
+        buildCheckpoint?: {
+            status: "running" | "ready" | "paused";
+            buildId: string;
+            updatedAt: number;
+            kind: "build-chat" | "playground";
+            plan: {
+                summary: string;
+                requirements: {
+                    id: string;
+                    text: string;
+                }[];
+                steps: {
+                    title: string;
+                    task: string;
+                    requirementIds: string[];
+                }[];
+            };
+            nextStepIndex: number;
+            lastError?: string | undefined;
         } | undefined;
     }>;
     currentSpec: zod.ZodObject<{
@@ -14160,6 +14341,8 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                     height?: number | undefined;
                 };
                 mode: "chat" | "build";
+                sessionId?: string | undefined;
+                buildId?: string | undefined;
                 responseFormatRetry?: boolean | undefined;
                 history?: {
                     role: "user" | "assistant";
@@ -14442,6 +14625,26 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
             visionLearningStatus?: "saved" | "awaiting-apply" | "awaiting-consent" | "saving" | "declined" | "error" | undefined;
             visionLearningError?: string | undefined;
             workbenchBaseFingerprint?: string | undefined;
+        } | undefined;
+        buildCheckpoint?: {
+            status: "running" | "ready" | "paused";
+            buildId: string;
+            updatedAt: number;
+            kind: "build-chat" | "playground";
+            plan: {
+                summary: string;
+                requirements: {
+                    id: string;
+                    text: string;
+                }[];
+                steps: {
+                    title: string;
+                    task: string;
+                    requirementIds: string[];
+                }[];
+            };
+            nextStepIndex: number;
+            lastError?: string | undefined;
         } | undefined;
     };
     updatedAt: number;
@@ -14788,6 +14991,8 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                     height?: number | undefined;
                 };
                 mode: "chat" | "build";
+                sessionId?: string | undefined;
+                buildId?: string | undefined;
                 responseFormatRetry?: boolean | undefined;
                 history?: {
                     role: "user" | "assistant";
@@ -15070,6 +15275,26 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
             visionLearningStatus?: "saved" | "awaiting-apply" | "awaiting-consent" | "saving" | "declined" | "error" | undefined;
             visionLearningError?: string | undefined;
             workbenchBaseFingerprint?: string | undefined;
+        } | undefined;
+        buildCheckpoint?: {
+            status: "running" | "ready" | "paused";
+            buildId: string;
+            updatedAt: number;
+            kind: "build-chat" | "playground";
+            plan: {
+                summary: string;
+                requirements: {
+                    id: string;
+                    text: string;
+                }[];
+                steps: {
+                    title: string;
+                    task: string;
+                    requirementIds: string[];
+                }[];
+            };
+            nextStepIndex: number;
+            lastError?: string | undefined;
         } | undefined;
     };
     updatedAt: number;
@@ -16349,6 +16574,8 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
             retryAttempt: zod.ZodNumber;
             retryKind: zod.ZodOptional<zod.ZodEnum<["generation", "repair", "format"]>>;
             lastRequest: zod.ZodOptional<zod.ZodObject<{
+                sessionId: zod.ZodOptional<zod.ZodString>;
+                buildId: zod.ZodOptional<zod.ZodString>;
                 message: zod.ZodString;
                 mode: zod.ZodEnum<["chat", "build"]>;
                 responseFormatRetry: zod.ZodOptional<zod.ZodBoolean>;
@@ -17020,6 +17247,8 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                     height?: number | undefined;
                 };
                 mode: "chat" | "build";
+                sessionId?: string | undefined;
+                buildId?: string | undefined;
                 responseFormatRetry?: boolean | undefined;
                 history?: {
                     role: "user" | "assistant";
@@ -17123,6 +17352,8 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                     height?: number | undefined;
                 };
                 mode: "chat" | "build";
+                sessionId?: string | undefined;
+                buildId?: string | undefined;
                 responseFormatRetry?: boolean | undefined;
                 history?: {
                     role: "user" | "assistant";
@@ -19031,6 +19262,8 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                     height?: number | undefined;
                 };
                 mode: "chat" | "build";
+                sessionId?: string | undefined;
+                buildId?: string | undefined;
                 responseFormatRetry?: boolean | undefined;
                 history?: {
                     role: "user" | "assistant";
@@ -19513,6 +19746,8 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                     height?: number | undefined;
                 };
                 mode: "chat" | "build";
+                sessionId?: string | undefined;
+                buildId?: string | undefined;
                 responseFormatRetry?: boolean | undefined;
                 history?: {
                     role: "user" | "assistant";
@@ -19960,6 +20195,100 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
             visionLearningError?: string | undefined;
             workbenchBaseFingerprint?: string | undefined;
         }>>;
+        buildCheckpoint: zod.ZodOptional<zod.ZodObject<{
+            buildId: zod.ZodString;
+            kind: zod.ZodEnum<["build-chat", "playground"]>;
+            status: zod.ZodEnum<["running", "paused", "ready"]>;
+            plan: zod.ZodObject<{
+                summary: zod.ZodString;
+                requirements: zod.ZodArray<zod.ZodObject<{
+                    id: zod.ZodString;
+                    text: zod.ZodString;
+                }, "strip", zod.ZodTypeAny, {
+                    id: string;
+                    text: string;
+                }, {
+                    id: string;
+                    text: string;
+                }>, "many">;
+                steps: zod.ZodArray<zod.ZodObject<{
+                    title: zod.ZodString;
+                    task: zod.ZodString;
+                    requirementIds: zod.ZodArray<zod.ZodString, "many">;
+                }, "strip", zod.ZodTypeAny, {
+                    title: string;
+                    task: string;
+                    requirementIds: string[];
+                }, {
+                    title: string;
+                    task: string;
+                    requirementIds: string[];
+                }>, "many">;
+            }, "strip", zod.ZodTypeAny, {
+                summary: string;
+                requirements: {
+                    id: string;
+                    text: string;
+                }[];
+                steps: {
+                    title: string;
+                    task: string;
+                    requirementIds: string[];
+                }[];
+            }, {
+                summary: string;
+                requirements: {
+                    id: string;
+                    text: string;
+                }[];
+                steps: {
+                    title: string;
+                    task: string;
+                    requirementIds: string[];
+                }[];
+            }>;
+            nextStepIndex: zod.ZodNumber;
+            updatedAt: zod.ZodNumber;
+            lastError: zod.ZodOptional<zod.ZodString>;
+        }, "strip", zod.ZodTypeAny, {
+            status: "running" | "ready" | "paused";
+            buildId: string;
+            updatedAt: number;
+            kind: "build-chat" | "playground";
+            plan: {
+                summary: string;
+                requirements: {
+                    id: string;
+                    text: string;
+                }[];
+                steps: {
+                    title: string;
+                    task: string;
+                    requirementIds: string[];
+                }[];
+            };
+            nextStepIndex: number;
+            lastError?: string | undefined;
+        }, {
+            status: "running" | "ready" | "paused";
+            buildId: string;
+            updatedAt: number;
+            kind: "build-chat" | "playground";
+            plan: {
+                summary: string;
+                requirements: {
+                    id: string;
+                    text: string;
+                }[];
+                steps: {
+                    title: string;
+                    task: string;
+                    requirementIds: string[];
+                }[];
+            };
+            nextStepIndex: number;
+            lastError?: string | undefined;
+        }>>;
     }, "strip", zod.ZodTypeAny, {
         brief: {
             goal: string;
@@ -20232,6 +20561,8 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                     height?: number | undefined;
                 };
                 mode: "chat" | "build";
+                sessionId?: string | undefined;
+                buildId?: string | undefined;
                 responseFormatRetry?: boolean | undefined;
                 history?: {
                     role: "user" | "assistant";
@@ -20514,6 +20845,26 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
             visionLearningStatus?: "saved" | "awaiting-apply" | "awaiting-consent" | "saving" | "declined" | "error" | undefined;
             visionLearningError?: string | undefined;
             workbenchBaseFingerprint?: string | undefined;
+        } | undefined;
+        buildCheckpoint?: {
+            status: "running" | "ready" | "paused";
+            buildId: string;
+            updatedAt: number;
+            kind: "build-chat" | "playground";
+            plan: {
+                summary: string;
+                requirements: {
+                    id: string;
+                    text: string;
+                }[];
+                steps: {
+                    title: string;
+                    task: string;
+                    requirementIds: string[];
+                }[];
+            };
+            nextStepIndex: number;
+            lastError?: string | undefined;
         } | undefined;
     }, {
         brief: {
@@ -20787,6 +21138,8 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                     height?: number | undefined;
                 };
                 mode: "chat" | "build";
+                sessionId?: string | undefined;
+                buildId?: string | undefined;
                 responseFormatRetry?: boolean | undefined;
                 history?: {
                     role: "user" | "assistant";
@@ -21069,6 +21422,26 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
             visionLearningStatus?: "saved" | "awaiting-apply" | "awaiting-consent" | "saving" | "declined" | "error" | undefined;
             visionLearningError?: string | undefined;
             workbenchBaseFingerprint?: string | undefined;
+        } | undefined;
+        buildCheckpoint?: {
+            status: "running" | "ready" | "paused";
+            buildId: string;
+            updatedAt: number;
+            kind: "build-chat" | "playground";
+            plan: {
+                summary: string;
+                requirements: {
+                    id: string;
+                    text: string;
+                }[];
+                steps: {
+                    title: string;
+                    task: string;
+                    requirementIds: string[];
+                }[];
+            };
+            nextStepIndex: number;
+            lastError?: string | undefined;
         } | undefined;
     }>;
     currentSpec: zod.ZodObject<{
@@ -21863,6 +22236,8 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                     height?: number | undefined;
                 };
                 mode: "chat" | "build";
+                sessionId?: string | undefined;
+                buildId?: string | undefined;
                 responseFormatRetry?: boolean | undefined;
                 history?: {
                     role: "user" | "assistant";
@@ -22145,6 +22520,26 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
             visionLearningStatus?: "saved" | "awaiting-apply" | "awaiting-consent" | "saving" | "declined" | "error" | undefined;
             visionLearningError?: string | undefined;
             workbenchBaseFingerprint?: string | undefined;
+        } | undefined;
+        buildCheckpoint?: {
+            status: "running" | "ready" | "paused";
+            buildId: string;
+            updatedAt: number;
+            kind: "build-chat" | "playground";
+            plan: {
+                summary: string;
+                requirements: {
+                    id: string;
+                    text: string;
+                }[];
+                steps: {
+                    title: string;
+                    task: string;
+                    requirementIds: string[];
+                }[];
+            };
+            nextStepIndex: number;
+            lastError?: string | undefined;
         } | undefined;
     };
     updatedAt: number;
@@ -22491,6 +22886,8 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                     height?: number | undefined;
                 };
                 mode: "chat" | "build";
+                sessionId?: string | undefined;
+                buildId?: string | undefined;
                 responseFormatRetry?: boolean | undefined;
                 history?: {
                     role: "user" | "assistant";
@@ -22774,6 +23171,26 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
             visionLearningError?: string | undefined;
             workbenchBaseFingerprint?: string | undefined;
         } | undefined;
+        buildCheckpoint?: {
+            status: "running" | "ready" | "paused";
+            buildId: string;
+            updatedAt: number;
+            kind: "build-chat" | "playground";
+            plan: {
+                summary: string;
+                requirements: {
+                    id: string;
+                    text: string;
+                }[];
+                steps: {
+                    title: string;
+                    task: string;
+                    requirementIds: string[];
+                }[];
+            };
+            nextStepIndex: number;
+            lastError?: string | undefined;
+        } | undefined;
     };
     updatedAt: number;
     createdAt: number;
@@ -22895,6 +23312,7 @@ export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairRepairD
 export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairRepairDiagnosticsMax = 20;
 export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairRetryAttemptMin = 0;
 export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairRetryAttemptMax = 100;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestSessionIdMax = 128;
 export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestCurrentSpecElementsItemFromMin = 2;
 export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestCurrentSpecElementsItemFromMax = 2;
 export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestCurrentSpecElementsItemToMin = 2;
@@ -23062,6 +23480,24 @@ export declare const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSession
 export declare const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionLearningAuthorizationMax = 4000;
 export declare const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionLearningErrorMax = 1000;
 export declare const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionWorkbenchBaseFingerprintMax = 128;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedBuildCheckpointPlanSummaryMax = 2000;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedBuildCheckpointPlanRequirementsItemIdMin = 2;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedBuildCheckpointPlanRequirementsItemIdMax = 32;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedBuildCheckpointPlanRequirementsItemIdRegExp: RegExp;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedBuildCheckpointPlanRequirementsItemTextMax = 700;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedBuildCheckpointPlanRequirementsMax = 24;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedBuildCheckpointPlanStepsItemTitleMax = 120;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedBuildCheckpointPlanStepsItemTaskMax = 1200;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedBuildCheckpointPlanStepsItemRequirementIdsItemMin = 2;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedBuildCheckpointPlanStepsItemRequirementIdsItemMax = 32;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedBuildCheckpointPlanStepsItemRequirementIdsItemRegExp: RegExp;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedBuildCheckpointPlanStepsItemRequirementIdsMax = 24;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedBuildCheckpointPlanStepsMax = 40;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedBuildCheckpointNextStepIndexMin = 0;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedBuildCheckpointNextStepIndexMax = 40;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedBuildCheckpointUpdatedAtMin = 0;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedBuildCheckpointUpdatedAtMax = 8640000000000000;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedBuildCheckpointLastErrorMax = 1000;
 export declare const syncCircuitBuilderHistoryBodySessionsItemCurrentSpecElementsItemFromMin = 2;
 export declare const syncCircuitBuilderHistoryBodySessionsItemCurrentSpecElementsItemFromMax = 2;
 export declare const syncCircuitBuilderHistoryBodySessionsItemCurrentSpecElementsItemToMin = 2;
@@ -24363,6 +24799,8 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                 retryAttempt: zod.ZodNumber;
                 retryKind: zod.ZodOptional<zod.ZodEnum<["generation", "repair", "format"]>>;
                 lastRequest: zod.ZodOptional<zod.ZodObject<{
+                    sessionId: zod.ZodOptional<zod.ZodString>;
+                    buildId: zod.ZodOptional<zod.ZodString>;
                     message: zod.ZodString;
                     mode: zod.ZodEnum<["chat", "build"]>;
                     responseFormatRetry: zod.ZodOptional<zod.ZodBoolean>;
@@ -25034,6 +25472,8 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                         height?: number | undefined;
                     };
                     mode: "chat" | "build";
+                    sessionId?: string | undefined;
+                    buildId?: string | undefined;
                     responseFormatRetry?: boolean | undefined;
                     history?: {
                         role: "user" | "assistant";
@@ -25137,6 +25577,8 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                         height?: number | undefined;
                     };
                     mode: "chat" | "build";
+                    sessionId?: string | undefined;
+                    buildId?: string | undefined;
                     responseFormatRetry?: boolean | undefined;
                     history?: {
                         role: "user" | "assistant";
@@ -27045,6 +27487,8 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                         height?: number | undefined;
                     };
                     mode: "chat" | "build";
+                    sessionId?: string | undefined;
+                    buildId?: string | undefined;
                     responseFormatRetry?: boolean | undefined;
                     history?: {
                         role: "user" | "assistant";
@@ -27527,6 +27971,8 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                         height?: number | undefined;
                     };
                     mode: "chat" | "build";
+                    sessionId?: string | undefined;
+                    buildId?: string | undefined;
                     responseFormatRetry?: boolean | undefined;
                     history?: {
                         role: "user" | "assistant";
@@ -27974,6 +28420,100 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                 visionLearningError?: string | undefined;
                 workbenchBaseFingerprint?: string | undefined;
             }>>;
+            buildCheckpoint: zod.ZodOptional<zod.ZodObject<{
+                buildId: zod.ZodString;
+                kind: zod.ZodEnum<["build-chat", "playground"]>;
+                status: zod.ZodEnum<["running", "paused", "ready"]>;
+                plan: zod.ZodObject<{
+                    summary: zod.ZodString;
+                    requirements: zod.ZodArray<zod.ZodObject<{
+                        id: zod.ZodString;
+                        text: zod.ZodString;
+                    }, "strip", zod.ZodTypeAny, {
+                        id: string;
+                        text: string;
+                    }, {
+                        id: string;
+                        text: string;
+                    }>, "many">;
+                    steps: zod.ZodArray<zod.ZodObject<{
+                        title: zod.ZodString;
+                        task: zod.ZodString;
+                        requirementIds: zod.ZodArray<zod.ZodString, "many">;
+                    }, "strip", zod.ZodTypeAny, {
+                        title: string;
+                        task: string;
+                        requirementIds: string[];
+                    }, {
+                        title: string;
+                        task: string;
+                        requirementIds: string[];
+                    }>, "many">;
+                }, "strip", zod.ZodTypeAny, {
+                    summary: string;
+                    requirements: {
+                        id: string;
+                        text: string;
+                    }[];
+                    steps: {
+                        title: string;
+                        task: string;
+                        requirementIds: string[];
+                    }[];
+                }, {
+                    summary: string;
+                    requirements: {
+                        id: string;
+                        text: string;
+                    }[];
+                    steps: {
+                        title: string;
+                        task: string;
+                        requirementIds: string[];
+                    }[];
+                }>;
+                nextStepIndex: zod.ZodNumber;
+                updatedAt: zod.ZodNumber;
+                lastError: zod.ZodOptional<zod.ZodString>;
+            }, "strip", zod.ZodTypeAny, {
+                status: "running" | "ready" | "paused";
+                buildId: string;
+                updatedAt: number;
+                kind: "build-chat" | "playground";
+                plan: {
+                    summary: string;
+                    requirements: {
+                        id: string;
+                        text: string;
+                    }[];
+                    steps: {
+                        title: string;
+                        task: string;
+                        requirementIds: string[];
+                    }[];
+                };
+                nextStepIndex: number;
+                lastError?: string | undefined;
+            }, {
+                status: "running" | "ready" | "paused";
+                buildId: string;
+                updatedAt: number;
+                kind: "build-chat" | "playground";
+                plan: {
+                    summary: string;
+                    requirements: {
+                        id: string;
+                        text: string;
+                    }[];
+                    steps: {
+                        title: string;
+                        task: string;
+                        requirementIds: string[];
+                    }[];
+                };
+                nextStepIndex: number;
+                lastError?: string | undefined;
+            }>>;
         }, "strip", zod.ZodTypeAny, {
             brief: {
                 goal: string;
@@ -28246,6 +28786,8 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                         height?: number | undefined;
                     };
                     mode: "chat" | "build";
+                    sessionId?: string | undefined;
+                    buildId?: string | undefined;
                     responseFormatRetry?: boolean | undefined;
                     history?: {
                         role: "user" | "assistant";
@@ -28528,6 +29070,26 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                 visionLearningStatus?: "saved" | "awaiting-apply" | "awaiting-consent" | "saving" | "declined" | "error" | undefined;
                 visionLearningError?: string | undefined;
                 workbenchBaseFingerprint?: string | undefined;
+            } | undefined;
+            buildCheckpoint?: {
+                status: "running" | "ready" | "paused";
+                buildId: string;
+                updatedAt: number;
+                kind: "build-chat" | "playground";
+                plan: {
+                    summary: string;
+                    requirements: {
+                        id: string;
+                        text: string;
+                    }[];
+                    steps: {
+                        title: string;
+                        task: string;
+                        requirementIds: string[];
+                    }[];
+                };
+                nextStepIndex: number;
+                lastError?: string | undefined;
             } | undefined;
         }, {
             brief: {
@@ -28801,6 +29363,8 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                         height?: number | undefined;
                     };
                     mode: "chat" | "build";
+                    sessionId?: string | undefined;
+                    buildId?: string | undefined;
                     responseFormatRetry?: boolean | undefined;
                     history?: {
                         role: "user" | "assistant";
@@ -29083,6 +29647,26 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                 visionLearningStatus?: "saved" | "awaiting-apply" | "awaiting-consent" | "saving" | "declined" | "error" | undefined;
                 visionLearningError?: string | undefined;
                 workbenchBaseFingerprint?: string | undefined;
+            } | undefined;
+            buildCheckpoint?: {
+                status: "running" | "ready" | "paused";
+                buildId: string;
+                updatedAt: number;
+                kind: "build-chat" | "playground";
+                plan: {
+                    summary: string;
+                    requirements: {
+                        id: string;
+                        text: string;
+                    }[];
+                    steps: {
+                        title: string;
+                        task: string;
+                        requirementIds: string[];
+                    }[];
+                };
+                nextStepIndex: number;
+                lastError?: string | undefined;
             } | undefined;
         }>;
         currentSpec: zod.ZodObject<{
@@ -29877,6 +30461,8 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                         height?: number | undefined;
                     };
                     mode: "chat" | "build";
+                    sessionId?: string | undefined;
+                    buildId?: string | undefined;
                     responseFormatRetry?: boolean | undefined;
                     history?: {
                         role: "user" | "assistant";
@@ -30159,6 +30745,26 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                 visionLearningStatus?: "saved" | "awaiting-apply" | "awaiting-consent" | "saving" | "declined" | "error" | undefined;
                 visionLearningError?: string | undefined;
                 workbenchBaseFingerprint?: string | undefined;
+            } | undefined;
+            buildCheckpoint?: {
+                status: "running" | "ready" | "paused";
+                buildId: string;
+                updatedAt: number;
+                kind: "build-chat" | "playground";
+                plan: {
+                    summary: string;
+                    requirements: {
+                        id: string;
+                        text: string;
+                    }[];
+                    steps: {
+                        title: string;
+                        task: string;
+                        requirementIds: string[];
+                    }[];
+                };
+                nextStepIndex: number;
+                lastError?: string | undefined;
             } | undefined;
         };
         updatedAt: number;
@@ -30505,6 +31111,8 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                         height?: number | undefined;
                     };
                     mode: "chat" | "build";
+                    sessionId?: string | undefined;
+                    buildId?: string | undefined;
                     responseFormatRetry?: boolean | undefined;
                     history?: {
                         role: "user" | "assistant";
@@ -30787,6 +31395,26 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                 visionLearningStatus?: "saved" | "awaiting-apply" | "awaiting-consent" | "saving" | "declined" | "error" | undefined;
                 visionLearningError?: string | undefined;
                 workbenchBaseFingerprint?: string | undefined;
+            } | undefined;
+            buildCheckpoint?: {
+                status: "running" | "ready" | "paused";
+                buildId: string;
+                updatedAt: number;
+                kind: "build-chat" | "playground";
+                plan: {
+                    summary: string;
+                    requirements: {
+                        id: string;
+                        text: string;
+                    }[];
+                    steps: {
+                        title: string;
+                        task: string;
+                        requirementIds: string[];
+                    }[];
+                };
+                nextStepIndex: number;
+                lastError?: string | undefined;
             } | undefined;
         };
         updatedAt: number;
@@ -31135,6 +31763,8 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                         height?: number | undefined;
                     };
                     mode: "chat" | "build";
+                    sessionId?: string | undefined;
+                    buildId?: string | undefined;
                     responseFormatRetry?: boolean | undefined;
                     history?: {
                         role: "user" | "assistant";
@@ -31417,6 +32047,26 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                 visionLearningStatus?: "saved" | "awaiting-apply" | "awaiting-consent" | "saving" | "declined" | "error" | undefined;
                 visionLearningError?: string | undefined;
                 workbenchBaseFingerprint?: string | undefined;
+            } | undefined;
+            buildCheckpoint?: {
+                status: "running" | "ready" | "paused";
+                buildId: string;
+                updatedAt: number;
+                kind: "build-chat" | "playground";
+                plan: {
+                    summary: string;
+                    requirements: {
+                        id: string;
+                        text: string;
+                    }[];
+                    steps: {
+                        title: string;
+                        task: string;
+                        requirementIds: string[];
+                    }[];
+                };
+                nextStepIndex: number;
+                lastError?: string | undefined;
             } | undefined;
         };
         updatedAt: number;
@@ -31765,6 +32415,8 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                         height?: number | undefined;
                     };
                     mode: "chat" | "build";
+                    sessionId?: string | undefined;
+                    buildId?: string | undefined;
                     responseFormatRetry?: boolean | undefined;
                     history?: {
                         role: "user" | "assistant";
@@ -32048,6 +32700,26 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                 visionLearningError?: string | undefined;
                 workbenchBaseFingerprint?: string | undefined;
             } | undefined;
+            buildCheckpoint?: {
+                status: "running" | "ready" | "paused";
+                buildId: string;
+                updatedAt: number;
+                kind: "build-chat" | "playground";
+                plan: {
+                    summary: string;
+                    requirements: {
+                        id: string;
+                        text: string;
+                    }[];
+                    steps: {
+                        title: string;
+                        task: string;
+                        requirementIds: string[];
+                    }[];
+                };
+                nextStepIndex: number;
+                lastError?: string | undefined;
+            } | undefined;
         };
         updatedAt: number;
         createdAt: number;
@@ -32101,6 +32773,187 @@ export declare const DeleteCircuitBuilderHistoryParams: zod.ZodObject<{
     sessionId: string;
 }>;
 export declare const DeleteCircuitBuilderHistoryResponse: zod.ZodVoid;
+/**
+ * Returns phase progress for a build in the signed-in user's conversation, if one exists.
+ * @summary Read a saved complex-build checkpoint
+ */
+export declare const getCircuitBuilderBuildCheckpointPathSessionIdMax = 128;
+export declare const GetCircuitBuilderBuildCheckpointParams: zod.ZodObject<{
+    sessionId: zod.ZodString;
+}, "strip", zod.ZodTypeAny, {
+    sessionId: string;
+}, {
+    sessionId: string;
+}>;
+export declare const getCircuitBuilderBuildCheckpointResponseCheckpointOnePlanSummaryMax = 2000;
+export declare const getCircuitBuilderBuildCheckpointResponseCheckpointOnePlanRequirementsItemIdMin = 2;
+export declare const getCircuitBuilderBuildCheckpointResponseCheckpointOnePlanRequirementsItemIdMax = 32;
+export declare const getCircuitBuilderBuildCheckpointResponseCheckpointOnePlanRequirementsItemIdRegExp: RegExp;
+export declare const getCircuitBuilderBuildCheckpointResponseCheckpointOnePlanRequirementsItemTextMax = 700;
+export declare const getCircuitBuilderBuildCheckpointResponseCheckpointOnePlanRequirementsMax = 24;
+export declare const getCircuitBuilderBuildCheckpointResponseCheckpointOnePlanStepsItemTitleMax = 120;
+export declare const getCircuitBuilderBuildCheckpointResponseCheckpointOnePlanStepsItemTaskMax = 1200;
+export declare const getCircuitBuilderBuildCheckpointResponseCheckpointOnePlanStepsItemRequirementIdsItemMin = 2;
+export declare const getCircuitBuilderBuildCheckpointResponseCheckpointOnePlanStepsItemRequirementIdsItemMax = 32;
+export declare const getCircuitBuilderBuildCheckpointResponseCheckpointOnePlanStepsItemRequirementIdsItemRegExp: RegExp;
+export declare const getCircuitBuilderBuildCheckpointResponseCheckpointOnePlanStepsItemRequirementIdsMax = 24;
+export declare const getCircuitBuilderBuildCheckpointResponseCheckpointOnePlanStepsMax = 40;
+export declare const getCircuitBuilderBuildCheckpointResponseCheckpointOneNextStepIndexMin = 0;
+export declare const getCircuitBuilderBuildCheckpointResponseCheckpointOneNextStepIndexMax = 40;
+export declare const getCircuitBuilderBuildCheckpointResponseCheckpointOneUpdatedAtMin = 0;
+export declare const getCircuitBuilderBuildCheckpointResponseCheckpointOneUpdatedAtMax = 8640000000000000;
+export declare const getCircuitBuilderBuildCheckpointResponseCheckpointOneLastErrorMax = 1000;
+export declare const GetCircuitBuilderBuildCheckpointResponse: zod.ZodObject<{
+    checkpoint: zod.ZodUnion<[zod.ZodObject<{
+        buildId: zod.ZodString;
+        kind: zod.ZodEnum<["build-chat", "playground"]>;
+        status: zod.ZodEnum<["running", "paused", "ready"]>;
+        plan: zod.ZodObject<{
+            summary: zod.ZodString;
+            requirements: zod.ZodArray<zod.ZodObject<{
+                id: zod.ZodString;
+                text: zod.ZodString;
+            }, "strip", zod.ZodTypeAny, {
+                id: string;
+                text: string;
+            }, {
+                id: string;
+                text: string;
+            }>, "many">;
+            steps: zod.ZodArray<zod.ZodObject<{
+                title: zod.ZodString;
+                task: zod.ZodString;
+                requirementIds: zod.ZodArray<zod.ZodString, "many">;
+            }, "strip", zod.ZodTypeAny, {
+                title: string;
+                task: string;
+                requirementIds: string[];
+            }, {
+                title: string;
+                task: string;
+                requirementIds: string[];
+            }>, "many">;
+        }, "strip", zod.ZodTypeAny, {
+            summary: string;
+            requirements: {
+                id: string;
+                text: string;
+            }[];
+            steps: {
+                title: string;
+                task: string;
+                requirementIds: string[];
+            }[];
+        }, {
+            summary: string;
+            requirements: {
+                id: string;
+                text: string;
+            }[];
+            steps: {
+                title: string;
+                task: string;
+                requirementIds: string[];
+            }[];
+        }>;
+        nextStepIndex: zod.ZodNumber;
+        updatedAt: zod.ZodNumber;
+        lastError: zod.ZodOptional<zod.ZodString>;
+    }, "strip", zod.ZodTypeAny, {
+        status: "running" | "ready" | "paused";
+        buildId: string;
+        updatedAt: number;
+        kind: "build-chat" | "playground";
+        plan: {
+            summary: string;
+            requirements: {
+                id: string;
+                text: string;
+            }[];
+            steps: {
+                title: string;
+                task: string;
+                requirementIds: string[];
+            }[];
+        };
+        nextStepIndex: number;
+        lastError?: string | undefined;
+    }, {
+        status: "running" | "ready" | "paused";
+        buildId: string;
+        updatedAt: number;
+        kind: "build-chat" | "playground";
+        plan: {
+            summary: string;
+            requirements: {
+                id: string;
+                text: string;
+            }[];
+            steps: {
+                title: string;
+                task: string;
+                requirementIds: string[];
+            }[];
+        };
+        nextStepIndex: number;
+        lastError?: string | undefined;
+    }>, zod.ZodNull]>;
+}, "strip", zod.ZodTypeAny, {
+    checkpoint: {
+        status: "running" | "ready" | "paused";
+        buildId: string;
+        updatedAt: number;
+        kind: "build-chat" | "playground";
+        plan: {
+            summary: string;
+            requirements: {
+                id: string;
+                text: string;
+            }[];
+            steps: {
+                title: string;
+                task: string;
+                requirementIds: string[];
+            }[];
+        };
+        nextStepIndex: number;
+        lastError?: string | undefined;
+    } | null;
+}, {
+    checkpoint: {
+        status: "running" | "ready" | "paused";
+        buildId: string;
+        updatedAt: number;
+        kind: "build-chat" | "playground";
+        plan: {
+            summary: string;
+            requirements: {
+                id: string;
+                text: string;
+            }[];
+            steps: {
+                title: string;
+                task: string;
+                requirementIds: string[];
+            }[];
+        };
+        nextStepIndex: number;
+        lastError?: string | undefined;
+    } | null;
+}>;
+/**
+ * Deletes a checkpoint owned by the signed-in user without changing the conversation or workbench circuit.
+ * @summary Discard a saved complex-build checkpoint
+ */
+export declare const deleteCircuitBuilderBuildCheckpointPathSessionIdMax = 128;
+export declare const DeleteCircuitBuilderBuildCheckpointParams: zod.ZodObject<{
+    sessionId: zod.ZodString;
+}, "strip", zod.ZodTypeAny, {
+    sessionId: string;
+}, {
+    sessionId: string;
+}>;
+export declare const DeleteCircuitBuilderBuildCheckpointResponse: zod.ZodVoid;
 /**
  * @summary Edit a saved Circuit Studio assumption
  */

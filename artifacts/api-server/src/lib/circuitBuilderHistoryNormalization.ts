@@ -1,3 +1,5 @@
+import { CircuitBuilderBuildCheckpoint } from "@workspace/api-zod";
+
 type UnknownRecord = Record<string, unknown>;
 
 const isRecord = (value: unknown): value is UnknownRecord =>
@@ -7,9 +9,38 @@ const isRepairStatus = (value: unknown): value is "idle" | "running" | "staged" 
   value === "idle" || value === "running" || value === "staged" || value === "rejected";
 
 export function normalizeCircuitBuilderHistorySavedState(value: unknown): unknown {
-  if (!isRecord(value) || !isRecord(value.repair)) return value;
+  if (!isRecord(value)) return value;
 
-  const repair = value.repair;
+  const normalized: UnknownRecord = { ...value };
+  const storedCheckpoint = normalized._circuitBuildCheckpoint;
+  delete normalized._circuitBuildCheckpoint;
+
+  const publicCheckpoint = CircuitBuilderBuildCheckpoint.safeParse(
+    normalized.buildCheckpoint,
+  );
+  const storedPublicCheckpoint = isRecord(storedCheckpoint)
+    ? CircuitBuilderBuildCheckpoint.safeParse({
+        buildId: storedCheckpoint.buildId,
+        kind: storedCheckpoint.kind,
+        status: storedCheckpoint.status,
+        plan: storedCheckpoint.plan,
+        nextStepIndex: storedCheckpoint.nextStepIndex,
+        updatedAt: storedCheckpoint.updatedAt,
+        ...(typeof storedCheckpoint.lastError === "string"
+          ? { lastError: storedCheckpoint.lastError.slice(0, 1000) }
+          : {}),
+      })
+    : null;
+  if (storedPublicCheckpoint?.success) {
+    normalized.buildCheckpoint = storedPublicCheckpoint.data;
+  } else if (publicCheckpoint.success) {
+    normalized.buildCheckpoint = publicCheckpoint.data;
+  } else {
+    delete normalized.buildCheckpoint;
+  }
+
+  if (!isRecord(normalized.repair)) return normalized;
+  const repair = normalized.repair;
   const retryAttempt = Number.isInteger(repair.retryAttempt) &&
     (repair.retryAttempt as number) >= 0 &&
     (repair.retryAttempt as number) <= 100
@@ -17,7 +48,7 @@ export function normalizeCircuitBuilderHistorySavedState(value: unknown): unknow
     : 0;
 
   return {
-    ...value,
+    ...normalized,
     repair: {
       ...repair,
       version: 1,

@@ -9,6 +9,12 @@
 export interface PlaygroundCircuitBuildInput {
   /**
      * @minLength 1
+     * @maxLength 128
+     */
+  sessionId?: string;
+  buildId?: string;
+  /**
+     * @minLength 1
      * @maxLength 30000
      */
   description: string;

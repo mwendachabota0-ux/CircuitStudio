@@ -34,9 +34,15 @@ import {
 import {
   CircuitBuildStageValidationError,
   includeValidatedCircuitSpec,
-  runStagedCircuitBuild,
   type CircuitBuildStepCompleter,
 } from "../lib/circuitBuilderStagedBuild";
+import {
+  CircuitBuilderCheckpointConflictError,
+  CircuitBuilderCheckpointRequiredError,
+  CircuitBuilderCheckpointUnavailableError,
+  runCheckpointedCircuitBuild,
+} from "../lib/circuitBuilderCheckpointedBuild.ts";
+import { splitCircuitBuildDescription } from "../lib/circuitBuilderBreakdown";
 import {
   getDefaultKicadSymbolIds,
   shouldSearchKicadLibrary,
@@ -102,6 +108,78 @@ const PLAYGROUND_CIRCUIT_SYSTEM_PROMPT = [
   "Do not claim to have simulated the circuit or verified electrical safety.",
   CIRCUIT_ENGINE_PROMPT,
 ].join("\n\n");
+
+function makeCheckpointInitialSavedState(options: {
+  message: string;
+  brief: {
+    goal: string;
+    requirements: string[];
+    assumptions: string[];
+    openQuestions: string[];
+  };
+  history?: Array<{ role: "user" | "assistant"; content: string }>;
+  conversationSummary?: string;
+  lastRequest?: unknown;
+  buildId: string;
+}) {
+  const now = Date.now();
+  const sourceHistory = options.history ?? [];
+  const historyMessages = sourceHistory.slice(-7).map(
+    (message, index) => ({
+      id: `${options.buildId}-history-${index}`,
+      role: message.role,
+      content: message.content.slice(0, 3000),
+      createdAt: now - (sourceHistory.length - index),
+    }),
+  );
+  const messages = [
+    ...historyMessages,
+    {
+      id: `${options.buildId}-request`,
+      role: "user" as const,
+      content: options.message.slice(0, 3000),
+      createdAt: now,
+    },
+  ];
+
+  return {
+    createdAt: new Date(now),
+    savedState: {
+      brief: options.brief,
+      aiBrief: options.brief,
+      messages,
+      ...(options.conversationSummary
+        ? { conversationSummary: options.conversationSummary }
+        : {}),
+      repair: {
+        version: 1,
+        status: "running",
+        repairDiagnostics: [],
+        retryAttempt: 0,
+        externalFixDraft: "",
+        composerDraft: "",
+        ...(options.lastRequest ? { lastRequest: options.lastRequest } : {}),
+      },
+    },
+  };
+}
+
+function getCurrentSpecFromBuildDescription(
+  description: string,
+): Record<string, unknown> {
+  const { currentSpecText } = splitCircuitBuildDescription(description);
+  if (currentSpecText) {
+    try {
+      return parseUsableCircuit(JSON.parse(currentSpecText)) as Record<
+        string,
+        unknown
+      >;
+    } catch {
+      // The saved checkpoint still retains its last validated spec.
+    }
+  }
+  return { title: "Circuit draft", elements: [] };
+}
 
 function createCircuitBuildStepCompleter(
   userId: string,
@@ -590,9 +668,26 @@ router.post(
     try {
       if (workload?.shouldStage) {
         failureStage = "groq_breakdown";
-        const staged = await runStagedCircuitBuild({
+        const initialSession = makeCheckpointInitialSavedState({
+          message: parsed.data.message,
+          brief,
+          history,
+          conversationSummary,
+          lastRequest: parsed.data,
+          buildId: parsed.data.buildId ?? "missing-build-id",
+        });
+        const staged = await runCheckpointedCircuitBuild({
+          userId: userId!,
+          sessionId: parsed.data.sessionId,
+          buildId: parsed.data.buildId,
+          kind: "build-chat",
           description: workloadDescription,
           signal: abortController.signal,
+          initialSession: {
+            ...initialSession,
+            title: parsed.data.message.trim().split(/\r?\n/, 1)[0] || "Circuit build",
+            currentSpec,
+          },
           phaseContextText: [
             savedMemoryContext,
             studioComponentResearchContext
@@ -788,6 +883,24 @@ router.post(
       res.json(result);
     } catch (error) {
       if (abortController.signal.aborted) return;
+      if (error instanceof CircuitBuilderCheckpointRequiredError) {
+        res.status(400).json({ error: error.message });
+        return;
+      }
+      if (error instanceof CircuitBuilderCheckpointConflictError) {
+        res.setHeader("X-Circuit-AI-Retryable", "false");
+        res.status(409).json({
+          error: `${error.message} Resume or discard that saved build first.`,
+        });
+        return;
+      }
+      if (error instanceof CircuitBuilderCheckpointUnavailableError) {
+        res.setHeader("X-Circuit-AI-Retryable", "true");
+        res.status(503).json({
+          error: `${error.message} No unvalidated circuit was applied; retry to continue from the last saved phase.`,
+        });
+        return;
+      }
       if (error instanceof CircuitBuildBreakdownUnavailableError) {
         req.log.warn(
           {
@@ -930,9 +1043,23 @@ router.post(
         abortController.signal,
       );
       if (workload.shouldStage) {
-        const staged = await runStagedCircuitBuild({
+        const initialSession = makeCheckpointInitialSavedState({
+          message: description,
+          brief: emptyBrief,
+          buildId: parsed.data.buildId ?? "missing-build-id",
+        });
+        const staged = await runCheckpointedCircuitBuild({
+          userId: userId!,
+          sessionId: parsed.data.sessionId,
+          buildId: parsed.data.buildId,
+          kind: "playground",
           description,
           signal: abortController.signal,
+          initialSession: {
+            ...initialSession,
+            title: description.trim().split(/\r?\n/, 1)[0] || "Circuit build",
+            currentSpec: getCurrentSpecFromBuildDescription(description),
+          },
           complete,
         });
         if (abortController.signal.aborted) return;
@@ -973,6 +1100,24 @@ router.post(
       );
     } catch (error) {
       if (abortController.signal.aborted) return;
+      if (error instanceof CircuitBuilderCheckpointRequiredError) {
+        res.status(400).json({ error: error.message });
+        return;
+      }
+      if (error instanceof CircuitBuilderCheckpointConflictError) {
+        res.setHeader("X-Circuit-AI-Retryable", "false");
+        res.status(409).json({
+          error: `${error.message} Resume or discard that saved build first.`,
+        });
+        return;
+      }
+      if (error instanceof CircuitBuilderCheckpointUnavailableError) {
+        res.setHeader("X-Circuit-AI-Retryable", "true");
+        res.status(503).json({
+          error: `${error.message} No unvalidated circuit was applied; retry to continue from the last saved phase.`,
+        });
+        return;
+      }
       if (error instanceof CircuitBuildBreakdownUnavailableError) {
         req.log.warn(
           {

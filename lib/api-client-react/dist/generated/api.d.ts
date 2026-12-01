@@ -1,5 +1,5 @@
 import type { QueryKey, UseMutationOptions, UseMutationResult, UseQueryOptions, UseQueryResult } from '@tanstack/react-query';
-import type { AiKeySelectionRequest, AiStatus, AiUsage, ApiError, CircuitBuildChatInput, CircuitBuildChatResponse, CircuitBuilderFeedbackInput, CircuitBuilderFeedbackResponse, CircuitBuilderHistoryDeletion, CircuitBuilderHistoryImportInput, CircuitBuilderHistoryImportResponse, CircuitBuilderHistorySession, CircuitBuilderHistorySyncInput, CircuitBuilderHistorySyncResponse, CircuitBuilderMemory, CircuitBuilderMemoryInput, CircuitBuilderProposalReviewLearningInput, CircuitBuilderProposalReviewLearningResponse, CircuitBuilderRepairLessonInput, CircuitBuilderRepairLessonResult, CircuitBuilderSharedReviewInsight, CircuitBuilderVisionReviewLearningInput, CircuitPrompt, CircuitProposalReview, CircuitProposalReviewInput, CircuitReviewRequest, CircuitReviewResponse, CircuitSpec, CircuitSymbolSearchResponse, CircuitVisionReviewInput, CircuitVisionReviewResponse, GetCircuitSymbolDataParams, HealthStatus, KicadSymbolData, PlaygroundCircuitBuildInput, PlaygroundCircuitBuildResponse, SearchCircuitSymbolsParams, TutorRequest, TutorResponse } from './api.schemas';
+import type { AiKeySelectionRequest, AiStatus, AiUsage, ApiError, CircuitBuildChatInput, CircuitBuildChatResponse, CircuitBuilderBuildCheckpointResponse, CircuitBuilderFeedbackInput, CircuitBuilderFeedbackResponse, CircuitBuilderHistoryDeletion, CircuitBuilderHistoryImportInput, CircuitBuilderHistoryImportResponse, CircuitBuilderHistorySession, CircuitBuilderHistorySyncInput, CircuitBuilderHistorySyncResponse, CircuitBuilderMemory, CircuitBuilderMemoryInput, CircuitBuilderProposalReviewLearningInput, CircuitBuilderProposalReviewLearningResponse, CircuitBuilderRepairLessonInput, CircuitBuilderRepairLessonResult, CircuitBuilderSharedReviewInsight, CircuitBuilderVisionReviewLearningInput, CircuitPrompt, CircuitProposalReview, CircuitProposalReviewInput, CircuitReviewRequest, CircuitReviewResponse, CircuitSpec, CircuitSymbolSearchResponse, CircuitVisionReviewInput, CircuitVisionReviewResponse, GetCircuitSymbolDataParams, HealthStatus, KicadSymbolData, PlaygroundCircuitBuildInput, PlaygroundCircuitBuildResponse, SearchCircuitSymbolsParams, TutorRequest, TutorResponse } from './api.schemas';
 import { customFetch } from '../custom-fetch';
 import type { ErrorType, BodyType } from '../custom-fetch';
 type AwaitedInput<T> = PromiseLike<T> | T;
@@ -476,6 +476,53 @@ export declare const useDeleteCircuitBuilderHistory: <TError = ErrorType<ApiErro
     mutation?: UseMutationOptions<Awaited<ReturnType<typeof deleteCircuitBuilderHistory>>, TError, DeleteCircuitBuilderHistoryMutationVariables, TContext>;
     request?: SecondParameter<typeof customFetch>;
 }) => UseMutationResult<Awaited<ReturnType<typeof deleteCircuitBuilderHistory>>, TError, DeleteCircuitBuilderHistoryMutationVariables, TContext>;
+export declare const getGetCircuitBuilderBuildCheckpointUrl: (sessionId: string) => string;
+/**
+ * Returns phase progress for a build in the signed-in user's conversation, if one exists.
+ * @summary Read a saved complex-build checkpoint
+ */
+export declare const getCircuitBuilderBuildCheckpoint: (sessionId: string, options?: Parameters<typeof customFetch>[1]) => Promise<CircuitBuilderBuildCheckpointResponse>;
+export declare const getGetCircuitBuilderBuildCheckpointQueryKey: (sessionId: string) => readonly [`/api/circuit-builder/history/${string}/build-checkpoint`];
+export declare const getGetCircuitBuilderBuildCheckpointQueryOptions: <TData = Awaited<ReturnType<typeof getCircuitBuilderBuildCheckpoint>>, TError = ErrorType<ApiError>>(sessionId: string, options?: {
+    query?: UseQueryOptions<Awaited<ReturnType<typeof getCircuitBuilderBuildCheckpoint>>, TError, TData>;
+    request?: SecondParameter<typeof customFetch>;
+}) => UseQueryOptions<Awaited<ReturnType<typeof getCircuitBuilderBuildCheckpoint>>, TError, TData> & {
+    queryKey: QueryKey;
+};
+export type GetCircuitBuilderBuildCheckpointQueryResult = NonNullable<Awaited<ReturnType<typeof getCircuitBuilderBuildCheckpoint>>>;
+export type GetCircuitBuilderBuildCheckpointQueryError = ErrorType<ApiError>;
+/**
+ * @summary Read a saved complex-build checkpoint
+ */
+export declare function useGetCircuitBuilderBuildCheckpoint<TData = Awaited<ReturnType<typeof getCircuitBuilderBuildCheckpoint>>, TError = ErrorType<ApiError>>(sessionId: string, options?: {
+    query?: UseQueryOptions<Awaited<ReturnType<typeof getCircuitBuilderBuildCheckpoint>>, TError, TData>;
+    request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+};
+export declare const getDeleteCircuitBuilderBuildCheckpointUrl: (sessionId: string) => string;
+/**
+ * Deletes a checkpoint owned by the signed-in user without changing the conversation or workbench circuit.
+ * @summary Discard a saved complex-build checkpoint
+ */
+export declare const deleteCircuitBuilderBuildCheckpoint: (sessionId: string, options?: Parameters<typeof customFetch>[1]) => Promise<void>;
+export declare const getDeleteCircuitBuilderBuildCheckpointMutationKey: () => readonly ["deleteCircuitBuilderBuildCheckpoint"];
+export declare const getDeleteCircuitBuilderBuildCheckpointMutationOptions: <TError = ErrorType<ApiError>, TContext = unknown>(options?: {
+    mutation?: UseMutationOptions<Awaited<ReturnType<typeof deleteCircuitBuilderBuildCheckpoint>>, TError, DeleteCircuitBuilderBuildCheckpointMutationVariables, TContext>;
+    request?: SecondParameter<typeof customFetch>;
+}) => UseMutationOptions<Awaited<ReturnType<typeof deleteCircuitBuilderBuildCheckpoint>>, TError, DeleteCircuitBuilderBuildCheckpointMutationVariables, TContext>;
+export type DeleteCircuitBuilderBuildCheckpointMutationResult = NonNullable<Awaited<ReturnType<typeof deleteCircuitBuilderBuildCheckpoint>>>;
+export type DeleteCircuitBuilderBuildCheckpointMutationError = ErrorType<ApiError>;
+export type DeleteCircuitBuilderBuildCheckpointMutationVariables = {
+    sessionId: string;
+};
+/**
+* @summary Discard a saved complex-build checkpoint
+*/
+export declare const useDeleteCircuitBuilderBuildCheckpoint: <TError = ErrorType<ApiError>, TContext = unknown>(options?: {
+    mutation?: UseMutationOptions<Awaited<ReturnType<typeof deleteCircuitBuilderBuildCheckpoint>>, TError, DeleteCircuitBuilderBuildCheckpointMutationVariables, TContext>;
+    request?: SecondParameter<typeof customFetch>;
+}) => UseMutationResult<Awaited<ReturnType<typeof deleteCircuitBuilderBuildCheckpoint>>, TError, DeleteCircuitBuilderBuildCheckpointMutationVariables, TContext>;
 export declare const getUpdateCircuitBuilderMemoryUrl: (id: number) => string;
 /**
  * @summary Edit a saved Circuit Studio assumption

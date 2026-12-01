@@ -250,6 +250,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiError"
+        "409":
+          description: A different complex build checkpoint must be resumed or discarded first
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
         "401":
           description: Authentication is required
           content:
@@ -300,6 +306,12 @@ paths:
                 $ref: "#/components/schemas/PlaygroundCircuitBuildResponse"
         "400":
           description: Invalid build description
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "409":
+          description: A different complex build checkpoint must be resumed or discarded first
           content:
             application/json:
               schema:
@@ -753,6 +765,47 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiError"
+  /circuit-builder/history/{sessionId}/build-checkpoint:
+    parameters:
+      - name: sessionId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+    get:
+      operationId: getCircuitBuilderBuildCheckpoint
+      tags: [account]
+      summary: Read a saved complex-build checkpoint
+      description: Returns phase progress for a build in the signed-in user's conversation, if one exists.
+      responses:
+        "200":
+          description: Current checkpoint or null
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CircuitBuilderBuildCheckpointResponse"
+        "401":
+          description: Authentication is required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+    delete:
+      operationId: deleteCircuitBuilderBuildCheckpoint
+      tags: [account]
+      summary: Discard a saved complex-build checkpoint
+      description: Deletes a checkpoint owned by the signed-in user without changing the conversation or workbench circuit.
+      responses:
+        "204":
+          description: Checkpoint discarded, or no checkpoint exists
+        "401":
+          description: Authentication is required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
   /circuit-builder/memories/{id}:
     parameters:
       - name: id
@@ -1089,6 +1142,13 @@ components:
     CircuitBuildChatInput:
       type: object
       properties:
+        sessionId:
+          type: string
+          minLength: 1
+          maxLength: 128
+        buildId:
+          type: string
+          format: uuid
         message:
           type: string
           minLength: 1
@@ -1118,6 +1178,13 @@ components:
     PlaygroundCircuitBuildInput:
       type: object
       properties:
+        sessionId:
+          type: string
+          minLength: 1
+          maxLength: 128
+        buildId:
+          type: string
+          format: uuid
         description:
           type: string
           minLength: 1
@@ -1863,6 +1930,8 @@ components:
           $ref: "#/components/schemas/CircuitBuilderRepairRecoveryState"
         reviewSession:
           $ref: "#/components/schemas/CircuitBuilderReviewLoopSession"
+        buildCheckpoint:
+          $ref: "#/components/schemas/CircuitBuilderBuildCheckpoint"
       required: [brief, aiBrief, messages]
       additionalProperties: false
     CircuitBuilderHistorySession:
@@ -1891,6 +1960,99 @@ components:
         currentSpec:
           $ref: "#/components/schemas/CircuitSpec"
       required: [id, title, createdAt, updatedAt, mode, saved, currentSpec]
+      additionalProperties: false
+    CircuitBuildPlanRequirement:
+      type: object
+      properties:
+        id:
+          type: string
+          minLength: 2
+          maxLength: 32
+          pattern: "^R[1-9][0-9]*$"
+        text:
+          type: string
+          minLength: 1
+          maxLength: 700
+      required: [id, text]
+      additionalProperties: false
+    CircuitBuildPlanStep:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        task:
+          type: string
+          minLength: 1
+          maxLength: 1200
+        requirementIds:
+          type: array
+          minItems: 1
+          maxItems: 24
+          items:
+            type: string
+            minLength: 2
+            maxLength: 32
+            pattern: "^R[1-9][0-9]*$"
+      required: [title, task, requirementIds]
+      additionalProperties: false
+    CircuitBuildPlan:
+      type: object
+      properties:
+        summary:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        requirements:
+          type: array
+          minItems: 1
+          maxItems: 24
+          items:
+            $ref: "#/components/schemas/CircuitBuildPlanRequirement"
+        steps:
+          type: array
+          minItems: 1
+          maxItems: 40
+          items:
+            $ref: "#/components/schemas/CircuitBuildPlanStep"
+      required: [summary, requirements, steps]
+      additionalProperties: false
+    CircuitBuilderBuildCheckpoint:
+      type: object
+      properties:
+        buildId:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum: [build-chat, playground]
+        status:
+          type: string
+          enum: [running, paused, ready]
+        plan:
+          $ref: "#/components/schemas/CircuitBuildPlan"
+        nextStepIndex:
+          type: integer
+          minimum: 0
+          maximum: 40
+        updatedAt:
+          type: integer
+          minimum: 0
+          maximum: 8640000000000000
+        lastError:
+          type: string
+          maxLength: 1000
+      required: [buildId, kind, status, plan, nextStepIndex, updatedAt]
+      additionalProperties: false
+    CircuitBuilderBuildCheckpointResponse:
+      type: object
+      properties:
+        checkpoint:
+          oneOf:
+            - $ref: "#/components/schemas/CircuitBuilderBuildCheckpoint"
+            - type: "null"
+      required: [checkpoint]
       additionalProperties: false
     CircuitBuilderHistoryDeletion:
       type: object

@@ -517,6 +517,8 @@ export const AskCircuitTutorResponse = zod.object({
  * Maintains a concise design brief and, in Build mode, may return a validated CircuitSpec proposal that the user must review and apply.
  * @summary Clarify circuit requirements or propose a circuit edit
  */
+export const chatWithCircuitBuilderBodySessionIdMax = 128;
+
 
 export const chatWithCircuitBuilderBodyCurrentSpecElementsItemFromMin = 2;
 export const chatWithCircuitBuilderBodyCurrentSpecElementsItemFromMax = 2;
@@ -615,6 +617,8 @@ export const chatWithCircuitBuilderBodyVisionFeedbackReviewUncertaintiesMax = 30
 
 
 export const ChatWithCircuitBuilderBody = zod.object({
+  "sessionId": zod.string().min(1).max(chatWithCircuitBuilderBodySessionIdMax).optional(),
+  "buildId": zod.string().uuid().optional(),
   "message": zod.string().min(1),
   "mode": zod.enum(['chat', 'build']),
   "responseFormatRetry": zod.boolean().optional().describe('Indicates a retry for correcting a previously truncated or malformed model response.'),
@@ -932,11 +936,15 @@ export const ChatWithCircuitBuilderResponse = zod.object({
  * Sends an explicitly approved circuit build description through the signed-in Gemini tool flow and returns its text response without applying it to the workbench.
  * @summary Generate a copyable circuit spec with the Playground engine
  */
+export const generatePlaygroundCircuitSpecBodySessionIdMax = 128;
+
 export const generatePlaygroundCircuitSpecBodyDescriptionMax = 30000;
 
 
 
 export const GeneratePlaygroundCircuitSpecBody = zod.object({
+  "sessionId": zod.string().min(1).max(generatePlaygroundCircuitSpecBodySessionIdMax).optional(),
+  "buildId": zod.string().uuid().optional(),
   "description": zod.string().min(1).max(generatePlaygroundCircuitSpecBodyDescriptionMax)
 })
 
@@ -1913,6 +1921,8 @@ export const listCircuitBuilderHistoryResponseSavedRepairRepairDiagnosticsMax = 
 export const listCircuitBuilderHistoryResponseSavedRepairRetryAttemptMin = 0;
 export const listCircuitBuilderHistoryResponseSavedRepairRetryAttemptMax = 100;
 
+export const listCircuitBuilderHistoryResponseSavedRepairLastRequestSessionIdMax = 128;
+
 
 export const listCircuitBuilderHistoryResponseSavedRepairLastRequestCurrentSpecElementsItemFromMin = 2;
 export const listCircuitBuilderHistoryResponseSavedRepairLastRequestCurrentSpecElementsItemFromMax = 2;
@@ -2224,6 +2234,38 @@ export const listCircuitBuilderHistoryResponseSavedReviewSessionVisionLearningEr
 
 export const listCircuitBuilderHistoryResponseSavedReviewSessionWorkbenchBaseFingerprintMax = 128;
 
+export const listCircuitBuilderHistoryResponseSavedBuildCheckpointPlanSummaryMax = 2000;
+
+export const listCircuitBuilderHistoryResponseSavedBuildCheckpointPlanRequirementsItemIdMin = 2;
+export const listCircuitBuilderHistoryResponseSavedBuildCheckpointPlanRequirementsItemIdMax = 32;
+
+
+export const listCircuitBuilderHistoryResponseSavedBuildCheckpointPlanRequirementsItemIdRegExp = new RegExp('^R[1-9][0-9]*$');
+export const listCircuitBuilderHistoryResponseSavedBuildCheckpointPlanRequirementsItemTextMax = 700;
+
+export const listCircuitBuilderHistoryResponseSavedBuildCheckpointPlanRequirementsMax = 24;
+
+export const listCircuitBuilderHistoryResponseSavedBuildCheckpointPlanStepsItemTitleMax = 120;
+
+export const listCircuitBuilderHistoryResponseSavedBuildCheckpointPlanStepsItemTaskMax = 1200;
+
+export const listCircuitBuilderHistoryResponseSavedBuildCheckpointPlanStepsItemRequirementIdsItemMin = 2;
+export const listCircuitBuilderHistoryResponseSavedBuildCheckpointPlanStepsItemRequirementIdsItemMax = 32;
+
+
+export const listCircuitBuilderHistoryResponseSavedBuildCheckpointPlanStepsItemRequirementIdsItemRegExp = new RegExp('^R[1-9][0-9]*$');
+export const listCircuitBuilderHistoryResponseSavedBuildCheckpointPlanStepsItemRequirementIdsMax = 24;
+
+export const listCircuitBuilderHistoryResponseSavedBuildCheckpointPlanStepsMax = 40;
+
+export const listCircuitBuilderHistoryResponseSavedBuildCheckpointNextStepIndexMin = 0;
+export const listCircuitBuilderHistoryResponseSavedBuildCheckpointNextStepIndexMax = 40;
+
+export const listCircuitBuilderHistoryResponseSavedBuildCheckpointUpdatedAtMin = 0;
+export const listCircuitBuilderHistoryResponseSavedBuildCheckpointUpdatedAtMax = 8640000000000000;
+
+export const listCircuitBuilderHistoryResponseSavedBuildCheckpointLastErrorMax = 1000;
+
 export const listCircuitBuilderHistoryResponseCurrentSpecElementsItemFromMin = 2;
 export const listCircuitBuilderHistoryResponseCurrentSpecElementsItemFromMax = 2;
 
@@ -2478,6 +2520,8 @@ export const ListCircuitBuilderHistoryResponseItem = zod.object({
   "retryAttempt": zod.number().int().min(listCircuitBuilderHistoryResponseSavedRepairRetryAttemptMin).max(listCircuitBuilderHistoryResponseSavedRepairRetryAttemptMax),
   "retryKind": zod.enum(['generation', 'repair', 'format']).optional(),
   "lastRequest": zod.object({
+  "sessionId": zod.string().min(1).max(listCircuitBuilderHistoryResponseSavedRepairLastRequestSessionIdMax).optional(),
+  "buildId": zod.string().uuid().optional(),
   "message": zod.string().min(1),
   "mode": zod.enum(['chat', 'build']),
   "responseFormatRetry": zod.boolean().optional().describe('Indicates a retry for correcting a previously truncated or malformed model response.'),
@@ -2830,6 +2874,26 @@ export const ListCircuitBuilderHistoryResponseItem = zod.object({
   "visionLearningStatus": zod.enum(['awaiting-apply', 'awaiting-consent', 'saving', 'saved', 'declined', 'error']).optional(),
   "visionLearningError": zod.string().max(listCircuitBuilderHistoryResponseSavedReviewSessionVisionLearningErrorMax).optional(),
   "workbenchBaseFingerprint": zod.string().max(listCircuitBuilderHistoryResponseSavedReviewSessionWorkbenchBaseFingerprintMax).optional()
+}).optional(),
+  "buildCheckpoint": zod.object({
+  "buildId": zod.string().uuid(),
+  "kind": zod.enum(['build-chat', 'playground']),
+  "status": zod.enum(['running', 'paused', 'ready']),
+  "plan": zod.object({
+  "summary": zod.string().min(1).max(listCircuitBuilderHistoryResponseSavedBuildCheckpointPlanSummaryMax),
+  "requirements": zod.array(zod.object({
+  "id": zod.string().min(listCircuitBuilderHistoryResponseSavedBuildCheckpointPlanRequirementsItemIdMin).max(listCircuitBuilderHistoryResponseSavedBuildCheckpointPlanRequirementsItemIdMax).regex(listCircuitBuilderHistoryResponseSavedBuildCheckpointPlanRequirementsItemIdRegExp),
+  "text": zod.string().min(1).max(listCircuitBuilderHistoryResponseSavedBuildCheckpointPlanRequirementsItemTextMax)
+})).min(1).max(listCircuitBuilderHistoryResponseSavedBuildCheckpointPlanRequirementsMax),
+  "steps": zod.array(zod.object({
+  "title": zod.string().min(1).max(listCircuitBuilderHistoryResponseSavedBuildCheckpointPlanStepsItemTitleMax),
+  "task": zod.string().min(1).max(listCircuitBuilderHistoryResponseSavedBuildCheckpointPlanStepsItemTaskMax),
+  "requirementIds": zod.array(zod.string().min(listCircuitBuilderHistoryResponseSavedBuildCheckpointPlanStepsItemRequirementIdsItemMin).max(listCircuitBuilderHistoryResponseSavedBuildCheckpointPlanStepsItemRequirementIdsItemMax).regex(listCircuitBuilderHistoryResponseSavedBuildCheckpointPlanStepsItemRequirementIdsItemRegExp)).min(1).max(listCircuitBuilderHistoryResponseSavedBuildCheckpointPlanStepsItemRequirementIdsMax)
+})).min(1).max(listCircuitBuilderHistoryResponseSavedBuildCheckpointPlanStepsMax)
+}),
+  "nextStepIndex": zod.number().int().min(listCircuitBuilderHistoryResponseSavedBuildCheckpointNextStepIndexMin).max(listCircuitBuilderHistoryResponseSavedBuildCheckpointNextStepIndexMax),
+  "updatedAt": zod.number().int().min(listCircuitBuilderHistoryResponseSavedBuildCheckpointUpdatedAtMin).max(listCircuitBuilderHistoryResponseSavedBuildCheckpointUpdatedAtMax),
+  "lastError": zod.string().max(listCircuitBuilderHistoryResponseSavedBuildCheckpointLastErrorMax).optional()
 }).optional()
 }),
   "currentSpec": zod.object({
@@ -3113,6 +3177,8 @@ export const syncCircuitBuilderHistoryBodySessionsItemSavedRepairRepairDiagnosti
 
 export const syncCircuitBuilderHistoryBodySessionsItemSavedRepairRetryAttemptMin = 0;
 export const syncCircuitBuilderHistoryBodySessionsItemSavedRepairRetryAttemptMax = 100;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestSessionIdMax = 128;
 
 
 export const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestCurrentSpecElementsItemFromMin = 2;
@@ -3425,6 +3491,38 @@ export const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionLe
 
 export const syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionWorkbenchBaseFingerprintMax = 128;
 
+export const syncCircuitBuilderHistoryBodySessionsItemSavedBuildCheckpointPlanSummaryMax = 2000;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedBuildCheckpointPlanRequirementsItemIdMin = 2;
+export const syncCircuitBuilderHistoryBodySessionsItemSavedBuildCheckpointPlanRequirementsItemIdMax = 32;
+
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedBuildCheckpointPlanRequirementsItemIdRegExp = new RegExp('^R[1-9][0-9]*$');
+export const syncCircuitBuilderHistoryBodySessionsItemSavedBuildCheckpointPlanRequirementsItemTextMax = 700;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedBuildCheckpointPlanRequirementsMax = 24;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedBuildCheckpointPlanStepsItemTitleMax = 120;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedBuildCheckpointPlanStepsItemTaskMax = 1200;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedBuildCheckpointPlanStepsItemRequirementIdsItemMin = 2;
+export const syncCircuitBuilderHistoryBodySessionsItemSavedBuildCheckpointPlanStepsItemRequirementIdsItemMax = 32;
+
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedBuildCheckpointPlanStepsItemRequirementIdsItemRegExp = new RegExp('^R[1-9][0-9]*$');
+export const syncCircuitBuilderHistoryBodySessionsItemSavedBuildCheckpointPlanStepsItemRequirementIdsMax = 24;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedBuildCheckpointPlanStepsMax = 40;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedBuildCheckpointNextStepIndexMin = 0;
+export const syncCircuitBuilderHistoryBodySessionsItemSavedBuildCheckpointNextStepIndexMax = 40;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedBuildCheckpointUpdatedAtMin = 0;
+export const syncCircuitBuilderHistoryBodySessionsItemSavedBuildCheckpointUpdatedAtMax = 8640000000000000;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedBuildCheckpointLastErrorMax = 1000;
+
 export const syncCircuitBuilderHistoryBodySessionsItemCurrentSpecElementsItemFromMin = 2;
 export const syncCircuitBuilderHistoryBodySessionsItemCurrentSpecElementsItemFromMax = 2;
 
@@ -3682,6 +3780,8 @@ export const SyncCircuitBuilderHistoryBody = zod.object({
   "retryAttempt": zod.number().int().min(syncCircuitBuilderHistoryBodySessionsItemSavedRepairRetryAttemptMin).max(syncCircuitBuilderHistoryBodySessionsItemSavedRepairRetryAttemptMax),
   "retryKind": zod.enum(['generation', 'repair', 'format']).optional(),
   "lastRequest": zod.object({
+  "sessionId": zod.string().min(1).max(syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestSessionIdMax).optional(),
+  "buildId": zod.string().uuid().optional(),
   "message": zod.string().min(1),
   "mode": zod.enum(['chat', 'build']),
   "responseFormatRetry": zod.boolean().optional().describe('Indicates a retry for correcting a previously truncated or malformed model response.'),
@@ -4034,6 +4134,26 @@ export const SyncCircuitBuilderHistoryBody = zod.object({
   "visionLearningStatus": zod.enum(['awaiting-apply', 'awaiting-consent', 'saving', 'saved', 'declined', 'error']).optional(),
   "visionLearningError": zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionVisionLearningErrorMax).optional(),
   "workbenchBaseFingerprint": zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedReviewSessionWorkbenchBaseFingerprintMax).optional()
+}).optional(),
+  "buildCheckpoint": zod.object({
+  "buildId": zod.string().uuid(),
+  "kind": zod.enum(['build-chat', 'playground']),
+  "status": zod.enum(['running', 'paused', 'ready']),
+  "plan": zod.object({
+  "summary": zod.string().min(1).max(syncCircuitBuilderHistoryBodySessionsItemSavedBuildCheckpointPlanSummaryMax),
+  "requirements": zod.array(zod.object({
+  "id": zod.string().min(syncCircuitBuilderHistoryBodySessionsItemSavedBuildCheckpointPlanRequirementsItemIdMin).max(syncCircuitBuilderHistoryBodySessionsItemSavedBuildCheckpointPlanRequirementsItemIdMax).regex(syncCircuitBuilderHistoryBodySessionsItemSavedBuildCheckpointPlanRequirementsItemIdRegExp),
+  "text": zod.string().min(1).max(syncCircuitBuilderHistoryBodySessionsItemSavedBuildCheckpointPlanRequirementsItemTextMax)
+})).min(1).max(syncCircuitBuilderHistoryBodySessionsItemSavedBuildCheckpointPlanRequirementsMax),
+  "steps": zod.array(zod.object({
+  "title": zod.string().min(1).max(syncCircuitBuilderHistoryBodySessionsItemSavedBuildCheckpointPlanStepsItemTitleMax),
+  "task": zod.string().min(1).max(syncCircuitBuilderHistoryBodySessionsItemSavedBuildCheckpointPlanStepsItemTaskMax),
+  "requirementIds": zod.array(zod.string().min(syncCircuitBuilderHistoryBodySessionsItemSavedBuildCheckpointPlanStepsItemRequirementIdsItemMin).max(syncCircuitBuilderHistoryBodySessionsItemSavedBuildCheckpointPlanStepsItemRequirementIdsItemMax).regex(syncCircuitBuilderHistoryBodySessionsItemSavedBuildCheckpointPlanStepsItemRequirementIdsItemRegExp)).min(1).max(syncCircuitBuilderHistoryBodySessionsItemSavedBuildCheckpointPlanStepsItemRequirementIdsMax)
+})).min(1).max(syncCircuitBuilderHistoryBodySessionsItemSavedBuildCheckpointPlanStepsMax)
+}),
+  "nextStepIndex": zod.number().int().min(syncCircuitBuilderHistoryBodySessionsItemSavedBuildCheckpointNextStepIndexMin).max(syncCircuitBuilderHistoryBodySessionsItemSavedBuildCheckpointNextStepIndexMax),
+  "updatedAt": zod.number().int().min(syncCircuitBuilderHistoryBodySessionsItemSavedBuildCheckpointUpdatedAtMin).max(syncCircuitBuilderHistoryBodySessionsItemSavedBuildCheckpointUpdatedAtMax),
+  "lastError": zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedBuildCheckpointLastErrorMax).optional()
 }).optional()
 }),
   "currentSpec": zod.object({
@@ -4145,6 +4265,91 @@ export const DeleteCircuitBuilderHistoryParams = zod.object({
 })
 
 export const DeleteCircuitBuilderHistoryResponse = zod.void()
+
+
+/**
+ * Returns phase progress for a build in the signed-in user's conversation, if one exists.
+ * @summary Read a saved complex-build checkpoint
+ */
+export const getCircuitBuilderBuildCheckpointPathSessionIdMax = 128;
+
+
+
+export const GetCircuitBuilderBuildCheckpointParams = zod.object({
+  "sessionId": zod.coerce.string().min(1).max(getCircuitBuilderBuildCheckpointPathSessionIdMax)
+})
+
+export const getCircuitBuilderBuildCheckpointResponseCheckpointOnePlanSummaryMax = 2000;
+
+export const getCircuitBuilderBuildCheckpointResponseCheckpointOnePlanRequirementsItemIdMin = 2;
+export const getCircuitBuilderBuildCheckpointResponseCheckpointOnePlanRequirementsItemIdMax = 32;
+
+
+export const getCircuitBuilderBuildCheckpointResponseCheckpointOnePlanRequirementsItemIdRegExp = new RegExp('^R[1-9][0-9]*$');
+export const getCircuitBuilderBuildCheckpointResponseCheckpointOnePlanRequirementsItemTextMax = 700;
+
+export const getCircuitBuilderBuildCheckpointResponseCheckpointOnePlanRequirementsMax = 24;
+
+export const getCircuitBuilderBuildCheckpointResponseCheckpointOnePlanStepsItemTitleMax = 120;
+
+export const getCircuitBuilderBuildCheckpointResponseCheckpointOnePlanStepsItemTaskMax = 1200;
+
+export const getCircuitBuilderBuildCheckpointResponseCheckpointOnePlanStepsItemRequirementIdsItemMin = 2;
+export const getCircuitBuilderBuildCheckpointResponseCheckpointOnePlanStepsItemRequirementIdsItemMax = 32;
+
+
+export const getCircuitBuilderBuildCheckpointResponseCheckpointOnePlanStepsItemRequirementIdsItemRegExp = new RegExp('^R[1-9][0-9]*$');
+export const getCircuitBuilderBuildCheckpointResponseCheckpointOnePlanStepsItemRequirementIdsMax = 24;
+
+export const getCircuitBuilderBuildCheckpointResponseCheckpointOnePlanStepsMax = 40;
+
+export const getCircuitBuilderBuildCheckpointResponseCheckpointOneNextStepIndexMin = 0;
+export const getCircuitBuilderBuildCheckpointResponseCheckpointOneNextStepIndexMax = 40;
+
+export const getCircuitBuilderBuildCheckpointResponseCheckpointOneUpdatedAtMin = 0;
+export const getCircuitBuilderBuildCheckpointResponseCheckpointOneUpdatedAtMax = 8640000000000000;
+
+export const getCircuitBuilderBuildCheckpointResponseCheckpointOneLastErrorMax = 1000;
+
+
+
+export const GetCircuitBuilderBuildCheckpointResponse = zod.object({
+  "checkpoint": zod.union([zod.object({
+  "buildId": zod.string().uuid(),
+  "kind": zod.enum(['build-chat', 'playground']),
+  "status": zod.enum(['running', 'paused', 'ready']),
+  "plan": zod.object({
+  "summary": zod.string().min(1).max(getCircuitBuilderBuildCheckpointResponseCheckpointOnePlanSummaryMax),
+  "requirements": zod.array(zod.object({
+  "id": zod.string().min(getCircuitBuilderBuildCheckpointResponseCheckpointOnePlanRequirementsItemIdMin).max(getCircuitBuilderBuildCheckpointResponseCheckpointOnePlanRequirementsItemIdMax).regex(getCircuitBuilderBuildCheckpointResponseCheckpointOnePlanRequirementsItemIdRegExp),
+  "text": zod.string().min(1).max(getCircuitBuilderBuildCheckpointResponseCheckpointOnePlanRequirementsItemTextMax)
+})).min(1).max(getCircuitBuilderBuildCheckpointResponseCheckpointOnePlanRequirementsMax),
+  "steps": zod.array(zod.object({
+  "title": zod.string().min(1).max(getCircuitBuilderBuildCheckpointResponseCheckpointOnePlanStepsItemTitleMax),
+  "task": zod.string().min(1).max(getCircuitBuilderBuildCheckpointResponseCheckpointOnePlanStepsItemTaskMax),
+  "requirementIds": zod.array(zod.string().min(getCircuitBuilderBuildCheckpointResponseCheckpointOnePlanStepsItemRequirementIdsItemMin).max(getCircuitBuilderBuildCheckpointResponseCheckpointOnePlanStepsItemRequirementIdsItemMax).regex(getCircuitBuilderBuildCheckpointResponseCheckpointOnePlanStepsItemRequirementIdsItemRegExp)).min(1).max(getCircuitBuilderBuildCheckpointResponseCheckpointOnePlanStepsItemRequirementIdsMax)
+})).min(1).max(getCircuitBuilderBuildCheckpointResponseCheckpointOnePlanStepsMax)
+}),
+  "nextStepIndex": zod.number().int().min(getCircuitBuilderBuildCheckpointResponseCheckpointOneNextStepIndexMin).max(getCircuitBuilderBuildCheckpointResponseCheckpointOneNextStepIndexMax),
+  "updatedAt": zod.number().int().min(getCircuitBuilderBuildCheckpointResponseCheckpointOneUpdatedAtMin).max(getCircuitBuilderBuildCheckpointResponseCheckpointOneUpdatedAtMax),
+  "lastError": zod.string().max(getCircuitBuilderBuildCheckpointResponseCheckpointOneLastErrorMax).optional()
+}),zod.null()])
+})
+
+
+/**
+ * Deletes a checkpoint owned by the signed-in user without changing the conversation or workbench circuit.
+ * @summary Discard a saved complex-build checkpoint
+ */
+export const deleteCircuitBuilderBuildCheckpointPathSessionIdMax = 128;
+
+
+
+export const DeleteCircuitBuilderBuildCheckpointParams = zod.object({
+  "sessionId": zod.coerce.string().min(1).max(deleteCircuitBuilderBuildCheckpointPathSessionIdMax)
+})
+
+export const DeleteCircuitBuilderBuildCheckpointResponse = zod.void()
 
 
 /**

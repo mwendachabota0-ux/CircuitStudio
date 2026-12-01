@@ -11,6 +11,12 @@ import type { CircuitBuilderVisionFeedback } from './circuitBuilderVisionFeedbac
 import type { CircuitDesignBrief } from './circuitDesignBrief';
 import type { CircuitSpec } from './circuitSpec';
 export interface CircuitBuildChatInput {
+    /**
+       * @minLength 1
+       * @maxLength 128
+       */
+    sessionId?: string;
+    buildId?: string;
     /** @minLength 1 */
     message: string;
     mode: CircuitBuildChatInputMode;

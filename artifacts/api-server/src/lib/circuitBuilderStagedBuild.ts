@@ -39,11 +39,23 @@ export type CircuitBuildStepCompleter = (
 
 export type CircuitBuildStageResult = {
   plan: CircuitBuildBreakdown;
-  plannerKeyNumber: number;
+  plannerKeyNumber?: number;
   reply: string;
   spec: Record<string, unknown> | null;
   rounds: number;
   toolCalls: number;
+};
+
+export type CircuitBuildStageCheckpoint = {
+  buildId: string;
+  kind: "build-chat" | "playground";
+  status: "running" | "paused" | "ready";
+  requestFingerprint: string;
+  plan: CircuitBuildBreakdown;
+  nextStepIndex: number;
+  currentSpec: Record<string, unknown> | null;
+  updatedAt: number;
+  lastError?: string;
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -162,21 +174,87 @@ export async function runStagedCircuitBuild(options: {
   signal: AbortSignal;
   complete: CircuitBuildStepCompleter;
   phaseContextText?: string;
+  checkpointIdentity: Pick<
+    CircuitBuildStageCheckpoint,
+    "buildId" | "kind" | "requestFingerprint"
+  >;
+  resumeCheckpoint?: CircuitBuildStageCheckpoint;
+  onCheckpoint: (checkpoint: CircuitBuildStageCheckpoint) => Promise<void>;
 }): Promise<CircuitBuildStageResult> {
-  const planned = await createCircuitBuildBreakdown(
-    options.description,
-    options.signal,
-  );
+  const planned = options.resumeCheckpoint
+    ? { plan: options.resumeCheckpoint.plan, plannerKeyNumber: undefined }
+    : await createCircuitBuildBreakdown(options.description, options.signal);
   const { currentSpecText } = splitCircuitBuildDescription(options.description);
-  let workingSpecText = currentSpecText;
+  let currentSpec = options.resumeCheckpoint?.currentSpec ?? null;
+  if (!options.resumeCheckpoint && currentSpecText) {
+    try {
+      const parsed: unknown = JSON.parse(currentSpecText);
+      if (isRecord(parsed) && Array.isArray(parsed.elements)) currentSpec = parsed;
+    } catch {
+      currentSpec = null;
+    }
+  }
+  let workingSpecText = currentSpec
+    ? JSON.stringify(currentSpec, null, 2)
+    : currentSpecText;
   let totalRounds = 0;
   let totalToolCalls = 0;
   let finalReply = "";
-  let finalValidatedSpec: Record<string, unknown> | undefined;
+  let finalValidatedSpec = options.resumeCheckpoint?.nextStepIndex ===
+      planned.plan.steps.length
+    ? currentSpec ?? undefined
+    : undefined;
+  let nextStepIndex = options.resumeCheckpoint?.nextStepIndex ?? 0;
+  let latestCheckpoint: CircuitBuildStageCheckpoint = {
+    ...options.checkpointIdentity,
+    status: nextStepIndex === planned.plan.steps.length ? "ready" : "running",
+    plan: planned.plan,
+    nextStepIndex,
+    currentSpec,
+    updatedAt: Date.now(),
+  };
+  const saveCheckpoint = async (
+    checkpoint: CircuitBuildStageCheckpoint,
+  ): Promise<void> => {
+    latestCheckpoint = checkpoint;
+    await options.onCheckpoint(checkpoint);
+  };
+  const pauseCheckpoint = async (lastError: string): Promise<void> => {
+    await saveCheckpoint({
+      ...latestCheckpoint,
+      status: "paused",
+      updatedAt: Date.now(),
+      lastError: lastError.slice(0, 1000),
+    });
+  };
+
+  if (
+    nextStepIndex < 0 ||
+    nextStepIndex > planned.plan.steps.length ||
+    (nextStepIndex > 0 && !currentSpec)
+  ) {
+    throw new Error("The saved circuit-build checkpoint is incomplete.");
+  }
+  await saveCheckpoint(latestCheckpoint);
+
+  if (options.signal.aborted) {
+    await pauseCheckpoint("The build was stopped before its next phase passed validation.");
+    return {
+      plan: planned.plan,
+      ...(planned.plannerKeyNumber === undefined
+        ? {}
+        : { plannerKeyNumber: planned.plannerKeyNumber }),
+      reply: "",
+      spec: null,
+      rounds: totalRounds,
+      toolCalls: totalToolCalls,
+    };
+  }
+
   const tools = toGeminiFunctionDeclarations(CIRCUIT_DRAWING_TOOLS);
 
   for (
-    let stepIndex = 0;
+    let stepIndex = nextStepIndex;
     stepIndex < planned.plan.steps.length;
     stepIndex += 1
   ) {
@@ -218,9 +296,14 @@ export async function runStagedCircuitBuild(options: {
         maxToolCalls: remainingToolCalls,
       });
       if (options.signal.aborted) {
+        await pauseCheckpoint(
+          "The build was stopped before this phase passed validation.",
+        );
         return {
           plan: planned.plan,
-          plannerKeyNumber: planned.plannerKeyNumber,
+          ...(planned.plannerKeyNumber === undefined
+            ? {}
+            : { plannerKeyNumber: planned.plannerKeyNumber }),
           reply: "",
           spec: null,
           rounds: totalRounds,
@@ -245,9 +328,14 @@ export async function runStagedCircuitBuild(options: {
         !parseCircuitSpecBlock(finalReply) &&
         !hasValidationAttempt
       ) {
+        await pauseCheckpoint(
+          "This phase needs a clarification before it can be validated.",
+        );
         return {
           plan: planned.plan,
-          plannerKeyNumber: planned.plannerKeyNumber,
+          ...(planned.plannerKeyNumber === undefined
+            ? {}
+            : { plannerKeyNumber: planned.plannerKeyNumber }),
           reply: finalReply,
           spec: null,
           rounds: totalRounds,
@@ -265,13 +353,24 @@ export async function runStagedCircuitBuild(options: {
     }
 
     workingSpecText = JSON.stringify(validatedSpec, null, 2);
+    currentSpec = validatedSpec;
     finalValidatedSpec = validatedSpec;
+    nextStepIndex = stepIndex + 1;
+    await saveCheckpoint({
+      ...latestCheckpoint,
+      status: nextStepIndex === planned.plan.steps.length ? "ready" : "running",
+      nextStepIndex,
+      currentSpec,
+      updatedAt: Date.now(),
+    });
   }
 
   if (!finalValidatedSpec) throw new CircuitBuildStageValidationError();
   return {
     plan: planned.plan,
-    plannerKeyNumber: planned.plannerKeyNumber,
+    ...(planned.plannerKeyNumber === undefined
+      ? {}
+      : { plannerKeyNumber: planned.plannerKeyNumber }),
     reply: finalReply,
     spec: finalValidatedSpec,
     rounds: totalRounds,

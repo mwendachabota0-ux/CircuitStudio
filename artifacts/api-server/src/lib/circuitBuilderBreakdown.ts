@@ -187,7 +187,8 @@ export function parseCircuitBuildBreakdown(
     requirementsValue.length === 0 ||
     requirementsValue.length > 24 ||
     !Array.isArray(stepsValue) ||
-    stepsValue.length === 0
+    stepsValue.length === 0 ||
+    stepsValue.length > 40
   ) {
     throw new Error("The Groq plan is incomplete or too large.");
   }

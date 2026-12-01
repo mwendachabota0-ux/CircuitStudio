@@ -5,6 +5,7 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { CircuitBuilderBuildCheckpoint } from './circuitBuilderBuildCheckpoint';
 import type { CircuitBuilderHistoryMessage } from './circuitBuilderHistoryMessage';
 import type { CircuitBuilderRepairRecoveryState } from './circuitBuilderRepairRecoveryState';
 import type { CircuitBuilderReviewLoopSession } from './circuitBuilderReviewLoopSession';
@@ -25,4 +26,5 @@ export interface CircuitBuilderSavedState {
   conversationSummary?: string;
   repair?: CircuitBuilderRepairRecoveryState;
   reviewSession?: CircuitBuilderReviewLoopSession;
+  buildCheckpoint?: CircuitBuilderBuildCheckpoint;
 }

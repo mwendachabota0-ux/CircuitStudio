@@ -270,6 +270,54 @@
 .builder-chat__repair-dismiss:focus-visible { outline: 2px solid #80583b; outline-offset: 2px; }
 .builder-chat__repair-dismiss svg { width: 14px; height: 14px; }
 
+.builder-chat__build-checkpoint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid #c9ddcf;
+  background: #f0f7f1;
+}
+
+.builder-chat__build-checkpoint-copy { min-width: 0; }
+.builder-chat__build-checkpoint strong { color: #315d48; font-size: 10px; }
+.builder-chat__build-checkpoint p {
+  margin: 3px 0 0;
+  color: #5d7667;
+  font-size: 9px;
+  line-height: 1.45;
+}
+.builder-chat__build-checkpoint progress {
+  display: block;
+  width: min(280px, 100%);
+  height: 4px;
+  margin-top: 7px;
+  accent-color: #438466;
+}
+.builder-chat__build-checkpoint-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+}
+.builder-chat__build-checkpoint-resume,
+.builder-chat__build-checkpoint-discard {
+  min-height: 31px;
+  padding: 6px 10px;
+  border: 1px solid #a9c4b1;
+  border-radius: 6px;
+  background: #fffefa;
+  color: #315d48;
+  font-size: 9px;
+  font-weight: 700;
+}
+.builder-chat__build-checkpoint-resume { background: #e2f0e5; }
+.builder-chat__build-checkpoint-resume:hover:not(:disabled) { background: #d5e9da; }
+.builder-chat__build-checkpoint-discard { color: #6d6055; }
+.builder-chat__build-checkpoint-discard:hover:not(:disabled) { background: #f7f0e8; }
+.builder-chat__build-checkpoint-actions button:disabled { cursor: not-allowed; opacity: .55; }
+
 .builder-chat__body {
   position: relative;
   min-height: 0;
@@ -2052,6 +2100,8 @@
 @media (max-width: 760px) {
   .builder-chat__session-title { max-width: 180px; }
   .builder-chat__history { padding-right: 10px; padding-left: 10px; }
+  .builder-chat__build-checkpoint { align-items: flex-start; flex-direction: column; }
+  .builder-chat__build-checkpoint-actions { align-self: flex-end; }
 
   .builder-memory-dialog {
     width: min(560px, calc(100vw - 20px));

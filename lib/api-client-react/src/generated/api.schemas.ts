@@ -319,6 +319,12 @@ export interface CircuitBuilderVisionFeedback {
 }
 
 export interface CircuitBuildChatInput {
+  /**
+     * @minLength 1
+     * @maxLength 128
+     */
+  sessionId?: string;
+  buildId?: string;
   /** @minLength 1 */
   message: string;
   mode: CircuitBuildChatInputMode;
@@ -337,6 +343,12 @@ export interface CircuitBuildChatInput {
 }
 
 export interface PlaygroundCircuitBuildInput {
+  /**
+     * @minLength 1
+     * @maxLength 128
+     */
+  sessionId?: string;
+  buildId?: string;
   /**
      * @minLength 1
      * @maxLength 30000
@@ -931,6 +943,95 @@ export interface CircuitBuilderRepairRecoveryState {
   composerDraft: string;
 }
 
+export type CircuitBuilderBuildCheckpointKind = typeof CircuitBuilderBuildCheckpointKind[keyof typeof CircuitBuilderBuildCheckpointKind];
+
+
+export const CircuitBuilderBuildCheckpointKind = {
+  'build-chat': 'build-chat',
+  playground: 'playground',
+} as const;
+
+export type CircuitBuilderBuildCheckpointStatus = typeof CircuitBuilderBuildCheckpointStatus[keyof typeof CircuitBuilderBuildCheckpointStatus];
+
+
+export const CircuitBuilderBuildCheckpointStatus = {
+  running: 'running',
+  paused: 'paused',
+  ready: 'ready',
+} as const;
+
+export interface CircuitBuildPlanRequirement {
+  /**
+     * @minLength 2
+     * @maxLength 32
+     * @pattern ^R[1-9][0-9]*$
+     */
+  id: string;
+  /**
+     * @minLength 1
+     * @maxLength 700
+     */
+  text: string;
+}
+
+export interface CircuitBuildPlanStep {
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  title: string;
+  /**
+     * @minLength 1
+     * @maxLength 1200
+     */
+  task: string;
+  /**
+     * @minItems 1
+     * @maxItems 24
+     * @items.minLength 2
+     * @items.maxLength 32
+     * @items.pattern ^R[1-9][0-9]*$
+     */
+  requirementIds: string[];
+}
+
+export interface CircuitBuildPlan {
+  /**
+     * @minLength 1
+     * @maxLength 2000
+     */
+  summary: string;
+  /**
+     * @minItems 1
+     * @maxItems 24
+     */
+  requirements: CircuitBuildPlanRequirement[];
+  /**
+     * @minItems 1
+     * @maxItems 40
+     */
+  steps: CircuitBuildPlanStep[];
+}
+
+export interface CircuitBuilderBuildCheckpoint {
+  buildId: string;
+  kind: CircuitBuilderBuildCheckpointKind;
+  status: CircuitBuilderBuildCheckpointStatus;
+  plan: CircuitBuildPlan;
+  /**
+     * @minimum 0
+     * @maximum 40
+     */
+  nextStepIndex: number;
+  /**
+     * @minimum 0
+     * @maximum 8640000000000000
+     */
+  updatedAt: number;
+  /** @maxLength 1000 */
+  lastError?: string;
+}
+
 export interface CircuitBuilderSavedState {
   brief: CircuitDesignBrief;
   aiBrief: CircuitDesignBrief;
@@ -946,6 +1047,7 @@ export interface CircuitBuilderSavedState {
   conversationSummary?: string;
   repair?: CircuitBuilderRepairRecoveryState;
   reviewSession?: CircuitBuilderReviewLoopSession;
+  buildCheckpoint?: CircuitBuilderBuildCheckpoint;
 }
 
 export type CircuitBuilderHistorySessionMode = typeof CircuitBuilderHistorySessionMode[keyof typeof CircuitBuilderHistorySessionMode];
@@ -977,6 +1079,10 @@ export interface CircuitBuilderHistorySession {
   mode: CircuitBuilderHistorySessionMode;
   saved: CircuitBuilderSavedState;
   currentSpec: CircuitSpec;
+}
+
+export interface CircuitBuilderBuildCheckpointResponse {
+  checkpoint: CircuitBuilderBuildCheckpoint | null;
 }
 
 export interface CircuitBuilderHistoryDeletion {

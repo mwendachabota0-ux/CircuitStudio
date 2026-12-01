@@ -6,6 +6,7 @@ import {
   getGetAiUsageQueryKey,
   getListCircuitBuilderHistoryQueryKey,
   getListDeletedCircuitBuilderHistoryQueryKey,
+  getGetCircuitBuilderBuildCheckpointQueryKey,
   getListCircuitBuilderMemoriesQueryKey,
   getReviewCircuitBuilderImageMutationKey,
   getSaveCircuitBuilderVisionReviewLearningMutationKey,
@@ -18,6 +19,8 @@ import {
   useListDeletedCircuitBuilderHistory,
   useLearnFromCircuitBuilderHistory,
   useDeleteCircuitBuilderHistory,
+  useDeleteCircuitBuilderBuildCheckpoint,
+  useGetCircuitBuilderBuildCheckpoint,
   useReviewCircuitBuilderImage,
   useSaveCircuitBuilderFeedback,
   useSaveCircuitBuilderVisionReviewLearning,
@@ -26,6 +29,7 @@ import {
 } from '@workspace/api-client-react';
 import type {
   CircuitBuilderHistorySession as ApiBuilderHistoryEntry,
+  CircuitBuilderBuildCheckpoint,
   CircuitBuilderFeedbackInput,
   CircuitBuilderHistoryExcerpt,
   CircuitBuilderSuggestedAction,
@@ -1132,10 +1136,12 @@ export function CircuitBuilderChat({
     },
   });
   const buildAbortControllerRef = useRef<AbortController | null>(null);
+  const playgroundBuildAbortControllerRef = useRef<AbortController | null>(null);
   const visionReviewAbortControllerRef = useRef<AbortController | null>(null);
   const reviewLearningSaveAttemptRef = useRef<string | null>(null);
   const historySyncMutation = useSyncCircuitBuilderHistory();
   const historyDeleteMutation = useDeleteCircuitBuilderHistory();
+  const buildCheckpointDeleteMutation = useDeleteCircuitBuilderBuildCheckpoint();
   const chatMutation = useChatWithCircuitBuilder({
     mutation: {
       mutationKey: getChatWithCircuitBuilderMutationKey(),
@@ -1231,6 +1237,35 @@ export function CircuitBuilderChat({
   const [externalFixValidationPending, setExternalFixValidationPending] = useState(false);
   const [repairStopAvailable, setRepairStopAvailable] = useState(false);
   const [repairStopRequested, setRepairStopRequested] = useState(false);
+  const buildCheckpointQuery = useGetCircuitBuilderBuildCheckpoint(activeSessionId, {
+    query: {
+      enabled: historyHydrated && Boolean(activeSessionId),
+      retry: 1,
+    },
+  });
+  const buildCheckpoint = buildCheckpointQuery.data?.checkpoint ?? null;
+
+  useEffect(() => {
+    if (
+      !historyHydrated ||
+      !activeSessionId ||
+      (!requestCycleActive &&
+        !playgroundBuildPending &&
+        buildCheckpoint?.status !== 'running')
+    ) return;
+
+    const interval = window.setInterval(() => {
+      void buildCheckpointQuery.refetch();
+    }, 1000);
+    return () => window.clearInterval(interval);
+  }, [
+    activeSessionId,
+    buildCheckpoint?.status,
+    buildCheckpointQuery.refetch,
+    historyHydrated,
+    playgroundBuildPending,
+    requestCycleActive,
+  ]);
   useEffect(() => {
     const focusTarget = workingNotesFocusTargetRef.current;
     if (!focusTarget) return;
@@ -1559,6 +1594,21 @@ export function CircuitBuilderChat({
       });
     }
   }, [historySyncMutation.mutateAsync]);
+  const discardSavedBuildCheckpoint = useCallback(async (sessionId: string) => {
+    try {
+      await buildCheckpointDeleteMutation.mutateAsync({ sessionId });
+      await queryClient.invalidateQueries({
+        queryKey: getGetCircuitBuilderBuildCheckpointQueryKey(sessionId),
+      });
+      await queryClient.invalidateQueries({
+        queryKey: getListCircuitBuilderHistoryQueryKey(),
+      });
+    } catch {
+      setHistorySaveError(
+        'The completed build is ready, but its recovery checkpoint could not be cleared.',
+      );
+    }
+  }, [buildCheckpointDeleteMutation.mutateAsync, queryClient]);
   const saveRepairLesson = useCallback(async (draft: ProposalRepairLesson): Promise<boolean> => {
     setRepairLessonNotice({ kind: 'saving', message: 'Saving a drawing note…' });
     const useEvidence = !draft.content?.trim();
@@ -1647,10 +1697,12 @@ export function CircuitBuilderChat({
   const stopBuilderWork = () => {
     setIsStoppingWork(true);
     buildAbortControllerRef.current?.abort();
+    playgroundBuildAbortControllerRef.current?.abort();
   };
 
   useEffect(() => () => {
     buildAbortControllerRef.current?.abort();
+    playgroundBuildAbortControllerRef.current?.abort();
     visionReviewAbortControllerRef.current?.abort();
   }, []);
 
@@ -2453,6 +2505,12 @@ export function CircuitBuilderChat({
     if (playgroundBuildPending) return;
     const safeRequest = normalizeCircuitBuildRequest({
       ...request,
+      ...(request.mode === 'build'
+        ? {
+            sessionId: activeSessionId,
+            buildId: request.buildId ?? crypto.randomUUID(),
+          }
+        : {}),
       conversationSummary: request.conversationSummary ||
         saved.conversationSummary ||
         buildInitialBuilderConversationSummary(saved.messages),
@@ -2512,6 +2570,14 @@ export function CircuitBuilderChat({
     const latestBuildResponseRef: { current: CircuitBuildChatResponse | null } = { current: null };
     let latestConversationSummary = safeRequest.conversationSummary ?? '';
     try {
+      if (safeRequest.mode === 'build') {
+        await syncHistorySessions([activeSession]).catch(() => {
+          setHistorySaveError(
+            'Account history could not sync before this build. Local recovery remains available.',
+          );
+        });
+        if (abortController.signal.aborted) return;
+      }
       const {
         response: rawResponse,
         proposalInspection,
@@ -2582,6 +2648,12 @@ export function CircuitBuilderChat({
         const hasStagedRepair = nextMode === 'build' &&
           !!response.proposal &&
           !!proposalInspection;
+        if (hasStagedRepair && safeRequest.buildId) {
+          const checkpointResult = await buildCheckpointQuery.refetch();
+          if (checkpointResult.data?.checkpoint?.buildId === safeRequest.buildId) {
+            void discardSavedBuildCheckpoint(activeSessionId);
+          }
+        }
 
         const pendingStandbyBuildWork = saved.standbyBuildWork ??
           getLegacyStandbyBuildWork(saved.messages, currentSpec, saved.brief);
@@ -2836,6 +2908,9 @@ export function CircuitBuilderChat({
       setRetryAttempt(0);
       setRetryKind(null);
       setIsStoppingWork(false);
+      if (safeRequest.mode === 'build') {
+        void buildCheckpointQuery.refetch();
+      }
     }
   };
 
@@ -3327,7 +3402,15 @@ export function CircuitBuilderChat({
   ) => {
     if (playgroundBuildPending) return;
 
-    const description = formatPlaygroundBuildDescription(standby.request);
+    const checkpointedStandby: StandbyBuildWork = {
+      ...standby,
+      request: {
+        ...standby.request,
+        sessionId: activeSessionId,
+        buildId: standby.request.buildId ?? crypto.randomUUID(),
+      },
+    };
+    const description = formatPlaygroundBuildDescription(checkpointedStandby.request);
     if (description.length > 30_000) {
       setPlaygroundRetryWork(null);
       setPlaygroundBuildError(
@@ -3340,14 +3423,32 @@ export function CircuitBuilderChat({
     setPlaygroundBuildError('');
     setPlaygroundRetryWork(null);
     setPlaygroundSpecCopyState(null);
+    setLastRequest(checkpointedStandby.request);
+    setSaved((current) => ({
+      ...current,
+      standbyBuildWork: checkpointedStandby,
+    }));
+    const abortController = new AbortController();
+    playgroundBuildAbortControllerRef.current = abortController;
     try {
+      await syncHistorySessions([activeSession]).catch(() => {
+        setHistorySaveError(
+          'Account history could not sync before this build. Local recovery remains available.',
+        );
+      });
+      if (abortController.signal.aborted) return;
       const response = await fetch(
         `${import.meta.env.BASE_URL}api/circuits/playground-build`,
         {
           method: 'POST',
           credentials: 'same-origin',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ description }),
+          body: JSON.stringify({
+            description,
+            sessionId: activeSessionId,
+            buildId: checkpointedStandby.request.buildId,
+          }),
+          signal: abortController.signal,
         },
       );
       const payload = (await response.json().catch(() => null)) as
@@ -3396,11 +3497,11 @@ export function CircuitBuilderChat({
           );
 
       if (!candidateSpec && options.preserveProposalWhenNoSpec) {
-        setLastRequest(standby.request);
-        setPlaygroundRetryWork(standby);
+        setLastRequest(checkpointedStandby.request);
+        setPlaygroundRetryWork(checkpointedStandby);
         setSaved((current) => ({
           ...current,
-          standbyBuildWork: standby,
+          standbyBuildWork: checkpointedStandby,
           messages: [...current.messages, resultMessage].slice(-60),
         }));
         setMode('build');
@@ -3409,6 +3510,28 @@ export function CircuitBuilderChat({
         );
         setProposalError('No corrected CircuitSpec was returned. The existing staged draft is unchanged.');
         return;
+      }
+
+      const checkpointResult = await buildCheckpointQuery.refetch();
+      const matchingCheckpoint =
+        checkpointResult.data?.checkpoint?.buildId ===
+        checkpointedStandby.request.buildId;
+      if (!candidateSpec && matchingCheckpoint) {
+        setLastRequest(checkpointedStandby.request);
+        setPlaygroundRetryWork(checkpointedStandby);
+        setSaved((current) => ({
+          ...current,
+          standbyBuildWork: checkpointedStandby,
+          messages: [...current.messages, resultMessage].slice(-60),
+        }));
+        setMode('build');
+        setPlaygroundBuildError(
+          'This complex build paused before producing a complete circuit. Resume it to continue from the last validated phase, or discard it before starting a different build.',
+        );
+        return;
+      }
+      if (candidateSpec && matchingCheckpoint) {
+        void discardSavedBuildCheckpoint(activeSessionId);
       }
 
       setProposalCorrectionFeedback('');
@@ -3427,44 +3550,121 @@ export function CircuitBuilderChat({
       setProposalError('');
       setProposalRepairLesson(null);
       setProposalQualityReview({ kind: 'idle' });
-      setLastRequest(standby.request);
+      setLastRequest(checkpointedStandby.request);
       setReviewSession(
         candidateSpec
           ? {
-              originalRequest: (options.originalRequest ?? standby.request.message).slice(0, 3000),
-              designBrief: standby.request.brief ?? saved.brief,
+              originalRequest: (options.originalRequest ?? checkpointedStandby.request.message).slice(0, 3000),
+              designBrief: checkpointedStandby.request.brief ?? saved.brief,
               phase: 'ready',
               workbenchBaseFingerprint: getCircuitSpecFingerprint(
-                standby.request.currentSpec,
+                checkpointedStandby.request.currentSpec,
               ),
             }
           : null,
       );
       setSaved((current) => ({
         ...current,
-        standbyBuildWork: null,
+        standbyBuildWork: matchingCheckpoint
+          ? checkpointedStandby
+          : null,
         messages: [...current.messages, resultMessage].slice(-60),
       }));
       setMode('build');
     } catch (error) {
-      setPlaygroundRetryWork(standby);
+      setPlaygroundRetryWork(checkpointedStandby);
       setMode('build');
       setSaved((current) => ({
         ...current,
-        standbyBuildWork: standby,
+        standbyBuildWork: checkpointedStandby,
       }));
+      const wasAborted = abortController.signal.aborted ||
+        (error instanceof DOMException && error.name === 'AbortError');
       const debugMessage = error instanceof Error
         ? error.message
         : 'Playground Gemini could not complete the request.';
-      setPlaygroundBuildError(import.meta.env.DEV
-        ? `${debugMessage} Your build request is still saved. Use Retry below to try again.`
-        : 'We could not create the circuit. Your request is saved; try again.');
+      setPlaygroundBuildError(wasAborted
+        ? 'Build stopped. Resume will continue from the last validated phase.'
+        : import.meta.env.DEV
+          ? `${debugMessage} Your build request is still saved. Use Retry below to try again.`
+          : 'We could not create the circuit. Your request is saved; try again.');
     } finally {
+      if (playgroundBuildAbortControllerRef.current === abortController) {
+        playgroundBuildAbortControllerRef.current = null;
+      }
       setPlaygroundBuildPending(false);
+      setIsStoppingWork(false);
       void queryClient.invalidateQueries({
         queryKey: getGetAiUsageQueryKey(),
       });
+      void buildCheckpointQuery.refetch();
     }
+  };
+
+  const resumeSavedBuild = () => {
+    const checkpoint = buildCheckpoint;
+    if (!checkpoint || checkpoint.status === 'running') return;
+
+    if (checkpoint.kind === 'playground') {
+      const request = saved.standbyBuildWork?.request ??
+        playgroundRetryWork?.request ??
+        lastRequest;
+      if (!request || request.mode !== 'build') {
+        setPlaygroundBuildError(
+          'The original build request is unavailable in this session. Discard this checkpoint before starting another build.',
+        );
+        return;
+      }
+      setMode('build');
+      setPlaygroundBuildError('');
+      void sendStandbyBuildToPlayground({
+        request: {
+          ...request,
+          sessionId: activeSessionId,
+          buildId: checkpoint.buildId,
+        },
+      });
+      return;
+    }
+
+    const request = lastRequest;
+    if (!request || request.mode !== 'build') {
+      setPlaygroundBuildError(
+        'The original build request is unavailable in this session. Discard this checkpoint before starting another build.',
+      );
+      return;
+    }
+    setMode('build');
+    setPlaygroundBuildError('');
+    void runRequest(
+      {
+        ...request,
+        sessionId: activeSessionId,
+        buildId: checkpoint.buildId,
+      },
+      composerRef.current?.getDraftRevision() ?? 0,
+      undefined,
+      false,
+      true,
+      undefined,
+      undefined,
+      false,
+      true,
+    );
+  };
+
+  const discardCurrentBuildCheckpoint = () => {
+    if (!activeSessionId || !buildCheckpoint) return;
+    void discardSavedBuildCheckpoint(activeSessionId);
+    setPlaygroundBuildError('');
+    setPlaygroundRetryWork(null);
+    setSaved((current) => ({
+      ...current,
+      standbyBuildWork:
+        current.standbyBuildWork?.request.buildId === buildCheckpoint.buildId
+          ? null
+          : current.standbyBuildWork,
+    }));
   };
 
   const discardProposal = () => {
@@ -4015,6 +4215,65 @@ export function CircuitBuilderChat({
         >
           {playgroundBuildError}
         </p>
+      )}
+      {buildCheckpoint && (
+        <section
+          className="builder-chat__build-checkpoint"
+          aria-label="Saved complex build"
+          aria-live="polite"
+          data-testid="panel-build-checkpoint"
+        >
+          <div className="builder-chat__build-checkpoint-copy">
+            <strong>
+              {buildCheckpoint.status === 'ready'
+                ? 'Complex build ready'
+                : buildCheckpoint.status === 'running'
+                  ? 'Complex build in progress'
+                  : 'Complex build paused'}
+            </strong>
+            <p>
+              {buildCheckpoint.status === 'ready'
+                ? 'Every planned phase passed circuit and topology checks. Resume to restore the saved proposal.'
+                : buildCheckpoint.status === 'running'
+                  ? `Phase ${Math.min(buildCheckpoint.nextStepIndex + 1, buildCheckpoint.plan.steps.length)} of ${buildCheckpoint.plan.steps.length}: ${buildCheckpoint.plan.steps[buildCheckpoint.nextStepIndex]?.title ?? 'Final validation'}`
+                  : `Saved after ${buildCheckpoint.nextStepIndex} of ${buildCheckpoint.plan.steps.length} validated phases.${buildCheckpoint.plan.steps[buildCheckpoint.nextStepIndex] ? ` Next: ${buildCheckpoint.plan.steps[buildCheckpoint.nextStepIndex].title}.` : ''}`}
+            </p>
+            {buildCheckpoint.status === 'running' && (
+              <progress
+                max={buildCheckpoint.plan.steps.length}
+                value={buildCheckpoint.nextStepIndex}
+                aria-label="Complex build phase progress"
+              />
+            )}
+          </div>
+          <div className="builder-chat__build-checkpoint-actions">
+            {buildCheckpoint.status !== 'running' && (
+              <button
+                type="button"
+                className="builder-chat__build-checkpoint-resume"
+                onClick={resumeSavedBuild}
+                disabled={chatMutation.isPending || requestCycleActive || playgroundBuildPending}
+                data-testid="button-resume-build-checkpoint"
+              >
+                Resume build
+              </button>
+            )}
+            <button
+              type="button"
+              className="builder-chat__build-checkpoint-discard"
+              onClick={discardCurrentBuildCheckpoint}
+              disabled={
+                buildCheckpoint.status === 'running' ||
+                buildCheckpointDeleteMutation.isPending ||
+                requestCycleActive ||
+                playgroundBuildPending
+              }
+              data-testid="button-discard-build-checkpoint"
+            >
+              Discard
+            </button>
+          </div>
+        </section>
       )}
       {canRepairCurrentDraft &&
         validationFindings.length > 0 &&

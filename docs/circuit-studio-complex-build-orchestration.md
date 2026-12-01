@@ -29,7 +29,7 @@ Do not simulate careful work with arbitrary waiting periods. Preserve the plan, 
 
 ## Verification status
 
-The focused tests use mocked planner and validation results; they make no live AI-provider calls. The API bundle also rebuilt and its health endpoint returned HTTP 200. No browser-to-provider/database end-to-end build was run.
+The focused tests use mocked planner and validation results; they make no live AI-provider calls. The Playground request schema was also smoke-checked with valid `sessionId` and `buildId` values. The API bundle rebuilt and its health endpoint returned HTTP 200. No browser-to-provider/database end-to-end build was run.
 
 - **Source-checked:** Both Build routes use the same workload assessor and checkpointed staged executor for complex requests.
 - **Tested offline:** A short request with several connected subsystems is routed to staged work. A long request can remain one phase when the mocked planner returns one coherent phase, and the planner instructions reject filler phases.

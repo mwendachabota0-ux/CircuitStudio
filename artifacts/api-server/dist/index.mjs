@@ -57127,6 +57127,8 @@ var SetAiKeySelectionResponse = objectType({
 
 // ../../lib/api-zod/src/circuitPlaygroundBuild.ts
 var PlaygroundCircuitBuildBody = objectType({
+  sessionId: stringType().min(1).max(128).optional(),
+  buildId: stringType().uuid().optional(),
   description: stringType().trim().min(1).max(3e4)
 }).strict();
 var PlaygroundCircuitBuildResponseSchema = objectType({

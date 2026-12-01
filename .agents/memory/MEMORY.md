@@ -13,6 +13,6 @@
 - [Vite package firewall](vite-package-firewall.md) — if Replit blocks the locked Vite tarball, update the shared catalog and lockfile to a compatible allowed release.
 - [Circuit Studio test fixtures](circuit-studio-test-fixtures.md) — keep discrete pins connected in validation fixtures and use valid topology-free specs for legacy compatibility.
 - [Cross-platform API builds](circuitstudio-api-builds.md) — rebuild generated bundles in Replit when Windows output embeds absolute worker paths.
-- [CircuitStudio preview routing](circuitstudio-preview-routing.md) — keep the standalone playground at its own route and proxy it through the main app in development.
+- [CircuitStudio main app scope](circuitstudio-main-app-scope.md) — the standalone playground is retired; preserve the shared renderer and geometry used by CircuitStudio.
 - [CircuitStudio work documentation](circuitstudio-work-documentation.md) — document project requests, decisions, changes, checks, and next steps for agent handoffs.
 - [Circuit Studio testing preference](circuit-studio-testing.md) — do not run app tests unless the user explicitly asks.

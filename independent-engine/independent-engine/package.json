@@ -9,8 +9,6 @@
     "typescript": "catalog:"
   },
   "scripts": {
-    "dev": "pnpm --filter @workspace/circuit-draw dev",
-    "build": "pnpm --filter @workspace/circuit-draw build",
     "test": "pnpm -r --if-present test",
     "typecheck": "pnpm exec tsc --build"
   }

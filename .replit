@@ -18,23 +18,12 @@ author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
-args = "independent-engine/artifacts/circuit-draw-playground: web"
+args = "artifacts/circuit-studio: web"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
-args = "CircuitStudio API"
+args = "artifacts/api-server: API Server"
 
-[[workflows.workflow]]
-name = "CircuitStudio API"
-author = "agent"
-
-[workflows.workflow.metadata]
-outputType = "console"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "cd /home/runner/workspace/independent-engine/artifacts/api-server && PORT=3000 pnpm run dev"
-waitForPort = 3000
 
 [agent]
 stack = "PNPM_WORKSPACE"

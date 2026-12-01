@@ -70,16 +70,6 @@ export default defineConfig({
     host: '0.0.0.0',
     allowedHosts: true,
     proxy: {
-      '/circuit-draw-playground/api': {
-        target: 'http://127.0.0.1:3000',
-        changeOrigin: true,
-        rewrite: (requestPath) =>
-          requestPath.replace(/^\/circuit-draw-playground/, ''),
-      },
-      '/circuit-draw-playground': {
-        target: 'http://127.0.0.1:25983',
-        changeOrigin: true,
-      },
     },
     fs: {
       strict: true,

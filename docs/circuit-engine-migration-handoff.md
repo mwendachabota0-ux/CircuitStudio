@@ -1,7 +1,9 @@
 # CircuitStudio Circuit Engine Migration — Agent Handoff
 
 **Updated:** 2026-11-30  
-**Purpose:** Record the CircuitDraw Playground Gemini integration and CircuitSpec review-loop behavior in CircuitStudio.
+**Purpose:** Historical record of how CircuitDraw and the CircuitSpec review loop were integrated into CircuitStudio.
+
+**Status:** The standalone CircuitDraw Playground and its duplicate API service have been retired. The reusable renderer and geometry packages remain part of the main app. Standalone routes and workflow details below describe the earlier setup.
 
 ## Important status
 
@@ -10,14 +12,14 @@
 - That action runs CircuitDraw structural/topology checks. Blocking findings can be sent to Gemini for a new staged candidate; there is no automatic retry.
 - Optional image review uses the existing shared Groq vision route and remains advisory. Applying is explicit and requires a passing structural report.
 - After applying, subsequent Build edits continue the same Gemini review conversation from the applied CircuitSpec, with the existing goals and reports.
-- CircuitStudio typecheck passes. The main app, root API, standalone Playground API, and Playground web workflow started successfully. App tests were not run, as requested.
-- HTTP probes returned 200 for the main app, root API health endpoint, and `/circuit-draw-playground/`. The preview browser cannot sign in, so the signed-in review UI still needs a manual pass.
+- At the time of this handoff, the main app, root API, standalone Playground API, and Playground web workflow started successfully. The standalone services have since been removed.
+- At the time, HTTP probes returned 200 for the main app, root API health endpoint, and `/circuit-draw-playground/`; that standalone route no longer exists. The preview browser could not sign in, so the signed-in review UI was not verified.
 - The Playground web workspace now uses Vite 8.4.0 because Replit's package firewall rejected its locked Vite 7.3.7 tarball.
 - The user asked that all project work be documented going forward. Keep this handoff or the relevant project document updated as discussions, decisions, edits, and verification progress.
 
 ## Immediate next step
 
-Run a representative signed-in flow when a user session is available: stage a spec, run structural review, optionally request image review, continue with Gemini, and explicitly apply. Do not run the app test suite unless the user asks. Keep future changes within the requested review-loop behavior.
+Run a representative signed-in flow in the main CircuitStudio app when a user session is available: stage a spec, run structural review, optionally request image review, continue with Gemini, and explicitly apply. Do not run app tests unless the user asks.
 
 ## Original goal
 

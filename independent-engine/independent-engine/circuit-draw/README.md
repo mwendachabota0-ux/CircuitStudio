@@ -4,19 +4,6 @@
 from the CircuitStudio browser app. It is an ES module and returns SVG strings;
 the browser UI is kept separate from the renderer.
 
-## Run the standalone playground
-
-From the repository root:
-
-```sh
-pnpm --filter @workspace/circuit-draw dev
-```
-
-Open the local URL printed by Vite. The page starts with a sample circuit,
-accepts edited circuit-spec JSON, reports validation findings, and previews the
-generated SVG. Press **Ctrl+Enter** (or **Command+Enter**) in the editor to
-render.
-
 ## Use the module
 
 ```ts
@@ -65,9 +52,8 @@ The package depends on `@workspace/circuit-geometry` for supported component
 types, schemas, and pin locations. It does not depend on the CircuitStudio UI
 or on browser globals.
 
-## Test and build
+## Test
 
 ```sh
 pnpm --filter @workspace/circuit-draw test
-pnpm --filter @workspace/circuit-draw build
 ```

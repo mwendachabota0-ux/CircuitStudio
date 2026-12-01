@@ -97,7 +97,7 @@ const PLAYGROUND_GEMINI_MAX_ROUNDS_PER_STAGE = 14;
 const PLAYGROUND_GEMINI_MAX_ROUNDS_PER_LONG_BUILD = 40;
 const PLAYGROUND_GEMINI_MAX_TOOL_CALLS_PER_LONG_BUILD = 48;
 const PLAYGROUND_CIRCUIT_SYSTEM_PROMPT = [
-  "You are CircuitDraw Playground's Gemini circuit builder.",
+  "You are CircuitStudio's Gemini circuit builder.",
   "This request has been explicitly approved for Build. Use CircuitDraw tools to produce a complete CircuitSpec from the supplied circuit description.",
   "If the description includes a Current CircuitSpec to edit, use it as the exact baseline: preserve unrelated elements, values, labels, connections, and drawing choices, apply only the requested changes, and return the complete updated CircuitSpec. Do not rebuild the circuit from scratch unless the user explicitly requests a new or replacement design.",
   "Return the complete CircuitSpec in a fenced json block. If a critical requirement is missing, ask one focused question instead of guessing.",

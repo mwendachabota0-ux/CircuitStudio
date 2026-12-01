@@ -22,13 +22,13 @@
 
 ## Reused services
 
-- CircuitSpec generation uses the existing authenticated Playground build route and account-aware Gemini usage handling.
+- CircuitSpec generation uses the authenticated build endpoint in the main CircuitStudio app and account-aware Gemini usage handling.
 - Optional vision review uses the existing CircuitStudio vision-review route and shared `@workspace/groq-vision-review` implementation. Prompt, response shape, key rotation, and image-size handling are not duplicated.
 
 ## Verification
 
 - `pnpm --filter @workspace/circuit-studio run typecheck` passes.
-- CircuitStudio, the root API, the standalone Playground API, and the standalone Playground web workflow started successfully.
-- The main app, API health endpoint, and `/circuit-draw-playground/` preview route returned HTTP 200.
+- At the time of the original verification, CircuitStudio, the root API, and the standalone Playground services started successfully; the standalone services have since been removed.
+- At that time, the main app, API health endpoint, and `/circuit-draw-playground/` returned HTTP 200. The standalone route no longer exists.
 - The app test suite was not run, as requested. The preview browser cannot sign in, so the signed-in review interactions still need a manual pass.
 - The nested Playground workspace now resolves its Vite catalog to 8.4.0; the firewall rejected the previously locked Vite 7.3.7 tarball.

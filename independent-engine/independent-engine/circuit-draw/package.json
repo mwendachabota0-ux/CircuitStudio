@@ -10,14 +10,9 @@
     }
   },
   "scripts": {
-    "build": "vite build --config vite.config.ts",
-    "dev": "node --experimental-strip-types node_modules/vite/bin/vite.js --config vite.config.ts --host 127.0.0.1",
     "test": "node --experimental-strip-types --test test/*.test.mjs"
   },
   "dependencies": {
     "@workspace/circuit-geometry": "workspace:*"
-  },
-  "devDependencies": {
-    "vite": "catalog:"
   }
 }

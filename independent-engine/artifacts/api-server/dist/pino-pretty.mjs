@@ -1869,9 +1869,9 @@ var require_delete_log_property = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/fast-copy@4.3.4/node_modules/fast-copy/dist/cjs/index.cjs
+// ../../node_modules/.pnpm/fast-copy@4.1.2/node_modules/fast-copy/dist/cjs/index.cjs
 var require_cjs = __commonJS({
-  "../../node_modules/.pnpm/fast-copy@4.3.4/node_modules/fast-copy/dist/cjs/index.cjs"(exports) {
+  "../../node_modules/.pnpm/fast-copy@4.1.2/node_modules/fast-copy/dist/cjs/index.cjs"(exports) {
     "use strict";
     var MaxDepthExceededError = class extends RangeError {
       constructor(maxDepth) {
@@ -1890,7 +1890,7 @@ var require_cjs = __commonJS({
       if (Constructor === Object) {
         return prototype === Object.prototype ? {} : Object.create(prototype);
       }
-      if (typeof Constructor === "function" && ~toStringFunction.call(Constructor).indexOf("[native code]")) {
+      if (Constructor && ~toStringFunction.call(Constructor).indexOf("[native code]")) {
         try {
           return new Constructor();
         } catch (_a) {
@@ -1906,60 +1906,37 @@ var require_cjs = __commonJS({
       const type = toStringObject.call(value);
       return type.substring(8, type.length - 1);
     }
+    var { propertyIsEnumerable } = Object.prototype;
     var sliceTypedArray = Object.getPrototypeOf(Int8Array.prototype).slice;
-    var IS_ARRAY_PROTOTYPE_STANDARD = Object.getPrototypeOf(Array.prototype) === Object.prototype;
-    function copyOwnDescriptor(original, clone, property, state, assignable) {
+    function copyOwnDescriptor(original, clone, property, state) {
       const ownDescriptor = Object.getOwnPropertyDescriptor(original, property) || {
         configurable: true,
         enumerable: true,
         value: original[property],
         writable: true
       };
-      let descriptor;
-      if (ownDescriptor.writable === void 0 || ownDescriptor.get || ownDescriptor.set) {
-        descriptor = ownDescriptor;
-      } else {
-        const { configurable, enumerable, writable } = ownDescriptor;
-        const value = state.copier(ownDescriptor.value, state);
-        if (assignable) {
-          if (configurable && enumerable && writable && !(property in clone)) {
-            clone[property] = value;
-            return;
-          }
-          if (property === "length" && writable && Array.isArray(clone) && clone.length === value) {
-            return;
-          }
-        }
-        descriptor = { configurable, enumerable, value, writable };
-      }
+      const descriptor = ownDescriptor.get || ownDescriptor.set ? ownDescriptor : {
+        configurable: ownDescriptor.configurable,
+        enumerable: ownDescriptor.enumerable,
+        value: state.copier(ownDescriptor.value, state),
+        writable: ownDescriptor.writable
+      };
       try {
         Object.defineProperty(clone, property, descriptor);
       } catch (_a) {
-        try {
-          Object.defineProperty(clone, property, Object.setPrototypeOf(descriptor, null));
-        } catch (_b) {
-          clone[property] = descriptor.get ? descriptor.get() : descriptor.value;
-        }
+        clone[property] = descriptor.get ? descriptor.get() : descriptor.value;
       }
     }
-    function defineOwnValue(clone, property, value) {
-      Object.defineProperty(clone, property, {
-        configurable: true,
-        enumerable: true,
-        value,
-        writable: true
-      });
-    }
-    function copyOwnPropertiesStrict(value, clone, state, names, start, assignable) {
-      for (let index = start; index < names.length; ++index) {
-        copyOwnDescriptor(value, clone, names[index], state, assignable);
+    function copyOwnPropertiesStrict(value, clone, state) {
+      for (const name of Object.getOwnPropertyNames(value)) {
+        copyOwnDescriptor(value, clone, name, state);
       }
       for (const symbol of Object.getOwnPropertySymbols(value)) {
-        copyOwnDescriptor(value, clone, symbol, state, assignable);
+        copyOwnDescriptor(value, clone, symbol, state);
       }
       return clone;
     }
-    function copyArray(array, state) {
+    function copyArrayLoose(array, state) {
       const clone = new state.Constructor();
       state.cache.set(array, clone);
       for (let index = 0; index < array.length; ++index) {
@@ -1970,110 +1947,61 @@ var require_cjs = __commonJS({
     function copyArrayStrict(array, state) {
       const clone = new state.Constructor();
       state.cache.set(array, clone);
-      return copyOwnPropertiesStrict(array, clone, state, Object.getOwnPropertyNames(array), 0, IS_ARRAY_PROTOTYPE_STANDARD && state.Constructor === Array);
+      return copyOwnPropertiesStrict(array, clone, state);
     }
-    function copyArrayBuffer(arrayBuffer, state) {
-      if (ArrayBuffer.isView(arrayBuffer)) {
-        return sliceTypedArray.call(arrayBuffer, 0);
-      }
-      if (arrayBuffer.resizable || arrayBuffer.growable) {
-        const maxByteLength = arrayBuffer.maxByteLength;
-        const clone = new state.Constructor(arrayBuffer.byteLength, { maxByteLength });
-        new Uint8Array(clone).set(new Uint8Array(arrayBuffer));
-        return clone;
-      }
-      if (!arrayBuffer.byteLength && getTag(arrayBuffer) === "SharedArrayBuffer") {
-        return new state.Constructor(0);
-      }
-      return arrayBuffer.slice(0);
-    }
-    function copyArrayBufferStrict(arrayBuffer, state) {
-      const clone = copyArrayBuffer(arrayBuffer, state);
-      state.cache.set(arrayBuffer, clone);
-      const start = ArrayBuffer.isView(clone) ? clone.length || 0 : 0;
-      return copyOwnPropertiesStrict(arrayBuffer, clone, state, Object.getOwnPropertyNames(arrayBuffer), start, false);
+    function copyArrayBuffer(arrayBuffer, _state) {
+      return ArrayBuffer.isView(arrayBuffer) ? sliceTypedArray.call(arrayBuffer, 0) : arrayBuffer.slice(0);
     }
     function copyBlob(blob, _state) {
       return blob.slice(0, blob.size, blob.type);
     }
-    var copyBlobStrict = createStrictHandler(copyBlob);
     function copyDataView(dataView, state) {
-      return new state.Constructor(state.copier(dataView.buffer, state), dataView.byteOffset, dataView.byteLength);
-    }
-    function copyDataViewStrict(dataView, state) {
-      const { buffer } = dataView;
-      const { cache, Constructor } = state;
-      const bufferCopied = cache.has(buffer);
-      const bufferClone = bufferCopied ? cache.get(buffer) : state.copier(buffer, state);
-      if (!bufferCopied && cache.has(dataView)) {
-        return cache.get(dataView);
-      }
-      const clone = new Constructor(bufferClone, dataView.byteOffset, dataView.byteLength);
-      state.cache.set(dataView, clone);
-      return copyOwnPropertiesStrict(dataView, clone, state, Object.getOwnPropertyNames(dataView), 0, false);
+      return new state.Constructor(copyArrayBuffer(dataView.buffer), dataView.byteOffset, dataView.byteLength);
     }
     function copyDate(date, state) {
       return new state.Constructor(date.getTime());
     }
-    var copyDateStrict = createStrictHandler(copyDate);
-    function copyMap(map, state) {
+    function copyMapLoose(map, state) {
       const clone = new state.Constructor();
       state.cache.set(map, clone);
       for (const [key, value] of map) {
-        clone.set(key != null && typeof key === "object" ? state.copier(key, state) : key, state.copier(value, state));
+        clone.set(key, state.copier(value, state));
       }
       return clone;
     }
     function copyMapStrict(map, state) {
-      return copyOwnPropertiesStrict(map, copyMap(map, state), state, Object.getOwnPropertyNames(map), 0, false);
+      return copyOwnPropertiesStrict(map, copyMapLoose(map, state), state);
     }
-    function copyObject(object, state) {
+    function copyObjectLoose(object, state) {
       const clone = getCleanClone(state.prototype);
       state.cache.set(object, clone);
       for (const key of Object.keys(object)) {
-        const value = state.copier(object[key], state);
-        if (key === "__proto__") {
-          defineOwnValue(clone, key, value);
-        } else {
-          try {
-            clone[key] = value;
-          } catch (_a) {
-            defineOwnValue(clone, key, value);
-          }
-        }
+        clone[key] = state.copier(object[key], state);
       }
       for (const symbol of Object.getOwnPropertySymbols(object)) {
-        if (Object.prototype.propertyIsEnumerable.call(object, symbol)) {
-          const value = state.copier(object[symbol], state);
-          try {
-            clone[symbol] = value;
-          } catch (_b) {
-            defineOwnValue(clone, symbol, value);
-          }
+        if (propertyIsEnumerable.call(object, symbol)) {
+          clone[symbol] = state.copier(object[symbol], state);
         }
       }
       return clone;
     }
     function copyObjectStrict(object, state) {
-      const { prototype } = state;
-      const clone = getCleanClone(prototype);
+      const clone = getCleanClone(state.prototype);
       state.cache.set(object, clone);
-      return copyOwnPropertiesStrict(object, clone, state, Object.getOwnPropertyNames(object), 0, prototype === Object.prototype || prototype === null);
+      return copyOwnPropertiesStrict(object, clone, state);
     }
     function copyPrimitiveWrapper(primitiveObject, state) {
       return new state.Constructor(primitiveObject.valueOf());
     }
-    var copyPrimitiveWrapperStrict = createStrictHandler(copyPrimitiveWrapper);
     function copyRegExp(regExp, state) {
       const clone = new state.Constructor(regExp.source, regExp.flags);
       clone.lastIndex = regExp.lastIndex;
       return clone;
     }
-    var copyRegExpStrict = createStrictHandler(copyRegExp);
     function copySelf(value, _state) {
       return value;
     }
-    function copySet(set, state) {
+    function copySetLoose(set, state) {
       const clone = new state.Constructor();
       state.cache.set(set, clone);
       for (const value of set) {
@@ -2082,22 +2010,7 @@ var require_cjs = __commonJS({
       return clone;
     }
     function copySetStrict(set, state) {
-      return copyOwnPropertiesStrict(set, copySet(set, state), state, Object.getOwnPropertyNames(set), 0, false);
-    }
-    function createStrictHandler(handler) {
-      return (value, state) => {
-        const clone = handler(value, state);
-        state.cache.set(value, clone);
-        return copyOwnPropertiesStrict(value, clone, state, Object.getOwnPropertyNames(value), 0, false);
-      };
-    }
-    function copyStringStrict(string, state) {
-      const clone = copyPrimitiveWrapper(string, state);
-      state.cache.set(string, clone);
-      const { length } = string;
-      const names = Object.getOwnPropertyNames(string);
-      const start = names[length] === "length" ? length + 1 : length;
-      return copyOwnPropertiesStrict(string, clone, state, names, start, false);
+      return copyOwnPropertiesStrict(set, copySetLoose(set, state), state);
     }
     var DEFAULT_MAX_DEPTH = 1e3;
     function createDefaultCache() {
@@ -2105,21 +2018,21 @@ var require_cjs = __commonJS({
     }
     function getOptions({ createCache: createCacheOverride, maxDepth, methods: methodsOverride, strict }) {
       const defaultMethods = {
-        array: strict ? copyArrayStrict : copyArray,
-        arrayBuffer: strict ? copyArrayBufferStrict : copyArrayBuffer,
+        array: strict ? copyArrayStrict : copyArrayLoose,
+        arrayBuffer: copyArrayBuffer,
         asyncGenerator: copySelf,
-        blob: strict ? copyBlobStrict : copyBlob,
-        dataView: strict ? copyDataViewStrict : copyDataView,
-        date: strict ? copyDateStrict : copyDate,
+        blob: copyBlob,
+        dataView: copyDataView,
+        date: copyDate,
         error: copySelf,
         generator: copySelf,
-        map: strict ? copyMapStrict : copyMap,
-        object: strict ? copyObjectStrict : copyObject,
-        regExp: strict ? copyRegExpStrict : copyRegExp,
-        set: strict ? copySetStrict : copySet
+        map: strict ? copyMapStrict : copyMapLoose,
+        object: strict ? copyObjectStrict : copyObjectLoose,
+        regExp: copyRegExp,
+        set: strict ? copySetStrict : copySetLoose
       };
       const methods = methodsOverride ? Object.assign(defaultMethods, methodsOverride) : defaultMethods;
-      const copiers = getTagSpecificCopiers(methods, strict);
+      const copiers = getTagSpecificCopiers(methods);
       const createCache = createCacheOverride || createDefaultCache;
       if (!copiers.Object || !copiers.Array) {
         throw new Error("An object and array copier must be provided.");
@@ -2132,8 +2045,7 @@ var require_cjs = __commonJS({
         strict: Boolean(strict)
       };
     }
-    function getTagSpecificCopiers(methods, strict) {
-      const copyPrimitive = strict ? copyPrimitiveWrapperStrict : copyPrimitiveWrapper;
+    function getTagSpecificCopiers(methods) {
       return Object.assign(/* @__PURE__ */ Object.create(null), {
         Arguments: methods.object,
         Array: methods.array,
@@ -2142,7 +2054,7 @@ var require_cjs = __commonJS({
         BigInt64Array: methods.arrayBuffer,
         BigUint64Array: methods.arrayBuffer,
         Blob: methods.blob,
-        Boolean: copyPrimitive,
+        Boolean: copyPrimitiveWrapper,
         DataView: methods.dataView,
         Date: methods.date,
         Error: methods.error,
@@ -2153,13 +2065,12 @@ var require_cjs = __commonJS({
         Int16Array: methods.arrayBuffer,
         Int32Array: methods.arrayBuffer,
         Map: methods.map,
-        Number: copyPrimitive,
+        Number: copyPrimitiveWrapper,
         Object: methods.object,
         Promise: copySelf,
         RegExp: methods.regExp,
         Set: methods.set,
-        SharedArrayBuffer: methods.arrayBuffer,
-        String: strict ? copyStringStrict : copyPrimitiveWrapper,
+        String: copyPrimitiveWrapper,
         WeakMap: copySelf,
         WeakSet: copySelf,
         Uint8Array: methods.arrayBuffer,
@@ -2170,7 +2081,7 @@ var require_cjs = __commonJS({
     }
     function createCopier(options = {}) {
       const { createCache, copiers, maxDepth } = getOptions(options);
-      const { Array: copyArray2, Object: copyObject2 } = copiers;
+      const { Array: copyArray, Object: copyObject } = copiers;
       function copier(value, state) {
         state.prototype = state.Constructor = void 0;
         if (!value || typeof value !== "object") {
@@ -2186,15 +2097,15 @@ var require_cjs = __commonJS({
         state.Constructor = state.prototype && state.prototype.constructor;
         let clone;
         if (!state.Constructor || state.Constructor === Object) {
-          clone = copyObject2(value, state);
+          clone = copyObject(value, state);
         } else if (Array.isArray(value)) {
-          clone = copyArray2(value, state);
+          clone = copyArray(value, state);
         } else {
           const tagSpecificCopier = copiers[getTag(value)];
           if (tagSpecificCopier) {
             clone = tagSpecificCopier(value, state);
           } else {
-            clone = typeof value.then === "function" ? value : copyObject2(value, state);
+            clone = typeof value.then === "function" ? value : copyObject(value, state);
           }
         }
         --state.depth;

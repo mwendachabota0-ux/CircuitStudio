@@ -6,8 +6,10 @@ const packageRoot = dirname(fileURLToPath(import.meta.url));
 const envRoot = resolve(packageRoot, "../../../");
 const env = loadEnv("development", envRoot, "");
 const apiPort = Number(env.API_PORT ?? env.PORT ?? process.env.API_PORT ?? process.env.PORT ?? 3000);
+const basePath = process.env.BASE_PATH ?? "/";
 
 export default defineConfig({
+  base: basePath,
   root: resolve(packageRoot, "demo"),
   server: {
     proxy: {

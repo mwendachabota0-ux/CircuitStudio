@@ -111,10 +111,54 @@
   padding: 2px 12px;
   display: flex;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: space-between;
   gap: 10px;
   border-bottom: 1px solid var(--chat-rule);
   background: #f8f7f1;
+}
+
+.builder-chat__notes-reopen,
+.builder-chat__brief-collapse {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid #dedbd1;
+  border-radius: 6px;
+  background: #fffefa;
+  color: #46645a;
+  transition: border-color .16s ease, background .16s ease, color .16s ease;
+}
+
+.builder-chat__notes-reopen {
+  min-height: 29px;
+  padding: 4px 9px;
+  color: #176b55;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.builder-chat__brief-collapse {
+  width: 29px;
+  height: 29px;
+  padding: 0;
+}
+
+.builder-chat__notes-reopen:hover,
+.builder-chat__brief-collapse:hover {
+  border-color: #bdcfc1;
+  background: #edf3eb;
+  color: #176b55;
+}
+
+.builder-chat__notes-reopen svg { width: 14px; height: 14px; }
+.builder-chat__brief-collapse svg { width: 15px; height: 15px; }
+
+.builder-chat__brief-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .builder-chat__mode-tabs {
@@ -233,7 +277,11 @@
   display: grid;
   grid-template-rows: minmax(0, 1fr);
   grid-template-columns: minmax(0, 1fr) 215px;
+  transition: grid-template-columns .18s ease;
 }
+
+.builder-chat__body.is-notes-closed { grid-template-columns: minmax(0, 1fr); }
+.builder-chat__body.is-notes-closed .builder-chat__conversation { border-right: 0; }
 
 .builder-chat__conversation {
   min-width: 0;
@@ -871,6 +919,8 @@
   background: #f8f7f1;
 }
 
+.builder-chat__brief[hidden] { display: none; }
+
 .builder-chat__brief-scroll {
   min-height: 0;
   flex: 1;
@@ -1504,9 +1554,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .builder-chat__body,
   .builder-chat__skeleton,
   .builder-chat__thinking i,
-  .builder-chat__composer-foot .is-spinning { animation: none; }
+  .builder-chat__composer-foot .is-spinning {
+    animation: none;
+    transition: none;
+  }
 }
 
 .builder-chat__session-title {

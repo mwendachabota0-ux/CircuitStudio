@@ -1,5 +1,10 @@
 .notes-preview--collapsible .builder-chat__body {
-  transition: none;
+  transition: grid-template-columns 180ms ease;
+}
+
+.notes-preview--collapsible .builder-chat__mode-row {
+  justify-content: space-between;
+  gap: 10px;
 }
 
 .notes-preview--collapsible .builder-chat__body.is-notes-closed {
@@ -26,16 +31,18 @@
   align-items: center;
   justify-content: center;
   border: 1px solid #dedbd1;
+  border-radius: 6px;
   background: #fffefa;
   color: #46645a;
   cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
 }
 
 .notes-preview--collapsible .notes-preview__panel-toggle {
-  width: 25px;
-  height: 25px;
+  width: 28px;
+  height: 28px;
   flex: none;
-  border-radius: 6px;
+  padding: 0;
 }
 
 .notes-preview--collapsible .notes-preview__panel-toggle:hover,
@@ -46,15 +53,10 @@
 }
 
 .notes-preview--collapsible .notes-preview__reopen {
-  position: absolute;
-  z-index: 2;
-  top: 10px;
-  right: 10px;
-  min-height: 31px;
+  min-height: 29px;
+  flex: none;
   gap: 5px;
-  padding: 0 9px;
-  border-radius: 7px;
-  box-shadow: 0 2px 7px rgba(41, 51, 46, .08);
+  padding: 4px 9px;
   color: #176b55;
   font: 600 9px/1 var(--app-font-sans);
 }
@@ -67,10 +69,24 @@
   align-items: center;
 }
 
+.notes-preview--collapsible .notes-preview__panel-toggle:focus-visible,
+.notes-preview--collapsible .notes-preview__reopen:focus-visible {
+  outline: 2px solid #4b9278;
+  outline-offset: 2px;
+}
+
 .notes-preview--collapsible button:focus-visible,
 .notes-preview--collapsible textarea:focus-visible {
   outline: 2px solid #4b9278;
   outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notes-preview--collapsible .builder-chat__body,
+  .notes-preview--collapsible .notes-preview__panel-toggle,
+  .notes-preview--collapsible .notes-preview__reopen {
+    transition: none;
+  }
 }
 
 @media (max-width: 560px) {
@@ -84,7 +100,7 @@
   }
 
   .notes-preview--collapsible .notes-preview__reopen {
-    top: 9px;
-    right: 9px;
+    padding-right: 7px;
+    padding-left: 7px;
   }
 }

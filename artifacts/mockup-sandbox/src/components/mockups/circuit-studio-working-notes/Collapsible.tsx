@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Check, CircuitBoard, ChevronLeft, ChevronRight, Send } from 'lucide-react';
 import './_group.css';
 import './Collapsible.css';
@@ -26,14 +26,38 @@ function BriefList({ title, items }: { title: string; items: string[] }) {
   );
 }
 
-export function Collapsible() {
+export function WorkingNotesPreview({ initiallyOpen = true }: { initiallyOpen?: boolean }) {
   const [brief, setBrief] = useState(initialBrief);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(initialBrief);
-  const [notesOpen, setNotesOpen] = useState(true);
+  const [notesOpen, setNotesOpen] = useState(initiallyOpen);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const reopenButtonRef = useRef<HTMLButtonElement>(null);
+  const focusTargetRef = useRef<'close' | 'reopen' | null>(null);
   const hasBrief = Boolean(
     brief.goal || brief.requirements.length || brief.assumptions.length || brief.openQuestions.length,
   );
+
+  useEffect(() => {
+    const focusTarget = focusTargetRef.current;
+    if (!focusTarget) return;
+    focusTargetRef.current = null;
+    const animationFrame = window.requestAnimationFrame(() => {
+      if (focusTarget === 'close') closeButtonRef.current?.focus();
+      else reopenButtonRef.current?.focus();
+    });
+    return () => window.cancelAnimationFrame(animationFrame);
+  }, [notesOpen]);
+
+  const collapseNotes = () => {
+    focusTargetRef.current = 'reopen';
+    setNotesOpen(false);
+  };
+
+  const reopenNotes = () => {
+    focusTargetRef.current = 'close';
+    setNotesOpen(true);
+  };
 
   const beginEdit = () => {
     setDraft({
@@ -76,6 +100,20 @@ export function Collapsible() {
             <button type="button" className="is-active">Chat</button>
             <button type="button">Build</button>
           </div>
+          {!notesOpen && (
+            <button
+              ref={reopenButtonRef}
+              className="notes-preview__reopen"
+              type="button"
+              aria-label="Show Working Notes"
+              aria-controls="collapsible-working-notes"
+              aria-expanded={notesOpen}
+              onClick={reopenNotes}
+            >
+              <ChevronLeft size={14} aria-hidden="true" />
+              <span>Working Notes</span>
+            </button>
+          )}
         </div>
 
         <div className={`builder-chat__body${notesOpen ? '' : ' is-notes-closed'}`}>
@@ -106,7 +144,7 @@ export function Collapsible() {
           <aside
             id="collapsible-working-notes"
             className="builder-chat__brief"
-            aria-label="Design brief"
+            aria-label="Working Notes"
             data-testid="panel-builder-brief"
             hidden={!notesOpen}
           >
@@ -120,12 +158,14 @@ export function Collapsible() {
                   ? <button className="builder-chat__text-link" type="button" onClick={() => setEditing(false)}>Cancel</button>
                   : <button className="builder-chat__text-link" type="button" onClick={beginEdit}>{hasBrief ? 'Edit' : 'Add notes'}</button>}
                 <button
+                  ref={closeButtonRef}
                   className="notes-preview__panel-toggle"
                   type="button"
-                  aria-label="Collapse working notes"
+                  aria-label="Collapse Working Notes"
+                  title="Collapse Working Notes"
                   aria-controls="collapsible-working-notes"
                   aria-expanded={notesOpen}
-                  onClick={() => setNotesOpen(false)}
+                  onClick={collapseNotes}
                 >
                   <ChevronRight size={15} aria-hidden="true" />
                 </button>
@@ -162,21 +202,12 @@ export function Collapsible() {
               <p>Available on any device you sign in to</p>
             </div>
           </aside>
-          {!notesOpen && (
-            <button
-              className="notes-preview__reopen"
-              type="button"
-              aria-label="Show working notes"
-              aria-controls="collapsible-working-notes"
-              aria-expanded={notesOpen}
-              onClick={() => setNotesOpen(true)}
-            >
-              <ChevronLeft size={14} aria-hidden="true" />
-              <span>Notes</span>
-            </button>
-          )}
         </div>
       </section>
     </main>
   );
+}
+
+export function Collapsible() {
+  return <WorkingNotesPreview />;
 }

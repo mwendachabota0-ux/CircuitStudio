@@ -108,6 +108,8 @@ import {
   CheckCircle2,
   Copy,
   Brain,
+  ChevronLeft,
+  ChevronRight,
   Maximize2,
   History,
   Library,
@@ -1189,12 +1191,39 @@ export function CircuitBuilderChat({
   const [briefRequirementsDraft, setBriefRequirementsDraft] = useState('');
   const [briefAssumptionsDraft, setBriefAssumptionsDraft] = useState('');
   const [briefOpenQuestionsDraft, setBriefOpenQuestionsDraft] = useState('');
+  const [workingNotesOpen, setWorkingNotesOpen] = useState(true);
+  const workingNotesCollapseButtonRef = useRef<HTMLButtonElement>(null);
+  const workingNotesReopenButtonRef = useRef<HTMLButtonElement>(null);
+  const workingNotesFocusTargetRef = useRef<'collapse' | 'reopen' | null>(null);
   const [requestCycleActive, setRequestCycleActive] = useState(false);
   const [isStoppingWork, setIsStoppingWork] = useState(false);
   const [externalFixFeedback, setExternalFixFeedback] = useState('');
   const [externalFixValidationPending, setExternalFixValidationPending] = useState(false);
   const [repairStopAvailable, setRepairStopAvailable] = useState(false);
   const [repairStopRequested, setRepairStopRequested] = useState(false);
+  useEffect(() => {
+    const focusTarget = workingNotesFocusTargetRef.current;
+    if (!focusTarget) return;
+    workingNotesFocusTargetRef.current = null;
+    const animationFrame = window.requestAnimationFrame(() => {
+      if (focusTarget === 'collapse') {
+        workingNotesCollapseButtonRef.current?.focus();
+      } else {
+        workingNotesReopenButtonRef.current?.focus();
+      }
+    });
+    return () => window.cancelAnimationFrame(animationFrame);
+  }, [workingNotesOpen]);
+
+  const collapseWorkingNotes = () => {
+    workingNotesFocusTargetRef.current = 'reopen';
+    setWorkingNotesOpen(false);
+  };
+  const reopenWorkingNotes = () => {
+    workingNotesFocusTargetRef.current = 'collapse';
+    setWorkingNotesOpen(true);
+  };
+
   const repairState = saved.repair;
   const proposal = repairState.proposal ?? null;
   const hasFreshCircuitDrawReport = Boolean(
@@ -3790,6 +3819,22 @@ export function CircuitBuilderChat({
             <Wrench aria-hidden="true" /> Build
           </button>
         </div>
+        {!workingNotesOpen && (
+          <button
+            ref={workingNotesReopenButtonRef}
+            className="builder-chat__notes-reopen"
+            type="button"
+            aria-label="Show Working Notes"
+            title="Show Working Notes"
+            aria-controls="builder-working-notes"
+            aria-expanded={workingNotesOpen}
+            onClick={reopenWorkingNotes}
+            data-testid="button-show-working-notes"
+          >
+            <ChevronLeft aria-hidden="true" />
+            <span>Working Notes</span>
+          </button>
+        )}
         <p className="builder-chat__sr-only" role="status" aria-live="polite" data-testid="status-builder-mode">{mode === 'chat' ? 'Clarify the idea, no edits proposed' : 'Shape an editable draft for review'}</p>
       </div>
       {playgroundBuildError && (
@@ -3834,7 +3879,7 @@ export function CircuitBuilderChat({
           </div>
         </div>
       )}
-      <div className="builder-chat__body">
+      <div className={`builder-chat__body${workingNotesOpen ? '' : ' is-notes-closed'}`}>
         <div className="builder-chat__conversation">
           <div ref={threadRef} className="builder-chat__thread" role="log" aria-live="polite" aria-label="Conversation" data-testid="list-builder-messages">
             {visibleMessages.map((message, index) => {
@@ -3933,19 +3978,19 @@ export function CircuitBuilderChat({
               <div className="builder-chat__thinking" role="status" data-testid="status-builder-loading">
                 <span className="builder-chat__thinking-mark"><Sparkles aria-hidden="true" /></span>
                 <span><i /><i /><i /></span>
-                <small>{playgroundBuildPending
-                  ? import.meta.env.DEV
-                    ? 'Asking Playground Gemini for a CircuitSpec'
-                    : 'Preparing your circuit'
-                  : retryAttempt > 0
-                  ? import.meta.env.DEV
-                    ? retryKind === 'format'
-                      ? `Fixing response format · retry ${retryAttempt} of ${MAX_AUTO_RETRIES}`
-                      : retryKind === 'repair'
-                        ? `Preparing proposal · retry ${retryAttempt} of ${MAX_AUTO_RETRIES}`
-                        : `Automatic retry ${retryAttempt} of ${MAX_AUTO_RETRIES}`
-                    : 'Trying again…'
-                  : mode === 'build' ? 'Working through a draft' : 'Thinking it through'}</small>
+                {!(playgroundBuildPending && import.meta.env.DEV) && (
+                  <small>{playgroundBuildPending
+                    ? 'Preparing your circuit'
+                    : retryAttempt > 0
+                    ? import.meta.env.DEV
+                      ? retryKind === 'format'
+                        ? `Fixing response format · retry ${retryAttempt} of ${MAX_AUTO_RETRIES}`
+                        : retryKind === 'repair'
+                          ? `Preparing proposal · retry ${retryAttempt} of ${MAX_AUTO_RETRIES}`
+                          : `Automatic retry ${retryAttempt} of ${MAX_AUTO_RETRIES}`
+                      : 'Trying again…'
+                    : mode === 'build' ? 'Working through a draft' : 'Thinking it through'}</small>
+                )}
                 {repairStopAvailable && (
                   <button
                     type="button"
@@ -4571,12 +4616,33 @@ export function CircuitBuilderChat({
           />
         </div>
 
-        <aside className="builder-chat__brief" aria-label="Design brief" data-testid="panel-builder-brief">
+        <aside
+          id="builder-working-notes"
+          className="builder-chat__brief"
+          aria-label="Working Notes"
+          data-testid="panel-builder-brief"
+          hidden={!workingNotesOpen}
+        >
           <div className="builder-chat__brief-heading">
             <div><p className="builder-chat__eyebrow">Working notes</p><h3>Design brief</h3></div>
-            {briefEditing
-              ? <button className="builder-chat__text-link" type="button" onClick={() => setBriefEditing(false)} data-testid="button-cancel-edit-brief">Cancel</button>
-              : <button className="builder-chat__text-link" type="button" onClick={editBrief} data-testid="button-edit-brief">{hasBrief ? 'Edit' : 'Add notes'}</button>}
+            <div className="builder-chat__brief-actions">
+              {briefEditing
+                ? <button className="builder-chat__text-link" type="button" onClick={() => setBriefEditing(false)} data-testid="button-cancel-edit-brief">Cancel</button>
+                : <button className="builder-chat__text-link" type="button" onClick={editBrief} data-testid="button-edit-brief">{hasBrief ? 'Edit' : 'Add notes'}</button>}
+              <button
+                ref={workingNotesCollapseButtonRef}
+                className="builder-chat__brief-collapse"
+                type="button"
+                aria-label="Collapse Working Notes"
+                title="Collapse Working Notes"
+                aria-controls="builder-working-notes"
+                aria-expanded={workingNotesOpen}
+                onClick={collapseWorkingNotes}
+                data-testid="button-collapse-working-notes"
+              >
+                <ChevronRight aria-hidden="true" />
+              </button>
+            </div>
           </div>
           <div className="builder-chat__brief-scroll" data-testid="scroll-builder-brief">
             <p className="builder-chat__brief-help">Keep the goal, requirements, assumptions, and open questions together as you refine the circuit.</p>

@@ -15,9 +15,7 @@ import {
   executeCircuitDrawingTool,
   runGeminiToolLoop,
   toGeminiFunctionDeclarations,
-  type GeminiContent,
   type GeminiPart,
-  type GeminiToolCallOptions,
 } from "@workspace/circuit-ai-tools";
 import type { GenerateContentResponse } from "@google/genai";
 import { getAuth } from "@clerk/express";
@@ -30,13 +28,15 @@ import {
   getBuilderThinkingBudgets,
 } from "../lib/circuitBuilderGeneration";
 import {
-  buildCircuitBuildStepPrompt,
   CircuitBuildBreakdownUnavailableError,
-  createCircuitBuildBreakdown,
-  shouldBreakDownCircuitRequest,
-  splitCircuitBuildDescription,
-  type CircuitBuildBreakdown,
+  assessCircuitBuildWorkload,
 } from "../lib/circuitBuilderBreakdown";
+import {
+  CircuitBuildStageValidationError,
+  includeValidatedCircuitSpec,
+  runStagedCircuitBuild,
+  type CircuitBuildStepCompleter,
+} from "../lib/circuitBuilderStagedBuild";
 import {
   getDefaultKicadSymbolIds,
   shouldSearchKicadLibrary,
@@ -93,9 +93,6 @@ const builderLimiter = rateLimit({
   message: { error: "Please wait before sending another builder message." },
 });
 const CIRCUIT_DRAW_GEMINI_MODEL = "gemini-3.5-flash-lite";
-const PLAYGROUND_GEMINI_MAX_ROUNDS_PER_STAGE = 14;
-const PLAYGROUND_GEMINI_MAX_ROUNDS_PER_LONG_BUILD = 40;
-const PLAYGROUND_GEMINI_MAX_TOOL_CALLS_PER_LONG_BUILD = 48;
 const PLAYGROUND_CIRCUIT_SYSTEM_PROMPT = [
   "You are CircuitStudio's Gemini circuit builder.",
   "This request has been explicitly approved for Build. Use CircuitDraw tools to produce a complete CircuitSpec from the supplied circuit description.",
@@ -106,128 +103,56 @@ const PLAYGROUND_CIRCUIT_SYSTEM_PROMPT = [
   CIRCUIT_ENGINE_PROMPT,
 ].join("\n\n");
 
-class CircuitBuildStageValidationError extends Error {
-  constructor() {
-    super("The staged circuit did not pass final topology validation.");
-    this.name = "CircuitBuildStageValidationError";
-  }
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-type CircuitToolResultSummary = {
-  name: string;
-  arguments: unknown;
-  result: unknown;
-};
-
-function getSuccessfulMaterializedSpec(
-  toolResults: CircuitToolResultSummary[],
-): Record<string, unknown> | undefined {
-  for (let index = toolResults.length - 1; index >= 0; index -= 1) {
-    const toolResult = toolResults[index];
-    if (
-      toolResult.name !== "materialize_circuit_topology" ||
-      !isRecord(toolResult.result) ||
-      toolResult.result.ok !== true ||
-      !isRecord(toolResult.result.spec) ||
-      !Array.isArray(toolResult.result.spec.elements)
-    ) {
-      continue;
-    }
-    return toolResult.result.spec;
-  }
-  return undefined;
-}
-
-function getTopologyValidatedSpec(
-  toolResults: CircuitToolResultSummary[],
-): Record<string, unknown> | undefined {
-  const latestValidation = [...toolResults]
-    .reverse()
-    .find((toolResult) => toolResult.name === "validate_circuit_spec");
-  if (
-    !latestValidation ||
-    !isRecord(latestValidation.result) ||
-    latestValidation.result.ok !== true ||
-    latestValidation.result.topologyChecked !== true ||
-    latestValidation.result.topologyMatches !== true ||
-    !isRecord(latestValidation.arguments) ||
-    !isRecord(latestValidation.arguments.spec) ||
-    !Array.isArray(latestValidation.arguments.spec.elements)
-  ) {
-    return undefined;
-  }
-  return latestValidation.arguments.spec;
-}
-
-function buildTopologyRepairPrompt(
-  toolResults: CircuitToolResultSummary[],
-): string {
-  const latestValidation = [...toolResults]
-    .reverse()
-    .find((toolResult) => toolResult.name === "validate_circuit_spec");
-  const result = isRecord(latestValidation?.result)
-    ? latestValidation.result
-    : undefined;
-  const findings = [
-    ...(Array.isArray(result?.errors) ? result.errors : []),
-    ...(Array.isArray(result?.topologyErrors) ? result.topologyErrors : []),
-  ]
-    .filter((finding): finding is string => typeof finding === "string")
-    .map((finding) => finding.slice(0, 500))
-    .slice(0, 12);
-
-  return [
-    "Circuit Studio has not accepted this phase because the latest final topology validation did not pass. Do not provide a completion message yet.",
-    "Continue from the complete current CircuitSpec and the user's original requirements. Repair the reported findings, rematerialize the circuit if its connections change, then call validate_circuit_spec again with expectedTopology derived from the user's request.",
-    "Only finish this phase after the latest validate_circuit_spec result has ok:true, topologyChecked:true, and topologyMatches:true. Do not claim completion if validation still fails.",
-    findings.length > 0
-      ? `Latest validation findings:\n- ${findings.join("\n- ")}`
-      : "No detailed findings were returned by the latest validation. Inspect the current spec and call validate_circuit_spec with the complete expected topology.",
-  ].join("\n\n");
-}
-
-function parseCircuitSpecBlock(reply: string): {
-  start: number;
-  end: number;
-  spec: Record<string, unknown>;
-} | undefined {
-  const fencedBlocks = /```(?:json)?\s*([\s\S]*?)```/gi;
-  let match: RegExpExecArray | null;
-  while ((match = fencedBlocks.exec(reply)) !== null) {
-    try {
-      const parsed: unknown = JSON.parse(match[1]);
-      if (
-        isRecord(parsed) &&
-        Array.isArray(parsed.elements) &&
-        typeof parsed.title === "string"
-      ) {
-        return {
-          start: match.index,
-          end: match.index + match[0].length,
-          spec: parsed,
-        };
-      }
-    } catch {
-      // Ignore non-JSON code blocks and keep looking for a complete CircuitSpec.
-    }
-  }
-  return undefined;
-}
-
-function includeValidatedCircuitSpec(
-  reply: string,
-  spec: Record<string, unknown>,
-): string {
-  const code = `\`\`\`json\n${JSON.stringify(spec, null, 2)}\n\`\`\``;
-  const existing = parseCircuitSpecBlock(reply);
-  if (!existing) {
-    return `${reply.trim()}\n\n${code}`.trim();
-  }
-  return `${reply.slice(0, existing.start)}${code}${reply.slice(existing.end)}`.trim();
+function createCircuitBuildStepCompleter(
+  userId: string,
+  signal: AbortSignal,
+  onKeyFallback?: (failedKeyNumber: number, nextKeyNumber: number) => void,
+): CircuitBuildStepCompleter {
+  return async (contents, toolOptions) => {
+    const maxOutputTokens = toolOptions.maxOutputTokens ?? 4096;
+    const response = await generateWithAccountUsage(
+      userId,
+      {
+        inputText: `${PLAYGROUND_CIRCUIT_SYSTEM_PROMPT}\n\n${JSON.stringify(contents)}\n\n${JSON.stringify(toolOptions.tools)}`,
+        maxOutputTokens,
+        signal,
+        ...(onKeyFallback ? { onKeyFallback } : {}),
+      },
+      (client) =>
+        client.models.generateContent({
+          model: CIRCUIT_DRAW_GEMINI_MODEL,
+          contents: contents as unknown as Parameters<
+            typeof client.models.generateContent
+          >[0]["contents"],
+          config: {
+            systemInstruction: PLAYGROUND_CIRCUIT_SYSTEM_PROMPT,
+            maxOutputTokens,
+            temperature: 0.2,
+            abortSignal: signal,
+            tools: [{
+              functionDeclarations: toolOptions.tools.map(
+                ({ name, description, parameters }) => ({
+                  name,
+                  description,
+                  parameters,
+                }),
+              ),
+            }] as never,
+            toolConfig: {
+              functionCallingConfig: {
+                mode: toolOptions.functionCallingMode,
+                ...(toolOptions.allowedFunctionNames
+                  ? { allowedFunctionNames: toolOptions.allowedFunctionNames }
+                  : {}),
+              },
+            } as never,
+          },
+        }),
+    );
+    return {
+      parts: (response.candidates?.[0]?.content?.parts ?? []) as unknown as GeminiPart[],
+    };
+  };
 }
 
 const builderInstructions = `You are Circuit Studio's conversational circuit-building assistant. Help the user clarify a circuit idea and turn it into a proposed editable schematic. Be concise and collaborative; teach only when it helps the user make a decision. Keep user-facing answers to one or two short sentences unless the user asks for detail. Include only the final relevant result, a necessary question, or an action the user needs to take. Do not narrate internal planning, component layout, tool calls, structural validation, topology matching, repairs, retries, or implementation details; keep those in internal context. Never claim electrical correctness or safety.
@@ -594,6 +519,61 @@ router.post(
     ]
       .filter(Boolean)
       .join("\n\n");
+    const workloadDescription = [
+      `Circuit build description:\n${parsed.data.message.trim()}`,
+      `Current design brief:\n${JSON.stringify(brief)}`,
+      conversation ? `Relevant conversation history:\n${conversation}` : "",
+      conversationSummary
+        ? `Private carry-over context (background only; not new requirements):\n${conversationSummary}`
+        : "",
+      parsed.data.visionFeedback
+        ? formatCircuitBuilderVisionFeedback(parsed.data.visionFeedback)
+        : "",
+      `Current CircuitSpec to edit:\n${JSON.stringify(withoutKicadGeometry(currentSpec))}`,
+    ]
+      .filter(Boolean)
+      .join("\n\n");
+    const workload = parsed.data.mode === "build"
+      ? assessCircuitBuildWorkload(workloadDescription)
+      : undefined;
+    if (
+      workload?.shouldStage &&
+      isMainsChargerBuildRequest(workloadDescription)
+    ) {
+      res.json({
+        nextMode: "chat",
+        answer: "A phone charger wired directly to household mains is a hazardous, safety-critical design. Circuit Studio will not generate mains-side or switch-mode charger circuitry. A safer route is to use a certified, isolated commercial 5 V adapter as a sealed power source, then work only on a low-voltage output-side schematic. That drawing is still educational and is not a complete or certified charger.",
+        brief,
+        conversationSummary,
+        suggestedActions: [
+          {
+            label: "Draft the low-voltage output side",
+            prompt: "Create an educational schematic for only the low-voltage 5 V output side, powered by an external certified isolated adapter. Do not include any input power-conversion circuitry. Ask whether the output connector should be USB-A or USB-C before choosing connector pins.",
+          },
+          {
+            label: "Explain the adapter approach",
+            prompt: "Explain at a high level how a certified isolated 5 V adapter changes the scope of a phone-charger project, and what the low-voltage output schematic still needs to specify.",
+          },
+        ],
+      });
+      return;
+    }
+    if (workload) {
+      req.log.info(
+        {
+          score: workload.score,
+          reasons: workload.reasons,
+          requestCharacters: workload.requestCharacters,
+          requirementSignals: workload.requirementSignals,
+          subsystemCount: workload.subsystemCount,
+          constraintSignals: workload.constraintSignals,
+          dependencySignals: workload.dependencySignals,
+          currentSpecElements: workload.currentSpecElements,
+          staged: workload.shouldStage,
+        },
+        "Circuit build workload assessed",
+      );
+    }
     if (abortController.signal.aborted) return;
     let failureStage = "model_generation";
     let outputLength = 0;
@@ -608,6 +588,94 @@ router.post(
     }> = [];
     let lastUsedKeyNumber: number | undefined;
     try {
+      if (workload?.shouldStage) {
+        failureStage = "groq_breakdown";
+        const staged = await runStagedCircuitBuild({
+          description: workloadDescription,
+          signal: abortController.signal,
+          phaseContextText: [
+            savedMemoryContext,
+            studioComponentResearchContext
+              ? `Studio component library references:\n${studioComponentResearchContext}`
+              : "",
+            kicadDefinitions,
+          ].filter(Boolean).join("\n\n"),
+          complete: createCircuitBuildStepCompleter(
+            userId!,
+            abortController.signal,
+            (failedKeyNumber, nextKeyNumber) => {
+              req.log.info(
+                { failedKeyNumber, nextKeyNumber },
+                "Gemini key failed; trying the next configured key",
+              );
+            },
+          ),
+        });
+        if (abortController.signal.aborted) return;
+        req.log.info(
+          {
+            complexityScore: workload.score,
+            reasons: workload.reasons,
+            stepCount: staged.plan.steps.length,
+            plannerKeyNumber: staged.plannerKeyNumber,
+            rounds: staged.rounds,
+            toolCalls: staged.toolCalls,
+          },
+          staged.spec
+            ? "Complex circuit build completed in validated stages"
+            : "Complex circuit build needs clarification",
+        );
+        outputLength = staged.reply.length;
+        const stagedResponse = staged.spec
+          ? {
+            nextMode: "build" as const,
+            answer: "I prepared a staged draft for your review.",
+            brief,
+            conversationSummary,
+            proposal: {
+              summary: staged.plan.summary.trim().slice(0, 500) ||
+                "Phased circuit draft",
+              spec: staged.spec,
+            },
+            memoryUpdates: [],
+            memoryRemovals: [],
+          }
+          : {
+            nextMode: "chat" as const,
+            answer: staged.reply.trim().slice(0, 3000) ||
+              "I need one more detail before building this circuit.",
+            brief,
+            conversationSummary,
+            memoryUpdates: [],
+            memoryRemovals: [],
+          };
+        failureStage = "validate_response_schema";
+        const validatedResult = ChatWithCircuitBuilderResponse.parse(
+          normalizeCircuitBuilderResponse(
+            stagedResponse,
+            brief,
+            conversationSummary,
+          ),
+        );
+        const result = enforceBuildPermission(
+          validatedResult,
+          parsed.data.mode,
+          history,
+          parsed.data.message,
+        );
+        if (abortController.signal.aborted) return;
+        if (result.proposal) {
+          failureStage = "validate_circuit_spec";
+          result.proposal.spec = await hydrateKicadSymbols(
+            parseUsableCircuit(result.proposal.spec),
+          );
+        }
+        if (abortController.signal.aborted) return;
+        if (result.nextMode !== "build") delete result.proposal;
+        res.json(result);
+        return;
+      }
+
       const generation = await generateWithThinkingBudgetFallback({
         budgets: getBuilderThinkingBudgets(parsed.data.responseFormatRetry ?? false),
         generate: async (thinkingBudget, continuation) => {
@@ -720,6 +788,49 @@ router.post(
       res.json(result);
     } catch (error) {
       if (abortController.signal.aborted) return;
+      if (error instanceof CircuitBuildBreakdownUnavailableError) {
+        req.log.warn(
+          {
+            failureStage: "groq_breakdown",
+            complexityScore: workload?.score,
+            reasons: workload?.reasons,
+            requestCharacters: workload?.requestCharacters,
+          },
+          "Complex circuit build could not be organized",
+        );
+        res.setHeader("X-Circuit-AI-Retryable", "true");
+        res.status(503).json({
+          error:
+            "Circuit Studio could not organize this complex build request right now. Your request is still saved; try again shortly.",
+        });
+        return;
+      }
+      if (error instanceof CircuitBuildStageValidationError) {
+        req.log.warn(
+          { complexityScore: workload?.score, reasons: workload?.reasons },
+          "Complex circuit build did not pass final topology validation",
+        );
+        res.status(422).json({
+          error:
+            "The staged circuit did not pass final topology validation. Your request is still saved; try again or split out one feature.",
+        });
+        return;
+      }
+      if (error instanceof GeminiCircuitToolLimitError) {
+        req.log.warn(
+          {
+            limitKind: error.limitKind,
+            limit: error.limit,
+            complexityScore: workload?.score,
+          },
+          "Complex circuit build reached its tool-loop safety limit",
+        );
+        res.status(422).json({
+          error:
+            "Gemini reached the safety limit on one stage of this complex request. Your build is still saved; try separating one major circuit feature.",
+        });
+        return;
+      }
       if (error instanceof CircuitAiError) {
         if (error.statusCode >= 500) {
           req.log.error(
@@ -797,221 +908,85 @@ router.post(
       return;
     }
 
-    let usedBreakdown = false;
+    const workload = assessCircuitBuildWorkload(description);
+    const usedBreakdown = workload.shouldStage;
+    req.log.info(
+      {
+        score: workload.score,
+        reasons: workload.reasons,
+        requestCharacters: workload.requestCharacters,
+        requirementSignals: workload.requirementSignals,
+        subsystemCount: workload.subsystemCount,
+        constraintSignals: workload.constraintSignals,
+        dependencySignals: workload.dependencySignals,
+        currentSpecElements: workload.currentSpecElements,
+        staged: workload.shouldStage,
+      },
+      "Circuit build workload assessed",
+    );
     try {
-      const descriptionParts = splitCircuitBuildDescription(description);
-      let breakdown: CircuitBuildBreakdown | undefined;
-      if (shouldBreakDownCircuitRequest(description)) {
-        usedBreakdown = true;
-        const planned = await createCircuitBuildBreakdown(
+      const complete = createCircuitBuildStepCompleter(
+        userId!,
+        abortController.signal,
+      );
+      if (workload.shouldStage) {
+        const staged = await runStagedCircuitBuild({
           description,
-          abortController.signal,
-        );
-        breakdown = planned.plan;
-        req.log.info(
-          {
-            requestCharacters: descriptionParts.planningText.length,
-            stepCount: breakdown.steps.length,
-            plannerKeyNumber: planned.plannerKeyNumber,
-          },
-          "Long circuit build request was organized into Gemini steps",
-        );
-      }
-
-      const complete = async (
-        contents: GeminiContent[],
-        options: GeminiToolCallOptions,
-      ): Promise<{ parts: GeminiPart[] }> => {
-        const maxOutputTokens = options.maxOutputTokens ?? 4096;
-        const response = await generateWithAccountUsage(
-          userId!,
-          {
-            inputText: `${PLAYGROUND_CIRCUIT_SYSTEM_PROMPT}\n\n${JSON.stringify(contents)}\n\n${JSON.stringify(options.tools)}`,
-            maxOutputTokens,
-            signal: abortController.signal,
-          },
-          (client) =>
-            client.models.generateContent({
-              model: CIRCUIT_DRAW_GEMINI_MODEL,
-              contents: contents as unknown as Parameters<
-                typeof client.models.generateContent
-              >[0]["contents"],
-              config: {
-                systemInstruction: PLAYGROUND_CIRCUIT_SYSTEM_PROMPT,
-                maxOutputTokens,
-                temperature: 0.2,
-                abortSignal: abortController.signal,
-                tools: [{
-                  functionDeclarations: options.tools.map(
-                    ({ name, description: toolDescription, parameters }) => ({
-                      name,
-                      description: toolDescription,
-                      parameters,
-                    }),
-                  ),
-                }] as never,
-                toolConfig: {
-                  functionCallingConfig: {
-                    mode: options.functionCallingMode,
-                    ...(options.allowedFunctionNames
-                      ? { allowedFunctionNames: options.allowedFunctionNames }
-                      : {}),
-                  },
-                } as never,
-              },
-            }),
-        );
-
-        return {
-          parts: (response.candidates?.[0]?.content?.parts ?? []) as unknown as GeminiPart[],
-        };
-      };
-
-      const tools = toGeminiFunctionDeclarations(CIRCUIT_DRAWING_TOOLS);
-      if (!breakdown) {
-        const generated = await runGeminiToolLoop({
-          contents: [{ role: "user", parts: [{ text: description }] }],
-          tools,
-          executeTool: executeCircuitDrawingTool,
+          signal: abortController.signal,
           complete,
         });
         if (abortController.signal.aborted) return;
+        req.log.info(
+          {
+            requestCharacters: workload.requestCharacters,
+            complexityScore: workload.score,
+            stepCount: staged.plan.steps.length,
+            plannerKeyNumber: staged.plannerKeyNumber,
+            rounds: staged.rounds,
+            toolCalls: staged.toolCalls,
+          },
+          staged.spec
+            ? "Staged Gemini circuit build completed"
+            : "Staged Gemini circuit build requested clarification",
+        );
+        const reply = staged.spec
+          ? includeValidatedCircuitSpec(staged.reply, staged.spec)
+          : staged.reply;
         res.json(
-          PlaygroundCircuitBuildResponseSchema.parse({ reply: generated.content }),
+          PlaygroundCircuitBuildResponseSchema.parse({ reply }),
         );
         return;
       }
 
-      let workingSpecText = descriptionParts.currentSpecText;
-      let totalRounds = 0;
-      let totalToolCalls = 0;
-      let finalReply = "";
-      let finalValidatedSpec: Record<string, unknown> | undefined;
-
-      for (let stepIndex = 0; stepIndex < breakdown.steps.length; stepIndex += 1) {
-        let phaseRounds = 0;
-        const phaseToolResults: CircuitToolResultSummary[] = [];
-        let contents: GeminiContent[] = [{
-            role: "user",
-            parts: [{
-              text: buildCircuitBuildStepPrompt(
-                breakdown,
-                stepIndex,
-                workingSpecText,
-              ),
-            }],
-          }];
-        let validatedSpec: Record<string, unknown> | undefined;
-
-        while (!validatedSpec) {
-          const remainingRounds =
-            PLAYGROUND_GEMINI_MAX_ROUNDS_PER_LONG_BUILD - totalRounds;
-          const remainingToolCalls =
-            PLAYGROUND_GEMINI_MAX_TOOL_CALLS_PER_LONG_BUILD - totalToolCalls;
-          const remainingPhaseRounds =
-            PLAYGROUND_GEMINI_MAX_ROUNDS_PER_STAGE - phaseRounds;
-          if (remainingRounds < 1) {
-            throw new GeminiCircuitToolLimitError(
-              "rounds",
-              PLAYGROUND_GEMINI_MAX_ROUNDS_PER_LONG_BUILD,
-            );
-          }
-          if (remainingToolCalls < 1) {
-            throw new GeminiCircuitToolLimitError(
-              "calls",
-              PLAYGROUND_GEMINI_MAX_TOOL_CALLS_PER_LONG_BUILD,
-            );
-          }
-          if (remainingPhaseRounds < 1) {
-            throw new GeminiCircuitToolLimitError(
-              "rounds",
-              PLAYGROUND_GEMINI_MAX_ROUNDS_PER_STAGE,
-            );
-          }
-
-          const generated = await runGeminiToolLoop({
-            contents,
-            tools,
-            executeTool: executeCircuitDrawingTool,
-            complete,
-            maxRounds: Math.min(remainingPhaseRounds, remainingRounds),
-            maxToolCalls: remainingToolCalls,
-          });
-          if (abortController.signal.aborted) return;
-
-          phaseRounds += generated.rounds;
-          totalRounds += generated.rounds;
-          totalToolCalls += generated.toolResults.length;
-          phaseToolResults.push(...generated.toolResults);
-          finalReply = generated.content;
-          validatedSpec = getTopologyValidatedSpec(phaseToolResults);
-          if (validatedSpec) break;
-
-          const materializedSpec = getSuccessfulMaterializedSpec(
-            phaseToolResults,
-          );
-          const hasValidationAttempt = phaseToolResults.some(
-            (result) => result.name === "validate_circuit_spec",
-          );
-          if (
-            !materializedSpec &&
-            !parseCircuitSpecBlock(finalReply) &&
-            !hasValidationAttempt
-          ) {
-            res.json(
-              PlaygroundCircuitBuildResponseSchema.parse({ reply: finalReply }),
-            );
-            return;
-          }
-
-          if (phaseRounds >= PLAYGROUND_GEMINI_MAX_ROUNDS_PER_STAGE) {
-            throw new GeminiCircuitToolLimitError(
-              "rounds",
-              PLAYGROUND_GEMINI_MAX_ROUNDS_PER_STAGE,
-            );
-          }
-
-          contents = [
-            ...generated.contents,
-            {
-              role: "user",
-              parts: [{ text: buildTopologyRepairPrompt(phaseToolResults) }],
-            },
-          ];
-        }
-
-        workingSpecText = JSON.stringify(validatedSpec, null, 2);
-        finalValidatedSpec = validatedSpec;
-      }
-
+      const tools = toGeminiFunctionDeclarations(CIRCUIT_DRAWING_TOOLS);
+      const generated = await runGeminiToolLoop({
+        contents: [{ role: "user", parts: [{ text: description }] }],
+        tools,
+        executeTool: executeCircuitDrawingTool,
+        complete,
+      });
       if (abortController.signal.aborted) return;
-      if (!finalValidatedSpec) {
-        throw new CircuitBuildStageValidationError();
-      }
-      req.log.info(
-        {
-          stepCount: breakdown.steps.length,
-          rounds: totalRounds,
-          toolCalls: totalToolCalls,
-        },
-        "Staged Gemini circuit build completed",
+      res.json(
+        PlaygroundCircuitBuildResponseSchema.parse({
+          reply: generated.content,
+        }),
       );
-      const reply = includeValidatedCircuitSpec(finalReply, finalValidatedSpec);
-      res.json(PlaygroundCircuitBuildResponseSchema.parse({ reply }));
     } catch (error) {
       if (abortController.signal.aborted) return;
       if (error instanceof CircuitBuildBreakdownUnavailableError) {
         req.log.warn(
           {
             failureStage: "groq_breakdown",
-            requestCharacters: splitCircuitBuildDescription(description)
-              .planningText.length,
+            complexityScore: workload.score,
+            reasons: workload.reasons,
+            requestCharacters: workload.requestCharacters,
           },
           "Long circuit build request could not be organized",
         );
+        res.setHeader("X-Circuit-AI-Retryable", "true");
         res.status(503).json({
           error:
-            "Circuit Studio could not organize this long build request right now. Your request is still saved; try again shortly.",
+            "Circuit Studio could not organize this complex build request right now. Your request is still saved; try again shortly.",
         });
         return;
       }
@@ -1068,7 +1043,7 @@ router.post(
         "Playground Gemini could not return a circuit response",
       );
       res.status(502).json({
-        error: "Playground Gemini could not return a CircuitSpec. Your build request is still saved.",
+        error: "Playground Gemini could not return a circuit response. Your build request is still saved.",
       });
     }
   },

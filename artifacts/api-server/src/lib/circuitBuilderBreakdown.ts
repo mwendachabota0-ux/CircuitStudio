@@ -28,6 +28,18 @@ export type CircuitBuildDescriptionParts = {
   currentSpecText?: string;
 };
 
+export type CircuitBuildWorkloadAssessment = {
+  shouldStage: boolean;
+  score: number;
+  requestCharacters: number;
+  requirementSignals: number;
+  subsystemCount: number;
+  constraintSignals: number;
+  dependencySignals: number;
+  currentSpecElements: number;
+  reasons: string[];
+};
+
 export class CircuitBuildBreakdownUnavailableError extends Error {
   constructor() {
     super("The long circuit request could not be organized.");
@@ -59,8 +71,96 @@ export function splitCircuitBuildDescription(
 }
 
 export function shouldBreakDownCircuitRequest(description: string): boolean {
-  return splitCircuitBuildDescription(description).planningText.length >=
-    CIRCUIT_BUILD_BREAKDOWN_THRESHOLD_CHARS;
+  return assessCircuitBuildWorkload(description).shouldStage;
+}
+
+export function assessCircuitBuildWorkload(
+  description: string,
+): CircuitBuildWorkloadAssessment {
+  const { planningText, currentSpecText } =
+    splitCircuitBuildDescription(description);
+  const normalizedText = planningText.toLowerCase();
+  const listItemCount = planningText
+    .split(/\r?\n/)
+    .filter((line) => /^\s*(?:[-*]|\d+[.)])\s+/.test(line)).length;
+  const sentenceCount = planningText
+    .split(/[.!?;]+/)
+    .filter((sentence) => sentence.trim().length >= 24).length;
+  const requirementSignals = Math.max(listItemCount, sentenceCount);
+  const subsystemPatterns = [
+    /\b(?:power|supply|battery|regulat(?:e|or|ion)|charger)\b/,
+    /\b(?:sensor|sensing|measure|detect|input)\b/,
+    /\b(?:control|controller|microcontroller|logic|timer|oscillator|feedback)\b/,
+    /\b(?:motor|relay|speaker|lamp|led|load|driver|actuator)\b/,
+    /\b(?:protect|protection|fuse|overcurrent|overvoltage|isolation)\b/,
+    /\b(?:wireless|bluetooth|wi-?fi|serial|i2c|spi|communication|display)\b/,
+  ];
+  const subsystemCount = subsystemPatterns.filter((pattern) =>
+    pattern.test(normalizedText)
+  ).length;
+  const constraintSignals = (
+    normalizedText.match(
+      /\b(?:must|only|without|unless|separate|isolated|preserve|exact|independent|exclude|avoid|do not|never)\b/g,
+    ) ?? []
+  ).length;
+  const dependencySignals = (
+    normalizedText.match(
+      /\b(?:before|after|when|while|until|depends on|only if|only when|so that|in sequence)\b/g,
+    ) ?? []
+  ).length;
+  let currentSpecElements = 0;
+  if (currentSpecText) {
+    try {
+      const parsed = JSON.parse(currentSpecText) as unknown;
+      if (
+        isRecord(parsed) &&
+        Array.isArray(parsed.elements)
+      ) currentSpecElements = parsed.elements.length;
+    } catch {
+      currentSpecElements = 0;
+    }
+  }
+
+  let score = 0;
+  const reasons: string[] = [];
+  const addSignal = (condition: boolean, points: number, reason: string) => {
+    if (!condition) return;
+    score += points;
+    reasons.push(reason);
+  };
+  addSignal(
+    planningText.length >= CIRCUIT_BUILD_BREAKDOWN_THRESHOLD_CHARS,
+    3,
+    "long_request",
+  );
+  addSignal(requirementSignals >= 6, 2, "many_requirements");
+  addSignal(requirementSignals >= 3 && requirementSignals < 6, 1, "several_requirements");
+  addSignal(subsystemCount >= 4, 2, "many_subsystems");
+  addSignal(subsystemCount >= 3 && subsystemCount < 4, 1, "multiple_subsystems");
+  addSignal(constraintSignals >= 5, 2, "many_constraints");
+  addSignal(constraintSignals >= 3 && constraintSignals < 5, 1, "several_constraints");
+  addSignal(dependencySignals >= 3, 2, "many_dependencies");
+  addSignal(dependencySignals >= 1 && dependencySignals < 3, 1, "dependent_requirements");
+  addSignal(currentSpecElements >= 24, 2, "large_existing_circuit");
+  addSignal(
+    currentSpecElements >= 12 && currentSpecElements < 24,
+    1,
+    "established_existing_circuit",
+  );
+
+  return {
+    shouldStage:
+      planningText.length >= CIRCUIT_BUILD_BREAKDOWN_THRESHOLD_CHARS ||
+      score >= 4,
+    score,
+    requestCharacters: planningText.length,
+    requirementSignals,
+    subsystemCount,
+    constraintSignals,
+    dependencySignals,
+    currentSpecElements,
+    reasons,
+  };
 }
 
 function parseResponseText(text: string): unknown {
@@ -154,6 +254,7 @@ export function buildCircuitBuildStepPrompt(
   plan: CircuitBuildBreakdown,
   stepIndex: number,
   currentSpecText?: string,
+  phaseContextText?: string,
 ): string {
   const step = plan.steps[stepIndex];
   if (!step) {
@@ -176,6 +277,9 @@ export function buildCircuitBuildStepPrompt(
     `Ordered phases:\n${steps}`,
     `Current phase: ${stepIndex + 1} of ${plan.steps.length} — ${step.title}`,
     `Phase instructions:\n${step.task}`,
+    phaseContextText?.trim()
+      ? `Verified design reference context (guidance only; not additional requirements):\n${phaseContextText.trim()}`
+      : "",
     currentSpecText
       ? `Current complete CircuitSpec to extend. Preserve unrelated parts, component identities, values, symbol sources, and connections:\n${currentSpecText}`
       : "No existing CircuitSpec was supplied. Create the first complete working draft for this phase.",
@@ -183,7 +287,9 @@ export function buildCircuitBuildStepPrompt(
       ? "This is the final phase. Recheck the complete resulting design against every listed user requirement and the complete intended topology. Use CircuitDraw validation before returning it."
       : "This phase must leave a complete renderable draft. Later phases will extend this exact CircuitSpec; do not implement their requirements early.",
     "If any listed requirement is unclear or the phases conflict, stop and ask one focused question instead of guessing. Do not claim electrical simulation or safety verification.",
-  ].join("\n\n");
+  ]
+    .filter(Boolean)
+    .join("\n\n");
 }
 
 function getConfiguredGroqKeys(): Array<{ keyNumber: number; apiKey: string }> {
@@ -244,9 +350,10 @@ export async function createCircuitBuildBreakdown(
               role: "system",
               content: [
                 "You are a planning helper for a circuit-building assistant.",
-                "Turn a long circuit request into a faithful, dependency-ordered plan for another model to execute in stages.",
+                "Turn a complex circuit request into a faithful, dependency-ordered plan for another model to execute in stages.",
                 "Do not design the circuit, choose unspecified values, change constraints, infer ratings, or decide electrical safety.",
                 "Extract every explicit requirement while preserving component and pin names, values, units, quantities, connections, exclusions, and requested output exactly. Group related constraints into concise, independently checkable requirements instead of making one ID for every incidental phrase. Assign stable IDs R1, R2, and so on.",
+                "When the request includes labelled conversation history or carry-over context, use it to resolve references but do not promote background notes into new requirements unless the user explicitly asked for them.",
                 "Assess workload by distinct subsystems, component groups, connection groups, dependencies, and validation effort. Choose only enough meaningful phases to keep the work doable: estimate tool work, keep each phase likely to fit within 10 Gemini tool rounds, and keep the full plan within 40 rounds and 48 tool calls. These are operational budgets, not a target phase count. Split major features that would exceed a stage budget; do not split trivial details or add filler phases.",
                 "Make phases cumulative over one evolving complete draft, with each phase covering one coherent subsystem or closely related group of parts and connections. Include dependencies before use, assign every requirement ID to each relevant phase, and put a full-circuit check against every requirement in the final phase. Give each phase a concrete implementation target and completion check.",
                 "If a critical detail is missing, preserve it as an explicit unresolved requirement; do not fill it with a guess.",

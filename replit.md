@@ -64,7 +64,7 @@ Circuit Studio helps makers and engineers draft a clear schematic before moving 
 ## Future ideas
 
 - Make staged proposal review editable before applying, including component repositioning, rotation, and wire rerouting.
-- Complex circuit build orchestration is deferred; see `docs/circuit-studio-complex-build-orchestration.md`. Groq already plans ordered Gemini phases for very long requests on one route, but this is not shared by every build path and does not yet persist resumable checkpoints.
+- Durable pause/resume checkpoints for complex circuit builds remain deferred; shared workload assessment and staged Groq-to-Gemini routing are implemented for both Build routes. See `docs/circuit-studio-complex-build-orchestration.md`.
 
 ## User preferences
 

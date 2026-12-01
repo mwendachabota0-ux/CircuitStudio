@@ -700,9 +700,27 @@ function getLegacyStandbyBuildWork(
   currentSpec: CircuitBuildChatInput['currentSpec'],
   brief: CircuitDesignBrief,
 ): StandbyBuildWork | null {
-  const approval = messages.at(-1);
-  if (approval?.role !== 'assistant' || approval.buildApprovalRequest !== true) return null;
-  for (let index = messages.length - 2; index >= 0; index--) {
+  let approvalIndex = -1;
+  for (let index = messages.length - 1; index >= 0; index--) {
+    const message = messages[index];
+    if (message.role === 'assistant' && message.buildApprovalRequest === true) {
+      approvalIndex = index;
+      break;
+    }
+  }
+  if (approvalIndex < 0) return null;
+
+  const messagesAfterApproval = messages.slice(approvalIndex + 1);
+  if (
+    messagesAfterApproval.some((message) =>
+      message.role === 'user' && isBuildApprovalDeclined(message.content)) ||
+    messagesAfterApproval.some((message) =>
+      message.role === 'assistant' && !!message.playgroundCircuitSpec)
+  ) {
+    return null;
+  }
+
+  for (let index = approvalIndex - 1; index >= 0; index--) {
     const message = messages[index];
     if (message.role !== 'user' || isShortBuildApprovalReply(message.content)) continue;
     return {
@@ -2560,14 +2578,10 @@ export function CircuitBuilderChat({
           !!response.proposal &&
           !!proposalInspection;
 
-        const previousMessage = saved.messages.at(-1);
-        const approvalWasPending =
-          previousMessage?.role === 'assistant' &&
-          previousMessage.buildApprovalRequest === true;
-        const preserveStandbyForApprovalReply =
-          approvalWasPending && isShortBuildApprovalReply(safeRequest.message);
+        const pendingStandbyBuildWork = saved.standbyBuildWork ??
+          getLegacyStandbyBuildWork(saved.messages, currentSpec, saved.brief);
         const declinedStandbyRequest =
-          approvalWasPending &&
+          !!pendingStandbyBuildWork &&
           isBuildApprovalDeclined(safeRequest.message);
         if (hasStagedRepair || !preserveRejectedProposal) {
           setRetryFeedback(null);
@@ -2596,20 +2610,19 @@ export function CircuitBuilderChat({
           conversationSummary: normalizeBuilderConversationSummary(
             response.conversationSummary ?? latestConversationSummary,
           ),
-          standbyBuildWork: response.buildApprovalRequested
-            ? preserveStandbyForApprovalReply
-              ? current.standbyBuildWork ??
-                getLegacyStandbyBuildWork(saved.messages, currentSpec, current.brief)
-              : {
+          standbyBuildWork: declinedStandbyRequest
+            ? null
+            : current.standbyBuildWork ??
+              pendingStandbyBuildWork ??
+              (response.buildApprovalRequested
+                ? {
                   request: normalizeCircuitBuildRequest({
                     ...safeRequest,
                     mode: 'build',
                     brief: nextBrief,
                   }),
                 }
-            : declinedStandbyRequest
-              ? null
-              : current.standbyBuildWork,
+                : null),
           messages: [
             ...current.messages,
             newMessage(

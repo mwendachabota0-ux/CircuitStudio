@@ -37,6 +37,7 @@ type CircuitBuilderComposerProps = {
   draft: string;
   onDraftChange: (value: string) => void;
   mode: ChatMode;
+  hasDesignBriefNotes: boolean;
   isWorking: boolean;
   isExternalRequestPending?: boolean;
   allowSendWhileWorking?: boolean;
@@ -60,6 +61,7 @@ const CircuitBuilderComposer = forwardRef<
   draft,
   onDraftChange,
   mode,
+  hasDesignBriefNotes,
   isWorking,
   isExternalRequestPending = false,
   allowSendWhileWorking = false,
@@ -80,6 +82,7 @@ const CircuitBuilderComposer = forwardRef<
     (!isWorking || allowSendWhileWorking) &&
     !isExternalRequestPending &&
     !isHistoryLoading &&
+    (mode !== 'build' || hasDesignBriefNotes) &&
     !hasProposal &&
     !briefEditing &&
     !hasUnappliedJsonEdits;
@@ -128,6 +131,8 @@ const CircuitBuilderComposer = forwardRef<
           : 'Draft a follow-up while Studio works'
         : briefEditing
           ? 'Save or cancel notes first'
+        : mode === 'build' && !hasDesignBriefNotes
+          ? 'Add a note to Working Notes to enable Build'
           : hasProposal
             ? 'Review or discard the proposal first'
             : hasUnappliedJsonEdits

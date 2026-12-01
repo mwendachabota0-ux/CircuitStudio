@@ -222,6 +222,15 @@ const emptyBrief = (): CircuitDesignBrief => ({
   openQuestions: [],
 });
 
+function hasDesignBriefNotes(brief: CircuitDesignBrief): boolean {
+  return [
+    brief.goal,
+    ...brief.requirements,
+    ...brief.assumptions,
+    ...brief.openQuestions,
+  ].some((note) => note.trim().length > 0);
+}
+
 const initialMessage: ThreadMessage = {
   id: 'welcome',
   role: 'assistant',
@@ -2817,6 +2826,7 @@ export function CircuitBuilderChat({
     const intent = getLocalBuilderModeIntent(normalizedContent);
     if (proposal && intent !== 'chat') return;
     const requestMode = intent === 'chat' ? 'chat' : mode;
+    if (requestMode === 'build' && !hasDesignBriefNotes(saved.brief)) return;
     if (intent === 'chat') setMode('chat');
     const conversationSummary = saved.conversationSummary ||
       buildInitialBuilderConversationSummary(saved.messages);
@@ -3252,6 +3262,7 @@ export function CircuitBuilderChat({
 
   const selectBuildMode = () => {
     if (
+      !hasDesignBriefNotes(saved.brief) ||
       !historyHydrated ||
       chatMutation.isPending ||
       requestCycleActive ||
@@ -3702,7 +3713,7 @@ export function CircuitBuilderChat({
     ['preview', 'visual-review'].includes(reviewSession.phase) &&
     (reviewSession.validation?.errors.length ?? 1) === 0,
   );
-  const hasBrief = Boolean(saved.brief.goal || saved.brief.requirements.length || saved.brief.assumptions.length || saved.brief.openQuestions.length);
+  const hasBrief = hasDesignBriefNotes(saved.brief);
   const retryHistorySync = () => {
     if (!historyQuery.isSuccess || !historyDeletionsQuery.isSuccess) {
       void historyQuery.refetch();
@@ -3909,10 +3920,25 @@ export function CircuitBuilderChat({
           <button type="button" role="tab" aria-selected={mode === 'chat'} className={mode === 'chat' ? 'is-active' : ''} onClick={() => setMode('chat')} disabled={!historyHydrated || chatMutation.isPending || requestCycleActive || playgroundBuildPending} data-testid="button-builder-mode-chat">
             <MessageCircle aria-hidden="true" /> Chat
           </button>
-          <button type="button" role="tab" aria-selected={mode === 'build'} className={mode === 'build' ? 'is-active' : ''} onClick={selectBuildMode} disabled={!historyHydrated || chatMutation.isPending || requestCycleActive || playgroundBuildPending} data-testid="button-builder-mode-build">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === 'build'}
+            className={mode === 'build' ? 'is-active' : ''}
+            onClick={selectBuildMode}
+            disabled={!hasBrief || !historyHydrated || chatMutation.isPending || requestCycleActive || playgroundBuildPending}
+            title={!hasBrief ? 'Add a note to the design brief to enable Build' : undefined}
+            aria-describedby={!hasBrief ? 'builder-build-disabled-reason' : undefined}
+            data-testid="button-builder-mode-build"
+          >
             <Wrench aria-hidden="true" /> Build
           </button>
         </div>
+        {!hasBrief && (
+          <span id="builder-build-disabled-reason" className="builder-chat__sr-only">
+            Add a note to Working Notes to enable Build.
+          </span>
+        )}
         {!workingNotesOpen && (
           <button
             ref={workingNotesReopenButtonRef}
@@ -4010,7 +4036,9 @@ export function CircuitBuilderChat({
                       type="button"
                       className="builder-chat__build-now"
                       onClick={selectBuildMode}
-                      disabled={!historyHydrated || chatMutation.isPending || requestCycleActive || playgroundBuildPending}
+                      disabled={!hasBrief || !historyHydrated || chatMutation.isPending || requestCycleActive || playgroundBuildPending}
+                      title={!hasBrief ? 'Add a note to the design brief to enable Build' : undefined}
+                      aria-describedby={!hasBrief ? 'builder-build-disabled-reason' : undefined}
                       data-testid={`button-build-now-message-${index}`}
                     >
                       <Wrench aria-hidden="true" />
@@ -4693,6 +4721,7 @@ export function CircuitBuilderChat({
             draft={composerDraft}
             onDraftChange={setComposerDraft}
             mode={mode}
+            hasDesignBriefNotes={hasBrief}
             isWorking={chatMutation.isPending || requestCycleActive}
             isExternalRequestPending={playgroundBuildPending}
             allowSendWhileWorking={false}

@@ -74,6 +74,7 @@ Circuit Studio helps makers and engineers draft a clear schematic before moving 
 
 - `/api/ai/usage` reads both AI usage tables. After importing the project or changing the DB schema, apply development changes with `pnpm --filter @workspace/db run push`; see `docs/ai-usage-503.md` for diagnosis and production-safe steps.
 - Restart `artifacts/api-server: API Server` after API source changes; its development workflow builds the server at startup.
+- For GitHub imports and `vite: not found` recovery, follow `docs/circuitstudio-github-import.md`; it validates the clone before cleanup, installs from the lockfile, and checks the web/API tools before startup.
 
 ## Pointers
 

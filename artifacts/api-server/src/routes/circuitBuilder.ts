@@ -144,23 +144,49 @@ function getSuccessfulMaterializedSpec(
 function getTopologyValidatedSpec(
   toolResults: CircuitToolResultSummary[],
 ): Record<string, unknown> | undefined {
-  for (let index = toolResults.length - 1; index >= 0; index -= 1) {
-    const toolResult = toolResults[index];
-    if (
-      toolResult.name !== "validate_circuit_spec" ||
-      !isRecord(toolResult.result) ||
-      toolResult.result.ok !== true ||
-      toolResult.result.topologyChecked !== true ||
-      toolResult.result.topologyMatches !== true ||
-      !isRecord(toolResult.arguments) ||
-      !isRecord(toolResult.arguments.spec) ||
-      !Array.isArray(toolResult.arguments.spec.elements)
-    ) {
-      continue;
-    }
-    return toolResult.arguments.spec;
+  const latestValidation = [...toolResults]
+    .reverse()
+    .find((toolResult) => toolResult.name === "validate_circuit_spec");
+  if (
+    !latestValidation ||
+    !isRecord(latestValidation.result) ||
+    latestValidation.result.ok !== true ||
+    latestValidation.result.topologyChecked !== true ||
+    latestValidation.result.topologyMatches !== true ||
+    !isRecord(latestValidation.arguments) ||
+    !isRecord(latestValidation.arguments.spec) ||
+    !Array.isArray(latestValidation.arguments.spec.elements)
+  ) {
+    return undefined;
   }
-  return undefined;
+  return latestValidation.arguments.spec;
+}
+
+function buildTopologyRepairPrompt(
+  toolResults: CircuitToolResultSummary[],
+): string {
+  const latestValidation = [...toolResults]
+    .reverse()
+    .find((toolResult) => toolResult.name === "validate_circuit_spec");
+  const result = isRecord(latestValidation?.result)
+    ? latestValidation.result
+    : undefined;
+  const findings = [
+    ...(Array.isArray(result?.errors) ? result.errors : []),
+    ...(Array.isArray(result?.topologyErrors) ? result.topologyErrors : []),
+  ]
+    .filter((finding): finding is string => typeof finding === "string")
+    .map((finding) => finding.slice(0, 500))
+    .slice(0, 12);
+
+  return [
+    "Circuit Studio has not accepted this phase because the latest final topology validation did not pass. Do not provide a completion message yet.",
+    "Continue from the complete current CircuitSpec and the user's original requirements. Repair the reported findings, rematerialize the circuit if its connections change, then call validate_circuit_spec again with expectedTopology derived from the user's request.",
+    "Only finish this phase after the latest validate_circuit_spec result has ok:true, topologyChecked:true, and topologyMatches:true. Do not claim completion if validation still fails.",
+    findings.length > 0
+      ? `Latest validation findings:\n- ${findings.join("\n- ")}`
+      : "No detailed findings were returned by the latest validation. Inspect the current spec and call validate_circuit_spec with the complete expected topology.",
+  ].join("\n\n");
 }
 
 function parseCircuitSpecBlock(reply: string): {
@@ -862,25 +888,9 @@ router.post(
       let finalValidatedSpec: Record<string, unknown> | undefined;
 
       for (let stepIndex = 0; stepIndex < breakdown.steps.length; stepIndex += 1) {
-        const remainingRounds =
-          PLAYGROUND_GEMINI_MAX_ROUNDS_PER_LONG_BUILD - totalRounds;
-        const remainingToolCalls =
-          PLAYGROUND_GEMINI_MAX_TOOL_CALLS_PER_LONG_BUILD - totalToolCalls;
-        if (remainingRounds < 1) {
-          throw new GeminiCircuitToolLimitError(
-            "rounds",
-            PLAYGROUND_GEMINI_MAX_ROUNDS_PER_LONG_BUILD,
-          );
-        }
-        if (remainingToolCalls < 1) {
-          throw new GeminiCircuitToolLimitError(
-            "calls",
-            PLAYGROUND_GEMINI_MAX_TOOL_CALLS_PER_LONG_BUILD,
-          );
-        }
-
-        const generated = await runGeminiToolLoop({
-          contents: [{
+        let phaseRounds = 0;
+        const phaseToolResults: CircuitToolResultSummary[] = [];
+        let contents: GeminiContent[] = [{
             role: "user",
             parts: [{
               text: buildCircuitBuildStepPrompt(
@@ -889,34 +899,84 @@ router.post(
                 workingSpecText,
               ),
             }],
-          }],
-          tools,
-          executeTool: executeCircuitDrawingTool,
-          complete,
-          maxRounds: Math.min(
-            PLAYGROUND_GEMINI_MAX_ROUNDS_PER_STAGE,
-            remainingRounds,
-          ),
-          maxToolCalls: remainingToolCalls,
-        });
-        if (abortController.signal.aborted) return;
+          }];
+        let validatedSpec: Record<string, unknown> | undefined;
 
-        totalRounds += generated.rounds;
-        totalToolCalls += generated.toolResults.length;
-        finalReply = generated.content;
-        const validatedSpec = getTopologyValidatedSpec(generated.toolResults);
-        const materializedSpec = getSuccessfulMaterializedSpec(
-          generated.toolResults,
-        );
+        while (!validatedSpec) {
+          const remainingRounds =
+            PLAYGROUND_GEMINI_MAX_ROUNDS_PER_LONG_BUILD - totalRounds;
+          const remainingToolCalls =
+            PLAYGROUND_GEMINI_MAX_TOOL_CALLS_PER_LONG_BUILD - totalToolCalls;
+          const remainingPhaseRounds =
+            PLAYGROUND_GEMINI_MAX_ROUNDS_PER_STAGE - phaseRounds;
+          if (remainingRounds < 1) {
+            throw new GeminiCircuitToolLimitError(
+              "rounds",
+              PLAYGROUND_GEMINI_MAX_ROUNDS_PER_LONG_BUILD,
+            );
+          }
+          if (remainingToolCalls < 1) {
+            throw new GeminiCircuitToolLimitError(
+              "calls",
+              PLAYGROUND_GEMINI_MAX_TOOL_CALLS_PER_LONG_BUILD,
+            );
+          }
+          if (remainingPhaseRounds < 1) {
+            throw new GeminiCircuitToolLimitError(
+              "rounds",
+              PLAYGROUND_GEMINI_MAX_ROUNDS_PER_STAGE,
+            );
+          }
 
-        if (!validatedSpec) {
-          if (!materializedSpec && !parseCircuitSpecBlock(finalReply)) {
+          const generated = await runGeminiToolLoop({
+            contents,
+            tools,
+            executeTool: executeCircuitDrawingTool,
+            complete,
+            maxRounds: Math.min(remainingPhaseRounds, remainingRounds),
+            maxToolCalls: remainingToolCalls,
+          });
+          if (abortController.signal.aborted) return;
+
+          phaseRounds += generated.rounds;
+          totalRounds += generated.rounds;
+          totalToolCalls += generated.toolResults.length;
+          phaseToolResults.push(...generated.toolResults);
+          finalReply = generated.content;
+          validatedSpec = getTopologyValidatedSpec(phaseToolResults);
+          if (validatedSpec) break;
+
+          const materializedSpec = getSuccessfulMaterializedSpec(
+            phaseToolResults,
+          );
+          const hasValidationAttempt = phaseToolResults.some(
+            (result) => result.name === "validate_circuit_spec",
+          );
+          if (
+            !materializedSpec &&
+            !parseCircuitSpecBlock(finalReply) &&
+            !hasValidationAttempt
+          ) {
             res.json(
               PlaygroundCircuitBuildResponseSchema.parse({ reply: finalReply }),
             );
             return;
           }
-          throw new CircuitBuildStageValidationError();
+
+          if (phaseRounds >= PLAYGROUND_GEMINI_MAX_ROUNDS_PER_STAGE) {
+            throw new GeminiCircuitToolLimitError(
+              "rounds",
+              PLAYGROUND_GEMINI_MAX_ROUNDS_PER_STAGE,
+            );
+          }
+
+          contents = [
+            ...generated.contents,
+            {
+              role: "user",
+              parts: [{ text: buildTopologyRepairPrompt(phaseToolResults) }],
+            },
+          ];
         }
 
         workingSpecText = JSON.stringify(validatedSpec, null, 2);

@@ -149,6 +149,8 @@ import {
 } from './circuit-builder-memory-dialog';
 
 type ChatMode = 'chat' | 'build';
+const BUILD_MODE_STANDBY_MESSAGE =
+  'I can create a schematic for the circuit you described.';
 type ThreadMessage = CircuitBuildChatMessage & {
   id: string;
   createdAt: number;
@@ -3863,6 +3865,20 @@ export function CircuitBuilderChat({
               <article className={`builder-chat__message is-${message.role}`} key={message.id} data-testid={`message-builder-${message.role}-${index}`}>
                 <span className="builder-chat__message-label">{message.role === 'assistant' ? 'Studio' : 'You'}</span>
                 {visibleMessageContent && <p>{visibleMessageContent}</p>}
+                {message.buildApprovalRequest && mode === 'chat' && (
+                  <div className="builder-chat__message-actions">
+                    <button
+                      type="button"
+                      className="builder-chat__build-now"
+                      onClick={selectBuildMode}
+                      disabled={!historyHydrated || chatMutation.isPending || requestCycleActive || playgroundBuildPending}
+                      data-testid={`button-build-now-message-${index}`}
+                    >
+                      <Wrench aria-hidden="true" />
+                      Build now
+                    </button>
+                  </div>
+                )}
                 {message.playgroundCircuitSpec && (
                   <section
                     className="builder-chat__playground-output"

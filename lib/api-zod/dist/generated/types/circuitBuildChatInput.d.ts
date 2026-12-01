@@ -19,6 +19,11 @@ export interface CircuitBuildChatInput {
     currentSpec: CircuitSpec;
     /** @maxItems 8 */
     history?: CircuitBuildChatMessage[];
+    /**
+       * Private carry-over context for the assistant; the client stores it with the session but never displays it.
+       * @maxLength 2200
+       */
+    conversationSummary?: string;
     brief?: CircuitDesignBrief;
     visionFeedback?: CircuitBuilderVisionFeedback;
 }

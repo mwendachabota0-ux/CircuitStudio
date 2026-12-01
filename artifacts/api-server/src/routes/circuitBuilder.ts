@@ -69,6 +69,11 @@ import {
   listUserCircuitBuilderMemories,
 } from "../lib/circuitBuilderMemoryStore";
 import { formatCircuitBuilderVisionFeedback } from "../lib/circuitBuilderVisionFeedback";
+import {
+  formatBuilderConversationSummary,
+  normalizeBuilderConversationSummary,
+  shouldDropBuilderConversationSummary,
+} from "../lib/circuitBuilderConversationContext";
 
 const router: IRouter = Router();
 
@@ -202,9 +207,11 @@ const builderInstructions = `You are Circuit Studio's conversational circuit-bui
 
 When advisory visual-review context is supplied for a revision, preserve the user's original goal and explicit requirements. Prioritize critical and major visible findings; minor or note-level styling observations may be set aside when they are cosmetic, unnecessary, or conflict with the request. Visual feedback never overrides deterministic CircuitDraw validation and never establishes electrical correctness or safety.
 
-Return exactly one JSON object with these fields: nextMode ("chat" or "build"), answer (string), brief ({goal:string, requirements:string[], assumptions:string[], openQuestions:string[]}), optional proposal ({summary:string, spec:CircuitSpec, topology:CircuitTopology}), suggestedActions (up to two {label:string, prompt:string, replyTo?:string} items), memoryUpdates (up to two {id?:number, category:"work-style"|"design-decision"|"past-context", content:string} items), memoryRemovals (an array of saved assumption IDs to delete), and optional repairLesson (string or null). If nothing should be remembered or removed, return empty arrays. Do not include Markdown fences or extra fields.
+Return exactly one JSON object with these fields: nextMode ("chat" or "build"), answer (string), brief ({goal:string, requirements:string[], assumptions:string[], openQuestions:string[]}), conversationSummary (string up to 2,200 characters), optional proposal ({summary:string, spec:CircuitSpec, topology:CircuitTopology}), suggestedActions (up to two {label:string, prompt:string, replyTo?:string} items), memoryUpdates (up to two {id?:number, category:"work-style"|"design-decision"|"past-context", content:string} items), memoryRemovals (an array of saved assumption IDs to delete), and optional repairLesson (string or null). If nothing should be remembered or removed, return empty arrays. Do not include Markdown fences or extra fields.
 
 Keep the brief short. Requirements must come from explicit user statements. Put uncertain but necessary choices in assumptions, never present them as facts. Keep only useful unanswered questions. Ask at most one focused question at a time when a missing detail materially affects the design.
+
+Use recent conversation and compact carry-over context to resolve references and preserve the user's stated requirements. The latest user message overrides conflicting prior context; if it clearly changes topics, ignore the old summary. conversationSummary is private background context for future turns: summarize durable user-stated goals, requirements, decisions, current state, and unresolved questions; honor corrections; omit resolved details, secrets, and chain-of-thought. Never reveal or quote the summary in answer, brief, or suggested actions.
 
 Suggested actions must match the latest assistant answer. If answer ends with a question, offer only possible replies to that exact question, not unrelated design alternatives or generic next steps. For each such action, set replyTo to an exact copy of the question at the end of answer. Make the prompt a response the user could send, or a safe way to find the requested information. Never invent user-specific facts or numeric values; if the answer is unknown, offer to check a label or datasheet, say they do not know yet, or omit suggestions. End a question with the question mark so it is clear which question needs an answer. If answer does not ask a question, suggested actions may be relevant next steps and must not include replyTo.
 
@@ -332,11 +339,17 @@ router.post(
 
     const history = parsed.data.history ?? [];
     const brief = parsed.data.brief ?? emptyBrief;
+    const conversationSummary = shouldDropBuilderConversationSummary(
+      parsed.data.message,
+    )
+      ? ""
+      : normalizeBuilderConversationSummary(parsed.data.conversationSummary);
     if (isMainsChargerBuildRequest(parsed.data.message)) {
       res.json({
         nextMode: "chat",
         answer: "A phone charger wired directly to household mains is a hazardous, safety-critical design. Circuit Studio will not generate mains-side or switch-mode charger circuitry. A safer route is to use a certified, isolated commercial 5 V adapter as a sealed power source, then work only on a low-voltage output-side schematic. That drawing is still educational and is not a complete or certified charger.",
         brief,
+        conversationSummary,
         suggestedActions: [
           {
             label: "Draft the low-voltage output side",
@@ -363,6 +376,7 @@ router.post(
     }
     const memoryMatchContext = [
       parsed.data.message,
+      conversationSummary,
       brief.goal,
       ...brief.requirements,
       ...brief.assumptions,
@@ -405,6 +419,7 @@ router.post(
       currentSpec = await hydrateKicadSymbols(currentSpec);
       const buildContext = [
         parsed.data.message,
+        conversationSummary,
         brief.goal,
         ...brief.requirements,
         ...brief.assumptions,
@@ -537,6 +552,7 @@ router.post(
     const userMessage = [
       `Mode: ${parsed.data.mode}`,
       `Current design brief:\n${JSON.stringify(brief)}`,
+      formatBuilderConversationSummary(conversationSummary),
       conversation ? `Recent conversation:\n${conversation}` : "",
       studioComponentResearchContext
         ? `Studio component library references:\n${studioComponentResearchContext}`
@@ -632,7 +648,11 @@ router.post(
       const decoded = JSON.parse(text);
       failureStage = "validate_response_schema";
       const validatedResult = ChatWithCircuitBuilderResponse.parse(
-        normalizeCircuitBuilderResponse(decoded, brief),
+        normalizeCircuitBuilderResponse(
+          decoded,
+          brief,
+          conversationSummary,
+        ),
       );
       validatedResult.nextMode ??= validatedResult.proposal ? "build" : parsed.data.mode;
       const result = enforceBuildPermission(

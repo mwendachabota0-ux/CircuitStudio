@@ -18,6 +18,11 @@ export interface CircuitBuilderSavedState {
      * @maxItems 60
      */
   messages: CircuitBuilderHistoryMessage[];
+  /**
+     * Private carry-over context for the assistant; never shown in the conversation UI.
+     * @maxLength 2200
+     */
+  conversationSummary?: string;
   repair?: CircuitBuilderRepairRecoveryState;
   reviewSession?: CircuitBuilderReviewLoopSession;
 }

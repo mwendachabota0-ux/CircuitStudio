@@ -1105,6 +1105,10 @@ components:
           maxItems: 8
           items:
             $ref: "#/components/schemas/CircuitBuildChatMessage"
+        conversationSummary:
+          type: string
+          maxLength: 2200
+          description: Private carry-over context for the assistant; the client stores it with the session but never displays it.
         brief:
           $ref: "#/components/schemas/CircuitDesignBrief"
         visionFeedback:
@@ -1418,6 +1422,10 @@ components:
           maxLength: 3000
         brief:
           $ref: "#/components/schemas/CircuitDesignBrief"
+        conversationSummary:
+          type: string
+          maxLength: 2200
+          description: Private carry-over context for the next turn; do not display it in the conversation.
         proposal:
           $ref: "#/components/schemas/CircuitBuildProposal"
         suggestedActions:
@@ -1847,6 +1855,10 @@ components:
           maxItems: 60
           items:
             $ref: "#/components/schemas/CircuitBuilderHistoryMessage"
+        conversationSummary:
+          type: string
+          maxLength: 2200
+          description: Private carry-over context for the assistant; never shown in the conversation UI.
         repair:
           $ref: "#/components/schemas/CircuitBuilderRepairRecoveryState"
         reviewSession:

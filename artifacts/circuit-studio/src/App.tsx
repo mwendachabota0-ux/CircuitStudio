@@ -722,6 +722,7 @@ function SchematicViewer({ svg, onFullscreenError }: { svg: string; onFullscreen
 function Studio({ userId }: { userId: string }) {
   const [spec, setSpec] = useState<CircuitSpec>(() => readDraft(userId));
   const [jsonText, setJsonText] = useState(() => JSON.stringify(readDraft(userId), null, 2));
+  const workbenchRef = useRef<HTMLElement>(null);
   const specRef = useRef(spec);
   specRef.current = spec;
   const jsonDraftTextRef = useRef(jsonText);
@@ -748,6 +749,17 @@ function Studio({ userId }: { userId: string }) {
   const { signOut } = useClerk();
   const specSignature = useMemo(() => JSON.stringify(spec), [spec]);
   const currentSpecChecked = checkedSpecSignature === specSignature;
+
+  useEffect(() => {
+    const focusTimer = window.setTimeout(() => {
+      workbenchRef.current?.scrollIntoView({
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        block: 'start',
+      });
+    }, 60_000);
+
+    return () => window.clearTimeout(focusTimer);
+  }, []);
 
   useEffect(() => {
     try {
@@ -1001,7 +1013,7 @@ function Studio({ userId }: { userId: string }) {
           <div className="save-state" data-testid="status-save">{saveTime}</div>
         </div>
 
-        <section className="workbench workbench--conversational" aria-label="Circuit workbench">
+        <section className="workbench workbench--conversational" aria-label="Circuit workbench" ref={workbenchRef}>
           <CircuitBuilderChat
             key={userId}
             userId={userId}

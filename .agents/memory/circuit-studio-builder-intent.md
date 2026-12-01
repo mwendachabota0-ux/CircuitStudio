@@ -29,6 +29,14 @@ After Groq Vision reviews a drawing, send its findings and the current CircuitSp
 
 **How to apply:** Keep the Groq visual review stage intact, convert its prioritized findings into advisory Gemini build context, and stage the returned proposal through the Playground path without marking the current proposal as rejected.
 
+## Private Chat continuity
+
+Chat mode must send each user message to the AI instead of substituting a fixed local reply. Carry context between turns with recent messages and a compact per-session summary, and keep that summary out of the visible conversation.
+
+**Why:** The user wants Chat mode to retain context like the Playground chatbot while keeping context notes as private background for the AI.
+
+**How to apply:** Save and restore the summary with its conversation, pass it as untrusted background context, clear prior-topic context when the user changes topics, and do not add a visible context summary or context-check line. Preserve the existing Chat/Build authorization boundary.
+
 ## Optional visual-review lessons
 
 Only ask Gemini to prepare a reusable drawing lesson after the user clicks **Save lesson**. A visual review or applying its circuit must not trigger lesson generation or saving. **Not now**, closing the prompt, or declining must make no Gemini lesson request and save no lesson.

@@ -18,6 +18,11 @@ export interface CircuitBuildChatResponse {
        */
     answer: string;
     brief: CircuitDesignBrief;
+    /**
+       * Private carry-over context for the next turn; do not display it in the conversation.
+       * @maxLength 2200
+       */
+    conversationSummary?: string;
     proposal?: CircuitBuildProposal;
     /** @maxItems 2 */
     suggestedActions?: CircuitBuilderSuggestedAction[];

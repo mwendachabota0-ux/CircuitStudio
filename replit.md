@@ -30,6 +30,7 @@ An account-gated circuit workspace for turning plain-language electronics ideas 
 - `docs/kicad-symbol-library.md` — KiCad source, licensing, import flow, renderer coverage, and agent rules
 - `artifacts/api-server/src/routes/` — authenticated circuit generation, tutor, editor review, usage, and key selection
 - `artifacts/api-server/src/lib/circuitAi.ts` — Gemini key selection/fallback and usage tracking
+- `docs/circuit-studio-chat-context.md` — hidden summary and recent-message continuity for Chat mode
 - `lib/api-spec/openapi.yaml` — source of truth for API contracts
 - `lib/api-client-react/` — generated frontend API hooks and schemas
 - `lib/db/src/schema/circuitAiUsage.ts` — per-account usage and in-flight request reservations
@@ -43,6 +44,7 @@ An account-gated circuit workspace for turning plain-language electronics ideas 
 - Gemini usage is tracked per account, but Circuit Studio imposes no app-side token cap. Gemini provider quotas and costs still apply.
 - Tutor edits are validated and previewed before a user explicitly applies them to the local draft.
 - Tutor images are type- and size-checked, sent directly for analysis, and never saved as files or database content.
+- Chat mode sends user messages to Gemini and carries a compact per-session summary as private background context. Do not display that summary or weaken the manual Chat/Build authorization boundary.
 - Staged proposals, including user-supplied corrections, must pass directly through CircuitDraw validation before optional image-based vision review. Structural and visual checks are not electrical correctness or safety checks.
 - Appearance can be set to Light, Dark, or Follow system; the preference is saved on the current browser.
 - Use KiCad's official symbol library as the broad symbol source. Keep a compact searchable index in the app and load full symbol definitions only when needed, with attribution and license terms retained.
@@ -52,6 +54,10 @@ An account-gated circuit workspace for turning plain-language electronics ideas 
 ## Product
 
 Circuit Studio helps makers and engineers draft a clear schematic before moving the design into full CAD tools such as EasyEDA or KiCad. It is for sketching and reviewing a draft, not a CAD replacement, free-placement editor, or circuit simulator. Keep source symbol pin geometry visible and avoid implying that a structural drawing check proves electrical correctness or safety.
+
+## Workbench behavior
+
+- After the authenticated workbench opens, it scrolls to the conversational workbench section once after 60 seconds, hiding the page heading and content above it. The scroll does not lock the page; people can navigate normally afterward. It respects reduced-motion preferences. See `docs/circuit-studio-workbench-autofocus.md` for implementation and verification status.
 
 ## Future ideas
 

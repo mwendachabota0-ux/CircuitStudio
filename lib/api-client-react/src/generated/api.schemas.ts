@@ -327,6 +327,11 @@ export interface CircuitBuildChatInput {
   currentSpec: CircuitSpec;
   /** @maxItems 8 */
   history?: CircuitBuildChatMessage[];
+  /**
+     * Private carry-over context for the assistant; the client stores it with the session but never displays it.
+     * @maxLength 2200
+     */
+  conversationSummary?: string;
   brief?: CircuitDesignBrief;
   visionFeedback?: CircuitBuilderVisionFeedback;
 }
@@ -583,6 +588,11 @@ export interface CircuitBuildChatResponse {
      */
   answer: string;
   brief: CircuitDesignBrief;
+  /**
+     * Private carry-over context for the next turn; do not display it in the conversation.
+     * @maxLength 2200
+     */
+  conversationSummary?: string;
   proposal?: CircuitBuildProposal;
   /** @maxItems 2 */
   suggestedActions?: CircuitBuilderSuggestedAction[];
@@ -929,6 +939,11 @@ export interface CircuitBuilderSavedState {
      * @maxItems 60
      */
   messages: CircuitBuilderHistoryMessage[];
+  /**
+     * Private carry-over context for the assistant; never shown in the conversation UI.
+     * @maxLength 2200
+     */
+  conversationSummary?: string;
   repair?: CircuitBuilderRepairRecoveryState;
   reviewSession?: CircuitBuilderReviewLoopSession;
 }

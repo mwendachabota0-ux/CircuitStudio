@@ -1,3 +1,5 @@
+import { normalizeBuilderConversationSummary } from "./circuitBuilderConversationContext.ts";
+
 type BuilderBrief = {
   goal: string;
   requirements: string[];
@@ -98,6 +100,7 @@ function normalizeMemoryRemovals(value: unknown): number[] {
 export function normalizeCircuitBuilderResponse(
   value: unknown,
   fallbackBrief: BuilderBrief,
+  fallbackConversationSummary = "",
 ): unknown {
   if (!isRecord(value)) return value;
   const response = { ...value };
@@ -113,6 +116,9 @@ export function normalizeCircuitBuilderResponse(
     assumptions: normalizeBriefList(modelBrief.assumptions, fallbackBrief.assumptions),
     openQuestions: normalizeBriefList(modelBrief.openQuestions, fallbackBrief.openQuestions),
   };
+  response.conversationSummary =
+    normalizeBuilderConversationSummary(response.conversationSummary) ||
+    normalizeBuilderConversationSummary(fallbackConversationSummary);
   if ("memoryUpdates" in response) {
     response.memoryUpdates = normalizeMemoryUpdates(response.memoryUpdates);
   }

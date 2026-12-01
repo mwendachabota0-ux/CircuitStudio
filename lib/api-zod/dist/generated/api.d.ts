@@ -2248,6 +2248,7 @@ export declare const chatWithCircuitBuilderBodyCurrentSpecElementsItemLabelAtMin
 export declare const chatWithCircuitBuilderBodyCurrentSpecElementsItemLabelAtMax = 2;
 export declare const chatWithCircuitBuilderBodyHistoryItemContentMax = 3000;
 export declare const chatWithCircuitBuilderBodyHistoryMax = 8;
+export declare const chatWithCircuitBuilderBodyConversationSummaryMax = 2200;
 export declare const chatWithCircuitBuilderBodyBriefGoalMax = 1000;
 export declare const chatWithCircuitBuilderBodyBriefRequirementsItemMax = 300;
 export declare const chatWithCircuitBuilderBodyBriefRequirementsMax = 12;
@@ -2734,6 +2735,7 @@ export declare const ChatWithCircuitBuilderBody: zod.ZodObject<{
         role: "user" | "assistant";
         content: string;
     }>, "many">>;
+    conversationSummary: zod.ZodOptional<zod.ZodString>;
     brief: zod.ZodOptional<zod.ZodObject<{
         goal: zod.ZodString;
         requirements: zod.ZodArray<zod.ZodString, "many">;
@@ -2946,6 +2948,7 @@ export declare const ChatWithCircuitBuilderBody: zod.ZodObject<{
         role: "user" | "assistant";
         content: string;
     }[] | undefined;
+    conversationSummary?: string | undefined;
     brief?: {
         goal: string;
         requirements: string[];
@@ -3048,6 +3051,7 @@ export declare const ChatWithCircuitBuilderBody: zod.ZodObject<{
         role: "user" | "assistant";
         content: string;
     }[] | undefined;
+    conversationSummary?: string | undefined;
     brief?: {
         goal: string;
         requirements: string[];
@@ -3085,6 +3089,7 @@ export declare const chatWithCircuitBuilderResponseBriefAssumptionsItemMax = 300
 export declare const chatWithCircuitBuilderResponseBriefAssumptionsMax = 12;
 export declare const chatWithCircuitBuilderResponseBriefOpenQuestionsItemMax = 300;
 export declare const chatWithCircuitBuilderResponseBriefOpenQuestionsMax = 12;
+export declare const chatWithCircuitBuilderResponseConversationSummaryMax = 2200;
 export declare const chatWithCircuitBuilderResponseProposalSummaryMax = 500;
 export declare const chatWithCircuitBuilderResponseProposalSpecElementsItemFromMin = 2;
 export declare const chatWithCircuitBuilderResponseProposalSpecElementsItemFromMax = 2;
@@ -3147,6 +3152,7 @@ export declare const ChatWithCircuitBuilderResponse: zod.ZodObject<{
         assumptions: string[];
         openQuestions: string[];
     }>;
+    conversationSummary: zod.ZodOptional<zod.ZodString>;
     proposal: zod.ZodOptional<zod.ZodObject<{
         summary: zod.ZodString;
         spec: zod.ZodObject<{
@@ -3860,6 +3866,7 @@ export declare const ChatWithCircuitBuilderResponse: zod.ZodObject<{
         assumptions: string[];
         openQuestions: string[];
     };
+    conversationSummary?: string | undefined;
     nextMode?: "chat" | "build" | undefined;
     proposal?: {
         summary: string;
@@ -3964,6 +3971,7 @@ export declare const ChatWithCircuitBuilderResponse: zod.ZodObject<{
         assumptions: string[];
         openQuestions: string[];
     };
+    conversationSummary?: string | undefined;
     nextMode?: "chat" | "build" | undefined;
     proposal?: {
         summary: string;
@@ -7089,6 +7097,7 @@ export declare const listCircuitBuilderHistoryResponseSavedMessagesItemSuggested
 export declare const listCircuitBuilderHistoryResponseSavedMessagesItemPlaygroundCircuitSpecMax = 30000;
 export declare const listCircuitBuilderHistoryResponseSavedMessagesItemPlaygroundCircuitReplyMax = 30000;
 export declare const listCircuitBuilderHistoryResponseSavedMessagesMax = 60;
+export declare const listCircuitBuilderHistoryResponseSavedConversationSummaryMax = 2200;
 export declare const listCircuitBuilderHistoryResponseSavedRepairProposalSummaryMax = 500;
 export declare const listCircuitBuilderHistoryResponseSavedRepairProposalSpecElementsItemFromMin = 2;
 export declare const listCircuitBuilderHistoryResponseSavedRepairProposalSpecElementsItemFromMax = 2;
@@ -7198,6 +7207,7 @@ export declare const listCircuitBuilderHistoryResponseSavedRepairLastRequestCurr
 export declare const listCircuitBuilderHistoryResponseSavedRepairLastRequestCurrentSpecElementsItemLabelAtMax = 2;
 export declare const listCircuitBuilderHistoryResponseSavedRepairLastRequestHistoryItemContentMax = 3000;
 export declare const listCircuitBuilderHistoryResponseSavedRepairLastRequestHistoryMax = 8;
+export declare const listCircuitBuilderHistoryResponseSavedRepairLastRequestConversationSummaryMax = 2200;
 export declare const listCircuitBuilderHistoryResponseSavedRepairLastRequestBriefGoalMax = 1000;
 export declare const listCircuitBuilderHistoryResponseSavedRepairLastRequestBriefRequirementsItemMax = 300;
 export declare const listCircuitBuilderHistoryResponseSavedRepairLastRequestBriefRequirementsMax = 12;
@@ -7449,6 +7459,7 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
             playgroundCircuitSpec?: string | undefined;
             playgroundCircuitReply?: string | undefined;
         }>, "many">;
+        conversationSummary: zod.ZodOptional<zod.ZodString>;
         repair: zod.ZodOptional<zod.ZodObject<{
             version: zod.ZodLiteral<1>;
             status: zod.ZodEnum<["idle", "running", "staged", "rejected"]>;
@@ -9098,6 +9109,7 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                     role: "user" | "assistant";
                     content: string;
                 }>, "many">>;
+                conversationSummary: zod.ZodOptional<zod.ZodString>;
                 brief: zod.ZodOptional<zod.ZodObject<{
                     goal: zod.ZodString;
                     requirements: zod.ZodArray<zod.ZodString, "many">;
@@ -9310,6 +9322,7 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                     role: "user" | "assistant";
                     content: string;
                 }[] | undefined;
+                conversationSummary?: string | undefined;
                 brief?: {
                     goal: string;
                     requirements: string[];
@@ -9412,6 +9425,7 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                     role: "user" | "assistant";
                     content: string;
                 }[] | undefined;
+                conversationSummary?: string | undefined;
                 brief?: {
                     goal: string;
                     requirements: string[];
@@ -11319,6 +11333,7 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                     role: "user" | "assistant";
                     content: string;
                 }[] | undefined;
+                conversationSummary?: string | undefined;
                 brief?: {
                     goal: string;
                     requirements: string[];
@@ -11800,6 +11815,7 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                     role: "user" | "assistant";
                     content: string;
                 }[] | undefined;
+                conversationSummary?: string | undefined;
                 brief?: {
                     goal: string;
                     requirements: string[];
@@ -12268,6 +12284,7 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
             playgroundCircuitSpec?: string | undefined;
             playgroundCircuitReply?: string | undefined;
         }[];
+        conversationSummary?: string | undefined;
         repair?: {
             status: "idle" | "running" | "staged" | "rejected";
             version: 1;
@@ -12517,6 +12534,7 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                     role: "user" | "assistant";
                     content: string;
                 }[] | undefined;
+                conversationSummary?: string | undefined;
                 brief?: {
                     goal: string;
                     requirements: string[];
@@ -12821,6 +12839,7 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
             playgroundCircuitSpec?: string | undefined;
             playgroundCircuitReply?: string | undefined;
         }[];
+        conversationSummary?: string | undefined;
         repair?: {
             status: "idle" | "running" | "staged" | "rejected";
             version: 1;
@@ -13070,6 +13089,7 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                     role: "user" | "assistant";
                     content: string;
                 }[] | undefined;
+                conversationSummary?: string | undefined;
                 brief?: {
                     goal: string;
                     requirements: string[];
@@ -13895,6 +13915,7 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
             playgroundCircuitSpec?: string | undefined;
             playgroundCircuitReply?: string | undefined;
         }[];
+        conversationSummary?: string | undefined;
         repair?: {
             status: "idle" | "running" | "staged" | "rejected";
             version: 1;
@@ -14144,6 +14165,7 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                     role: "user" | "assistant";
                     content: string;
                 }[] | undefined;
+                conversationSummary?: string | undefined;
                 brief?: {
                     goal: string;
                     requirements: string[];
@@ -14521,6 +14543,7 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
             playgroundCircuitSpec?: string | undefined;
             playgroundCircuitReply?: string | undefined;
         }[];
+        conversationSummary?: string | undefined;
         repair?: {
             status: "idle" | "running" | "staged" | "rejected";
             version: 1;
@@ -14770,6 +14793,7 @@ export declare const ListCircuitBuilderHistoryResponseItem: zod.ZodObject<{
                     role: "user" | "assistant";
                     content: string;
                 }[] | undefined;
+                conversationSummary?: string | undefined;
                 brief?: {
                     goal: string;
                     requirements: string[];
@@ -15138,6 +15162,7 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
             playgroundCircuitSpec?: string | undefined;
             playgroundCircuitReply?: string | undefined;
         }>, "many">;
+        conversationSummary: zod.ZodOptional<zod.ZodString>;
         repair: zod.ZodOptional<zod.ZodObject<{
             version: zod.ZodLiteral<1>;
             status: zod.ZodEnum<["idle", "running", "staged", "rejected"]>;
@@ -16787,6 +16812,7 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                     role: "user" | "assistant";
                     content: string;
                 }>, "many">>;
+                conversationSummary: zod.ZodOptional<zod.ZodString>;
                 brief: zod.ZodOptional<zod.ZodObject<{
                     goal: zod.ZodString;
                     requirements: zod.ZodArray<zod.ZodString, "many">;
@@ -16999,6 +17025,7 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                     role: "user" | "assistant";
                     content: string;
                 }[] | undefined;
+                conversationSummary?: string | undefined;
                 brief?: {
                     goal: string;
                     requirements: string[];
@@ -17101,6 +17128,7 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                     role: "user" | "assistant";
                     content: string;
                 }[] | undefined;
+                conversationSummary?: string | undefined;
                 brief?: {
                     goal: string;
                     requirements: string[];
@@ -19008,6 +19036,7 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                     role: "user" | "assistant";
                     content: string;
                 }[] | undefined;
+                conversationSummary?: string | undefined;
                 brief?: {
                     goal: string;
                     requirements: string[];
@@ -19489,6 +19518,7 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                     role: "user" | "assistant";
                     content: string;
                 }[] | undefined;
+                conversationSummary?: string | undefined;
                 brief?: {
                     goal: string;
                     requirements: string[];
@@ -19957,6 +19987,7 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
             playgroundCircuitSpec?: string | undefined;
             playgroundCircuitReply?: string | undefined;
         }[];
+        conversationSummary?: string | undefined;
         repair?: {
             status: "idle" | "running" | "staged" | "rejected";
             version: 1;
@@ -20206,6 +20237,7 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                     role: "user" | "assistant";
                     content: string;
                 }[] | undefined;
+                conversationSummary?: string | undefined;
                 brief?: {
                     goal: string;
                     requirements: string[];
@@ -20510,6 +20542,7 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
             playgroundCircuitSpec?: string | undefined;
             playgroundCircuitReply?: string | undefined;
         }[];
+        conversationSummary?: string | undefined;
         repair?: {
             status: "idle" | "running" | "staged" | "rejected";
             version: 1;
@@ -20759,6 +20792,7 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                     role: "user" | "assistant";
                     content: string;
                 }[] | undefined;
+                conversationSummary?: string | undefined;
                 brief?: {
                     goal: string;
                     requirements: string[];
@@ -21584,6 +21618,7 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
             playgroundCircuitSpec?: string | undefined;
             playgroundCircuitReply?: string | undefined;
         }[];
+        conversationSummary?: string | undefined;
         repair?: {
             status: "idle" | "running" | "staged" | "rejected";
             version: 1;
@@ -21833,6 +21868,7 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                     role: "user" | "assistant";
                     content: string;
                 }[] | undefined;
+                conversationSummary?: string | undefined;
                 brief?: {
                     goal: string;
                     requirements: string[];
@@ -22210,6 +22246,7 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
             playgroundCircuitSpec?: string | undefined;
             playgroundCircuitReply?: string | undefined;
         }[];
+        conversationSummary?: string | undefined;
         repair?: {
             status: "idle" | "running" | "staged" | "rejected";
             version: 1;
@@ -22459,6 +22496,7 @@ export declare const ListCircuitBuilderHistoryResponse: zod.ZodArray<zod.ZodObje
                     role: "user" | "assistant";
                     content: string;
                 }[] | undefined;
+                conversationSummary?: string | undefined;
                 brief?: {
                     goal: string;
                     requirements: string[];
@@ -22774,6 +22812,7 @@ export declare const syncCircuitBuilderHistoryBodySessionsItemSavedMessagesItemS
 export declare const syncCircuitBuilderHistoryBodySessionsItemSavedMessagesItemPlaygroundCircuitSpecMax = 30000;
 export declare const syncCircuitBuilderHistoryBodySessionsItemSavedMessagesItemPlaygroundCircuitReplyMax = 30000;
 export declare const syncCircuitBuilderHistoryBodySessionsItemSavedMessagesMax = 60;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedConversationSummaryMax = 2200;
 export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairProposalSummaryMax = 500;
 export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairProposalSpecElementsItemFromMin = 2;
 export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairProposalSpecElementsItemFromMax = 2;
@@ -22883,6 +22922,7 @@ export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastReq
 export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestCurrentSpecElementsItemLabelAtMax = 2;
 export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestHistoryItemContentMax = 3000;
 export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestHistoryMax = 8;
+export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestConversationSummaryMax = 2200;
 export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestBriefGoalMax = 1000;
 export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestBriefRequirementsItemMax = 300;
 export declare const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestBriefRequirementsMax = 12;
@@ -23136,6 +23176,7 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                 playgroundCircuitSpec?: string | undefined;
                 playgroundCircuitReply?: string | undefined;
             }>, "many">;
+            conversationSummary: zod.ZodOptional<zod.ZodString>;
             repair: zod.ZodOptional<zod.ZodObject<{
                 version: zod.ZodLiteral<1>;
                 status: zod.ZodEnum<["idle", "running", "staged", "rejected"]>;
@@ -24785,6 +24826,7 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                         role: "user" | "assistant";
                         content: string;
                     }>, "many">>;
+                    conversationSummary: zod.ZodOptional<zod.ZodString>;
                     brief: zod.ZodOptional<zod.ZodObject<{
                         goal: zod.ZodString;
                         requirements: zod.ZodArray<zod.ZodString, "many">;
@@ -24997,6 +25039,7 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                         role: "user" | "assistant";
                         content: string;
                     }[] | undefined;
+                    conversationSummary?: string | undefined;
                     brief?: {
                         goal: string;
                         requirements: string[];
@@ -25099,6 +25142,7 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                         role: "user" | "assistant";
                         content: string;
                     }[] | undefined;
+                    conversationSummary?: string | undefined;
                     brief?: {
                         goal: string;
                         requirements: string[];
@@ -27006,6 +27050,7 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                         role: "user" | "assistant";
                         content: string;
                     }[] | undefined;
+                    conversationSummary?: string | undefined;
                     brief?: {
                         goal: string;
                         requirements: string[];
@@ -27487,6 +27532,7 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                         role: "user" | "assistant";
                         content: string;
                     }[] | undefined;
+                    conversationSummary?: string | undefined;
                     brief?: {
                         goal: string;
                         requirements: string[];
@@ -27955,6 +28001,7 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                 playgroundCircuitSpec?: string | undefined;
                 playgroundCircuitReply?: string | undefined;
             }[];
+            conversationSummary?: string | undefined;
             repair?: {
                 status: "idle" | "running" | "staged" | "rejected";
                 version: 1;
@@ -28204,6 +28251,7 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                         role: "user" | "assistant";
                         content: string;
                     }[] | undefined;
+                    conversationSummary?: string | undefined;
                     brief?: {
                         goal: string;
                         requirements: string[];
@@ -28508,6 +28556,7 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                 playgroundCircuitSpec?: string | undefined;
                 playgroundCircuitReply?: string | undefined;
             }[];
+            conversationSummary?: string | undefined;
             repair?: {
                 status: "idle" | "running" | "staged" | "rejected";
                 version: 1;
@@ -28757,6 +28806,7 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                         role: "user" | "assistant";
                         content: string;
                     }[] | undefined;
+                    conversationSummary?: string | undefined;
                     brief?: {
                         goal: string;
                         requirements: string[];
@@ -29582,6 +29632,7 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                 playgroundCircuitSpec?: string | undefined;
                 playgroundCircuitReply?: string | undefined;
             }[];
+            conversationSummary?: string | undefined;
             repair?: {
                 status: "idle" | "running" | "staged" | "rejected";
                 version: 1;
@@ -29831,6 +29882,7 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                         role: "user" | "assistant";
                         content: string;
                     }[] | undefined;
+                    conversationSummary?: string | undefined;
                     brief?: {
                         goal: string;
                         requirements: string[];
@@ -30208,6 +30260,7 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                 playgroundCircuitSpec?: string | undefined;
                 playgroundCircuitReply?: string | undefined;
             }[];
+            conversationSummary?: string | undefined;
             repair?: {
                 status: "idle" | "running" | "staged" | "rejected";
                 version: 1;
@@ -30457,6 +30510,7 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                         role: "user" | "assistant";
                         content: string;
                     }[] | undefined;
+                    conversationSummary?: string | undefined;
                     brief?: {
                         goal: string;
                         requirements: string[];
@@ -30836,6 +30890,7 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                 playgroundCircuitSpec?: string | undefined;
                 playgroundCircuitReply?: string | undefined;
             }[];
+            conversationSummary?: string | undefined;
             repair?: {
                 status: "idle" | "running" | "staged" | "rejected";
                 version: 1;
@@ -31085,6 +31140,7 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                         role: "user" | "assistant";
                         content: string;
                     }[] | undefined;
+                    conversationSummary?: string | undefined;
                     brief?: {
                         goal: string;
                         requirements: string[];
@@ -31464,6 +31520,7 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                 playgroundCircuitSpec?: string | undefined;
                 playgroundCircuitReply?: string | undefined;
             }[];
+            conversationSummary?: string | undefined;
             repair?: {
                 status: "idle" | "running" | "staged" | "rejected";
                 version: 1;
@@ -31713,6 +31770,7 @@ export declare const SyncCircuitBuilderHistoryBody: zod.ZodObject<{
                         role: "user" | "assistant";
                         content: string;
                     }[] | undefined;
+                    conversationSummary?: string | undefined;
                     brief?: {
                         goal: string;
                         requirements: string[];

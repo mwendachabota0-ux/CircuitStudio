@@ -566,6 +566,8 @@ export const chatWithCircuitBuilderBodyHistoryItemContentMax = 3000;
 
 export const chatWithCircuitBuilderBodyHistoryMax = 8;
 
+export const chatWithCircuitBuilderBodyConversationSummaryMax = 2200;
+
 export const chatWithCircuitBuilderBodyBriefGoalMax = 1000;
 
 export const chatWithCircuitBuilderBodyBriefRequirementsItemMax = 300;
@@ -686,6 +688,7 @@ export const ChatWithCircuitBuilderBody = zod.object({
   "role": zod.enum(['user', 'assistant']),
   "content": zod.string().max(chatWithCircuitBuilderBodyHistoryItemContentMax)
 })).max(chatWithCircuitBuilderBodyHistoryMax).optional(),
+  "conversationSummary": zod.string().max(chatWithCircuitBuilderBodyConversationSummaryMax).optional().describe('Private carry-over context for the assistant; the client stores it with the session but never displays it.'),
   "brief": zod.object({
   "goal": zod.string().max(chatWithCircuitBuilderBodyBriefGoalMax),
   "requirements": zod.array(zod.string().max(chatWithCircuitBuilderBodyBriefRequirementsItemMax)).max(chatWithCircuitBuilderBodyBriefRequirementsMax),
@@ -731,6 +734,8 @@ export const chatWithCircuitBuilderResponseBriefAssumptionsMax = 12;
 export const chatWithCircuitBuilderResponseBriefOpenQuestionsItemMax = 300;
 
 export const chatWithCircuitBuilderResponseBriefOpenQuestionsMax = 12;
+
+export const chatWithCircuitBuilderResponseConversationSummaryMax = 2200;
 
 export const chatWithCircuitBuilderResponseProposalSummaryMax = 500;
 
@@ -824,6 +829,7 @@ export const ChatWithCircuitBuilderResponse = zod.object({
   "assumptions": zod.array(zod.string().max(chatWithCircuitBuilderResponseBriefAssumptionsItemMax)).max(chatWithCircuitBuilderResponseBriefAssumptionsMax),
   "openQuestions": zod.array(zod.string().max(chatWithCircuitBuilderResponseBriefOpenQuestionsItemMax)).max(chatWithCircuitBuilderResponseBriefOpenQuestionsMax)
 }),
+  "conversationSummary": zod.string().max(chatWithCircuitBuilderResponseConversationSummaryMax).optional().describe('Private carry-over context for the next turn; do not display it in the conversation.'),
   "proposal": zod.object({
   "summary": zod.string().min(1).max(chatWithCircuitBuilderResponseProposalSummaryMax),
   "spec": zod.object({
@@ -1756,6 +1762,8 @@ export const listCircuitBuilderHistoryResponseSavedMessagesItemPlaygroundCircuit
 
 export const listCircuitBuilderHistoryResponseSavedMessagesMax = 60;
 
+export const listCircuitBuilderHistoryResponseSavedConversationSummaryMax = 2200;
+
 export const listCircuitBuilderHistoryResponseSavedRepairProposalSummaryMax = 500;
 
 export const listCircuitBuilderHistoryResponseSavedRepairProposalSpecElementsItemFromMin = 2;
@@ -1953,6 +1961,8 @@ export const listCircuitBuilderHistoryResponseSavedRepairLastRequestCurrentSpecE
 export const listCircuitBuilderHistoryResponseSavedRepairLastRequestHistoryItemContentMax = 3000;
 
 export const listCircuitBuilderHistoryResponseSavedRepairLastRequestHistoryMax = 8;
+
+export const listCircuitBuilderHistoryResponseSavedRepairLastRequestConversationSummaryMax = 2200;
 
 export const listCircuitBuilderHistoryResponseSavedRepairLastRequestBriefGoalMax = 1000;
 
@@ -2293,6 +2303,7 @@ export const ListCircuitBuilderHistoryResponseItem = zod.object({
   "playgroundCircuitSpec": zod.string().max(listCircuitBuilderHistoryResponseSavedMessagesItemPlaygroundCircuitSpecMax).optional(),
   "playgroundCircuitReply": zod.string().max(listCircuitBuilderHistoryResponseSavedMessagesItemPlaygroundCircuitReplyMax).optional()
 })).min(1).max(listCircuitBuilderHistoryResponseSavedMessagesMax),
+  "conversationSummary": zod.string().max(listCircuitBuilderHistoryResponseSavedConversationSummaryMax).optional().describe('Private carry-over context for the assistant; never shown in the conversation UI.'),
   "repair": zod.object({
   "version": zod.literal(1),
   "status": zod.enum(['idle', 'running', 'staged', 'rejected']),
@@ -2540,6 +2551,7 @@ export const ListCircuitBuilderHistoryResponseItem = zod.object({
   "role": zod.enum(['user', 'assistant']),
   "content": zod.string().max(listCircuitBuilderHistoryResponseSavedRepairLastRequestHistoryItemContentMax)
 })).max(listCircuitBuilderHistoryResponseSavedRepairLastRequestHistoryMax).optional(),
+  "conversationSummary": zod.string().max(listCircuitBuilderHistoryResponseSavedRepairLastRequestConversationSummaryMax).optional().describe('Private carry-over context for the assistant; the client stores it with the session but never displays it.'),
   "brief": zod.object({
   "goal": zod.string().max(listCircuitBuilderHistoryResponseSavedRepairLastRequestBriefGoalMax),
   "requirements": zod.array(zod.string().max(listCircuitBuilderHistoryResponseSavedRepairLastRequestBriefRequirementsItemMax)).max(listCircuitBuilderHistoryResponseSavedRepairLastRequestBriefRequirementsMax),
@@ -2951,6 +2963,8 @@ export const syncCircuitBuilderHistoryBodySessionsItemSavedMessagesItemPlaygroun
 
 export const syncCircuitBuilderHistoryBodySessionsItemSavedMessagesMax = 60;
 
+export const syncCircuitBuilderHistoryBodySessionsItemSavedConversationSummaryMax = 2200;
+
 export const syncCircuitBuilderHistoryBodySessionsItemSavedRepairProposalSummaryMax = 500;
 
 export const syncCircuitBuilderHistoryBodySessionsItemSavedRepairProposalSpecElementsItemFromMin = 2;
@@ -3148,6 +3162,8 @@ export const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestCurr
 export const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestHistoryItemContentMax = 3000;
 
 export const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestHistoryMax = 8;
+
+export const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestConversationSummaryMax = 2200;
 
 export const syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestBriefGoalMax = 1000;
 
@@ -3491,6 +3507,7 @@ export const SyncCircuitBuilderHistoryBody = zod.object({
   "playgroundCircuitSpec": zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedMessagesItemPlaygroundCircuitSpecMax).optional(),
   "playgroundCircuitReply": zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedMessagesItemPlaygroundCircuitReplyMax).optional()
 })).min(1).max(syncCircuitBuilderHistoryBodySessionsItemSavedMessagesMax),
+  "conversationSummary": zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedConversationSummaryMax).optional().describe('Private carry-over context for the assistant; never shown in the conversation UI.'),
   "repair": zod.object({
   "version": zod.literal(1),
   "status": zod.enum(['idle', 'running', 'staged', 'rejected']),
@@ -3738,6 +3755,7 @@ export const SyncCircuitBuilderHistoryBody = zod.object({
   "role": zod.enum(['user', 'assistant']),
   "content": zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestHistoryItemContentMax)
 })).max(syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestHistoryMax).optional(),
+  "conversationSummary": zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestConversationSummaryMax).optional().describe('Private carry-over context for the assistant; the client stores it with the session but never displays it.'),
   "brief": zod.object({
   "goal": zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestBriefGoalMax),
   "requirements": zod.array(zod.string().max(syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestBriefRequirementsItemMax)).max(syncCircuitBuilderHistoryBodySessionsItemSavedRepairLastRequestBriefRequirementsMax),
